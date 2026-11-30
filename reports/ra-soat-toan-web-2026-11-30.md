@@ -95,3 +95,25 @@ Quét lại cả 737 URL trong sitemap, 252 link ngoài sitemap và 381 bài b�
 | 7–8 | Xin Google lập chỉ mục lại 5 bài | Phải làm trong Search Console |
 
 Số lỗi nội dung của máy quét không đổi so với sáng 30/11. Lý do: các dòng còn lại cần phiếu trả lời của anh Nguyên hoặc cần chị duyệt kế hoạch.
+
+## 6. Đã làm 5 việc nhanh (tối 30/11/2026, chị duyệt «Làm luôn»)
+
+Ghi 77 dòng vào Nhật ký thay đổi, thanh tra Đạt 77/77.
+
+| Việc | Đã làm | Chưa làm, lý do |
+|---|---|---|
+| 1 · Năm 2026 trên tiêu đề | Bỏ «2026» khỏi tiêu đề SEO 16 bài (6 EN, 2 KO, 7 RU, 1 ZH). Không sửa thân bài | Giữ năm ở 3 bài KO (Cầu Hôn, Safari, VinWonders): thân bài có giá vé tháng 11/2026 vừa cập nhật. /zh-hans/phu-quoc-food-2026/: tiêu đề không có năm, «2026» nằm trong slug; đổi slug phải làm 301, không đáng. /ko/phu-quoc-food-guide/: máy quét bắt nhầm tên một bài liên quan |
+| 3 · Link trỏ vào URL chuyển hướng | Sửa thẳng sang URL đích ở 50 trang (thân bài, khối Elementor, mô tả ACF trang danh mục 3N2Đ/4N3Đ, FAQ 2 sản phẩm). Link tour cano 3 đảo EN và cáp treo RU đang 301 về trang chủ → trỏ thẳng tới sản phẩm đúng | Xem «Cần chị quyết» bên dưới |
+| 4 · Thiếu meta description | Viết mô tả cho 4 danh mục RU | Trang /cookie-policy-eu/ trống («Region EU not activated») → đặt noindex thay vì viết mô tả |
+| 5 · H1 không đúng 1 | 6 trang có 2 H1: đổi tiêu đề Elementor thành H2. Trang chủ RU, ZH: thêm H1 đầu khối giới thiệu, cùng màu và cỡ chữ với tiêu đề H2 | — |
+| 6 · Tiêu đề trùng | /privacy-policy/ là trang Privacy Policy mặc định bằng tiếng Anh nằm ở bản VI (bản VI chuẩn là /chinh-sach-bao-mat/) → đặt noindex | — |
+
+**Phát hiện thêm:** báo cáo sáng ghi «43 URL, 890 lượt», nhưng số thật nhỏ hơn. Các link /kinh-nghiem-du-lich-phu-quoc/, /phu-quoc-choi-gi/, /phu-quoc-an-gi/ (khoảng 25 trang) nằm trong khối HTML đã bị tắt (comment) của giao diện danh mục, nên Google không đọc.
+
+**Cần chị quyết:**
+- **Link giỏ hàng /gio-hang/ trên đầu trang** (737 trang) đang 301 sang /tour-phu-quoc-tron-goi/. Nếu web không dùng giỏ hàng: bỏ icon giỏ hoặc trỏ thẳng sang trang tour. Phải sửa trong giao diện (theme), em chưa đụng.
+- **Sản phẩm #62220** (slug …buffet-sang) vẫn đăng công khai, trùng tên với #62248 (…buffet-3-bua), và đang 301 sang #62248. Các thẻ sản phẩm trên /combo-du-lich-phu-quoc/, trang 3N2Đ và 4 sản phẩm liên quan vẫn lấy #62220. Nếu #62220 là bản cũ: chuyển nó về nháp.
+- **Mô tả trang danh mục combo 3N2Đ/4N3Đ** còn mục «Combo Wyndham Grand 5★» nhưng sản phẩm này không còn bán. Em đã đổi link sang trang danh mục, chưa sửa chữ.
+- **Breadcrumb** của /suoi-tien-phu-quoc-noi-tien-canh-dan-loi/ («Tour trăng mật») và /en/fairy-stream-phu-quoc/ («Honeymoon Tour») trỏ vào danh mục «loại hình tour» đã 301. Cách sửa: bỏ bài khỏi danh mục đó.
+- **Thẻ sản phẩm KO «deal-hot-trong-ngay-ko»** trên 10 sản phẩm KO đang 301 sang /ko/phu-quoc-daily-tour/.
+- **/en/phu-quoc-travel-tips/page/2/** (phân trang danh mục) đang 301 về trang 1.
