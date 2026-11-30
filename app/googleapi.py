@@ -146,9 +146,10 @@ def gsc_tables(token, site, days=28, today=None, start=None, end=None):
     s, e = start.isoformat(), end.isoformat()
     m = lambda x: [x["clicks"], x["impressions"], f'{x["ctr"] * 100:.2f}%', f'{x["position"]:.1f}']
     cols = ["Clicks", "Impressions", "CTR", "Position"]
-    last = today - dt.timedelta(days=3)
-    dates = _gsc(token, site, (last - dt.timedelta(days=480)).isoformat(), last.isoformat(), ["date"])
-    st = "all" if end > last else "final"  # chọn cả ngày gần đây (24 giờ, tuỳ chỉnh tới hôm qua): lấy cả số tạm
+    last = today - dt.timedelta(days=1)
+    # theo ngày lấy tới hôm qua kể cả số tạm, khớp giao diện GSC (chị Hân đối chiếu 30/11/2026); lần nạp sau tự thay bằng số chốt
+    dates = _gsc(token, site, (last - dt.timedelta(days=480)).isoformat(), last.isoformat(), ["date"], "all")
+    st = "all" if end > today - dt.timedelta(days=3) else "final"  # chọn cả ngày gần đây (24 giờ, tuỳ chỉnh tới hôm qua): lấy cả số tạm
     pages = _gsc(token, site, s, e, ["page"], st)
     queries = _gsc(token, site, s, e, ["query"], st)
     qp = _gsc(token, site, s, e, ["query", "page"], st)
