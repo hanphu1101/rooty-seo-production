@@ -18,3 +18,9 @@ So hộp sản phẩm (productBox) trong bài với giá trên trang sản phẩ
 | /nha-hang-phu-quoc/ | Tour Phú Quốc 3N2Đ – Trọn Gói Tuyệt Vời Cho Người Lần Đầu! | 2,940,000đ/người | /san-pham/tour-phu-quoc-3n2d-cho-nguoi-lan-dau/ | 3,699,000đ |
 | /nha-tu-phu-quoc/ | Tour Nam Đảo Phú Quốc | 750,000đ/người | /san-pham/tour-nam-dao-phu-quoc-1-ngay/ | 970,000đ |
 | /top-10-bai-bien-dep-nhat-viet-nam/ | Tour Nam Đảo Phú Quốc – Tham quan 6 điểm trong ngày | 750,000đ/người | /san-pham/tour-nam-dao-phu-quoc-1-ngay/ | 970,000đ |
+
+## Kết quả 30/11/2026: đã sửa 14/14 hộp (13 bài, thanh tra Đạt 13/13)
+
+Tên và giá mỗi hộp đã đổi theo trang sản phẩm. Em đã xoá cache WP Rocket. Nhật ký thay đổi có 13 dòng kèm phép kiểm.
+
+Hộp ở bài Bãi Trường trước ghi «Nghỉ Dưỡng Đẳng Cấp 5 Sao – 2.990.000đ», nhưng link trỏ tới «Tour Phú Quốc 3N2Đ Cho Gia Đình Thích Vui Chơi» giá 5.700.000đ. Hộp giờ ghi đúng tên và giá của sản phẩm này.
