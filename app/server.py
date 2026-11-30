@@ -3363,14 +3363,19 @@ def review_import(body):
             v = {k: (int(x) if k != "Vị trí" else x) for k, x in v.items() if x is not None}
             if q in have:
                 ups[have[q]["record_id"]] = v
-            else:
+            elif (v.get("Hiển thị") or 0) >= 10:  # bỏ truy vấn đuôi dài vài lượt hiển thị
                 it = KW.guess_intent(q)
                 new.append({"Từ khoá": q, **v, "Nguồn": "Search Console", "Ý định": it, "Giai đoạn": KW.INTENT_STAGE[it], "Trạng thái": "Mới"})
+        room = max(0, 19900 - len(have))  # bảng Lark tối đa 20.000 dòng
+        new.sort(key=lambda f: -(f.get("Hiển thị") or 0))
+        full = len(new) - room if len(new) > room else 0
+        new = new[:room]
         if ups:
             STORE.update_many(_tname("tukhoa"), ups)
         if new:
             STORE.create_many(_tname("tukhoa"), new)
-        msg = f"GSC truy vấn: cập nhật thứ hạng {len(ups)} từ khoá, thêm {len(new)} từ khoá mới"
+        msg = f"GSC truy vấn: cập nhật thứ hạng {len(ups)} từ khoá, thêm {len(new)} từ khoá mới (≥ 10 hiển thị)" + (
+            f" · bảng Từ khoá sắp đầy 20.000 dòng, bỏ qua {full} từ khoá — dọn bớt từ khoá cũ không dùng" if full else "")
     else:  # gsc_query_page
         found = RV.cannibalization(data, c, site)
         have = {r["fields"].get("Từ khoá"): r for r in STORE.list(_tname("cannib"))}
