@@ -112,7 +112,7 @@ Ghi 77 dòng vào Nhật ký thay đổi, thanh tra Đạt 77/77.
 
 **Cần chị quyết:**
 - **Link giỏ hàng /gio-hang/ trên đầu trang** (737 trang) đang 301 sang /tour-phu-quoc-tron-goi/. Nếu web không dùng giỏ hàng: bỏ icon giỏ hoặc trỏ thẳng sang trang tour. Phải sửa trong giao diện (theme), em chưa đụng.
-- **Sản phẩm #62220** (slug …buffet-sang) vẫn đăng công khai, trùng tên với #62248 (…buffet-3-bua), và đang 301 sang #62248. Các thẻ sản phẩm trên /combo-du-lich-phu-quoc/, trang 3N2Đ và 4 sản phẩm liên quan vẫn lấy #62220. Nếu #62220 là bản cũ: chuyển nó về nháp.
+- **Sản phẩm #62220** (slug …buffet-sang) vẫn đăng công khai, trùng tên với #62248 (…buffet-3-bua), và đang 301 sang #62248. Các thẻ sản phẩm trên /combo-du-lich-phu-quoc/, trang 3N2Đ và 4 sản phẩm liên quan vẫn lấy #62220. Nếu #62220 là bản cũ: chuyển nó về nháp. → **Đã chuyển #62220 về nháp** (chị duyệt 30/11). URL cũ vẫn 301 sang #62248, 6 trang không còn thẻ trỏ vào URL chuyển hướng, thanh tra Đạt 6/6.
 - **Mô tả trang danh mục combo 3N2Đ/4N3Đ** còn mục «Combo Wyndham Grand 5★» nhưng sản phẩm này không còn bán. Em đã đổi link sang trang danh mục, chưa sửa chữ.
 - **Breadcrumb** của /suoi-tien-phu-quoc-noi-tien-canh-dan-loi/ («Tour trăng mật») và /en/fairy-stream-phu-quoc/ («Honeymoon Tour») trỏ vào danh mục «loại hình tour» đã 301. Cách sửa: bỏ bài khỏi danh mục đó.
 - **Thẻ sản phẩm KO «deal-hot-trong-ngay-ko»** trên 10 sản phẩm KO đang 301 sang /ko/phu-quoc-daily-tour/.
