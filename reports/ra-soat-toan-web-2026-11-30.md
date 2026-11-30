@@ -69,3 +69,29 @@ Máy quét còn bắt nhầm, cần sửa:
 
 - **Trang /ko/kakaotalk/** («ROOTY TRIP PHU QUOC KAKAOTALK», tạo 10/2024) vẫn đang công khai, nhưng không có ID hay mã QR Kakao nào, chỉ có địa chỉ cũ và hotline. Hôm 28/11 em đã gỡ «kênh KakaoTalk» khỏi các bài KO, dựa trên việc web không có link Kakao. Rooty có kênh KakaoTalk không? Nếu không, nên chuyển trang này về trang liên hệ (301).
 - Email **vn@rootytrip.com** và hotline **0983.267.889** còn dùng không? Nhiều bài vẫn ghi hai thông tin này.
+
+→ Chị trả lời 30/11: **có dùng KakaoTalk**; **bỏ** vn@ và 0983.267.889. Xem mục 5.
+
+## 5. Quét lại chiều 30/11/2026 (sau khi sửa liên hệ)
+
+Quét lại cả 737 URL trong sitemap, 252 link ngoài sitemap và 381 bài bằng máy quét 8 loại lỗi.
+
+**Đã xong:**
+- Việc 2 (địa chỉ cũ): không còn trang nào ghi địa chỉ Suối Mây, hotline 0983.267.889 hay email vn@rootytrip.com, kể cả trong schema chèn tay ở head (/ko/kakaotalk/, /en/product/da-nang-phu-quoc-4d3n-tour/). Nhật ký thay đổi có 52 dòng, thanh tra Đạt 52/52.
+- Đã trả lại KakaoTalk trên 8 bài KO. Dòng này chưa có ID hay link: chờ chị gửi.
+- /ko/kakaotalk/ còn 1 H1, trước đây có 5.
+
+**Vẫn sạch:** 737/737 URL trả 200, không trang noindex nào trong sitemap, canonical không lệch, 0 link hỏng.
+
+**Còn lại, chưa làm** (chờ chị quyết):
+
+| # | Việc | Còn |
+|---|---|---|
+| 1 | Năm 2026 trên tiêu đề, thân bài không có dữ liệu 2026 | 21 bài |
+| 3 | Link nội bộ trỏ vào URL chuyển hướng | 43 URL, 890 lượt. /gio-hang/ trên header chiếm 737 lượt |
+| 4 | Thiếu meta description | 5 trang |
+| 5 | H1 không đúng 1 | 8 trang: trang chủ RU, ZH không có H1; 6 trang liên hệ/chính sách/đánh giá có 2 H1 |
+| 6 | Tiêu đề trùng «Privacy Policy - Rooty Trip» | 1 cặp |
+| 7–8 | Xin Google lập chỉ mục lại 5 bài | Phải làm trong Search Console |
+
+Số lỗi nội dung của máy quét không đổi so với sáng 30/11. Lý do: các dòng còn lại cần phiếu trả lời của anh Nguyên hoặc cần chị duyệt kế hoạch.
