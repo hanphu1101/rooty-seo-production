@@ -32,5 +32,5 @@
   - Nhóm A có traffic tốt: lời cầu hôn 599, Hòn Sơn 89, top 10 bãi biển 56, địa điểm biển 36, MICE 5.
 - **Hòn Sơn.** Không viết là có tàu thẳng Phú Quốc – Hòn Sơn, vì theo bài tàu của Rooty Trip tuyến Phú Quốc – Nam Du đã tạm ngưng. Thời gian tàu lấy từ bài tàu Phú Quốc (theo anh Nguyên) và bài Hòn Sơn.
 - **Cầu Hôn.** Giờ vé theo luật 28/11/2026: vé thường vào 07:00–17:30 và bị mời ra lúc 17:30; giờ đẹp trên cầu là 16:00–17:30; ngắm hoàng hôn từ bãi biển Sunset Town.
-- **Top 10 bãi biển.** Bài nay có 11 mục vì thêm Bãi Khem mà không bỏ bài nào. Muốn giữ đúng 10 thì cần chọn một bãi để bỏ.
+- **Top 10 bãi biển.** Đã bỏ mục Bãi biển Cát Bà (chị Hân chọn), bài còn đúng 10 bãi, Bãi Sao số 1 và Bãi Khem số 2.
 - **Kỳ đo.** /danh-lam-thang-canh-o-kien-giang/ vừa được thêm link sang bài trụ cột sáng nay, và bài này nay đã noindex. Các bài nhóm A đang trong kỳ đo của các đợt sửa 18/11–01/12.
