@@ -1588,12 +1588,31 @@ def viec_sheet_link(body):
     return viec_sync({"force": True}) if url else {"ok": True, "linked": False, "message": "Đã bỏ link sheet kế hoạch"}
 
 
+def site_seed(key):
+    """Dữ liệu mẫu cho web đang chọn: web khác thì đổi rootytrip.com trong chữ mẫu thành tên miền của web đó,
+    và đổi tên Rooty Trip thành tên web nếu web đó không phải thương hiệu Rooty (vd Routine)."""
+    rows = TB.SEEDS[key]
+    s = cur_site()
+    if s["main"]:
+        return rows
+    url, name = site_url(), s["name"]
+    other_brand = not any("rooty" in b.lower() for b in [name, *s.get("brands", [])])
+
+    def fix(v):
+        v = v.replace("https://rootytrip.com", url).replace("rootytrip.com", s["id"])
+        if other_brand:
+            v = re.sub(r"Rooty Trip|\bRooty\b(?!-)", name, v)
+            v = re.sub(r"(?i)\brooty trip\b", name.lower(), v)
+        return v
+    return [{k: fix(v) if isinstance(v, str) else v for k, v in r.items()} for r in rows]
+
+
 def t_seed(key):
     if key not in TB.SEEDS:
         raise StoreError("Bảng này không có dữ liệu mẫu")
     if key in TB.MAIN_ONLY_SEEDS and not cur_site()["main"]:
-        raise StoreError("Dữ liệu mẫu của bảng này là của rootytrip.com — web này cần lịch riêng")
-    return t_bulk(key, {"records": TB.SEEDS[key]})
+        raise StoreError("Dữ liệu mẫu của bảng này là của rootytrip.com — web này cần làm riêng")
+    return t_bulk(key, {"records": site_seed(key)})
 
 
 def import_crawl():
@@ -3767,7 +3786,7 @@ def sync_hoso():
         return 0
     have = {r["fields"].get("Nền tảng"): r for r in rows}
     groups = dict(TB.PROFILES)
-    new = [s for s in TB.SEEDS["hoso"] if s["Nền tảng"] not in have]
+    new = [s for s in site_seed("hoso") if s["Nền tảng"] not in have]
     ups = {r["record_id"]: {"Nhóm": groups[n]} for n, r in have.items() if n in groups and not r["fields"].get("Nhóm")}
     if new:
         STORE.create_many(tname, new)
