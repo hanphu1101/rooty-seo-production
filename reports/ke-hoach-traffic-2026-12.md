@@ -20,6 +20,20 @@ Lượt nhấp 28 ngày tính đến 01/12/2026 là 8.718. Mùa cao điểm năm
 | 03/2027 | 21.000 |
 | 04–06/2027 | giữ ≥ 21.000 |
 
+**Đề xuất thêm (chờ chị duyệt):** 2 chỉ số còn thiếu để xong việc 01 · Chốt mục tiêu năm và theo quý.
+
+| Tháng | Booking / chuyển đổi organic (GA4, 28 ngày) | Từ khoá top 10 (GSC) |
+|---|---|---|
+| Nền 11/2026 | 273 | 11.805 |
+| 12/2026 | 300 | 13.000 |
+| 01/2027 | 400 | 15.000 |
+| 02/2027 | 450 | 17.000 |
+| 03/2027 | 600 | 19.000 |
+| 04–06/2027 | giữ ≥ 600 | ≥ 20.000 |
+| Mức cao nhất năm ngoái | 905 (03/2026) | 21.711 (04/2026) |
+
+Cách tính booking: KPI lượt nhấp × 1,3 (tỷ lệ phiên GA4 so với lượt nhấp GSC) × 2,2% (tỷ lệ chuyển đổi organic 11/2026). «Chuyển đổi» trong GA4 là key events, có thể gồm cả bấm gọi, Zalo, gửi form; muốn tính đúng booking thì phải lấy số đơn từ hệ thống đặt tour. Các dòng TR-KPI-CV-… và TR-KPI-TOP-… đã có trong bảng, app tự đo.
+
 | Mã | Việc | Ước thêm / 28 ngày |
 |---|---|---|
 | TR-01 | Lấy lại 20 trang mất traffic nhiều nhất so với mùa cao điểm năm ngoái (top 50 trang mất ~9.600) | +4.000–5.000 |
