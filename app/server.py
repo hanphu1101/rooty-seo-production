@@ -1591,6 +1591,8 @@ def viec_sheet_link(body):
 def t_seed(key):
     if key not in TB.SEEDS:
         raise StoreError("Bảng này không có dữ liệu mẫu")
+    if key in TB.MAIN_ONLY_SEEDS and not cur_site()["main"]:
+        raise StoreError("Dữ liệu mẫu của bảng này là của rootytrip.com — web này cần lịch riêng")
     return t_bulk(key, {"records": TB.SEEDS[key]})
 
 
@@ -4159,7 +4161,9 @@ def crawl_start(body):
 
 
 def t_meta():
-    return {k: {"name": t["name"], "fields": t["fields"], "seed": k in TB.SEEDS} for k, t in TB.TABLES.items()}
+    main = cur_site()["main"]
+    return {k: {"name": t["name"], "fields": t["fields"], "seed": k in TB.SEEDS and (main or k not in TB.MAIN_ONLY_SEEDS)}
+            for k, t in TB.TABLES.items()}
 
 
 # ------------------------------------------------------------------ HTTP

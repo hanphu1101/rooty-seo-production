@@ -650,6 +650,9 @@ def _hesinhthai_seed():
 
 SEEDS["hesinhthai"] = _hesinhthai_seed()
 
+# Dữ liệu mẫu chép từ rootytrip.com (link, tour, giá) — chỉ nạp cho web chính. Web khác (vd Routine) làm lịch riêng.
+MAIN_ONLY_SEEDS = {"gbp", "hesinhthai"}
+
 
 # ------------------------------------------------------------------ nạp từ crawl
 
