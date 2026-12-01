@@ -1162,7 +1162,8 @@ async function fixSection(v){
     <p class="meta note" style="margin:8px 0 0">Δ = trung vị thay đổi “sau − trước” (vị trí: số âm là lên hạng). Sửa có tác dụng khi nhóm <b>đã sửa</b> tốt hơn rõ rệt so với nhóm <b>đối chứng</b> cùng kỳ. Bấm một dòng để xem danh sách link và nội dung lỗi ngay bên dưới (bấm lại để đóng).</p>`
     : '<span class="meta">Chưa có lỗi nào — bấm “Nhập báo cáo lỗi (.xlsx)”.</span>';
   $('#fxSum').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>{ st.f['Loại lỗi'] = st.f['Loại lỗi']===tr.dataset.k ? '' : tr.dataset.k; store.set('fx-open', st.f['Loại lỗi']); render(); });
-  if(st.f['Loại lỗi']) setTimeout(()=>$('#fxSum tr.fxd')?.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+  // trang dựng lại cả tab (các khối trên tải sau làm trôi vị trí) → cuộn tới danh sách vừa mở thêm lần nữa khi đã tải xong
+  if(st.f['Loại lỗi']) [50, 1500, 3500].forEach(t=>setTimeout(()=>$('#fxSum tr[data-k].on')?.scrollIntoView({behavior:'smooth', block:'start'}), t));
   const lv = {'🔴 Cao':0,'🟡 Vừa':1,'🟢 Thấp':2}, so = s=>{ const i=['Tái phát','Sửa chưa đạt','Đang sửa','Đã xác nhận','Mới','Đã sửa','Hết lỗi (quét lại)','Không phải lỗi','Bỏ qua'].indexOf(s); return i<0?9:i; };
   await grid($('#fxG'),'sualoi',{title: st.f['Loại lỗi'] ? `Sửa lỗi · ${st.f['Loại lỗi']}` : 'Sửa lỗi từng trang',
     cols:['Loại lỗi','URL','Ngôn ngữ','Mức độ','Trạng thái','Cần sửa gì','Người sửa','Hạn','Ngày sửa','Kiểm lại','Nhấp trước','Vị trí trước','Nhấp sau','Vị trí sau','Hiệu quả'],
