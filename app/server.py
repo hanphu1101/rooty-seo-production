@@ -4241,7 +4241,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/config":
             return self._json({"mode": STORE.mode, "stages": STAGES, "statuses": STATUSES,
                                "pageTypes": PAGE_TYPES, "gates": GATES, "gateToLeave": GATE_TO_LEAVE,
-                               "intents": INTENTS, "intentFormats": INTENT_FORMATS, "serpFeatures": SERP_FEATURES, "site": site_url(),
+                               "intents": INTENTS, "intentFormats": INTENT_FORMATS, "serpFeatures": SERP_FEATURES, "site": site_url(), "main": cur_site()["main"],
+                               "siteName": cur_site()["name"], "brands": cur_site().get("brands", []),
                                "mang": QT["mang"], "pha": PHA, "viecStatus": VIEC_STATUS,
                                "projectStart": project_start(), "currentMonth": current_month_index(), "planDocs": plan_docs(),
                                "google": dict(zip(("gsc", "ga4"), google_ready())),

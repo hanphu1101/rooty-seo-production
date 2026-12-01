@@ -452,8 +452,18 @@ function renderNav(){
 }
 function go(v){ VIEW=v; store.set('rooty-view2', v); renderNav(); render(); window.scrollTo(0,0); }
 
+/* Hướng dẫn và chữ mẫu viết cho rootytrip.com: web khác thì đổi tên miền (và tên Rooty Trip nếu khác thương hiệu). */
+function forSite(t){
+  if(!CFG || CFG.main || !t) return t;
+  const host = (CFG.site||'').replace(/^https?:\/\//,'').replace(/\/$/,'');
+  t = String(t).replace(/rootytrip\.com/g, host)
+    .replace(/<code>\/ban-do-du-lich-phu-quoc\/<\/code> và <code>\/dia-diem-du-lich-phu-quoc\/<\/code>/g, 'trang bản đồ / tổng hợp điểm đến của web');
+  if(![CFG.siteName, ...(CFG.brands||[])].some(b=>/rooty/i.test(b||''))) t = t.replace(/Rooty Trip|\bRooty\b(?!-)/g, CFG.siteName);
+  return t;
+}
 function guide(id){
-  const g = GUIDES[id]; if(!g) return '';
+  const g0 = GUIDES[id]; if(!g0) return '';
+  const g = {...g0, title:forSite(g0.title), goal:forSite(g0.goal), steps:g0.steps.map(forSite), done:g0.done.map(forSite), cmd:forSite(g0.cmd)};
   const open = store.get('guide-open-'+id, true);
   return `<details class="guide" ${open?'open':''} data-g="${id}">
     <summary><span class="stp">${esc(g.step)}</span><h1>${esc(g.title)}</h1><span class="tg"></span></summary>
@@ -1675,15 +1685,15 @@ VIEWS.gmaps = async v => {
            {id:'nolink',label:'Blog chưa link tour',fn:f=>f['Blog đã link sang tour']!=='Có'}],
     formActions:[{label:'Mở bài blog', fn: async rec=>{ window.open(rec.fields['Bài blog'],'_blank','noopener'); }},
                  {label:'Mở trang tour', fn: async rec=>{ window.open(rec.fields['Trang tour'],'_blank','noopener'); }}],
-    emptyHint:'“Nạp dữ liệu mẫu” lấy 24 bài từ nghien-cuu/lich-dang-gbp.csv'});
+    emptyHint: CFG.main ? '“Nạp dữ liệu mẫu” lấy 24 bài từ nghien-cuu/lich-dang-gbp.csv' : 'web này cần lịch riêng — bấm “+ Thêm” hoặc nhờ Claude soạn lịch theo trang của web'});
 };
 
 /* ---------- Hệ sinh thái Google: nền tảng làm/bỏ · ghim My Maps · link nội bộ ---------- */
 VIEWS.hesinhthai = async v => {
   v.innerHTML = `<div class="strip" id="hsSum"></div>
     <div class="sec"><h2><span>1</span> Nền tảng — làm, không ưu tiên, bỏ</h2><p class="meta note">Không spin nội dung, không tạo tài sản chỉ để đặt link, không dùng công cụ ép index — vi phạm chính sách spam (xem B10 · Thuật toán Google).</p></div><div id="hsP"></div>
-    <div class="sec"><h2><span>2</span> Link nội bộ còn thiếu trên rootytrip.com</h2><p class="meta note">Đây mới là thứ nối các bài với nhau. Gắn link chữ ở đoạn nhắc tới điểm đó, xong đổi “Xong”.</p></div><div id="hsL"></div>
-    <div class="sec"><h2><span>3</span> Bản đồ My Maps — 35 ghim dẫn về bài cẩm nang</h2><p class="meta note">Nhập <code>nghien-cuu/my-maps-diem-den.csv</code> vào mymaps.google.com, kiểm vị trí từng ghim rồi đổi “Xong”. Dán link bản đồ vào dòng “Nền tảng: Google My Maps”.</p></div><div id="hsM"></div>
+    <div class="sec"><h2><span>2</span> Link nội bộ còn thiếu trên ${esc(forSite('rootytrip.com'))}</h2><p class="meta note">Đây mới là thứ nối các bài với nhau. Gắn link chữ ở đoạn nhắc tới điểm đó, xong đổi “Xong”.</p></div><div id="hsL"></div>
+    <div class="sec"><h2><span>3</span> Bản đồ My Maps — 35 ghim dẫn về bài cẩm nang</h2><p class="meta note">${CFG.main?'Nhập <code>nghien-cuu/my-maps-diem-den.csv</code>':'Nhập các ghim ở bảng dưới (cột “Tìm địa điểm”, “Đến URL”)'} vào mymaps.google.com, kiểm vị trí từng ghim rồi đổi “Xong”. Dán link bản đồ vào dòng “Nền tảng: Google My Maps”.</p></div><div id="hsM"></div>
     <div class="sec"><h2><span>4</span> Video YouTube & tài liệu Google</h2><p class="meta note">Mỗi video/tài liệu gắn 1 bài blog: “Đến URL” = bài blog, “URL tài sản” = link video/tài liệu.</p></div><div id="hsV"></div>`;
   const rows = await load('hesinhthai');
   const cnt = (t, st) => rows.filter(r=>r.fields['Loại']===t && (!st || r.fields['Trạng thái']===st)).length;
@@ -1691,7 +1701,7 @@ VIEWS.hesinhthai = async v => {
     ghim My Maps đã kiểm <b>${cnt('Ghim My Maps','Xong')}/${cnt('Ghim My Maps')}</b> · video YouTube <b>${cnt('Video YouTube')}</b> · tài liệu Google <b>${cnt('Tài liệu Google')}</b></div>` : '';
   const qs = {'Làm':0,'Không ưu tiên':1,'Bỏ':2};
   await grid($('#hsP'),'hesinhthai',{sid:'p', title:'Nền tảng', where:f=>f['Loại']==='Nền tảng', cols:['Nền tảng','Quyết định','Trạng thái','Lý do','URL tài sản'],
-    sort:(a,b)=>(qs[a['Quyết định']]??9)-(qs[b['Quyết định']]??9), defaults:{'Loại':'Nền tảng'}, emptyHint:'“Nạp dữ liệu mẫu” lấy từ nghien-cuu/he-sinh-thai-google-viec.csv'});
+    sort:(a,b)=>(qs[a['Quyết định']]??9)-(qs[b['Quyết định']]??9), defaults:{'Loại':'Nền tảng'}, emptyHint: CFG.main ? '“Nạp dữ liệu mẫu” lấy từ nghien-cuu/he-sinh-thai-google-viec.csv' : 'web này cần làm riêng — bấm “+ Thêm”'});
   await grid($('#hsL'),'hesinhthai',{sid:'l', title:'Link nội bộ cần thêm', where:f=>f['Loại']==='Link nội bộ', cols:['Từ URL','Đến URL','Trạng thái','Người làm','Hạn'],
     filters:['Trạng thái'], chips:[{id:'todo',label:'Chưa xong',fn:f=>f['Trạng thái']!=='Xong'}], defaults:{'Loại':'Link nội bộ','Nền tảng':'Website','Quyết định':'Làm','Trạng thái':'Chưa làm'},
     formActions:[{label:'Mở bài cần sửa', fn: async rec=>{ window.open(rec.fields['Từ URL'],'_blank','noopener'); }}]});
