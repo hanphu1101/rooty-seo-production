@@ -2671,7 +2671,7 @@ def uu_tien():
     nhom = {}
     for x in out:
         nhom[x["nhom"]] = nhom.get(x["nhom"], 0) + 1
-    return {"site": site, "trang": out[:300], "tong": len(out), "nhom": nhom, "khongSo": khong_so,
+    return {"site": site, "trang": out, "tong": len(out), "nhom": nhom, "khongSo": khong_so,
             "coTuKhoa": any(x["tuKhoa"] for x in out)}
 
 
