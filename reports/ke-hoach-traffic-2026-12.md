@@ -20,7 +20,7 @@ Lượt nhấp 28 ngày tính đến 01/12/2026 là 8.718. Mùa cao điểm năm
 | 03/2027 | 21.000 |
 | 04–06/2027 | giữ ≥ 21.000 |
 
-**Đề xuất thêm (chờ chị duyệt):** 2 chỉ số còn thiếu để xong việc 01 · Chốt mục tiêu năm và theo quý.
+**Booking organic và từ khoá top 10** (em đề xuất, chị Hân duyệt 01/12/2026; việc 01 · Chốt mục tiêu năm và theo quý đã chuyển Xong).
 
 | Tháng | Booking / chuyển đổi organic (GA4, 28 ngày) | Từ khoá top 10 (GSC) |
 |---|---|---|
