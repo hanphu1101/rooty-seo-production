@@ -349,6 +349,9 @@ header.header{z-index:9999}
 /* ảnh trong bài theo mẫu fittour: bỏ khung theme, bo góc, chú thích thẳng căn giữa (chị Hân 02/12) */
 .rtb .rt-art .wp-caption,.rtb .rt-art figure{border:0!important;background:none!important;padding:0!important;margin:28px 0!important;width:auto!important;max-width:100%;box-shadow:none!important}.rtb .rt-art .wp-caption img,.rtb .rt-art figure img{display:block;width:100%;height:auto;border-radius:16px;margin:0 auto}
 .rtb .rt-art .wp-caption-text,.rtb .rt-art figcaption{font-size:14px!important;font-style:normal!important;color:#475569!important;text-align:center;line-height:1.5;margin:12px 0 0!important;padding:0 8px!important}
+/* giữ đúng định dạng soạn trong WordPress: in đậm, nghiêng, gạch chân, tiêu đề H3/H4 (theme đặt font-weight thường) */
+.rtb .rt-art strong,.rtb .rt-art b{font-weight:700!important}.rtb .rt-art em,.rtb .rt-art i{font-style:italic}.rtb .rt-art u{text-decoration:underline}
+.rtb .rt-art h3,.rtb .rt-art h4{font-weight:700}.rtb .rt-art h4{font-size:17px;color:var(--ink);margin:22px 0 10px}
 </style>
 	<?php
 	get_footer();
