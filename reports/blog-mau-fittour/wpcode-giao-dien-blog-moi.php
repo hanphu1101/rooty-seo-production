@@ -41,6 +41,13 @@ add_action( 'template_redirect', function () {
 		'suppress_filters' => false,
 	) );
 
+	if ( $trang > 1 && $trang > $q->max_num_pages ) { // trang vượt số trang thật: 404 + noindex, không để trang rỗng 200
+		status_header( 404 );
+		add_filter( 'rank_math/frontend/robots', function ( $r ) {
+			$r['index'] = 'noindex';
+			return $r;
+		} );
+	}
 	get_header();
 	?>
 <div class="rtl">
