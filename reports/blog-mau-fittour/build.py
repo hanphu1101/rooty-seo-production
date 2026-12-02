@@ -18,8 +18,11 @@ from pathlib import Path
 
 SITE = "https://rootytrip.com"
 LOGO = SITE + "/wp-content/uploads/2026/03/logo-cong-ty-rooty-trip-phu-quoc-trang.png"
-TAC_GIA = {"Lâm Thành Nguyên": {"url": SITE + "/huong-dan-vien-lam-thanh-nguyen/", "vai": "Hướng dẫn viên Rooty Trip",
-                                 "nhan": "10 NĂM DẪN TOUR PHÚ QUỐC",
+LOGO_MAU = SITE + "/wp-content/uploads/2022/10/header-logo-trans.svg"   # logo màu cho thanh menu nền trắng
+AV_ROOTY = SITE + "/wp-content/uploads/2023/02/cropped-logo-tron-nho.jpg"
+TAC_GIA = {"Lâm Thành Nguyên": {"url": SITE + "/huong-dan-vien-lam-thanh-nguyen/", "vai": "Hướng dẫn viên quốc tế",
+                                 "anh": SITE + "/wp-content/uploads/2023/06/327036649_699566078237754_6090751383859532415_n-600x800.jpg",
+                                 "nhan": "10 năm dẫn tour Phú Quốc",
                                  "gioi_thieu": "Hướng dẫn viên bản địa của Rooty Trip, 10 năm dẫn tour Nam đảo, tour 4 đảo và cáp treo Hòn Thơm."}}
 
 BAI = {
@@ -133,6 +136,10 @@ def dung_bai(p, tt, cung_cm):
     b = BAI.get(tt["slug"], {})
     e = lambda s: html.escape(s, quote=True)
     noi_dung, muc = lam_sach(p["content"]["rendered"])
+    # đoạn mở đầu đã hiện trong hero → bỏ đoạn <p> đầu bài nếu trùng, tránh lặp hai lần
+    m = re.search(r"<p[^>]*>(.*?)</p>", noi_dung, re.S)
+    if m and tat(m.group(1))[:60] and tat(m.group(1))[:60] == tt["sapo"][:60]:
+        noi_dung = noi_dung[:m.start()] + noi_dung[m.end():]
     tu = len(re.sub(r"<[^>]+>", " ", noi_dung).split())
     phut = max(1, round(tu / 220))
     tac = TAC_GIA.get(tt["tg"], {"url": SITE, "vai": "Tác giả Rooty Trip", "nhan": "TÁC GIẢ ROOTY TRIP",
@@ -142,24 +149,26 @@ def dung_bai(p, tt, cung_cm):
     muc_luc = "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in muc + ([("cau-hoi", "Câu hỏi thường gặp")] if b.get("hoi") else []))
     thong_so = "".join(f"<li><b>{e(k)}:</b> {e(v)}</li>" for k, v in b.get("thong_so", []))
     t = b.get("tour") or tour_trong_bai(noi_dung)
-    tour = (f'<div class="card tour"><small class="eyebrow">Tour Rooty Trip</small><h4>{e(t["ten"])}</h4>'
+    tour = (f'<div class="card tour"><span class="badge">Tour Rooty Trip</span><h4>{e(t["ten"])}</h4>'
             + (f'<p>{e(t["mo_ta"])}</p>' if t["mo_ta"] else "")
-            + "".join(f"<div class=ok>✓ {e(x)}</div>" for x in t["y"])
+            + "".join(f"<div class=ok>{e(x)}</div>" for x in t["y"])
             + (f'<div class="gia">{e(t["gia"])}</div>' if t["gia"] else "")
             + f'<a class="btn" href="{t["url"]}">Xem lịch trình chi tiết</a></div>') if t else ""
-    lq = b.get("lien_quan") or [(x["tieu_de"], x["slug"] + ".html") for x in cung_cm[:4]]
-    lq = "".join(f'<a href="{u}">{e(x)}</a>' for x, u in lq)
+    lq = [(x, u, "") for x, u in b["lien_quan"]] if b.get("lien_quan") else [(x["tieu_de"], x["slug"] + ".html", x["anh"]) for x in cung_cm[:4]]
+    lq = "".join(f'<a href="{u}"><span class="th" style="background-image:url(&quot;{a}&quot;)"></span>{e(x)}</a>' if a
+                 else f'<a href="{u}">{e(x)}</a>' for x, u, a in lq)
     hoi = "".join(f'<details{" open" if n == 0 else ""}><summary><span>{n + 1}</span>{e(q)}</summary><p>{e(a)}</p></details>'
                   for n, (q, a) in enumerate(b.get("hoi", [])))
     nguon = "".join(f"<li>{e(x)}</li>" for x in b.get("nguon") or [f"Bài gốc trên rootytrip.com, cập nhật {tt['ngay']}."])
     out = TEMPLATE
-    for k, v in {"TITLE": e(tt["tieu_de"]), "ANH": tt["anh"], "LOGO": LOGO, "CM": e(tt["cm"]), "H1": e(tt["tieu_de"]),
-                 "SAPO": e(b.get("sapo") or tt["sapo"]), "TG": e(tt["tg"]), "TGURL": link_tg(tt["tg"], "../"), "NGAY": tt["ngay"],
+    for k, v in {"TITLE": e(tt["tieu_de"]), "ANH": tt["anh"], "LOGO": LOGO, "LOGOMAU": LOGO_MAU, "INTRO": e(tt["sapo"]),
+                 "TGANH": tac.get("anh", AV_ROOTY), "CM": e(tt["cm"]), "H1": e(tt["tieu_de"]),
+                 "SAPO": e(b.get("sapo", "")), "TG": e(tt["tg"]), "TGURL": link_tg(tt["tg"], "../"), "NGAY": tt["ngay"],
                  "PHUT": str(phut), "NHANH": nhanh, "MUC": muc_luc, "NOIDUNG": noi_dung,
                  "TSTEN": e(b.get("thong_so_ten", "Thông tin nhanh")), "THONGSO": thong_so, "TOUR": tour, "LQ": lq, "HOI": hoi,
                  "NGUON": nguon, "GOC": tt["link"], "TGNHAN": e(tac["nhan"]), "TGVAI": e(tac["vai"]), "TGGT": e(tac["gioi_thieu"])}.items():
         out = out.replace("{{" + k + "}}", v)
-    for cond, tag in ((b.get("hoi"), "HOI"), (nhanh, "QK"), (thong_so, "TS")):
+    for cond, tag in ((b.get("hoi"), "HOI"), (nhanh, "QK"), (thong_so, "TS"), (b.get("sapo"), "SP")):
         if not cond:
             out = re.sub(rf"<!--{tag}-->.*?<!--/{tag}-->", "", out, flags=re.S)
     return out
@@ -197,85 +206,121 @@ def dung_het():
 TEMPLATE = """<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{TITLE}} | Rooty Trip</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1e6b5d;--g2:#389683;--g3:#065749;--o:#ff6600;--ink:#1f2a27;--mut:#5f6b67;--line:#e3ebe8;--bg:#f5f8f7;--card:#fff}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
-a{color:var(--g)}img{max-width:100%;height:auto;border-radius:12px}
-.top{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 32px}
-.top img{height:40px;border-radius:0}.top nav a{color:#fff;text-decoration:none;margin-left:22px;font-weight:600;font-size:14px}
-.hero{position:relative;min-height:560px;display:flex;align-items:flex-end;background:#0b2a24 center/cover no-repeat}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 35%,rgba(6,40,33,.92) 100%)}
-.hero .in{position:relative;max-width:1200px;margin:0 auto;width:100%;padding:120px 32px 48px;color:#fff}
-.crumb{font-size:13px;opacity:.9}.crumb a{color:#fff;text-decoration:none}.crumb b{color:#ffd27a}
-.hero h1{font-size:44px;line-height:1.18;margin:14px 0 12px;max-width:880px;font-weight:800}
-.sapo{font-style:italic;color:#ffd27a;font-size:19px;max-width:780px;margin:0 0 22px}
-.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
-.meta .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px}
-.meta a{color:#fff;font-weight:700;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(6,40,33,.12);margin:-34px auto 0;position:relative;z-index:3}
-.qi{display:flex;gap:12px;align-items:center;padding:18px 20px;border-right:1px solid var(--line)}.qi:last-child{border:0}
-.qi-ic{font-size:22px;width:42px;height:42px;display:grid;place-items:center;background:#e9f4f1;border-radius:12px}
-.qi small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.qi b{font-size:15px}
-.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:32px;align-items:start}
-.toc,.side{position:sticky;top:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
-.eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g2);margin-bottom:8px}
-.toc ol{list-style:none;margin:0;padding:0;font-size:14px}.toc li{margin:0}.toc a{display:block;padding:7px 10px;border-left:2px solid var(--line);text-decoration:none;color:var(--mut)}
-.toc a:before{content:"✦ ";color:var(--g2)}.toc a.on{border-color:var(--o);color:var(--ink);font-weight:600;background:#fff7f0}
-main{min-width:0}article{overflow-wrap:break-word;background:var(--card);border-radius:16px;padding:32px 40px;border:1px solid var(--line);font-size:17px}
-article h2{font-size:27px;line-height:1.3;margin:40px 0 14px;scroll-margin-top:20px;color:var(--g3)}article h2:first-of-type{margin-top:8px}
-article h3{font-size:21px;color:var(--g)}article .wp-caption{width:auto!important;max-width:100%}article figure{margin:20px 0}article figcaption,.wp-caption-text{font-size:14px;color:var(--mut);text-align:center}
-article table{width:100%;border-collapse:collapse;font-size:15px}article td,article th{border:1px solid var(--line);padding:10px}
-article blockquote{border-left:4px solid var(--o);background:#fff7f0;margin:20px 0;padding:14px 18px;border-radius:0 12px 12px 0}
-.productBox{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:22px 0;background:#f2faf7}
-.productBox img{width:150px;height:105px;object-fit:cover;margin:0}.productBox a{text-decoration:none}
-.productBox_content_title{font-weight:700;font-size:17px;color:var(--ink)}.productBox_content_info{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
-.productBox_content_info_price{color:var(--o);font-weight:800;font-size:17px}.productBox_content_info_button{background:var(--o);color:#fff!important;padding:6px 14px;border-radius:999px;font-weight:700}
-.side ul{list-style:none;margin:0;padding:0;font-size:14px}.side li{padding:6px 0 6px 22px;position:relative;border-bottom:1px dashed var(--line)}
-.side li:before{content:"✔";position:absolute;left:0;color:var(--g2)}.side li:last-child{border:0}
-.tour{background:linear-gradient(160deg,#0f4a40,#1e6b5d);color:#fff;border:0}.tour .eyebrow{color:#ffd27a}.tour h4{margin:0 0 8px;font-size:18px}.tour p{font-size:14px;opacity:.9;margin:0 0 10px}
-.tour .ok{font-size:14px;margin:3px 0}.tour .gia{font-size:22px;font-weight:800;color:#ffd27a;margin:12px 0}
-.btn{display:block;text-align:center;background:var(--o);color:#fff;text-decoration:none;font-weight:700;padding:11px;border-radius:12px}
-.lq a{display:block;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14px}.lq a:last-child{border:0}
-.faq{margin-top:40px}.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 18px}
-.faq summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700;display:flex;gap:12px;align-items:center}.faq summary::-webkit-details-marker{display:none}
-.faq summary span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:13px}
-.faq details p{margin:0 0 16px 40px;color:var(--mut)}
-.src{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
-.author{display:flex;gap:18px;align-items:center;margin:36px 0 10px;padding:22px;border-radius:16px;background:#e9f4f1;border:1px solid #cfe6df}
-.author .av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800}
-.author small{font-size:11px;letter-spacing:.08em;color:var(--g2);font-weight:700}.author h4{margin:2px 0 4px;font-size:19px}.author p{margin:0;font-size:14px;color:var(--mut)}
-.author a.ho{margin-left:auto;flex:none;border:1px solid var(--g);padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px}
-.demo{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff3cd;color:#664d03;font-size:13px;text-align:center;padding:8px}
-@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 300px}.toc{display:none}}
-@media(max-width:760px){article table{display:block;overflow-x:auto}.grid{grid-template-columns:1fr}.side{position:static}.quick{grid-template-columns:1fr 1fr;margin:-24px 16px 24px}.qi:nth-child(2){border-right:0}
-.hero h1{font-size:30px}.hero .in,.wrap{padding-left:16px;padding-right:16px}article{padding:22px 18px;font-size:16px}.top nav{display:none}.productBox{flex-direction:column;align-items:flex-start}.author{flex-wrap:wrap}.author a.ho{margin-left:0}}
+:root{--g:#1e6b5d;--g2:#389683;--g3:#065749;--dk:#0d2e28;--o:#ff6600;--o2:#fff4ec;--ink:#14221f;--txt:#3a4744;--mut:#64716d;--line:#e2e8f0;--bg:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+a{color:var(--g)}img{max-width:100%;height:auto}
+.trust{background:#fff7ef;border-bottom:1px solid #ffe2cc;font-size:12.5px;color:#5b3a1f;display:flex;justify-content:center;gap:28px;padding:7px 16px;flex-wrap:wrap}
+.trust span:before{content:"✓ ";color:var(--o);font-weight:700}
+.nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.nav .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 24px}
+.nav img{height:38px;display:block}.nav nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;margin-left:26px}.nav nav a:hover{color:var(--o)}
+.hero{position:relative;min-height:520px;display:flex;align-items:flex-end;background:#0b2a24 center/cover no-repeat}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,17,.92) 0%,rgba(5,20,17,.72) 45%,rgba(5,20,17,.15) 100%)}
+.hero .in{position:relative;max-width:1280px;margin:0 auto;width:100%;padding:64px 24px 44px;color:#fff}
+.hero .box{max-width:720px}
+.crumb{font-size:12.5px;opacity:.85}.crumb a{color:#fff;text-decoration:none}.crumb b{font-weight:700}
+.hero h1{font-size:44px;line-height:1.15;margin:16px 0 12px;font-weight:800;letter-spacing:-.01em}
+.sapo{font-style:italic;color:#ffc46b;font-size:18.5px;margin:0 0 14px;font-weight:500}
+.intro{font-size:15.5px;opacity:.92;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13.5px;border-top:1px solid rgba(255,255,255,.18);padding-top:18px}
+.meta .av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.meta a{color:#fff;font-weight:700;text-decoration:none}.meta .tick{color:#4cb5ff}
+.meta .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}
+.meta .rt{color:#ffc46b}
+.wrap{max-width:1280px;margin:0 auto;padding:36px 24px 60px}
+.grid{display:grid;grid-template-columns:3fr 6fr 3fr;gap:40px;align-items:start}.grid>*{min-width:0}
+.toc,.side{position:sticky;top:76px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px;margin-bottom:20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.ct{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border-left:3px solid var(--o);padding-left:9px;margin-bottom:12px}
+.toc ol{list-style:none;margin:0;padding:0 4px 0 0;font-size:13.5px;max-height:620px;overflow:auto}
+.toc a{display:flex;gap:8px;padding:7px 6px;text-decoration:none;color:var(--mut);border-radius:8px;line-height:1.4}
+.toc a:before{content:"+";color:var(--o);font-weight:700}.toc a.on{color:var(--ink);font-weight:600;background:var(--o2)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px}
+.qi{display:flex;gap:10px;align-items:center}.qi-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--o2);border-radius:10px;font-size:18px}
+.qi small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--o);font-weight:700}.qi b{font-size:13.5px;line-height:1.3;display:block}
+article{font-size:15.5px;color:var(--txt);min-width:0;overflow-wrap:break-word}
+article p{margin:0 0 16px}
+article h2{font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;letter-spacing:-.01em;border-left:4px solid var(--o);padding-left:16px;margin:44px 0 18px;scroll-margin-top:90px}
+article h3{font-size:20px;color:var(--ink);margin:26px 0 12px}
+article ul,article ol{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:0 0 20px}
+article ul{list-style:none}article ul li{position:relative;padding-left:20px;margin:6px 0}
+article ul li:before{content:"+";position:absolute;left:0;color:var(--o);font-weight:800}
+article ol li{margin:6px 0 6px 6px}
+article img{border-radius:16px}article figure,.wp-caption{margin:22px 0;width:auto!important;max-width:100%}
+article figcaption,.wp-caption-text{font-size:12.5px;font-style:italic;color:var(--mut);text-align:center;margin-top:6px}
+article table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin:0 0 20px}
+article th,article td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+article tr:first-child td,article th{background:#f1f5f9;font-weight:700;color:var(--ink)}article td:first-child{font-weight:600;color:var(--ink)}
+article tr:last-child td{border-bottom:0}
+article blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:16px;margin:20px 0;padding:16px 20px;color:#5b3a1f}
+.productBox{display:flex;gap:16px;align-items:center;border-radius:16px;padding:16px;margin:24px 0;background:linear-gradient(135deg,var(--dk),#16443b);color:#fff}
+.productBox img{width:140px;height:100px;object-fit:cover;margin:0;border-radius:12px}.productBox a{text-decoration:none;color:#fff}
+.productBox_content_title{font-weight:700;font-size:17px;color:#fff}.productBox_content_info{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13.5px;color:#cfe3dd}
+.productBox_content_info_price{color:#ffc46b;font-weight:800;font-size:17px}.productBox_content_info_button{background:var(--o);color:#fff!important;padding:7px 16px;border-radius:999px;font-weight:700}
+.side ul{list-style:none;margin:0;padding:0;font-size:13.5px}.side li{padding:6px 0 6px 22px;position:relative;line-height:1.45}
+.side li:before{content:"✓";position:absolute;left:0;color:var(--o);font-weight:800}
+.tour{background:linear-gradient(160deg,var(--dk),#16443b);color:#fff;border:0}
+.badge{display:inline-block;background:#ffc46b;color:#3a2405;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:4px 9px;margin-bottom:10px}
+.tour h4{margin:0 0 8px;font-size:18px;line-height:1.3}.tour p{font-size:13.5px;opacity:.85;margin:0 0 10px}.tour .ok{font-size:13.5px;margin:4px 0}
+.tour .ok:before{content:"✓ ";color:#ffc46b;font-weight:800}.tour .gia{font-size:22px;font-weight:800;color:#ffc46b;margin:12px 0}
+.btn{display:block;text-align:center;background:var(--o);color:#fff;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:14px}
+.lq a{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.35}
+.lq a:first-of-type{border-top:0}.lq .th{flex:none;width:76px;height:56px;border-radius:10px;background:#dfe9e6 center/cover}
+.tv{background:var(--o2);border-color:#ffd6b8;text-align:center}.tv .ct{border:0;padding:0;color:var(--o)}.tv p{font-size:13.5px;color:var(--txt);margin:0 0 12px}
+.tv .btn{background:var(--dk)}
+.share{display:flex;gap:8px}.share a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#f8fafc;cursor:pointer}
+.faq{margin-top:44px}.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 18px}
+.faq details[open]{border-color:#ffd6b8;background:#fffaf6}
+.faq summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700;display:flex;gap:12px;align-items:center;color:var(--ink);font-size:15px}
+.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"⌄";margin-left:auto;color:var(--mut);font-size:18px;transition:.2s}.faq details[open] summary:after{transform:rotate(180deg)}
+.faq summary span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--o2);color:var(--o);display:grid;place-items:center;font-size:12px}
+.faq details p{margin:0 0 16px 36px;color:var(--txt)}
+.src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.src h2{font-size:22px}
+.src ul{background:none;border:0;padding:0;font-size:13.5px}.src .note{font-size:12.5px;font-style:italic;color:var(--mut)}
+.author{display:flex;gap:18px;align-items:flex-start;margin:36px 0 0;padding:22px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b}
+.author img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.author .tags span{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a12;background:#fbe7c6;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
+.author h4{font-family:"Playfair Display",Georgia,serif;margin:2px 0 6px;font-size:22px;color:var(--ink)}.author p{margin:0;font-size:14.5px}
+.author .ho{flex:none;margin-left:auto;border:1px solid #f3c98b;background:#fff;color:#8a5a12;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px}
+.foot{background:var(--dk);color:#cfe3dd;font-size:13.5px}.foot .in{max-width:1280px;margin:0 auto;padding:44px 24px 30px;display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:30px}
+.foot h5{color:#fff;font-size:14px;margin:0 0 12px}.foot a{color:#cfe3dd;text-decoration:none;display:block;margin:6px 0}.foot img{height:38px}
+.foot .cp{border-top:1px solid rgba(255,255,255,.12);text-align:center;font-size:12px;padding:14px;color:#9bb8b0}
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff3cd;color:#664d03;font-size:13px;text-align:center;padding:7px}
+@media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr) 300px}.toc{display:none}}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.side{position:static}.nav nav{display:none}.hero h1{font-size:30px}.hero:before{background:linear-gradient(180deg,rgba(5,20,17,.55),rgba(5,20,17,.92))}
+.quick{grid-template-columns:1fr 1fr}.foot .in{grid-template-columns:1fr 1fr}article table{display:block;overflow-x:auto}.productBox{flex-direction:column;align-items:flex-start}
+.author{flex-wrap:wrap}.author .ho{margin-left:0}.trust{gap:10px;font-size:11.5px}.wrap{padding-left:16px;padding-right:16px}.hero .in{padding-left:16px;padding-right:16px}article h2{font-size:23px}}
 </style></head><body>
-<div class="demo">Bản mẫu bố cục (chạy trên máy) — nội dung lấy từ <a href="{{GOC}}">bài thật trên rootytrip.com</a>, chưa đăng.</div>
-<header class="top"><img src="{{LOGO}}" alt="Rooty Trip"><nav><a href="https://rootytrip.com/">Trang chủ</a><a href="https://rootytrip.com/tour-phu-quoc-trong-ngay/">Tour</a><a href="../index.html">Blog</a></nav></header>
-<section class="hero" style="background-image:url('{{ANH}}')"><div class="in">
+<div class="trust"><span>Lữ hành quốc tế · GP 91-041/2023/TCDL-GP LHQT</span><span>Công ty địa phương tại Phú Quốc từ 2018</span><span>TripAdvisor 4.9/5 · 610 đánh giá (11/2026)</span></div>
+<header class="nav"><div class="in"><a href="../index.html"><img src="{{LOGOMAU}}" alt="Rooty Trip"></a><nav><a href="https://rootytrip.com/tour-phu-quoc-trong-ngay/">Tour trong ngày</a><a href="https://rootytrip.com/tour-phu-quoc-tron-goi/3n2d/">Tour trọn gói</a><a href="https://rootytrip.com/combo-phu-quoc/">Combo</a><a href="../index.html">Blog</a><a href="../huong-dan-vien-lam-thanh-nguyen/">Tác giả</a></nav></div></header>
+<section class="hero" style="background-image:url('{{ANH}}')"><div class="in"><div class="box">
 <div class="crumb"><a href="https://rootytrip.com/">Trang chủ</a> › <a href="../index.html">Blog</a> › <b>{{CM}}</b></div>
-<h1>{{H1}}</h1><p class="sapo">{{SAPO}}</p>
-<div class="meta"><span class="pill">👤 <a href="{{TGURL}}">{{TG}}</a></span><span class="pill">🗓 Cập nhật: {{NGAY}}</span><span class="pill">⏱ {{PHUT}} phút đọc</span></div>
-</div></section>
-<div class="wrap"><!--QK--><div class="quick">{{NHANH}}</div><!--/QK--><div style="height:32px"></div>
-<div class="grid">
-<aside class="toc"><div class="card"><span class="eyebrow">Mục lục bài viết</span><ol>{{MUC}}</ol></div></aside>
-<main><article>{{NOIDUNG}}
+<h1>{{H1}}</h1><!--SP--><p class="sapo">{{SAPO}}</p><!--/SP--><p class="intro">{{INTRO}}</p>
+<div class="meta"><img class="av" src="{{TGANH}}" alt=""><a href="{{TGURL}}">{{TG}}</a><span class="tick">✔</span><span class="pill">🗓 Cập nhật: {{NGAY}}</span><span class="rt">⏱ {{PHUT}} phút đọc</span></div>
+</div></div></section>
+<div class="wrap"><div class="grid">
+<aside class="toc"><div class="card"><span class="ct">Mục lục bài viết</span><ol>{{MUC}}</ol></div></aside>
+<main><!--QK--><div class="quick">{{NHANH}}</div><!--/QK--><article>{{NOIDUNG}}
 <!--HOI--><section class="faq" id="cau-hoi"><h2>Câu hỏi thường gặp</h2>{{HOI}}</section><!--/HOI-->
-<div class="src"><b>Nguồn và thời điểm số liệu</b><ul>{{NGUON}}</ul></div>
-<div class="author"><div class="av">{{TG}}</div><div><small>{{TGNHAN}}</small><h4>{{TG}}</h4><p>{{TGGT}}</p></div><a class="ho" href="{{TGURL}}">Xem hồ sơ</a></div>
+<section class="src"><h2>Nguồn và thời điểm số liệu</h2><ul>{{NGUON}}</ul><p class="note">Giá và lịch trình có thể thay đổi theo mùa và điều kiện thời tiết; kiểm tra lại với Rooty Trip trước khi đặt.</p></section>
+<div class="author"><img src="{{TGANH}}" alt="{{TG}}"><div><div class="tags"><span>{{TGVAI}}</span><span>{{TGNHAN}}</span></div><h4>{{TG}}</h4><p>{{TGGT}}</p></div><a class="ho" href="{{TGURL}}">Xem hồ sơ</a></div>
 </article></main>
-<aside class="side"><!--TS--><div class="card"><span class="eyebrow">{{TSTEN}}</span><ul>{{THONGSO}}</ul></div><!--/TS-->{{TOUR}}
-<div class="card lq"><span class="eyebrow">Cùng chuyên mục</span>{{LQ}}</div></aside>
+<aside class="side"><!--TS--><div class="card"><span class="ct">{{TSTEN}}</span><ul>{{THONGSO}}</ul></div><!--/TS-->{{TOUR}}
+<div class="card lq"><span class="ct">Cùng chuyên mục</span>{{LQ}}</div>
+<div class="card tv"><span class="ct">Tư vấn lịch trình Phú Quốc</span><p>Liên hệ Rooty Trip để được gợi ý lịch trình và báo giá theo ngày đi.</p><a class="btn" href="tel:0886068886">Hotline: 0886 068 886</a></div>
+<div class="card"><span class="ct">Chia sẻ cẩm nang</span><div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u={{GOC}}" target="_blank" rel="noopener">Facebook</a><a onclick="navigator.clipboard.writeText('{{GOC}}');this.textContent='Đã chép'">Sao chép</a></div></div></aside>
 </div></div>
+<footer class="foot"><div class="in"><div><img src="{{LOGO}}" alt="Rooty Trip"><p>Công ty Cổ phần Rooty Trip Phú Quốc<br>Lữ hành quốc tế &amp; nội địa · GP số 91-041/2023/TCDL-GP LHQT<br>MSDN 1702144879</p></div>
+<div><h5>Tour</h5><a href="https://rootytrip.com/tour-phu-quoc-trong-ngay/">Tour trong ngày</a><a href="https://rootytrip.com/tour-phu-quoc-tron-goi/3n2d/">Tour trọn gói</a><a href="https://rootytrip.com/combo-phu-quoc/">Combo Phú Quốc</a></div>
+<div><h5>Thông tin</h5><a href="../index.html">Blog</a><a href="https://rootytrip.com/ko/payment-and-refund-cancellation-policy/">Chính sách hoàn huỷ</a><a href="../huong-dan-vien-lam-thanh-nguyen/">Tác giả</a></div>
+<div><h5>Liên hệ</h5>Trụ sở: 191 Trần Hưng Đạo, KP Cửa Lấp, Đặc khu Phú Quốc, An Giang<a href="tel:0886068886">Hotline / Zalo: 0886 068 886</a><a href="mailto:cskh@rootytrip.com">cskh@rootytrip.com</a>Giờ hỗ trợ 08:00 – 22:00</div></div>
+<div class="cp">© 2018–2026 Công ty CP Rooty Trip Phú Quốc</div></footer>
+<div class="demo">Bản mẫu bố cục (chạy trên máy) — nội dung lấy từ <a href="{{GOC}}">bài thật trên rootytrip.com</a>, chưa đăng.</div>
 <script>
-// tô mục lục theo đoạn đang đọc
 const L=[...document.querySelectorAll('.toc a')],H=L.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
-addEventListener('scroll',()=>{let k=0;H.forEach((h,i)=>{if(h.getBoundingClientRect().top<120)k=i});L.forEach((a,i)=>a.classList.toggle('on',i===k))},{passive:true});
-document.querySelectorAll('.author .av').forEach(a=>a.textContent=a.textContent.trim().split(' ').pop()[0]);
+addEventListener('scroll',()=>{let k=0;H.forEach((h,i)=>{if(h.getBoundingClientRect().top<130)k=i});L.forEach((a,i)=>a.classList.toggle('on',i===k))},{passive:true});
 </script></body></html>"""
 
 CHUNG = """:root{--g:#1e6b5d;--g2:#389683;--g3:#065749;--o:#ff6600;--ink:#1f2a27;--mut:#5f6b67;--line:#e3ebe8;--bg:#f5f8f7;--card:#fff}
