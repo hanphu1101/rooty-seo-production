@@ -43,7 +43,8 @@ Snippet liên quan:
 | Nhãn giao diện KO / ZH / JA / RU | ĐẠT | Dịch nhãn nút và tiêu đề khối, không đụng nội dung bài (#87605 bài, #87610 trang blog). Đã kiểm bài KO 76125, ZH 79657, RU 78546 và trang blog KO/ZH/JA. |
 | Blog tiếng Nhật trống | ĐẠT | `/ja/phu-quoc-travel-guide/`: `noindex, follow` (không 301), bỏ khỏi sitemap. Tự mở lại khi có bài tiếng Nhật đăng (#87611 đếm bài JA, nhớ 6 giờ). |
 | hreflang="ja" trỏ tới trang trống | ĐẠT | Đã ẩn ở trang blog các bản VI/EN/KO/ZH, còn `vi,en,ko,zh,x-default`. |
-| Thẻ tác giả HDV Lâm Thành Nguyên ở bài ngoại ngữ | CÒN | Đoạn giới thiệu tác giả trong thẻ cuối bài vẫn là tiếng Việt ở mọi ngôn ngữ, chưa dịch (đây là nội dung, chờ chị duyệt bản dịch). |
+| Thẻ tác giả HDV Lâm Thành Nguyên ở bài ngoại ngữ | ĐẠT | Bản dịch EN/KO/ZH/JA/RU chị Hân duyệt 02/12/2026 (`the-tac-gia-ban-dich.md`), đã gắn vào #87605; kiểm bài EN 23953, ZH 79633, RU 78546. |
+| Trang tác giả: khối «Bài viết của Lâm Thành Nguyên» | ĐẠT | Hiện 4 bài; tiêu đề khối H2, tiêu đề bài H3, trang có 1 H1 (tên HDV). Chưa có nút «Xem tất cả bài viết» (tuỳ chọn). |
 
 ## Nhật ký thay đổi
 

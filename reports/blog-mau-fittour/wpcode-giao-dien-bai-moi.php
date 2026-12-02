@@ -203,6 +203,31 @@ add_action( 'template_redirect', function () {
 		'Am hiểu <strong>các điểm tham quan, hoạt động biển đảo và khám phá thiên nhiên Phú Quốc</strong>. Không chỉ dẫn tour, anh còn chia sẻ kinh nghiệm, thông tin hữu ích và gợi ý lịch trình qua các bài viết trên website Rooty Trip.',
 		'<strong>Kinh nghiệm thực địa:</strong> trực tiếp tổ chức và hướng dẫn các hoạt động biển đảo, khám phá thiên nhiên, đồng hành cùng du khách trong suốt hành trình.',
 	) : array( esc_html( get_the_author_meta( 'description', $aid ) ?: 'Bài viết của đội Rooty Trip Phú Quốc.' ) );
+	if ( $ng && 'vi' !== $lang ) { // thẻ tác giả theo ngôn ngữ bài (bản dịch chị Hân duyệt 02/12/2026: reports/blog-mau-fittour/the-tac-gia-ban-dich.md)
+		$TG = array(
+			'en'      => array( array( 'International tour guide · Rooty Trip', '10 years guiding · International guide licence' ), array(
+				'International tour guide at <strong>Rooty Trip Phu Quoc</strong> with <strong>10 years of guiding tours</strong>, part of the Rooty Trip team since 2018.',
+				'Knows <strong>Phu Quoc\'s sights, island and sea activities, and nature trips</strong> inside out. Besides leading tours, he shares travel tips, useful information and itinerary ideas through articles on the Rooty Trip website.',
+				'<strong>Hands-on experience:</strong> he organises and leads island, sea and nature trips himself, staying with guests from start to finish.' ) ),
+			'ko'      => array( array( '국제 관광 가이드 · Rooty Trip', '투어 경력 10년 · 국제 가이드 자격증' ), array(
+				'<strong>Rooty Trip 푸꾸옥</strong>의 국제 관광 가이드로, <strong>10년 동안 투어를 이끌어 왔으며</strong> 2018년부터 Rooty Trip과 함께하고 있습니다.',
+				'<strong>푸꾸옥의 명소, 섬·바다 액티비티, 자연 탐방</strong>에 정통합니다. 투어 안내뿐 아니라 Rooty Trip 웹사이트의 글을 통해 여행 팁과 유용한 정보, 일정 아이디어를 나누고 있습니다.',
+				'<strong>현장 경험:</strong> 섬·바다 액티비티와 자연 탐방을 직접 기획하고 안내하며, 여행 내내 고객과 함께합니다.' ) ),
+			'zh-hans' => array( array( '国际导游 · Rooty Trip', '10年带团经验 · 国际导游证' ), array(
+				'<strong>Rooty Trip 富国岛</strong>国际导游，拥有<strong>10年带团经验</strong>，自2018年起加入 Rooty Trip。',
+				'熟悉<strong>富国岛的景点、海岛与海上活动以及自然探索路线</strong>。除了带团，他还通过 Rooty Trip 网站上的文章分享旅行经验、实用信息和行程建议。',
+				'<strong>实地经验：</strong>亲自策划并带领海岛、海上和自然探索活动，全程陪伴游客。' ) ),
+			'ja'      => array( array( '国際ツアーガイド · Rooty Trip', 'ガイド歴10年 · 国際ガイド資格' ), array(
+				'<strong>Rooty Trip フーコック</strong>の国際ツアーガイド。<strong>ガイド歴10年</strong>、2018年から Rooty Trip に在籍しています。',
+				'<strong>フーコックの観光スポット、島や海のアクティビティ、自然散策</strong>に精通しています。ツアーの案内だけでなく、Rooty Trip のウェブサイトの記事で旅のヒントや役立つ情報、旅程のアイデアを紹介しています。',
+				'<strong>現場での経験：</strong>島や海のアクティビティ、自然散策を自ら企画・案内し、旅の最初から最後までお客様に同行します。' ) ),
+			'ru'      => array( array( 'Международный гид · Rooty Trip', '10 лет проводит туры · Удостоверение международного гида' ), array(
+				'Международный гид <strong>Rooty Trip Фукуок</strong> с <strong>10-летним опытом проведения туров</strong>, в команде Rooty Trip с 2018 года.',
+				'Хорошо знает <strong>достопримечательности Фукуока, островные и морские программы, природные маршруты</strong>. Помимо туров, делится советами, полезной информацией и идеями маршрутов в статьях на сайте Rooty Trip.',
+				'<strong>Практический опыт:</strong> сам организует и проводит островные, морские и природные программы и сопровождает гостей на протяжении всей поездки.' ) ),
+		);
+		list( $the, $doan ) = $TG[ isset( $TG[ $lang ] ) ? $lang : 'en' ];
+	}
 
 	$xem  = rooty_gd_luot_xem( $id );
 	$tags = get_the_tags( $id );

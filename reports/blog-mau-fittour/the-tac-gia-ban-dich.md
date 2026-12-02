@@ -1,11 +1,11 @@
-# Thẻ tác giả HDV Lâm Thành Nguyên — bản dịch chờ duyệt (02/12/2026)
+# Thẻ tác giả HDV Lâm Thành Nguyên — bản dịch (chị Hân duyệt 02/12/2026, đã gắn vào WPCode #87605 ở chế độ thử)
 
 Dịch từ thẻ tác giả tiếng Việt đang dùng trong giao diện mới (WPCode #87605), giữ đúng dữ kiện:
 - 10 năm dẫn tour;
 - gắn bó với Rooty Trip từ 2018;
 - có thẻ HDV quốc tế (tra cứu tại huongdanvien.vn, số thẻ 192260742).
 
-Tên giữ «Lâm Thành Nguyên» ở tiêu đề thẻ. Chữ **đậm** giữ như bản gốc. Chị duyệt xong em mới gắn lên (chỉ ở chế độ thử `?giao_dien=moi`).
+Tên giữ «Lâm Thành Nguyên» ở tiêu đề thẻ. Chữ **đậm** giữ như bản gốc. Đã gắn ở chế độ thử `?giao_dien=moi`; kiểm trên bài EN 23953, ZH 79633, RU 78546 (KO chưa có bài của anh Nguyên để kiểm).
 
 ## Gốc tiếng Việt
 
