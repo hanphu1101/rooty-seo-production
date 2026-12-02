@@ -108,16 +108,8 @@ add_action( 'template_redirect', function () {
 	// ---- nội dung: bỏ mục lục Easy TOC, gắn id H2, dựng mục lục đặt trước H2 đầu tiên
 	$c = apply_filters( 'the_content', $p->post_content );
 	$c = preg_replace( '#<div id="ez-toc-container".*?</nav>\s*</div>#s', '', $c );
-	$intro = rooty_gd_tat( has_excerpt( $id ) ? get_the_excerpt( $id ) : $p->post_content );
-	$intro_html = '';
-	$chu = function ( $s ) { // so chữ, bỏ dấu câu/ngoặc kép (the_content đổi " thành “ ” nên so thẳng bị lệch)
-		return mb_substr( preg_replace( '/[^\p{L}\p{N}]+/u', '', mb_strtolower( wp_strip_all_tags( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) ) ) ), 0, 50 );
-	};
-	if ( preg_match( '#<p[^>]*>(.*?)</p>#s', $c, $m, PREG_OFFSET_CAPTURE ) && $chu( $m[1][0] ) === $chu( $intro ) ) {
-		// đoạn mở đầu đưa nguyên lên hero (giữ link, không cắt chữ), bỏ khỏi thân bài để không lặp
-		$intro_html = wp_kses( $m[1][0], array( 'a' => array( 'href' => array(), 'title' => array() ), 'strong' => array(), 'b' => array(), 'em' => array() ) );
-		$c = substr_replace( $c, '', $m[0][1], strlen( $m[0][0] ) );
-	}
+	// đầu bài chỉ hiện 1–2 câu tóm tắt nổi bật (chị Hân 02/12/2026); đoạn mở đầu đầy đủ giữ nguyên trong thân bài
+	$intro = rooty_gd_tat( has_excerpt( $id ) ? get_the_excerpt( $id ) : $p->post_content, 170 );
 	if ( $hoi ) {
 		$c .= '<h2>' . esc_html( $T['hoi'] ) . '</h2><div class="rt-faq">';
 		foreach ( $hoi as $n => $x ) {
@@ -242,7 +234,7 @@ add_action( 'template_redirect', function () {
 <div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
 <h1><?php echo esc_html( get_the_title( $id ) ); ?></h1>
 <?php if ( $sapo ) : ?><p class="rt-sapo"><?php echo esc_html( $sapo ); ?></p><?php endif; ?>
-<p class="rt-intro"><?php echo $intro_html ? $intro_html : esc_html( $intro ); // phpcs:ignore -- đã lọc wp_kses ?></p>
+<p class="rt-intro"><?php echo esc_html( $intro ); ?></p>
 <div class="rt-meta"><img class="rt-av" src="<?php echo esc_url( $tganh ); ?>" alt=""><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $tg ); ?></a><span class="rt-tick">✔</span>
 <span class="rt-pill">🗓 <?php echo esc_html( $T['dang'] ); ?>: <?php echo esc_html( get_the_date( 'd/m/Y', $id ) ); ?></span>
 <span class="rt-pill">↻ <?php echo esc_html( $T['cn'] ); ?>: <?php echo esc_html( get_the_modified_date( 'd/m/Y', $id ) ); ?></span>
@@ -276,7 +268,7 @@ header.header{z-index:9999}
 .rtb .rt-in{position:relative;max-width:1180px;margin:0 auto;width:100%;padding:56px 24px 40px;color:#fff}.rtb .rt-box{max-width:720px}
 .rtb .rt-crumb{font-size:12.5px;opacity:.85}.rtb .rt-crumb a{color:#fff;text-decoration:none}
 .rtb .rt-hero h1{color:#fff;font-size:42px;line-height:1.15;margin:14px 0 12px;font-weight:800}
-.rtb .rt-intro{font-size:15.5px;opacity:.92;margin:0 0 20px;color:#fff}
+.rtb .rt-intro{font-size:16px;opacity:.95;margin:0 0 20px;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media(max-width:900px){.rtb .rt-intro{-webkit-line-clamp:3}}
 .rtb .rt-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
 .rtb .rt-av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff}.rtb .rt-meta a{color:#fff;font-weight:700;text-decoration:none}.rtb .rt-tick{color:#4cb5ff}
 .rtb .rt-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}.rtb .rt-rt{color:#ffc46b}

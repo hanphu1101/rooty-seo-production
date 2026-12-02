@@ -74,4 +74,6 @@ Kiểm trang thật (link thường, sau khi xoá cache WP Rocket):
 - Trang chủ và trang sản phẩm không đổi.
 - Giả lập điện thoại 375px: không cuộn ngang, popup cookie gọn.
 
-Còn lại: ảnh đại diện 1200×630 cho /cung-doc/ và các bản dịch (để sau); bài nháp thử ID 87607 (riêng tư) chờ chị cho xoá.
+Còn lại: ảnh đại diện 1200×630 cho /cung-doc/ và các bản dịch (để sau); bài thử ID 87607 đã chuyển vào Thùng rác (chị Hân đồng ý).
+
+Sau khi live, chị Hân chỉnh: đầu bài chỉ hiện 1–2 câu tóm tắt (2 dòng, điện thoại 3 dòng), đoạn mở đầu đầy đủ giữ trong thân bài.
