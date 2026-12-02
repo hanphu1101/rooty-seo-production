@@ -92,11 +92,11 @@ header.header{z-index:9999}
 @media(max-width:1000px){.rtl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}}
 @media(max-width:640px){.rtl h1{font-size:30px}.rtl-sub{font-size:15.5px}.rtl-grid{grid-template-columns:1fr}.rtl-hero{padding-top:32px}.rtl-tim button{padding:9px 14px}}
 </style>
-<script>/* cuộn xuống tự tải thêm 2 lần (36 bài), sau đó bấm «Xem thêm bài» để còn xem được chân trang; link vẫn là trang kế để Google đọc được */
+<script>/* hiện 12 bài, không tự tải khi cuộn (chị Hân 02/12); bấm «Xem thêm bài» để tải tiếp, link vẫn là trang kế để Google đọc được */
 (function(){var g=document.querySelector('.rtl-grid'),m=document.querySelector('.rtl-more');if(!g||!m||!('IntersectionObserver' in window))return;var busy=false,o,tu=0;
 function gan(){return m.isConnected&&m.getBoundingClientRect().top<innerHeight+600;}
-function load(){if(busy||!m.isConnected)return;busy=true;m.classList.add('dang');fetch(m.href).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('.rtl-grid .rtl-card').forEach(function(c){g.appendChild(c);});var n=d.querySelector('.rtl-more');busy=false;m.classList.remove('dang');if(n){m.href=n.getAttribute('href');if(gan()&&tu<2){tu++;load();}}else{o.disconnect();m.remove();}}).catch(function(){busy=false;m.classList.remove('dang');});}
-o=new IntersectionObserver(function(e){if(e[0].isIntersecting&&tu<2){tu++;load();}},{rootMargin:'600px'});o.observe(m);m.addEventListener('click',function(ev){ev.preventDefault();load();});})();
+function load(){if(busy||!m.isConnected)return;busy=true;m.classList.add('dang');fetch(m.href).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('.rtl-grid .rtl-card').forEach(function(c){g.appendChild(c);});var n=d.querySelector('.rtl-more');busy=false;m.classList.remove('dang');if(n){m.href=n.getAttribute('href');if(gan()&&tu<0){tu++;load();}}else{o.disconnect();m.remove();}}).catch(function(){busy=false;m.classList.remove('dang');});}
+o=new IntersectionObserver(function(e){if(e[0].isIntersecting&&tu<0){tu++;load();}},{rootMargin:'600px'});o.observe(m);m.addEventListener('click',function(ev){ev.preventDefault();load();});})();
 </script>
 	<?php
 	get_footer();
