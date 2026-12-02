@@ -1,0 +1,212 @@
+<?php
+/**
+ * Rooty · Giao diện bài viết mới (bố cục fittour) — CHẾ ĐỘ THỬ.
+ *
+ * Chỉ chạy khi URL bài viết có ?giao_dien=moi. Khách vào link thường vẫn thấy giao diện cũ.
+ * Giữ header, menu, chân trang và wp_head/wp_footer của theme (Rank Math, GTM, WPML, WP Rocket…),
+ * chỉ thay phần thân bài. Bài dựng bằng Elementor giữ giao diện cũ.
+ * Bản mẫu chạy trên máy: reports/blog-mau-fittour/build.py · chị Hân duyệt xong mới bật cho mọi bài.
+ *
+ * WPCode: PHP Snippet · Run Everywhere.
+ */
+function rooty_gd_bat() {
+	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+}
+
+function rooty_gd_luot_xem( $id ) {
+	foreach ( array( 'post_views_count', 'views', 'post_views', '_post_views', 'wpb_post_views_count', 'view', 'luot_xem' ) as $k ) {
+		$v = get_post_meta( $id, $k, true );
+		if ( '' !== $v && is_numeric( $v ) ) {
+			return (int) $v;
+		}
+	}
+	return null;
+}
+
+function rooty_gd_tat( $s, $n = 220 ) {
+	$s = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) ) ) );
+	$s = trim( str_replace( array( '[…]', '[&hellip;]', '[...]' ), '', $s ) );
+	if ( mb_strlen( $s ) <= $n ) {
+		return $s;
+	}
+	$cut = mb_substr( $s, 0, $n );
+	$dot = mb_strrpos( $cut, '. ' );
+	return ( false !== $dot && $dot > 60 ) ? mb_substr( $cut, 0, $dot + 1 ) : rtrim( mb_substr( $cut, 0, mb_strrpos( $cut, ' ' ) ) ) . '…';
+}
+
+add_action( 'template_redirect', function () {
+	if ( ! rooty_gd_bat() || ! is_singular( 'post' ) ) {
+		return;
+	}
+	$id = get_queried_object_id();
+	if ( 'builder' === get_post_meta( $id, '_elementor_edit_mode', true ) ) {
+		return; // bài Elementor: giữ giao diện cũ
+	}
+	$p    = get_post( $id );
+	$lang = defined( 'ICL_LANGUAGE_CODE' ) ? ICL_LANGUAGE_CODE : 'vi';
+	$vi   = ( 'vi' === $lang );
+	$T    = $vi ? array( 'home' => 'Trang chủ', 'blog' => 'Blog', 'dang' => 'Ngày đăng', 'cn' => 'Cập nhật', 'xem' => 'lượt xem', 'muc' => 'Mục lục bài viết',
+		'tour' => 'Tour Rooty Trip', 'chitiet' => 'Xem lịch trình chi tiết', 'cung' => 'Cùng chuyên mục', 'tv' => 'Tư vấn lịch trình Phú Quốc',
+		'tvp' => 'Liên hệ Rooty Trip để được gợi ý lịch trình và báo giá theo ngày đi.', 'share' => 'Chia sẻ cẩm nang', 'copy' => 'Sao chép',
+		'nguon' => 'Nguồn và thời điểm số liệu', 'goc' => 'Nội dung bài viết của Rooty Trip, cập nhật ', 'ghichu' => 'Giá và lịch trình có thể thay đổi theo mùa và điều kiện thời tiết; kiểm tra lại với Rooty Trip trước khi đặt.',
+		'hoso' => 'Xem hồ sơ' )
+		: array( 'home' => 'Home', 'blog' => 'Blog', 'dang' => 'Published', 'cn' => 'Updated', 'xem' => 'views', 'muc' => 'Table of contents',
+		'tour' => 'Rooty Trip tour', 'chitiet' => 'See full itinerary', 'cung' => 'More in this category', 'tv' => 'Plan your Phu Quoc trip',
+		'tvp' => 'Contact Rooty Trip for an itinerary and a quote for your dates.', 'share' => 'Share this guide', 'copy' => 'Copy link',
+		'nguon' => 'Sources and data date', 'goc' => 'Rooty Trip article, updated ', 'ghichu' => 'Prices and itineraries may change by season and weather; please check with Rooty Trip before booking.',
+		'hoso' => 'View profile' );
+
+	// ---- nội dung: bỏ mục lục Easy TOC, gắn id H2, dựng mục lục đặt trước H2 đầu tiên
+	$c = apply_filters( 'the_content', $p->post_content );
+	$c = preg_replace( '#<div id="ez-toc-container".*?</nav>\s*</div>#s', '', $c );
+	$intro = rooty_gd_tat( has_excerpt( $id ) ? get_the_excerpt( $id ) : $p->post_content );
+	if ( preg_match( '#<p[^>]*>(.*?)</p>#s', $c, $m, PREG_OFFSET_CAPTURE ) && mb_substr( rooty_gd_tat( $m[1][0] ), 0, 60 ) === mb_substr( $intro, 0, 60 ) ) {
+		$c = substr_replace( $c, '', $m[0][1], strlen( $m[0][0] ) ); // đoạn mở đầu đã hiện ở hero
+	}
+	$muc = array();
+	$c   = preg_replace_callback( '#<h2([^>]*)>(.*?)</h2>#s', function ( $m ) use ( &$muc ) {
+		$t   = trim( wp_strip_all_tags( $m[2] ) );
+		$i   = sanitize_title( remove_accents( $t ) ) ?: 'muc-' . count( $muc );
+		$muc[] = array( $i, $t );
+		$attr = preg_replace( '/\sid="[^"]*"/', '', $m[1] );
+		return '<h2 id="' . esc_attr( $i ) . '"' . $attr . '>' . $m[2] . '</h2>';
+	}, $c );
+	if ( $muc ) {
+		$toc = '<details class="rt-toc" open><summary><span class="rt-ct">' . esc_html( $T['muc'] ) . '</span></summary><ol>';
+		foreach ( $muc as $x ) {
+			$toc .= '<li><a href="#' . esc_attr( $x[0] ) . '">' . esc_html( $x[1] ) . '</a></li>';
+		}
+		$toc .= '</ol></details>';
+		$pos = strpos( $c, '<h2' );
+		$c   = false === $pos ? $toc . $c : substr_replace( $c, $toc, $pos, 0 );
+	}
+
+	// ---- hộp tour đầu tiên trong bài → thẻ tour cột phải
+	$tour = '';
+	$i    = strpos( $c, 'class="productBox"' );
+	if ( false !== $i ) {
+		$k = substr( $c, $i, 3000 );
+		if ( preg_match( '#productBox_content_title[^>]*>(.*?)</#s', $k, $mt ) ) {
+			$gia = preg_match( '#productBox_content_info_price[^>]*>(.*?)</#s', $k, $mg ) ? rooty_gd_tat( $mg[1] ) : '';
+			$url = preg_match( '#href="([^"]+)"#', $k, $mu ) ? $mu[1] : home_url( '/' );
+			$tour = '<div class="rt-card rt-tour"><span class="rt-badge">' . esc_html( $T['tour'] ) . '</span><h4>' . esc_html( rooty_gd_tat( $mt[1] ) ) . '</h4>'
+				. ( $gia ? '<div class="rt-gia">' . esc_html( $gia ) . '</div>' : '' )
+				. '<a class="rt-btn" href="' . esc_url( $url ) . '">' . esc_html( $T['chitiet'] ) . '</a></div>';
+		}
+	}
+
+	// ---- bài cùng chuyên mục (có ảnh nhỏ)
+	$cats = get_the_category( $id );
+	$cat  = $cats ? $cats[0] : null;
+	$lq   = '';
+	if ( $cat ) {
+		foreach ( get_posts( array( 'category' => $cat->term_id, 'numberposts' => 4, 'exclude' => array( $id ), 'suppress_filters' => false ) ) as $q ) {
+			$th  = get_the_post_thumbnail_url( $q, 'thumbnail' );
+			$lq .= '<a href="' . esc_url( get_permalink( $q ) ) . '">' . ( $th ? '<span class="rt-th" style="background-image:url(' . esc_url( $th ) . ')"></span>' : '' ) . esc_html( get_the_title( $q ) ) . '</a>';
+		}
+	}
+
+	// ---- tác giả
+	$aid  = (int) $p->post_author;
+	$tg   = get_the_author_meta( 'display_name', $aid );
+	$ng   = ( 88 === $aid ); // Lâm Thành Nguyên
+	$tgurl = $ng ? home_url( '/huong-dan-vien-lam-thanh-nguyen/' ) : get_author_posts_url( $aid );
+	$tganh = $ng ? home_url( '/wp-content/uploads/2023/06/327036649_699566078237754_6090751383859532415_n-600x800.jpg' ) : home_url( '/wp-content/uploads/2023/02/cropped-logo-tron-nho.jpg' );
+	$the   = $ng ? array( 'Hướng dẫn viên du lịch quốc tế · Rooty Trip', '10 năm dẫn tour · Thẻ HDV quốc tế' ) : array( 'Rooty Trip Phú Quốc' );
+	$doan  = $ng ? array(
+		'Hướng dẫn viên du lịch quốc tế tại <strong>Rooty Trip Phú Quốc</strong> với <strong>10 năm dẫn tour</strong>, gắn bó với Rooty Trip từ năm 2018.',
+		'Am hiểu <strong>các điểm tham quan, hoạt động biển đảo và khám phá thiên nhiên Phú Quốc</strong>. Không chỉ dẫn tour, anh còn chia sẻ kinh nghiệm, thông tin hữu ích và gợi ý lịch trình qua các bài viết trên website Rooty Trip.',
+		'<strong>Kinh nghiệm thực địa:</strong> trực tiếp tổ chức và hướng dẫn các hoạt động biển đảo, khám phá thiên nhiên, đồng hành cùng du khách trong suốt hành trình.',
+	) : array( esc_html( get_the_author_meta( 'description', $aid ) ?: 'Bài viết của đội Rooty Trip Phú Quốc.' ) );
+
+	$xem  = rooty_gd_luot_xem( $id );
+	$anh  = get_the_post_thumbnail_url( $id, 'full' );
+	$link = get_permalink( $id );
+
+	get_header();
+	?>
+<div class="rtb">
+<section class="rt-hero" style="background-image:url('<?php echo esc_url( $anh ); ?>')"><div class="rt-in"><div class="rt-box">
+<div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
+<h1><?php echo esc_html( get_the_title( $id ) ); ?></h1>
+<p class="rt-intro"><?php echo esc_html( $intro ); ?></p>
+<div class="rt-meta"><img class="rt-av" src="<?php echo esc_url( $tganh ); ?>" alt=""><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $tg ); ?></a><span class="rt-tick">✔</span>
+<span class="rt-pill">🗓 <?php echo esc_html( $T['dang'] ); ?>: <?php echo esc_html( get_the_date( 'd/m/Y', $id ) ); ?></span>
+<span class="rt-pill">↻ <?php echo esc_html( $T['cn'] ); ?>: <?php echo esc_html( get_the_modified_date( 'd/m/Y', $id ) ); ?></span>
+<?php if ( null !== $xem ) : ?><span class="rt-rt">👁 <?php echo esc_html( number_format( $xem, 0, ',', '.' ) . ' ' . $T['xem'] ); ?></span><?php endif; ?></div>
+</div></div></section>
+<div class="rt-wrap"><div class="rt-grid">
+<main><article class="rt-art"><?php echo $c; // phpcs:ignore -- nội dung đã qua the_content ?>
+<section class="rt-src"><h2><?php echo esc_html( $T['nguon'] ); ?></h2><ul><li><?php echo esc_html( $T['goc'] . get_the_modified_date( 'd/m/Y', $id ) . '.' ); ?></li></ul><p class="rt-note"><?php echo esc_html( $T['ghichu'] ); ?></p></section>
+<div class="rt-author"><div class="rt-ah"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div class="rt-an"><div class="rt-tags"><?php foreach ( $the as $x ) { echo '<span>' . esc_html( $x ) . '</span>'; } ?></div>
+<div class="rt-nm"><h4><?php echo esc_html( $tg ); ?></h4><a class="rt-ho" href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?></a></div></div></div>
+<div class="rt-ab"><?php foreach ( $doan as $x ) { echo '<p>' . wp_kses( $x, array( 'strong' => array() ) ) . '</p>'; } ?></div></div>
+</article></main>
+<aside class="rt-side"><?php echo $tour; // phpcs:ignore ?>
+<?php if ( $lq ) : ?><div class="rt-card rt-lq"><span class="rt-ct"><?php echo esc_html( $T['cung'] ); ?></span><?php echo $lq; // phpcs:ignore ?></div><?php endif; ?>
+<div class="rt-card rt-tv"><span class="rt-ct"><?php echo esc_html( $T['tv'] ); ?></span><p><?php echo esc_html( $T['tvp'] ); ?></p><a class="rt-btn" href="tel:0886068886">Hotline: 0886 068 886</a></div>
+<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo rawurlencode( $link ); ?>" target="_blank" rel="noopener">Facebook</a><a href="#" onclick="navigator.clipboard.writeText('<?php echo esc_js( $link ); ?>');this.textContent='✓';return false"><?php echo esc_html( $T['copy'] ); ?></a></div></div>
+</aside></div></div></div>
+<style>
+.rtb{--g:#1e6b5d;--dk:#0d2e28;--o:#ff6600;--o2:#fff4ec;--ink:#14221f;--txt:#3a4744;--mut:#64716d;--line:#e2e8f0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:var(--ink);line-height:1.65}
+.rtb *{box-sizing:border-box}.rtb img{max-width:100%;height:auto}
+.rtb .rt-hero{position:relative;min-height:480px;display:flex;align-items:flex-end;background:#0b2a24 center/cover no-repeat}
+.rtb .rt-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,17,.92) 0%,rgba(5,20,17,.72) 45%,rgba(5,20,17,.15) 100%)}
+.rtb .rt-in{position:relative;max-width:1180px;margin:0 auto;width:100%;padding:56px 24px 40px;color:#fff}.rtb .rt-box{max-width:720px}
+.rtb .rt-crumb{font-size:12.5px;opacity:.85}.rtb .rt-crumb a{color:#fff;text-decoration:none}
+.rtb .rt-hero h1{color:#fff;font-size:42px;line-height:1.15;margin:14px 0 12px;font-weight:800}
+.rtb .rt-intro{font-size:15.5px;opacity:.92;margin:0 0 20px;color:#fff}
+.rtb .rt-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
+.rtb .rt-av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff}.rtb .rt-meta a{color:#fff;font-weight:700;text-decoration:none}.rtb .rt-tick{color:#4cb5ff}
+.rtb .rt-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}.rtb .rt-rt{color:#ffc46b}
+.rtb .rt-wrap{max-width:1180px;margin:0 auto;padding:36px 24px 60px}
+.rtb .rt-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:44px;align-items:start}.rtb .rt-grid>*{min-width:0}
+.rtb .rt-side{position:sticky;top:90px}
+.rtb .rt-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
+.rtb .rt-ct{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border-left:3px solid var(--o);padding-left:9px;margin-bottom:12px}
+.rtb .rt-toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 30px}
+.rtb .rt-toc summary{cursor:pointer;list-style:none;display:flex;align-items:center}.rtb .rt-toc summary::-webkit-details-marker{display:none}.rtb .rt-toc summary .rt-ct{margin:0}
+.rtb .rt-toc summary:after{content:"⌄";margin-left:auto;color:var(--mut);font-size:18px}.rtb .rt-toc[open] summary:after{transform:rotate(180deg)}
+.rtb .rt-toc ol{list-style:none;margin:12px 0 0;padding:0;font-size:14px;columns:2;column-gap:24px;background:none;border:0}
+.rtb .rt-toc li{break-inside:avoid;margin:0;padding:0}.rtb .rt-toc li:before{display:none}
+.rtb .rt-toc a{display:flex;gap:8px;padding:6px;text-decoration:none;color:var(--mut);border-radius:8px;line-height:1.4}.rtb .rt-toc a:before{content:"+";color:var(--o);font-weight:700}
+.rtb .rt-art{font-size:15.5px;color:var(--txt);overflow-wrap:break-word}.rtb .rt-art p{margin:0 0 16px}
+.rtb .rt-art h2{font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;border-left:4px solid var(--o);padding-left:16px;margin:44px 0 18px;scroll-margin-top:100px}
+.rtb .rt-art h3{font-size:20px;color:var(--ink);margin:26px 0 12px}
+.rtb .rt-art ul,.rtb .rt-art ol{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:0 0 20px}
+.rtb .rt-art ul{list-style:none}.rtb .rt-art ul li{position:relative;padding-left:20px;margin:6px 0}.rtb .rt-art ul li:before{content:"+";position:absolute;left:0;color:var(--o);font-weight:800}
+.rtb .rt-art img{border-radius:16px}.rtb .rt-art .wp-caption{width:auto!important;max-width:100%;margin:22px 0}
+.rtb .rt-art .wp-caption-text,.rtb .rt-art figcaption{font-size:12.5px;font-style:italic;color:var(--mut);text-align:center}
+.rtb .rt-art table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin:0 0 20px}
+.rtb .rt-art th,.rtb .rt-art td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rtb .rt-art tr:first-child td,.rtb .rt-art th{background:#f1f5f9;font-weight:700;color:var(--ink)}
+.rtb .rt-art blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:16px;margin:20px 0;padding:16px 20px}
+.rtb .productBox{display:flex;gap:16px;align-items:center;border-radius:16px;padding:16px;margin:24px 0;background:linear-gradient(135deg,var(--dk),#16443b);color:#fff}
+.rtb .productBox img{width:140px;height:100px;object-fit:cover;border-radius:12px}.rtb .productBox a{text-decoration:none;color:#fff}
+.rtb .productBox_content_title{font-weight:700;font-size:17px;color:#fff}.rtb .productBox_content_info_price{color:#ffc46b;font-weight:800}
+.rtb .productBox_content_info_button{background:var(--o);color:#fff!important;padding:7px 16px;border-radius:999px;font-weight:700}
+.rtb .rt-tour{background:linear-gradient(160deg,var(--dk),#16443b);color:#fff;border:0}.rtb .rt-tour h4{color:#fff;margin:0 0 8px;font-size:18px}
+.rtb .rt-badge{display:inline-block;background:#ffc46b;color:#3a2405;font-size:11px;font-weight:800;text-transform:uppercase;border-radius:6px;padding:4px 9px;margin-bottom:10px}
+.rtb .rt-gia{font-size:22px;font-weight:800;color:#ffc46b;margin:10px 0}
+.rtb .rt-btn{display:block;text-align:center;background:var(--o);color:#fff!important;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:14px}
+.rtb .rt-lq a{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.35}
+.rtb .rt-lq a:first-of-type{border-top:0}.rtb .rt-th{flex:none;width:76px;height:56px;border-radius:10px;background:#dfe9e6 center/cover}
+.rtb .rt-tv{background:var(--o2);border-color:#ffd6b8;text-align:center}.rtb .rt-tv .rt-ct{border:0;padding:0;color:var(--o)}.rtb .rt-tv p{font-size:13.5px;margin:0 0 12px}.rtb .rt-tv .rt-btn{background:var(--dk)}
+.rtb .rt-share{display:flex;gap:8px}.rtb .rt-share a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#f8fafc}
+.rtb .rt-src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.rtb .rt-src h2{font-size:22px}.rtb .rt-src ul{background:none;border:0;padding:0;font-size:13.5px}
+.rtb .rt-note{font-size:12.5px;font-style:italic;color:var(--mut)}
+.rtb .rt-author{margin:36px 0 0;padding:22px 24px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b;display:flex;flex-direction:column;gap:14px}
+.rtb .rt-ah{display:flex;align-items:center;gap:16px}.rtb .rt-an{flex:1;min-width:0}.rtb .rt-nm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rtb .rt-author img{flex:none;width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fff;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.rtb .rt-tags span{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a12;background:#fbe7c6;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
+.rtb .rt-author h4{font-family:Georgia,serif;margin:2px 0;font-size:22px;color:var(--ink)}
+.rtb .rt-ho{border:1px solid #f3c98b;background:#fff;color:#8a5a12;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px}
+.rtb .rt-ab p{margin:0 0 8px;font-size:14.5px}.rtb .rt-ab strong{color:#b45309}
+@media(max-width:900px){.rtb .rt-grid{grid-template-columns:1fr}.rtb .rt-side{position:static}.rtb .rt-hero h1{font-size:30px}.rtb .rt-toc ol{columns:1}
+.rtb .rt-hero:before{background:linear-gradient(180deg,rgba(5,20,17,.55),rgba(5,20,17,.92))}.rtb .rt-art table{display:block;overflow-x:auto}
+.rtb .productBox{flex-direction:column;align-items:flex-start}.rtb .rt-wrap,.rtb .rt-in{padding-left:16px;padding-right:16px}.rtb .rt-art h2{font-size:23px}}
+</style>
+	<?php
+	get_footer();
+	exit;
+}, 99 );
