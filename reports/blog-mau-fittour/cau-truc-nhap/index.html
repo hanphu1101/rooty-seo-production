@@ -62,12 +62,12 @@ input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid #c
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}.form,.out{max-height:none}.body{grid-template-columns:1fr}}
 </style></head><body>
 <div class="top"><b>Cấu trúc nhập bài viết</b><span>Bản mẫu chạy trên máy — điền bên trái, xem bên phải. Khi lên WordPress, mỗi nhóm là một nhóm ô nhập (ACF) dưới khung soạn bài.</span>
-<select id="mau"><option value="diadiem">Mẫu: Bài địa điểm / tour (tour 4 đảo)</option><option value="camnang">Mẫu: Bài cẩm nang / kinh nghiệm</option><option value="thuong">Mẫu: Bài thường (chỉ thân bài, như fittour «Thời tiết Cửu Trại Câu»)</option><option value="trong">Bài trống</option></select></div>
+<select id="mau"><option value="diadiem">Mẫu: Bài địa điểm / tour (tour 4 đảo)</option><option value="camnang">Mẫu: Bài cẩm nang / kinh nghiệm</option><option value="lichtrinh">Mẫu: Bài lịch trình (VD 3 ngày 2 đêm)</option><option value="amthuc">Mẫu: Bài ẩm thực (VD Phú Quốc ăn gì)</option><option value="tintuc">Mẫu: Bài tin tức (giá vé mới, lễ hội, thông báo)</option><option value="thuong">Mẫu: Bài thường (chỉ thân bài, như fittour «Thời tiết Cửu Trại Câu»)</option><option value="trong">Bài trống</option></select></div>
 <div class="wrap"><div class="form" id="form">
 
 <div class="grp"><h3>① Dạng bài <small>quyết định khối mặc định</small></h3><div class="in">
 <div class="seg" id="dang"></div>
-<p class="hint">Địa điểm / tour → khối phải kiểu «Thông số», có thẻ tour. Cẩm nang → kiểu «Thông tin hữu ích», bài liên quan. Lịch trình, Ẩm thực, Tin tức: chọn rồi chỉnh lại các khối bên dưới tuỳ bài. <b>Bài thường</b>: để trống ②③④⑦ — các khối đó tự ẩn, bài chỉ còn thân bài (H2, ảnh, bảng, trích dẫn) + cột phải.</p></div></div>
+<p class="hint">Địa điểm / tour → khối phải kiểu «Thông số», có thẻ tour. Cẩm nang → kiểu «Thông tin hữu ích», bài liên quan. Lịch trình → «Thông tin lịch trình» ✓, chọn tour, mỗi ngày một H2. Ẩm thực → thẻ biểu tượng «Thông tin hữu ích», tour ẩn, giá món/quán phải có nguồn. Tin tức → đầu bài gọn, «Thông tin sự kiện» ✓, bắt buộc nguồn + ngày công bố. <b>Bài thường</b>: để trống ②③④⑦ — các khối đó tự ẩn, bài chỉ còn thân bài (H2, ảnh, bảng, trích dẫn) + cột phải.</p></div></div>
 
 <div class="grp"><h3>② Đầu bài</h3><div class="in">
 <label>Kiểu đầu bài <span class="hint">(mặc định theo mẫu, đổi được từng bài)</span></label><div class="seg" id="dau"><label><input type="radio" name="dau" value="anh"> Ảnh nền lớn, chữ trắng đè lên</label><label><input type="radio" name="dau" value="gon"> Gọn: chữ trên nền trắng, ảnh đại diện nằm dưới</label></div>
@@ -128,9 +128,20 @@ const MAU={
   nhanh:[['✅','','[Ý chính 1]'],['🎒','','[Ý chính 2]'],['☔','','[Ý chính 3]']],
   kp_tieude:'Thông tin hữu ích',kieu:'huuich',kp:[['🍂','Mùa đẹp nhất','[nhập]'],['🌡️','Nhiệt độ','[nhập]'],['🚕','Di chuyển','[nhập]']],
   tour:'an',tour_sp:'tour-4-dao',lq:'chon',lqds:[['[Bài liên quan 1]'],['[Bài liên quan 2]']],hoi:[],nguon:[['[Nguồn + tháng/năm]']]},
+ lichtrinh:{dang:'lichtrinh',tieude:'[Lịch trình Phú Quốc 3 ngày 2 đêm …]',anh:'',sapo:'',
+  nhanh:[['🗓️','Số ngày','[3 ngày 2 đêm]'],['💰','Chi phí ước tính','[nhập + tháng/năm]'],['☀️','Mùa đẹp','[nhập]'],['🛵','Di chuyển','[nhập]']],
+  kp_tieude:'Thông tin lịch trình',kieu:'thongso',kp:[['','Tổng chi phí/người','[nhập + nguồn]'],['','Phương tiện','[nhập]'],['','Khu nên ở','[nhập]'],['','Hợp với','[nhập]']],
+  tour:'chon',tour_sp:'tour-nam-dao',lq:'cungcm',lqds:[],hoi:[['[Câu hỏi thường gặp]','[Trả lời theo nội dung bài]']],nguon:[['[Nguồn giá + tháng/năm]']]},
+ amthuc:{dang:'amthuc',tieude:'[Phú Quốc ăn gì? …]',anh:'',sapo:'',
+  nhanh:[['🍽️','Số món','[nhập]'],['⭐','Món phải thử','[nhập]'],['💵','Giá tham khảo','[nhập + tháng/năm]'],['📍','Khu ăn uống','[nhập]']],
+  kp_tieude:'Thông tin hữu ích',kieu:'huuich',kp:[['🕖','Giờ chợ đêm','[nhập + nguồn]'],['💵','Giá một bữa','[nhập]'],['📍','Khu tập trung quán','[nhập]']],
+  tour:'an',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[['[Nguồn giá món/quán + tháng/năm]']]},
+ tintuc:{dang:'tintuc',tieude:'[Tiêu đề tin]',anh:'',sapo:'',nhanh:[],
+  kp_tieude:'Thông tin sự kiện',kieu:'thongso',kp:[['','Thời gian','[nhập]'],['','Địa điểm','[nhập]'],['','Giá vé','[nhập]'],['','Nơi công bố','[tên đơn vị + ngày công bố]']],
+  tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[['[Nguồn chính thức + ngày công bố — bắt buộc]']],dau:'gon'},
  thuong:{dang:'camnang',tieude:'Thời Tiết Phú Quốc – Nên Đi Mùa Nào?',anh:'',sapo:'',nhanh:[],kp_tieude:'',kieu:'thongso',kp:[],tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[],chuoi:'cungcm',tags:'Phú Quốc, Thời tiết Phú Quốc',tgnho:true},
  trong:{dang:'tintuc',tieude:'[Tiêu đề bài]',anh:'',sapo:'',nhanh:[],kp_tieude:'',kieu:'thongso',kp:[],tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[]}};
-let S;const NAP=k=>Object.assign({chuoi:'cungcm',tags:'',tgnho:false,dau:k==='thuong'?'gon':'anh'},JSON.parse(JSON.stringify(MAU[k])));
+let S;const NAP=k=>Object.assign({chuoi:'cungcm',tags:'',tgnho:false,dau:k==='thuong'||k==='tintuc'?'gon':'anh'},JSON.parse(JSON.stringify(MAU[k])));
 const $=s=>document.querySelector(s),e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COT={nhanh:['ic','nhan','nd'],kp:['ic','nhan','nd'],hoi:['q','a'],lq:['t'],nguon:['t']};
 function hang(k,v,i){const c=COT[k];
@@ -172,7 +183,9 @@ function ve(){
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.k){const arr=t.dataset.k==='lq'?S.lqds:S[t.dataset.k];arr[+t.dataset.i][+t.dataset.j]=t.value;ve();}
  else if(t.id==='sapo'){S.sapo=t.value;ve()}else if(t.id==='kp_tieude'){S.kp_tieude=t.value;ve()}else if(t.id==='tags'){S.tags=t.value;ve()}});
 document.addEventListener('change',ev=>{const t=ev.target;
- if(t.name==='dang'){S.dang=t.value;if(t.value==='camnang'){S.kieu='huuich';S.kp_tieude=S.kp_tieude||'Thông tin hữu ích';S.tour='an';}if(t.value==='diadiem'){S.kieu='thongso';S.tour='chon';}veForm();}
+ if(t.name==='dang'){S.dang=t.value;if(t.value==='camnang'){S.kieu='huuich';S.kp_tieude=S.kp_tieude||'Thông tin hữu ích';S.tour='an';}if(t.value==='diadiem'){S.kieu='thongso';S.tour='chon';}
+  const MD={lichtrinh:['thongso','Thông tin lịch trình','chon','anh'],amthuc:['huuich','Thông tin hữu ích','an','anh'],tintuc:['thongso','Thông tin sự kiện','tudong','gon']}[t.value];
+  if(MD){[S.kieu,S.kp_tieude,S.tour,S.dau]=MD;}veForm();}
  else if(t.name==='kieu'){S.kieu=t.value;ve()}else if(t.name==='tour'){S.tour=t.value;veForm()}else if(t.name==='lq'){S.lq=t.value;veForm()}else if(t.id==='tour_sp'){S.tour_sp=t.value;ve()}else if(t.name==='chuoi'){S.chuoi=t.value;ve()}else if(t.name==='dau'){S.dau=t.value;ve()}else if(t.id==='tgnho'){S.tgnho=t.checked;ve()}
  else if(t.id==='mau'){S=NAP(t.value);veForm()}});
 document.addEventListener('click',ev=>{const t=ev.target;
