@@ -100,3 +100,12 @@ add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $obj ) {
 	}
 	return $url;
 }, 10, 3 );
+
+// Trang blog lọc theo từ khoá (?tu_khoa=): noindex, follow — không để Google index trang kết quả tìm kiếm (chị Hân 02/12/2026)
+add_filter( 'rank_math/frontend/robots', function ( $r ) {
+	if ( rooty_seo_la_trang_blog() && isset( $_GET['tu_khoa'] ) && '' !== $_GET['tu_khoa'] ) {
+		$r['index']  = 'noindex';
+		$r['follow'] = 'follow';
+	}
+	return $r;
+}, 99 );

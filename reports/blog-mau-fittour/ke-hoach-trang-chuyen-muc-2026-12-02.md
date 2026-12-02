@@ -1,0 +1,45 @@
+# Trang chuyên mục gốc — traffic Google & phương án đồng bộ giao diện (02/12/2026)
+
+Nguồn: Search Console (`GSC_SITE` của app), 90 ngày 02/09/2026 → 30/11/2026, dữ liệu «all». Gộp cả các trang phân trang `/page/N/`.
+
+## Traffic từng trang chuyên mục
+
+| Trang chuyên mục | Bài | Nhấp | Hiển thị | Vị trí TB | Số URL có số liệu |
+|---|---|---|---|---|---|
+| /en/what-to-eat-in-phu-quoc/ | 19 | 8 | 1.404 | 28,0 | 2 |
+| /an-uong-phu-quoc/ | 20 | 7 | 801 | 10,5 | 2 |
+| /ko/phu-quoc-food-guide/ | 3 | 1 | 459 | 15,6 | 1 |
+| /tin-moi/ | 62 | 1 | 421 | 7,1 | 7 |
+| /en/where-to-stay-in-phu-quoc/ | 8 | 0 | 389 | 29,4 | 1 |
+| /zh-hans/phu-quoc-food/ | 1 | 1 | 173 | 10,4 | 1 |
+| /zh-hans/phu-quoc-travel-tips-zh/ | 6 | 2 | 169 | 12,3 | 1 |
+| /en/what-to-do-in-phu-quoc/ | 62 | 0 | 103 | 14,6 | 4 |
+| /kinh-nghiem-phu-quoc/ | 60 | 0 | 93 | 17,4 | 5 |
+| /en/phu-quoc-travel-tips/ | 31 | 2 | 79 | 14,5 | 3 |
+| /vui-choi-phu-quoc/ | 86 | 0 | 74 | 31,3 | 8 |
+| /zh-hans/fuguodao-jingdian/ | 3 | 0 | 46 | 16,9 | 1 |
+| /o-dau-phu-quoc/ | 17 | 0 | 39 | 13,8 | 1 |
+| /ko/phu-quoc-travel-tips-kr/ | 8 | 1 | 38 | 9,9 | 1 |
+| /en/news/ | 20 | 0 | 10 | 7,3 | 3 |
+| /en/phu-quoc-snorkeling-fishing/ | 5 | 0 | 4 | 8,8 | 1 |
+| /ko/phu-quoc-attractions/ | 8 | 0 | 3 | 30,3 | 1 |
+| /zh-hans/phu-quoc-transport/ | 1 | — | — | — | 0 |
+
+Tổng 90 ngày: **23 nhấp / khoảng 4.300 lượt hiển thị** trên 17 trang chuyên mục có số liệu. Traffic nhỏ nhưng có thật. Các trang ăn uống (`/an-uong-phu-quoc/`, `/en/what-to-eat-in-phu-quoc/`, `/ko/phu-quoc-food-guide/`) và `/tin-moi/` có nhiều lượt hiển thị nhất, nên giữ nguyên URL.
+
+## Lệch breadcrumb hiện tại (mục 2)
+
+- Schema BreadcrumbList (Rank Math), vị trí 2 của bài: `https://rootytrip.com/vui-choi-phu-quoc/` (trang chuyên mục gốc).
+- Link trên giao diện mới (breadcrumb + «Xem toàn bộ cẩm nang»): `/cung-doc/?cm=vui-choi-phu-quoc`.
+- `/cung-doc/?cm=…` có canonical về `/cung-doc/`, tức không phải trang Google index riêng. Vì vậy không nên sửa schema cho khớp với link này.
+
+## Phương án đề xuất (đợt tới)
+
+1. Áp giao diện danh sách mới (#87610) cho template **trang chuyên mục gốc** (`is_category()`):
+   - tiêu đề H1 = tên chuyên mục;
+   - lưới 3 cột, ô tìm, nút chuyên mục (nút đang chọn = chuyên mục hiện tại);
+   - nút «Xem thêm bài».
+   - Canonical tự trỏ về chính URL chuyên mục (Rank Math giữ nguyên), không đổi URL đang có traffic.
+2. Trỏ breadcrumb + «Xem toàn bộ cẩm nang» trong bài về **URL chuyên mục gốc**. Khi đó HTML và schema vị trí 2 khớp nhau tuyệt đối.
+3. Nút chuyên mục trên `/cung-doc/` trỏ thẳng tới URL chuyên mục gốc thay cho `?cm=`. Như vậy chỉ còn một giao diện và mỗi chuyên mục một URL index.
+4. Trang tìm kiếm `/cung-doc/?tu_khoa=` giữ `noindex, follow` (đã bật 02/12/2026).
