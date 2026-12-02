@@ -66,11 +66,11 @@ add_action( 'template_redirect', function () {
 </div></div>
 <style>
 header.header{z-index:9999}
-.rtl{--dk:#0f172a;--o:#ff6600;--ink:#0f172a;--txt:#475569;--mut:#64748b;--line:#e2e8f0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:var(--ink)}
+.rtl{--dk:#1e6b5d;--o:#e65c00;--ink:#0f172a;--txt:#475569;--mut:#64748b;--line:#e2e8f0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:var(--ink)}
 .rtl *{box-sizing:border-box}.rtl a{text-decoration:none}
 .rtl-hero{text-align:center;padding:48px 16px 0}.rtl-in{max-width:1180px;margin:0 auto}
 .rtl-crumb{font-size:13px;color:var(--mut);margin-bottom:14px}.rtl-crumb a{color:var(--mut)}
-.rtl h1{font-size:44px;line-height:1.15;font-weight:800;margin:0 0 14px;color:var(--ink)}
+.rtl h1{font-size:44px;line-height:1.15;font-weight:800;margin:0 0 14px;color:var(--dk)}
 .rtl-sub{max-width:680px;margin:0 auto 28px;font-size:17px;line-height:1.6;color:var(--txt)}
 .rtl-tim{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto 26px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:6px 6px 6px 18px;color:var(--mut);box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .rtl-tim input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;font:inherit;font-size:15px;color:var(--ink);padding:8px 0!important;box-shadow:none!important}
@@ -85,18 +85,18 @@ header.header{z-index:9999}
 .rtl-card{display:block;color:var(--ink)}
 .rtl-img{display:block;aspect-ratio:16/9;border-radius:16px;background:#dfe7e4 center/cover no-repeat;margin-bottom:18px;transition:transform .25s}
 .rtl-card:hover .rtl-img{transform:translateY(-3px)}
-.rtl-card h2{font-size:20px;line-height:1.3;font-weight:800;margin:0 0 10px;color:var(--ink)}.rtl-card:hover h2{color:var(--o)}
+.rtl-card h2{font-size:20px;line-height:1.3;font-weight:800;margin:0 0 10px;color:var(--dk)}.rtl-card:hover h2{color:var(--o)}
 .rtl-card p{font-size:15px;line-height:1.6;color:var(--txt);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rtl-more{display:block;width:max-content;margin:44px auto 0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 22px;color:#334155;font-weight:600;font-size:14px}.rtl-more.dang{opacity:.6;pointer-events:none}
 .rtl-trong{text-align:center;color:var(--mut);padding:40px 0}
 @media(max-width:1000px){.rtl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}}
 @media(max-width:640px){.rtl h1{font-size:30px}.rtl-sub{font-size:15.5px}.rtl-grid{grid-template-columns:1fr}.rtl-hero{padding-top:32px}.rtl-tim button{padding:9px 14px}}
 </style>
-<script>/* cuộn xuống tự tải thêm bài (link «Xem thêm bài» vẫn là trang kế để Google đọc được) */
-(function(){var g=document.querySelector('.rtl-grid'),m=document.querySelector('.rtl-more');if(!g||!m||!('IntersectionObserver' in window))return;var busy=false,o;
+<script>/* cuộn xuống tự tải thêm 2 lần (36 bài), sau đó bấm «Xem thêm bài» để còn xem được chân trang; link vẫn là trang kế để Google đọc được */
+(function(){var g=document.querySelector('.rtl-grid'),m=document.querySelector('.rtl-more');if(!g||!m||!('IntersectionObserver' in window))return;var busy=false,o,tu=0;
 function gan(){return m.isConnected&&m.getBoundingClientRect().top<innerHeight+600;}
-function load(){if(busy||!m.isConnected)return;busy=true;m.classList.add('dang');fetch(m.href).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('.rtl-grid .rtl-card').forEach(function(c){g.appendChild(c);});var n=d.querySelector('.rtl-more');busy=false;m.classList.remove('dang');if(n){m.href=n.getAttribute('href');if(gan())load();}else{o.disconnect();m.remove();}}).catch(function(){busy=false;m.classList.remove('dang');});}
-o=new IntersectionObserver(function(e){if(e[0].isIntersecting)load();},{rootMargin:'600px'});o.observe(m);m.addEventListener('click',function(ev){ev.preventDefault();load();});})();
+function load(){if(busy||!m.isConnected)return;busy=true;m.classList.add('dang');fetch(m.href).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('.rtl-grid .rtl-card').forEach(function(c){g.appendChild(c);});var n=d.querySelector('.rtl-more');busy=false;m.classList.remove('dang');if(n){m.href=n.getAttribute('href');if(gan()&&tu<2){tu++;load();}}else{o.disconnect();m.remove();}}).catch(function(){busy=false;m.classList.remove('dang');});}
+o=new IntersectionObserver(function(e){if(e[0].isIntersecting&&tu<2){tu++;load();}},{rootMargin:'600px'});o.observe(m);m.addEventListener('click',function(ev){ev.preventDefault();load();});})();
 </script>
 	<?php
 	get_footer();
