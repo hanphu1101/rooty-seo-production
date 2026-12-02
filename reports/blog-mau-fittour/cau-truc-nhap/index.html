@@ -54,6 +54,9 @@ input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid #c
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}.tags span{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--mut);margin-right:4px}.tags .tg{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--g);font-weight:600}
 .tgl{border:1.5px dashed #f3c98b;border-radius:12px;padding:12px;color:var(--mut);font-style:italic;font-size:12.5px;text-align:center}
 .tgn{display:flex;gap:10px;align-items:center}.tgn .av{flex:none;width:44px;height:44px;border-radius:50%;background:#cfe3dd}.tgn b{display:block;font-size:13.5px}.tgn small{display:block;color:var(--mut);font-size:11.5px}.tgn a{font-size:12px;color:var(--o);font-weight:700}
+.hgon{background:#fff;padding:24px 26px 6px;border-bottom:1px solid var(--line)}.hgon .cr{font-size:11.5px;color:var(--mut)}.hgon h1{margin:8px 0;font-size:28px;line-height:1.2;color:var(--ink)}.hgon .sp{font-style:italic;color:#b45309;margin:0 0 8px;font-size:15px}.hgon .it{font-size:14px;color:var(--txt);margin:0 0 12px}
+.hgon .mt{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}.hgon .mt span{background:#f4f7f6;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.anhdd{margin:16px 0 18px;aspect-ratio:16/8;border-radius:16px;background:#e8eeec center/cover;display:grid;place-items:center;color:var(--mut);font-style:italic;font-size:13px}
 .empty{color:var(--mut);font-style:italic;font-size:12.5px}
 @media(max-width:1300px){.body{grid-template-columns:1fr}}
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}.form,.out{max-height:none}.body{grid-template-columns:1fr}}
@@ -67,6 +70,7 @@ input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid #c
 <p class="hint">Địa điểm / tour → khối phải kiểu «Thông số», có thẻ tour. Cẩm nang → kiểu «Thông tin hữu ích», bài liên quan. Lịch trình, Ẩm thực, Tin tức: chọn rồi chỉnh lại các khối bên dưới tuỳ bài. <b>Bài thường</b>: để trống ②③④⑦ — các khối đó tự ẩn, bài chỉ còn thân bài (H2, ảnh, bảng, trích dẫn) + cột phải.</p></div></div>
 
 <div class="grp"><h3>② Đầu bài</h3><div class="in">
+<label>Kiểu đầu bài <span class="hint">(mặc định theo mẫu, đổi được từng bài)</span></label><div class="seg" id="dau"><label><input type="radio" name="dau" value="anh"> Ảnh nền lớn, chữ trắng đè lên</label><label><input type="radio" name="dau" value="gon"> Gọn: chữ trên nền trắng, ảnh đại diện nằm dưới</label></div>
 <label>Sapo vàng <span class="hint">(1 câu, để trống thì ẩn)</span></label><textarea id="sapo"></textarea>
 <p class="hint">Tiêu đề, ảnh lớn, đoạn mở đầu (ô Tóm tắt), tác giả, ngày đăng, lượt xem: tự lấy từ bài, không nhập ở đây.</p></div></div>
 
@@ -126,7 +130,7 @@ const MAU={
   tour:'an',tour_sp:'tour-4-dao',lq:'chon',lqds:[['[Bài liên quan 1]'],['[Bài liên quan 2]']],hoi:[],nguon:[['[Nguồn + tháng/năm]']]},
  thuong:{dang:'camnang',tieude:'Thời Tiết Phú Quốc – Nên Đi Mùa Nào?',anh:'',sapo:'',nhanh:[],kp_tieude:'',kieu:'thongso',kp:[],tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[],chuoi:'cungcm',tags:'Phú Quốc, Thời tiết Phú Quốc',tgnho:true},
  trong:{dang:'tintuc',tieude:'[Tiêu đề bài]',anh:'',sapo:'',nhanh:[],kp_tieude:'',kieu:'thongso',kp:[],tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[]}};
-let S;const NAP=k=>Object.assign({chuoi:'cungcm',tags:'',tgnho:false},JSON.parse(JSON.stringify(MAU[k])));
+let S;const NAP=k=>Object.assign({chuoi:'cungcm',tags:'',tgnho:false,dau:k==='thuong'?'gon':'anh'},JSON.parse(JSON.stringify(MAU[k])));
 const $=s=>document.querySelector(s),e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COT={nhanh:['ic','nhan','nd'],kp:['ic','nhan','nd'],hoi:['q','a'],lq:['t'],nguon:['t']};
 function hang(k,v,i){const c=COT[k];
@@ -138,7 +142,7 @@ function veForm(){
  $('#sapo').value=S.sapo;$('#kp_tieude').value=S.kp_tieude;
  document.querySelectorAll('[name=kieu]').forEach(r=>r.checked=r.value===S.kieu);document.querySelectorAll('[name=tour]').forEach(r=>r.checked=r.value===S.tour);document.querySelectorAll('[name=lq]').forEach(r=>r.checked=r.value===S.lq);
  $('#tour_sp').innerHTML=Object.entries(TOUR).map(([k,v])=>`<option value="${k}" ${S.tour_sp===k?'selected':''}>${v[0]} — ${v[1]}</option>`).join('');
- document.querySelectorAll('[name=chuoi]').forEach(r=>r.checked=r.value===S.chuoi);$('#tags').value=S.tags;$('#tgnho').checked=S.tgnho;
+ document.querySelectorAll('[name=dau]').forEach(r=>r.checked=r.value===S.dau);document.querySelectorAll('[name=chuoi]').forEach(r=>r.checked=r.value===S.chuoi);$('#tags').value=S.tags;$('#tgnho').checked=S.tgnho;
  $('#tour_chon').style.display=S.tour==='chon'?'':'none';$('#lqwrap').style.display=S.lq==='chon'?'':'none';
  for(const k of ['nhanh','kp','hoi','lq','nguon'])$('#'+k).innerHTML=(k==='lq'?S.lqds:S[k]).map((v,i)=>hang(k,v,i)).join('')||'<p class="empty">Chưa có — bấm Thêm</p>';
  ve();}
@@ -156,7 +160,8 @@ function ve(){
  const chuoi=S.chuoi==='cungcm'?`<div class="chuoi"><div><b>Cẩm nang du lịch Phú Quốc</b><span>Điểm đến, kinh nghiệm và mẹo đi tour do hướng dẫn viên Rooty Trip chia sẻ.</span></div><a>Xem toàn bộ cẩm nang →</a></div>`:'';
  const tgnho=S.tgnho?`<div class="card tgn"><span class="av"></span><div><b>Lâm Thành Nguyên</b><small>Hướng dẫn viên · Rooty Trip</small><a>Xem hồ sơ →</a></div></div>`:'';
  const pbT=S.tour==='chon'?TOUR[S.tour_sp]:TOUR['tour-4-dao'];
- $('#pv').innerHTML=`<section class="hero" style="background-image:url('${e(S.anh)}')"><div class="in"><div class="cr">Trang chủ › ${e(DANG[S.dang])}</div><h1>${e(S.tieude)}</h1>${S.sapo?`<p class="sp">${e(S.sapo)}</p>`:''}<p class="it">[Đoạn mở đầu — lấy từ ô Tóm tắt của bài]</p><div class="mt"><span>Lâm Thành Nguyên ✔</span><span>Ngày đăng</span><span>Cập nhật</span><span>👁 lượt xem</span></div></div></section>
+ const dauIn=`<div class="cr">Trang chủ › ${e(DANG[S.dang])}</div><h1>${e(S.tieude)}</h1>${S.sapo?`<p class="sp">${e(S.sapo)}</p>`:''}<p class="it">[Đoạn mở đầu — lấy từ ô Tóm tắt của bài]</p><div class="mt"><span>Lâm Thành Nguyên ✔</span><span>Ngày đăng</span><span>Cập nhật</span><span>👁 lượt xem</span></div>`;
+ $('#pv').innerHTML=(S.dau==='gon'?`<section class="hgon">${dauIn}<div class="anhdd" ${S.anh?`style="background-image:url('${e(S.anh)}')"`:''}>${S.anh?'':'[Ảnh đại diện của bài]'}</div></section>`:`<section class="hero" style="background-image:url('${e(S.anh)}')"><div class="in">${dauIn}</div></section>`)+`
  <div class="body"><div>${nh?`<div class="qk">${nh}</div>`:''}<div class="art"><p>[Đoạn đầu bài…] Ví dụ <a>liên kết trong bài màu cam</a>.</p>
  <div class="toc"><span class="ct">Mục lục bài viết</span><ol><li>Mục H2 thứ nhất</li><li class="l3">Mục H3 con</li><li>Mục H2 thứ hai</li><li>Mục H2 thứ ba</li><li class="l3">Mục H3 con</li><li>Câu hỏi thường gặp</li></ol></div>
  <h2>Mục H2 thứ nhất</h2><p>[Nội dung bài giữ nguyên như soạn trong WordPress.]</p>
@@ -168,7 +173,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.k){const a
  else if(t.id==='sapo'){S.sapo=t.value;ve()}else if(t.id==='kp_tieude'){S.kp_tieude=t.value;ve()}else if(t.id==='tags'){S.tags=t.value;ve()}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.name==='dang'){S.dang=t.value;if(t.value==='camnang'){S.kieu='huuich';S.kp_tieude=S.kp_tieude||'Thông tin hữu ích';S.tour='an';}if(t.value==='diadiem'){S.kieu='thongso';S.tour='chon';}veForm();}
- else if(t.name==='kieu'){S.kieu=t.value;ve()}else if(t.name==='tour'){S.tour=t.value;veForm()}else if(t.name==='lq'){S.lq=t.value;veForm()}else if(t.id==='tour_sp'){S.tour_sp=t.value;ve()}else if(t.name==='chuoi'){S.chuoi=t.value;ve()}else if(t.id==='tgnho'){S.tgnho=t.checked;ve()}
+ else if(t.name==='kieu'){S.kieu=t.value;ve()}else if(t.name==='tour'){S.tour=t.value;veForm()}else if(t.name==='lq'){S.lq=t.value;veForm()}else if(t.id==='tour_sp'){S.tour_sp=t.value;ve()}else if(t.name==='chuoi'){S.chuoi=t.value;ve()}else if(t.name==='dau'){S.dau=t.value;ve()}else if(t.id==='tgnho'){S.tgnho=t.checked;ve()}
  else if(t.id==='mau'){S=NAP(t.value);veForm()}});
 document.addEventListener('click',ev=>{const t=ev.target;
  if(t.dataset.add){const k=t.dataset.add,arr=k==='lq'?S.lqds:S[k];if(k==='nhanh'&&arr.length>=4)return;arr.push(COT[k].map(()=>''));veForm();}
