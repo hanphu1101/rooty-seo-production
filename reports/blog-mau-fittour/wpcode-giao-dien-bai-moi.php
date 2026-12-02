@@ -282,6 +282,9 @@ header.header{z-index:9999}
 .rtb .rt-chuoi b{display:block;font-size:16px;color:var(--ink)}.rtb .rt-chuoi span{font-size:13.5px}.rtb .rt-art .rt-chuoi a{flex:none;background:var(--o);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px}
 .rtb .rt-hash{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.rtb .rt-hash span{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--mut);margin-right:4px}
 .rtb .rt-art .rt-hash a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--g);text-decoration:none}
+/* ảnh trong bài theo mẫu fittour: bỏ khung theme, bo góc, chú thích thẳng căn giữa (chị Hân 02/12) */
+.rtb .rt-art .wp-caption,.rtb .rt-art figure{border:0!important;background:none!important;padding:0!important;margin:28px 0!important;width:auto!important;max-width:100%;box-shadow:none!important}.rtb .rt-art .wp-caption img,.rtb .rt-art figure img{display:block;width:100%;height:auto;border-radius:16px;margin:0 auto}
+.rtb .rt-art .wp-caption-text,.rtb .rt-art figcaption{font-size:14px!important;font-style:normal!important;color:#475569!important;text-align:center;line-height:1.5;margin:12px 0 0!important;padding:0 8px!important}
 </style>
 	<?php
 	get_footer();
