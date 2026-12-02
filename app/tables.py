@@ -312,7 +312,7 @@ TABLES = {
         F("Tháng"), F("Lượt nhấp", "num"), F("Hiển thị", "num"), F("CTR %", "dec"), F("Vị trí TB", "dec"),
         F("Phiên organic", "num"), F("Người dùng organic", "num"), F("Người dùng mới", "num"), F("Người dùng cũ", "num"), F("Tỷ lệ tương tác %", "dec"),
         F("Thời gian tương tác TB (giây)", "num"), F("Chuyển đổi organic", "num"), F("Tỷ lệ chuyển đổi %", "dec"),
-        F("Tỷ lệ thoát %", "dec"), F("Phiên (mọi kênh)", "num"),
+        F("Tỷ lệ thoát %", "dec"), F("Phiên (mọi kênh)", "num"), F("Người dùng mới (mọi kênh)", "num"), F("Người dùng cũ (mọi kênh)", "num"),
         F("Khách đăng ký sales@", "num"), F("Đặt dịch vụ / tư vấn / đơn online / email khách"), F("Tỷ lệ đăng ký %", "dec"),
         F("Referral AI", "num"), F("Chuyển đổi từ AI", "num"), F("Phiên AI theo nguồn"), F("Hiển thị AI Google", "num"), F("Trang lỗi index", "num"),
         F("Từ khoá top 3", "num"), F("Từ khoá top 10", "num"), F("Nguồn số liệu"), F("Nhận xét", "long"), F("Việc tháng sau", "long")]},

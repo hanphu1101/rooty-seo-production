@@ -209,6 +209,13 @@ def ga4_months(token, prop, months=17, today=None):
         col = {"new": "Người dùng mới", "returning": "Người dùng cũ"}.get(kind)
         if col:
             out.setdefault(f"{ym[:4]}-{ym[4:]}", {})[col] = int(float(x["metricValues"][0]["value"]))
+    # mọi kênh — để đối chiếu với thẻ «Người dùng mới» trên giao diện GA4 (giao diện GA4 không lọc kênh)
+    nva = _post(GA4_URL.format(prop=prop), {"dateRanges": rng, "dimensions": [{"name": "yearMonth"}, {"name": "newVsReturning"}], "metrics": [{"name": "activeUsers"}]}, token)
+    for x in nva.get("rows") or []:
+        ym, kind = (v["value"] for v in x["dimensionValues"])
+        col = {"new": "Người dùng mới (mọi kênh)", "returning": "Người dùng cũ (mọi kênh)"}.get(kind)
+        if col:
+            out.setdefault(f"{ym[:4]}-{ym[4:]}", {})[col] = int(float(x["metricValues"][0]["value"]))
     return out
 
 
