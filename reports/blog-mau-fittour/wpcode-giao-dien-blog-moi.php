@@ -15,9 +15,9 @@ add_action( 'template_redirect', function () {
 	$lang = defined( 'ICL_LANGUAGE_CODE' ) ? ICL_LANGUAGE_CODE : 'vi';
 	$vi   = ( 'vi' === $lang );
 	$T    = $vi ? array( 'home' => 'Trang chủ', 'h1' => 'Cẩm nang du lịch Phú Quốc', 'sub' => 'Kinh nghiệm thực tế, điểm đến, ăn uống và mẹo đi tour Phú Quốc do hướng dẫn viên Rooty Trip chia sẻ.',
-		'tim' => 'Tìm bài viết, điểm đến, cẩm nang...', 'nut' => 'Tìm', 'tatca' => 'Tất cả', 'trong' => 'Chưa có bài phù hợp. Thử từ khoá khác hoặc chọn «Tất cả».', 'kq' => 'Kết quả cho', 'truoc' => '← Trước', 'sau' => 'Sau →' )
+		'tim' => 'Tìm bài viết, điểm đến, cẩm nang...', 'nut' => 'Tìm', 'tatca' => 'Tất cả', 'trong' => 'Chưa có bài phù hợp. Thử từ khoá khác hoặc chọn «Tất cả».', 'kq' => 'Kết quả cho', 'them' => 'Xem thêm bài' )
 		: array( 'home' => 'Home', 'h1' => 'Phu Quoc travel guide', 'sub' => 'First-hand tips on places, food and tours in Phu Quoc from Rooty Trip guides.',
-		'tim' => 'Search articles, places, guides...', 'nut' => 'Search', 'tatca' => 'All', 'trong' => 'No matching articles. Try another keyword or choose «All».', 'kq' => 'Results for', 'truoc' => '← Previous', 'sau' => 'Next →' );
+		'tim' => 'Search articles, places, guides...', 'nut' => 'Search', 'tatca' => 'All', 'trong' => 'No matching articles. Try another keyword or choose «All».', 'kq' => 'Results for', 'them' => 'More articles' );
 
 	$tu    = isset( $_GET['tu_khoa'] ) ? sanitize_text_field( wp_unslash( $_GET['tu_khoa'] ) ) : '';
 	$cm    = isset( $_GET['cm'] ) ? sanitize_title( wp_unslash( $_GET['cm'] ) ) : '';
@@ -61,10 +61,7 @@ add_action( 'template_redirect', function () {
 <a class="rtl-card" href="<?php echo esc_url( $link ); ?>"><span class="rtl-img"<?php echo $th ? ' style="background-image:url(' . esc_url( $th ) . ')"' : ''; ?>></span>
 <h2><?php the_title(); ?></h2><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : get_the_content() ), 30, '…' ) ); ?></p></a>
 <?php endwhile; wp_reset_postdata(); ?></div>
-<?php if ( $q->max_num_pages > 1 ) : ?><nav class="rtl-trang">
-<?php if ( $trang > 1 ) : ?><a href="<?php echo esc_url( $url( array( 'trang' => $trang - 1 ) ) ); ?>"><?php echo esc_html( $T['truoc'] ); ?></a><?php endif; ?>
-<?php for ( $i = max( 1, $trang - 2 ); $i <= min( $q->max_num_pages, $trang + 2 ); $i++ ) : ?><a class="<?php echo $i === $trang ? 'on' : ''; ?>" href="<?php echo esc_url( $url( array( 'trang' => $i > 1 ? $i : '' ) ) ); ?>"><?php echo (int) $i; ?></a><?php endfor; ?>
-<?php if ( $trang < $q->max_num_pages ) : ?><a href="<?php echo esc_url( $url( array( 'trang' => $trang + 1 ) ) ); ?>"><?php echo esc_html( $T['sau'] ); ?></a><?php endif; ?></nav><?php endif; ?>
+<?php if ( $trang < $q->max_num_pages ) : ?><a class="rtl-more" rel="next" href="<?php echo esc_url( $url( array( 'trang' => $trang + 1 ) ) ); ?>"><?php echo esc_html( $T['them'] ); ?></a><?php endif; ?>
 <?php else : ?><p class="rtl-trong"><?php echo esc_html( $T['trong'] ); ?></p><?php endif; ?>
 </div></div>
 <style>
@@ -90,12 +87,17 @@ header.header{z-index:9999}
 .rtl-card:hover .rtl-img{transform:translateY(-3px)}
 .rtl-card h2{font-size:20px;line-height:1.3;font-weight:800;margin:0 0 10px;color:var(--ink)}.rtl-card:hover h2{color:var(--o)}
 .rtl-card p{font-size:15px;line-height:1.6;color:var(--txt);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.rtl-trang{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:48px}
-.rtl-trang a{min-width:42px;text-align:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;color:#334155;font-weight:600;font-size:14px}.rtl-trang a.on{background:var(--dk);border-color:var(--dk);color:#fff}
+.rtl-more{display:block;width:max-content;margin:44px auto 0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 22px;color:#334155;font-weight:600;font-size:14px}.rtl-more.dang{opacity:.6;pointer-events:none}
 .rtl-trong{text-align:center;color:var(--mut);padding:40px 0}
 @media(max-width:1000px){.rtl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}}
 @media(max-width:640px){.rtl h1{font-size:30px}.rtl-sub{font-size:15.5px}.rtl-grid{grid-template-columns:1fr}.rtl-hero{padding-top:32px}.rtl-tim button{padding:9px 14px}}
 </style>
+<script>/* cuộn xuống tự tải thêm bài (link «Xem thêm bài» vẫn là trang kế để Google đọc được) */
+(function(){var g=document.querySelector('.rtl-grid'),m=document.querySelector('.rtl-more');if(!g||!m||!('IntersectionObserver' in window))return;var busy=false,o;
+function gan(){return m.isConnected&&m.getBoundingClientRect().top<innerHeight+600;}
+function load(){if(busy||!m.isConnected)return;busy=true;m.classList.add('dang');fetch(m.href).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('.rtl-grid .rtl-card').forEach(function(c){g.appendChild(c);});var n=d.querySelector('.rtl-more');busy=false;m.classList.remove('dang');if(n){m.href=n.getAttribute('href');if(gan())load();}else{o.disconnect();m.remove();}}).catch(function(){busy=false;m.classList.remove('dang');});}
+o=new IntersectionObserver(function(e){if(e[0].isIntersecting)load();},{rootMargin:'600px'});o.observe(m);m.addEventListener('click',function(ev){ev.preventDefault();load();});})();
+</script>
 	<?php
 	get_footer();
 	exit;
