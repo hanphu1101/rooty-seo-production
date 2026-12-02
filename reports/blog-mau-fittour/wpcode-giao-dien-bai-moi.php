@@ -203,7 +203,7 @@ add_action( 'template_redirect', function () {
 <?php echo $tour; // phpcs:ignore ?>
 <?php if ( $lq ) : ?><div class="rt-card rt-lq"><span class="rt-ct"><?php echo esc_html( $lqt ); ?></span><?php echo $lq; // phpcs:ignore ?></div><?php endif; ?>
 <div class="rt-card rt-tv"><span class="rt-ct"><?php echo esc_html( $T['tv'] ); ?></span><p><?php echo esc_html( $T['tvp'] ); ?></p><a class="rt-btn" href="tel:0886068886">Hotline: 0886 068 886</a></div>
-<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a><a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a><a href="#" onclick="navigator.clipboard.writeText('<?php echo esc_js( $link ); ?>');this.textContent='✓';return false"><?php echo esc_html( $T['copy'] ); ?></a></div></div>
+<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a><a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a></div></div>
 </aside></div></div></div>
 <style>
 header.header{z-index:9999}
