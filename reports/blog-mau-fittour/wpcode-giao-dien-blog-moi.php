@@ -1,0 +1,102 @@
+<?php
+/**
+ * Rooty · Giao diện trang blog mới (bố cục fittour.vn/blog) — CHẾ ĐỘ THỬ.
+ *
+ * Chỉ chạy trên trang dùng template «news-template» (/cung-doc/ và bản dịch) khi URL có ?giao_dien=moi.
+ * Giữ header, menu, chân trang của theme; chỉ thay phần thân trang.
+ * Tìm kiếm (?tu_khoa=), lọc chuyên mục (?cm=) và phân trang (?trang=) chạy ngay trên trang này.
+ *
+ * WPCode: PHP Snippet · Run Everywhere.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || ! is_page_template( 'page-template/news-template.php' ) ) {
+		return;
+	}
+	$lang = defined( 'ICL_LANGUAGE_CODE' ) ? ICL_LANGUAGE_CODE : 'vi';
+	$vi   = ( 'vi' === $lang );
+	$T    = $vi ? array( 'home' => 'Trang chủ', 'h1' => 'Cẩm nang du lịch Phú Quốc', 'sub' => 'Kinh nghiệm thực tế, điểm đến, ăn uống và mẹo đi tour Phú Quốc do hướng dẫn viên Rooty Trip chia sẻ.',
+		'tim' => 'Tìm bài viết, điểm đến, cẩm nang...', 'nut' => 'Tìm', 'tatca' => 'Tất cả', 'trong' => 'Chưa có bài phù hợp. Thử từ khoá khác hoặc chọn «Tất cả».', 'kq' => 'Kết quả cho', 'truoc' => '← Trước', 'sau' => 'Sau →' )
+		: array( 'home' => 'Home', 'h1' => 'Phu Quoc travel guide', 'sub' => 'First-hand tips on places, food and tours in Phu Quoc from Rooty Trip guides.',
+		'tim' => 'Search articles, places, guides...', 'nut' => 'Search', 'tatca' => 'All', 'trong' => 'No matching articles. Try another keyword or choose «All».', 'kq' => 'Results for', 'truoc' => '← Previous', 'sau' => 'Next →' );
+
+	$tu    = isset( $_GET['tu_khoa'] ) ? sanitize_text_field( wp_unslash( $_GET['tu_khoa'] ) ) : '';
+	$cm    = isset( $_GET['cm'] ) ? sanitize_title( wp_unslash( $_GET['cm'] ) ) : '';
+	$trang = isset( $_GET['trang'] ) ? max( 1, (int) $_GET['trang'] ) : 1;
+	$goc   = get_permalink();
+	$url   = function ( $them ) use ( $goc, $tu, $cm ) {
+		return add_query_arg( array_filter( array_merge( array( 'giao_dien' => 'moi', 'tu_khoa' => $tu, 'cm' => $cm ), $them ), 'strlen' ), $goc );
+	};
+
+	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true ) );
+	usort( $cats, function ( $a, $b ) {
+		return $b->count - $a->count;
+	} );
+	$q = new WP_Query( array(
+		'post_type'        => 'post',
+		'post_status'      => 'publish',
+		'posts_per_page'   => 12,
+		'paged'            => $trang,
+		's'                => $tu,
+		'category_name'    => $cm,
+		'suppress_filters' => false,
+	) );
+
+	get_header();
+	?>
+<div class="rtl">
+<section class="rtl-hero"><div class="rtl-in">
+<div class="rtl-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php echo esc_html( $T['h1'] ); ?></div>
+<h1><?php echo esc_html( $T['h1'] ); ?></h1>
+<p class="rtl-sub"><?php echo esc_html( $T['sub'] ); ?></p>
+<form class="rtl-tim" method="get" action="<?php echo esc_url( $goc ); ?>"><input type="hidden" name="giao_dien" value="moi"><?php if ( $cm ) : ?><input type="hidden" name="cm" value="<?php echo esc_attr( $cm ); ?>"><?php endif; ?>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input type="search" name="tu_khoa" value="<?php echo esc_attr( $tu ); ?>" placeholder="<?php echo esc_attr( $T['tim'] ); ?>"><button type="submit"><?php echo esc_html( $T['nut'] ); ?></button></form>
+<nav class="rtl-cm"><a class="<?php echo $cm ? '' : 'on'; ?>" href="<?php echo esc_url( $url( array( 'cm' => '' ) ) ); ?>"><?php echo esc_html( $T['tatca'] ); ?></a>
+<?php foreach ( $cats as $c ) : ?><a class="<?php echo $cm === $c->slug ? 'on' : ''; ?>" href="<?php echo esc_url( $url( array( 'cm' => $c->slug ) ) ); ?>"><?php echo esc_html( $c->name ); ?> <span><?php echo (int) $c->count; ?></span></a><?php endforeach; ?></nav>
+</div></section>
+<div class="rtl-wrap">
+<?php if ( $tu ) : ?><p class="rtl-kq"><?php echo esc_html( $T['kq'] ); ?> «<?php echo esc_html( $tu ); ?>»: <?php echo (int) $q->found_posts; ?></p><?php endif; ?>
+<?php if ( $q->have_posts() ) : ?><div class="rtl-grid">
+<?php while ( $q->have_posts() ) : $q->the_post(); $th = get_the_post_thumbnail_url( null, 'medium_large' ); $link = add_query_arg( 'giao_dien', 'moi', get_permalink() ); ?>
+<a class="rtl-card" href="<?php echo esc_url( $link ); ?>"><span class="rtl-img"<?php echo $th ? ' style="background-image:url(' . esc_url( $th ) . ')"' : ''; ?>></span>
+<h2><?php the_title(); ?></h2><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : get_the_content() ), 30, '…' ) ); ?></p></a>
+<?php endwhile; wp_reset_postdata(); ?></div>
+<?php if ( $q->max_num_pages > 1 ) : ?><nav class="rtl-trang">
+<?php if ( $trang > 1 ) : ?><a href="<?php echo esc_url( $url( array( 'trang' => $trang - 1 ) ) ); ?>"><?php echo esc_html( $T['truoc'] ); ?></a><?php endif; ?>
+<?php for ( $i = max( 1, $trang - 2 ); $i <= min( $q->max_num_pages, $trang + 2 ); $i++ ) : ?><a class="<?php echo $i === $trang ? 'on' : ''; ?>" href="<?php echo esc_url( $url( array( 'trang' => $i > 1 ? $i : '' ) ) ); ?>"><?php echo (int) $i; ?></a><?php endfor; ?>
+<?php if ( $trang < $q->max_num_pages ) : ?><a href="<?php echo esc_url( $url( array( 'trang' => $trang + 1 ) ) ); ?>"><?php echo esc_html( $T['sau'] ); ?></a><?php endif; ?></nav><?php endif; ?>
+<?php else : ?><p class="rtl-trong"><?php echo esc_html( $T['trong'] ); ?></p><?php endif; ?>
+</div></div>
+<style>
+header.header{z-index:9999}
+.rtl{--dk:#0f172a;--o:#ff6600;--ink:#0f172a;--txt:#475569;--mut:#64748b;--line:#e2e8f0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:var(--ink)}
+.rtl *{box-sizing:border-box}.rtl a{text-decoration:none}
+.rtl-hero{text-align:center;padding:48px 16px 0}.rtl-in{max-width:1180px;margin:0 auto}
+.rtl-crumb{font-size:13px;color:var(--mut);margin-bottom:14px}.rtl-crumb a{color:var(--mut)}
+.rtl h1{font-size:44px;line-height:1.15;font-weight:800;margin:0 0 14px;color:var(--ink)}
+.rtl-sub{max-width:680px;margin:0 auto 28px;font-size:17px;line-height:1.6;color:var(--txt)}
+.rtl-tim{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto 26px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:6px 6px 6px 18px;color:var(--mut);box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.rtl-tim input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;font:inherit;font-size:15px;color:var(--ink);padding:8px 0!important;box-shadow:none!important}
+.rtl-tim button{flex:none;border:0;background:var(--dk);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;cursor:pointer}
+.rtl-cm{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 18px;border-bottom:1px solid var(--line);scrollbar-width:none;justify-content:flex-start}.rtl-cm::-webkit-scrollbar{display:none}
+.rtl-cm a{flex:none;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:500;color:#334155;white-space:nowrap}
+.rtl-cm a span{font-size:11.5px;font-weight:700;background:#f1f5f9;color:var(--mut);border-radius:999px;padding:2px 7px}
+.rtl-cm a.on{background:var(--dk);border-color:var(--dk);color:#fff;font-weight:700}.rtl-cm a.on span{background:rgba(255,255,255,.18);color:#fff}
+.rtl-wrap{max-width:1180px;margin:0 auto;padding:36px 16px 70px}
+.rtl-kq{color:var(--mut);margin:0 0 20px}
+.rtl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 32px}
+.rtl-card{display:block;color:var(--ink)}
+.rtl-img{display:block;aspect-ratio:16/9;border-radius:16px;background:#dfe7e4 center/cover no-repeat;margin-bottom:18px;transition:transform .25s}
+.rtl-card:hover .rtl-img{transform:translateY(-3px)}
+.rtl-card h2{font-size:20px;line-height:1.3;font-weight:800;margin:0 0 10px;color:var(--ink)}.rtl-card:hover h2{color:var(--o)}
+.rtl-card p{font-size:15px;line-height:1.6;color:var(--txt);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rtl-trang{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:48px}
+.rtl-trang a{min-width:42px;text-align:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;color:#334155;font-weight:600;font-size:14px}.rtl-trang a.on{background:var(--dk);border-color:var(--dk);color:#fff}
+.rtl-trong{text-align:center;color:var(--mut);padding:40px 0}
+@media(max-width:1000px){.rtl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}}
+@media(max-width:640px){.rtl h1{font-size:30px}.rtl-sub{font-size:15.5px}.rtl-grid{grid-template-columns:1fr}.rtl-hero{padding-top:32px}.rtl-tim button{padding:9px 14px}}
+</style>
+	<?php
+	get_footer();
+	exit;
+}, 99 );
