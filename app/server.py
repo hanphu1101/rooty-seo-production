@@ -1162,7 +1162,10 @@ def t_update(key, rid, body):
         f = gia_on_update(rid, f)
     if TB.primary(key) in f and not str(f[TB.primary(key)]).strip():
         raise StoreError(f"«{TB.primary(key)}» không được để trống")
-    return STORE.update(_tname(key), rid, f)
+    out = STORE.update(_tname(key), rid, f)
+    if key == "sualoi":
+        audit_sync()
+    return out
 
 
 def t_bulk(key, body):
@@ -2313,6 +2316,36 @@ def loi_apply(items, overview, batch, close_kinds=None):
            + ("" if any(p.get("GSC lượt nhấp") is not None for p in pages.values()) else " · chưa có số liệu GSC theo trang (nhập ở B10) nên chưa ghi được thứ hạng «trước»"))
     log(msg)
     return {"ok": True, "message": msg}
+
+
+AUDIT_PROG = "Tiến độ (theo «Sửa lỗi từng trang»):"
+
+
+def audit_sync():
+    """Trạng thái dòng Audit (cấp site) đi theo các dòng «Sửa lỗi từng trang» cùng loại lỗi (phần trước « — » của «Vấn đề»):
+    hết dòng mở → Đã sửa · có dòng đã xử lý → Đang sửa · chưa dòng nào → giữ Mới. Dòng Audit «Bỏ qua» giữ nguyên;
+    dòng Audit không có dòng con (lỗi crawl cấp site) cập nhật tay như cũ. Ghi tiến độ vào «Ghi chú»."""
+    loi = {}
+    for r in STORE.list(_tname("sualoi")):
+        f = r["fields"]
+        if f.get("Loại lỗi"):
+            loi.setdefault(f["Loại lỗi"], []).append(f.get("Trạng thái") or "Mới")
+    ups = {}
+    for r in STORE.list(_tname("audit")):
+        f = r["fields"]
+        sts = loi.get(str(f.get("Vấn đề") or "").split(" — ", 1)[0])
+        if not sts or f.get("Trạng thái") == "Bỏ qua":
+            continue
+        n_open = sum(s in FX.OPEN for s in sts)
+        st = "Đã sửa" if not n_open else "Đang sửa" if n_open < len(sts) else (f.get("Trạng thái") if f.get("Trạng thái") in ("Mới", "Đang sửa") else "Mới")
+        note = re.sub(r"(?m)^" + re.escape(AUDIT_PROG) + r".*$\n?", "", f.get("Ghi chú") or "").strip()
+        note = (note + f"\n{AUDIT_PROG} {len(sts) - n_open}/{len(sts)} trang đã xử lý, còn mở {n_open}").strip()
+        ch = {k: v for k, v in (("Trạng thái", st), ("Ghi chú", note)) if (f.get(k) or "") != v}
+        if ch:
+            ups[r["record_id"]] = ch
+    if ups:
+        STORE.update_many(_tname("audit"), ups)
+    return len(ups)
 
 
 def loi_fill_hints():
@@ -4249,6 +4282,11 @@ class Handler(BaseHTTPRequestHandler):
                                "tables": t_meta()})
         m = re.match(r"^/api/t/(\w+)$", path)
         if m:
+            if m.group(1) == "audit":
+                try:
+                    audit_sync()
+                except Exception as e:  # đồng bộ hỏng thì vẫn trả bảng
+                    log(f"Đồng bộ trạng thái Audit lỗi: {e}")
             return self._guard(lambda: STORE.list(_tname(m.group(1))))
         if path == "/api/entity/schema":
             return self._guard(entity_schema)

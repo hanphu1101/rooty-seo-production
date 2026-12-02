@@ -594,7 +594,7 @@ function openForm(key, rec, defaults, onSave, extra){
     if(onSave) onSave(body);
     try{
       if(rec) await api('PATCH', `/api/t/${key}/${rec.record_id}`, body); else await api('POST', `/api/t/${key}`, body);
-      toast(rec?'Đã lưu':'Đã thêm'); closeDrawer(); await load(key, true); renderNav(); render();
+      toast(rec?'Đã lưu':'Đã thêm'); closeDrawer(); await load(key, true); if(key==='sualoi') delete DATA.audit; renderNav(); render();
     }catch(e){ toast(e.message, true); }
   };
   if(rec) $('#fDel').onclick = async ()=>{
