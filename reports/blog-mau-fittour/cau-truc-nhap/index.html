@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cấu trúc nhập bài viết | Rooty Trip</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1e6b5d;--dk:#0d2e28;--o:#ff6600;--o2:#fff4ec;--ink:#14221f;--txt:#3a4744;--mut:#64716d;--line:#e2e8f0;--bg:#f1f4f3}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+.top{background:var(--dk);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top b{font-size:16px}.top span{opacity:.8;font-size:13px}
+.top select{margin-left:auto;padding:7px 10px;border-radius:8px;border:0;font:inherit}
+.wrap{display:grid;grid-template-columns:460px minmax(0,1fr);gap:0;min-height:calc(100vh - 50px)}
+.form{background:#fff;border-right:1px solid var(--line);padding:16px 18px 80px;overflow:auto;max-height:calc(100vh - 50px)}
+.grp{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;background:#fbfcfc}
+.grp>h3{margin:0;padding:10px 14px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);background:#f4f7f6;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px}
+.grp>h3 small{font-weight:500;text-transform:none;letter-spacing:0;color:var(--mut);margin-left:auto}
+.grp .in{padding:12px 14px}
+label{display:block;font-weight:600;font-size:12.5px;margin:10px 0 4px;color:var(--txt)}label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--mut);font-size:12px;margin:2px 0 6px}
+input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid #cfd8d5;border-radius:8px;font:inherit;background:#fff}textarea{min-height:60px;resize:vertical}
+.row{display:grid;grid-template-columns:52px 1fr 1.4fr 28px;gap:6px;margin-bottom:6px;align-items:center}.row.r2{grid-template-columns:1fr 28px}.row.r3{grid-template-columns:1fr 1fr 28px}
+.x{border:0;background:#fde8e8;color:#b91c1c;border-radius:6px;height:32px;cursor:pointer;font-weight:700}
+.add{border:1px dashed var(--g);background:#fff;color:var(--g);border-radius:8px;padding:7px 10px;cursor:pointer;font-weight:600;font:inherit;font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{margin:0;font-weight:500;display:flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;cursor:pointer}
+.out{padding:18px 22px;overflow:auto;max-height:calc(100vh - 50px)}
+.note{background:#fff7e6;border:1px solid #fde2b3;color:#7a4b00;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+/* ---------- xem trước (cùng kiểu giao diện bài mới) ---------- */
+.pv{background:#f8fafc;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.hero{position:relative;min-height:300px;display:flex;align-items:flex-end;background:#0b2a24 center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,17,.92),rgba(5,20,17,.7) 50%,rgba(5,20,17,.2))}
+.hero .in{position:relative;padding:30px 26px 22px;color:#fff;max-width:640px}.hero .cr{font-size:11.5px;opacity:.8}
+.hero h1{margin:8px 0;font-size:28px;line-height:1.2}.hero .sp{font-style:italic;color:#ffc46b;margin:0 0 8px;font-size:15px}.hero .it{font-size:13.5px;opacity:.9;margin:0 0 12px}
+.hero .mt{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}.hero .mt span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 10px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;padding:22px}
+.qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px}
+.qi{display:flex;gap:8px;align-items:center}.qi .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--o2);border-radius:9px;font-size:17px}
+.qi small{display:block;font-size:10px;text-transform:uppercase;color:var(--o);font-weight:700;letter-spacing:.04em}.qi b{font-size:12.5px;line-height:1.3;display:block}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:18px}
+.ct{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-left:3px solid var(--o);padding-left:8px;margin-bottom:10px}
+.toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:18px;font-size:13px}.toc li{break-inside:avoid;padding:4px 0;display:flex;gap:7px}
+.toc li:before{content:"+";color:var(--o);font-weight:800}.toc li.l3{padding-left:18px;color:var(--mut);font-size:12.5px}
+.art h2{font-size:20px;border-left:4px solid var(--o);padding-left:12px;margin:18px 0 8px}.art p{color:var(--txt);line-height:1.6;margin:0 0 10px}.art a{color:var(--o);font-weight:600}
+.pb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:linear-gradient(135deg,var(--dk),#16443b);border-radius:12px;padding:10px 12px;margin:14px 0;color:#fff}
+.pb .im{flex:none;width:96px;height:64px;border-radius:9px;background:#3b5d55 center/cover}.pb .t{flex:1 1 140px;min-width:0;font-weight:700;font-size:14px;line-height:1.3}
+.pb .t small{display:block;color:#ffc46b;font-weight:800;font-size:13px;margin-top:3px}.pb a{flex:none;background:var(--o);color:#fff;text-decoration:none;font-weight:800;font-size:12px;padding:7px 12px;border-radius:999px;text-transform:uppercase}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.ts li{list-style:none;padding:5px 0 5px 18px;position:relative;font-size:12.5px;line-height:1.45}.ts ul{margin:0;padding:0}.ts li:before{content:"✓";position:absolute;left:0;color:var(--o);font-weight:800}
+.hi .it2{display:flex;gap:9px;padding:7px 0;border-top:1px dashed var(--line)}.hi .it2:first-of-type{border-top:0}.hi .it2 .ic{flex:none;width:30px;height:30px;border-radius:8px;background:var(--o2);display:grid;place-items:center}
+.hi small{display:block;font-size:10px;text-transform:uppercase;color:var(--o);font-weight:700;letter-spacing:.04em}.hi b{font-size:12.5px;line-height:1.35;display:block}
+.tour{background:linear-gradient(160deg,var(--dk),#16443b);color:#fff;border:0}.tour .bd{display:inline-block;background:#ffc46b;color:#3a2405;font-size:10px;font-weight:800;text-transform:uppercase;border-radius:5px;padding:3px 7px;margin-bottom:8px}
+.tour h4{margin:0 0 6px;font-size:15px}.tour .gia{color:#ffc46b;font-weight:800;font-size:18px;margin:6px 0 10px}.tour a{display:block;text-align:center;background:var(--o);color:#fff;text-decoration:none;font-weight:700;padding:8px;border-radius:9px;font-size:13px}
+.lq a{display:block;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}.lq a:first-of-type{border-top:0}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;padding:0 12px}.faq summary{padding:9px 0;font-weight:700;cursor:pointer;font-size:13.5px}.faq p{margin:0 0 10px;font-size:13px;color:var(--txt)}
+.src{font-size:12px;color:var(--mut);border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+.empty{color:var(--mut);font-style:italic;font-size:12.5px}
+@media(max-width:1300px){.body{grid-template-columns:1fr}}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.form,.out{max-height:none}.body{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><b>Cấu trúc nhập bài viết</b><span>Bản mẫu chạy trên máy — điền bên trái, xem bên phải. Khi lên WordPress, mỗi nhóm là một nhóm ô nhập (ACF) dưới khung soạn bài.</span>
+<select id="mau"><option value="diadiem">Mẫu: Bài địa điểm / tour (tour 4 đảo)</option><option value="camnang">Mẫu: Bài cẩm nang / kinh nghiệm</option><option value="trong">Bài trống</option></select></div>
+<div class="wrap"><div class="form" id="form">
+
+<div class="grp"><h3>① Dạng bài <small>quyết định khối mặc định</small></h3><div class="in">
+<div class="seg" id="dang"></div>
+<p class="hint">Địa điểm / tour → khối phải kiểu «Thông số», có thẻ tour. Cẩm nang → kiểu «Thông tin hữu ích», bài liên quan. Lịch trình, Ẩm thực, Tin tức: chọn rồi chỉnh lại các khối bên dưới tuỳ bài.</p></div></div>
+
+<div class="grp"><h3>② Đầu bài</h3><div class="in">
+<label>Sapo vàng <span class="hint">(1 câu, để trống thì ẩn)</span></label><textarea id="sapo"></textarea>
+<p class="hint">Tiêu đề, ảnh lớn, đoạn mở đầu (ô Tóm tắt), tác giả, ngày đăng, lượt xem: tự lấy từ bài, không nhập ở đây.</p></div></div>
+
+<div class="grp"><h3>③ Thẻ nhanh dưới đầu bài <small>0–4 thẻ</small></h3><div class="in">
+<p class="hint">Kiểu «Nhãn + giá trị» (Vị trí: An Thới) hoặc chỉ ghi 1 ý chính (bỏ trống ô Nhãn). Biểu tượng: dán 1 emoji.</p>
+<div id="nhanh"></div><button class="add" data-add="nhanh">+ Thêm thẻ</button></div></div>
+
+<div class="grp"><h3>④ Khối đầu cột phải</h3><div class="in">
+<label>Tiêu đề khối</label><input type="text" id="kp_tieude" placeholder="VD: Thông số tour 4 đảo · Thông tin hữu ích">
+<label>Kiểu hiển thị</label><div class="seg" id="kp_kieu"><label><input type="radio" name="kieu" value="thongso"> Danh sách ✓ «Nhãn: nội dung»</label><label><input type="radio" name="kieu" value="huuich"> Thẻ biểu tượng + nhãn + giá trị</label></div>
+<label>Các dòng</label><div id="kp"></div><button class="add" data-add="kp">+ Thêm dòng</button></div></div>
+
+<div class="grp"><h3>⑤ Thẻ tour cột phải</h3><div class="in">
+<div class="seg" id="tour_che"><label><input type="radio" name="tour" value="tudong"> Tự lấy hộp tour đầu tiên trong bài</label><label><input type="radio" name="tour" value="chon"> Chọn tour</label><label><input type="radio" name="tour" value="an"> Không hiện</label></div>
+<div id="tour_chon" style="margin-top:8px"><label>Tour (lấy tên, giá, link từ trang sản phẩm)</label><select id="tour_sp"></select></div></div></div>
+
+<div class="grp"><h3>⑥ Bài liên quan</h3><div class="in">
+<div class="seg"><label><input type="radio" name="lq" value="cungcm"> Tự động: 4 bài cùng chuyên mục</label><label><input type="radio" name="lq" value="chon"> Chọn tay</label></div>
+<div id="lqwrap" style="margin-top:8px"><div id="lq"></div><button class="add" data-add="lq">+ Thêm bài</button></div></div></div>
+
+<div class="grp"><h3>⑦ Câu hỏi thường gặp <small>để trống thì ẩn</small></h3><div class="in">
+<p class="hint">Câu trả lời chỉ dùng thông tin đã có trong bài hoặc có nguồn.</p><div id="hoi"></div><button class="add" data-add="hoi">+ Thêm câu hỏi</button></div></div>
+
+<div class="grp"><h3>⑧ Nguồn & thời điểm số liệu</h3><div class="in">
+<div id="nguon"></div><button class="add" data-add="nguon">+ Thêm nguồn</button></div></div>
+
+<div class="grp"><h3>⑨ Mục lục</h3><div class="in"><p class="hint">Tự tạo từ các thẻ H2 và H3 trong bài (dấu «+», H3 thụt vào). Không cần nhập.</p></div></div>
+</div>
+
+<div class="out"><div class="note">Bản xem trước chỉ minh hoạ vị trí các khối; phần thân bài là đoạn ví dụ. Dữ liệu mẫu «tour 4 đảo» lấy từ bài và trang sản phẩm thật (giá 11/2026); mẫu «cẩm nang» để trống cho chị nhập theo từng bài.</div><div class="pv" id="pv"></div></div></div>
+
+<script>
+const DANG={diadiem:'Địa điểm / tour',camnang:'Cẩm nang / kinh nghiệm',lichtrinh:'Lịch trình',amthuc:'Ẩm thực',tintuc:'Tin tức'};
+const TOUR={'tour-4-dao':['Tour 4 đảo Phú Quốc và cáp treo Hòn Thơm 1 ngày','1.450.000đ/người','https://rootytrip.com/san-pham/tour-cano-4-dao-cap-treo-1-ngay/'],
+ 'tour-vinwonders':['Tour VinWonders Phú Quốc 1 Ngày Trọn Gói','1.760.000đ/người','https://rootytrip.com/san-pham/tour-vinwonders-phu-quoc/'],
+ 'tour-3-dao':['Tour 3 Đảo Phú Quốc – Khám Phá Đảo Đẹp Như Maldives','700.000đ/người','https://rootytrip.com/san-pham/tour-cano-3-dao-phu-quoc/'],
+ 'tour-nam-dao':['Tour Nam đảo Phú Quốc 1 ngày','970.000đ/người','https://rootytrip.com/san-pham/tour-nam-dao-phu-quoc-1-ngay/']};
+const MAU={
+ diadiem:{dang:'diadiem',tieude:'Đi 4 Đảo Phú Quốc Có Gì? Khám Phá Lịch Trình Hấp Dẫn',anh:'https://rootytrip.com/wp-content/uploads/2023/09/kinh-nghiem-tour-4-dao-phu-quoc.png',
+  sapo:'Đi cano qua Hòn Mây Rút, Hòn Móng Tay, Hòn Gầm Ghì và kết hợp cáp treo Hòn Thơm trong một ngày.',
+  nhanh:[['📍','Khu vực','Quần đảo An Thới, Nam đảo'],['🕗','Giờ tour Rooty','8:00 – 18:00'],['☀️','Mùa đẹp','Tháng 11 – tháng 4'],['🚤','Cano ra đảo đầu','Khoảng 20 phút']],
+  kp_tieude:'Thông số tour 4 đảo',kieu:'thongso',
+  kp:[['','Điểm đến','Hòn Mây Rút, Hòn Móng Tay, Hòn Gầm Ghì (Dăm Ngang).'],['','Kết hợp','Cáp treo Hòn Thơm, công viên nước Aquatopia.'],['','Thời gian','Rooty Trip đón 8:00, kết thúc khoảng 18:00.'],['','Mùa đẹp','Mùa khô, tháng 11 đến tháng 4 năm sau.']],
+  tour:'chon',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],
+  hoi:[['Tour 4 đảo Phú Quốc gồm những đảo nào?','Hòn Mây Rút, Hòn Thơm, Hòn Móng Tay và Hòn Gầm Ghì (Dăm Ngang) ở quần đảo An Thới.'],['Đi tour 4 đảo tháng nào đẹp nhất?','Mùa khô từ tháng 11 đến tháng 4 năm sau.']],
+  nguon:[['Trang sản phẩm Rooty Trip — giá tour 4 đảo và cáp treo Hòn Thơm, tháng 11/2026.'],['Ảnh thực tế đội Rooty Trip chụp tại Hòn Mây Rút Ngoài ngày 23/10/2026.']]},
+ camnang:{dang:'camnang',tieude:'[Tiêu đề bài cẩm nang]',anh:'',sapo:'',
+  nhanh:[['✅','','[Ý chính 1]'],['🎒','','[Ý chính 2]'],['☔','','[Ý chính 3]']],
+  kp_tieude:'Thông tin hữu ích',kieu:'huuich',kp:[['🍂','Mùa đẹp nhất','[nhập]'],['🌡️','Nhiệt độ','[nhập]'],['🚕','Di chuyển','[nhập]']],
+  tour:'an',tour_sp:'tour-4-dao',lq:'chon',lqds:[['[Bài liên quan 1]'],['[Bài liên quan 2]']],hoi:[],nguon:[['[Nguồn + tháng/năm]']]},
+ trong:{dang:'tintuc',tieude:'[Tiêu đề bài]',anh:'',sapo:'',nhanh:[],kp_tieude:'',kieu:'thongso',kp:[],tour:'tudong',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],hoi:[],nguon:[]}};
+let S;
+const $=s=>document.querySelector(s),e=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COT={nhanh:['ic','nhan','nd'],kp:['ic','nhan','nd'],hoi:['q','a'],lq:['t'],nguon:['t']};
+function hang(k,v,i){const c=COT[k];
+ if(k==='nhanh'||k==='kp')return `<div class="row"><input type="text" value="${e(v[0])}" placeholder="🙂" data-k="${k}" data-i="${i}" data-j="0"><input type="text" value="${e(v[1])}" placeholder="Nhãn (có thể trống)" data-k="${k}" data-i="${i}" data-j="1"><input type="text" value="${e(v[2])}" placeholder="Nội dung" data-k="${k}" data-i="${i}" data-j="2"><button class="x" data-del="${k}" data-i="${i}">×</button></div>`;
+ if(k==='hoi')return `<div class="row r3"><input type="text" value="${e(v[0])}" placeholder="Câu hỏi" data-k="${k}" data-i="${i}" data-j="0"><input type="text" value="${e(v[1])}" placeholder="Trả lời" data-k="${k}" data-i="${i}" data-j="1"><button class="x" data-del="${k}" data-i="${i}">×</button></div>`;
+ return `<div class="row r2"><input type="text" value="${e(v[0])}" placeholder="${k==='lq'?'Tên bài / link':'Nguồn + tháng/năm'}" data-k="${k}" data-i="${i}" data-j="0"><button class="x" data-del="${k}" data-i="${i}">×</button></div>`;}
+function veForm(){
+ $('#dang').innerHTML=Object.entries(DANG).map(([k,v])=>`<label><input type="radio" name="dang" value="${k}" ${S.dang===k?'checked':''}> ${v}</label>`).join('');
+ $('#sapo').value=S.sapo;$('#kp_tieude').value=S.kp_tieude;
+ document.querySelectorAll('[name=kieu]').forEach(r=>r.checked=r.value===S.kieu);document.querySelectorAll('[name=tour]').forEach(r=>r.checked=r.value===S.tour);document.querySelectorAll('[name=lq]').forEach(r=>r.checked=r.value===S.lq);
+ $('#tour_sp').innerHTML=Object.entries(TOUR).map(([k,v])=>`<option value="${k}" ${S.tour_sp===k?'selected':''}>${v[0]} — ${v[1]}</option>`).join('');
+ $('#tour_chon').style.display=S.tour==='chon'?'':'none';$('#lqwrap').style.display=S.lq==='chon'?'':'none';
+ for(const k of ['nhanh','kp','hoi','lq','nguon'])$('#'+k).innerHTML=(k==='lq'?S.lqds:S[k]).map((v,i)=>hang(k,v,i)).join('')||'<p class="empty">Chưa có — bấm Thêm</p>';
+ ve();}
+function ve(){
+ const nh=S.nhanh.filter(x=>x[2]).map(x=>`<div class="qi"><span class="ic">${e(x[0]||'•')}</span><div>${x[1]?`<small>${e(x[1])}</small>`:''}<b>${e(x[2])}</b></div></div>`).join('');
+ const kp=S.kp.filter(x=>x[2]);
+ const khoi=kp.length?(S.kieu==='thongso'?`<div class="card ts"><span class="ct">${e(S.kp_tieude||'Thông tin nhanh')}</span><ul>${kp.map(x=>`<li>${x[1]?`<b>${e(x[1])}:</b> `:''}${e(x[2])}</li>`).join('')}</ul></div>`
+  :`<div class="card hi"><span class="ct">${e(S.kp_tieude||'Thông tin hữu ích')}</span>${kp.map(x=>`<div class="it2"><span class="ic">${e(x[0]||'•')}</span><div>${x[1]?`<small>${e(x[1])}</small>`:''}<b>${e(x[2])}</b></div></div>`).join('')}</div>`):'';
+ const t=S.tour==='chon'?TOUR[S.tour_sp]:(S.tour==='tudong'?['(Hộp tour đầu tiên trong bài)','',''] :null);
+ const tour=t?`<div class="card tour"><span class="bd">Tour Rooty Trip</span><h4>${e(t[0])}</h4>${t[1]?`<div class="gia">${e(t[1])}</div>`:''}<a href="${e(t[2]||'#')}">Xem lịch trình chi tiết</a></div>`:'';
+ const lq=S.lq==='chon'?S.lqds.filter(x=>x[0]).map(x=>`<a>${e(x[0])}</a>`).join(''):'<a>(4 bài cùng chuyên mục, tự động)</a>';
+ const hoi=S.hoi.filter(x=>x[0]).map((x,i)=>`<details ${i?'':'open'}><summary>${e(x[0])}</summary><p>${e(x[1])}</p></details>`).join('');
+ const nguon=S.nguon.filter(x=>x[0]).map(x=>`<li>${e(x[0])}</li>`).join('');
+ const pbT=S.tour==='chon'?TOUR[S.tour_sp]:TOUR['tour-4-dao'];
+ $('#pv').innerHTML=`<section class="hero" style="background-image:url('${e(S.anh)}')"><div class="in"><div class="cr">Trang chủ › ${e(DANG[S.dang])}</div><h1>${e(S.tieude)}</h1>${S.sapo?`<p class="sp">${e(S.sapo)}</p>`:''}<p class="it">[Đoạn mở đầu — lấy từ ô Tóm tắt của bài]</p><div class="mt"><span>Lâm Thành Nguyên ✔</span><span>Ngày đăng</span><span>Cập nhật</span><span>👁 lượt xem</span></div></div></section>
+ <div class="body"><div>${nh?`<div class="qk">${nh}</div>`:''}<div class="art"><p>[Đoạn đầu bài…] Ví dụ <a>liên kết trong bài màu cam</a>.</p>
+ <div class="toc"><span class="ct">Mục lục bài viết</span><ol><li>Mục H2 thứ nhất</li><li class="l3">Mục H3 con</li><li>Mục H2 thứ hai</li><li>Mục H2 thứ ba</li><li class="l3">Mục H3 con</li><li>Câu hỏi thường gặp</li></ol></div>
+ <h2>Mục H2 thứ nhất</h2><p>[Nội dung bài giữ nguyên như soạn trong WordPress.]</p>
+ <div class="pb"><span class="im" style="background-image:url('https://rootytrip.com/wp-content/uploads/2020/05/vinwonders-bai-dai-phu-quoc.jpg')"></span><div class="t">${e(pbT[0])}<small>${e(pbT[1])}</small></div><a href="${e(pbT[2])}">Đặt ngay</a></div>
+ <p>[Hộp đặt tour trong bài giờ gọn 1 hàng: ảnh nhỏ · tên + giá · nút.]</p>
+ ${hoi?`<h2>Câu hỏi thường gặp</h2><div class="faq">${hoi}</div>`:''}${nguon?`<div class="src"><b>Nguồn và thời điểm số liệu</b><ul>${nguon}</ul></div>`:''}</div></div>
+ <aside>${khoi}${tour}<div class="card lq"><span class="ct">Bài viết liên quan</span>${lq}</div><div class="card"><span class="ct">Tư vấn lịch trình</span><span class="empty">Hotline 0886 068 886</span></div><div class="card"><span class="ct">Chia sẻ cẩm nang</span><span class="empty">Facebook · TikTok</span></div></aside></div>`;}
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.k){const arr=t.dataset.k==='lq'?S.lqds:S[t.dataset.k];arr[+t.dataset.i][+t.dataset.j]=t.value;ve();}
+ else if(t.id==='sapo'){S.sapo=t.value;ve()}else if(t.id==='kp_tieude'){S.kp_tieude=t.value;ve()}});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.name==='dang'){S.dang=t.value;if(t.value==='camnang'){S.kieu='huuich';S.kp_tieude=S.kp_tieude||'Thông tin hữu ích';S.tour='an';}if(t.value==='diadiem'){S.kieu='thongso';S.tour='chon';}veForm();}
+ else if(t.name==='kieu'){S.kieu=t.value;ve()}else if(t.name==='tour'){S.tour=t.value;veForm()}else if(t.name==='lq'){S.lq=t.value;veForm()}else if(t.id==='tour_sp'){S.tour_sp=t.value;ve()}
+ else if(t.id==='mau'){S=JSON.parse(JSON.stringify(MAU[t.value]));veForm()}});
+document.addEventListener('click',ev=>{const t=ev.target;
+ if(t.dataset.add){const k=t.dataset.add,arr=k==='lq'?S.lqds:S[k];if(k==='nhanh'&&arr.length>=4)return;arr.push(COT[k].map(()=>''));veForm();}
+ if(t.dataset.del){const k=t.dataset.del,arr=k==='lq'?S.lqds:S[k];arr.splice(+t.dataset.i,1);veForm();}});
+S=JSON.parse(JSON.stringify(MAU.diadiem));veForm();
+</script></body></html>
