@@ -58,6 +58,37 @@ add_action( 'template_redirect', function () {
 		'hoso' => 'View profile' );
 	$T  += $vi ? array( 'hoi' => 'Câu hỏi thường gặp', 'hash' => 'Từ khoá nổi bật', 'all' => 'Xem toàn bộ cẩm nang →', 'chuoi' => 'Điểm đến, kinh nghiệm và mẹo đi tour do hướng dẫn viên Rooty Trip chia sẻ.', 'nguoi' => '/người', 'tu' => 'Từ ' )
 		: array( 'hoi' => 'FAQ', 'hash' => 'Tags', 'all' => 'See all guides →', 'chuoi' => 'Places, tips and tour advice from Rooty Trip guides.', 'nguoi' => '/person', 'tu' => 'From ' );
+	$T['qf'] = $vi ? 'Thông tin nhanh' : 'Quick facts';
+	// nhãn giao diện tiếng Hàn / Trung / Nhật / Nga (chỉ chữ trên nút và tiêu đề khối, không đụng nội dung bài)
+	$TL = array(
+		'ko'      => array( 'home' => '홈', 'blog' => '블로그', 'dang' => '게시일', 'cn' => '업데이트', 'xem' => '조회', 'muc' => '목차',
+			'tour' => 'Rooty Trip 투어', 'chitiet' => '상세 일정 보기', 'cung' => '같은 카테고리 글', 'tv' => '푸꾸옥 여행 상담',
+			'tvp' => '여행 날짜에 맞춘 일정 추천과 견적은 Rooty Trip에 문의하세요.', 'share' => '가이드 공유하기', 'copy' => '링크 복사',
+			'nguon' => '출처 및 정보 기준일', 'goc' => 'Rooty Trip 글, 업데이트 ', 'ghichu' => '요금과 일정은 계절과 날씨에 따라 달라질 수 있습니다. 예약 전에 Rooty Trip에 한 번 더 확인해 주세요.',
+			'hoso' => '프로필 보기', 'hoi' => '자주 묻는 질문', 'hash' => '태그', 'all' => '가이드 전체 보기 →', 'chuoi' => '푸꾸옥 명소와 여행 팁, 투어 정보를 Rooty Trip 가이드가 전해 드립니다.',
+			'nguoi' => '/1인', 'tu' => '최저 ', 'qf' => '한눈에 보기' ),
+		'zh-hans' => array( 'home' => '首页', 'blog' => '博客', 'dang' => '发布日期', 'cn' => '更新', 'xem' => '次浏览', 'muc' => '目录',
+			'tour' => 'Rooty Trip 行程', 'chitiet' => '查看详细行程', 'cung' => '同类文章', 'tv' => '富国岛行程咨询',
+			'tvp' => '联系 Rooty Trip，按出行日期为您推荐行程并报价。', 'share' => '分享攻略', 'copy' => '复制链接',
+			'nguon' => '资料来源与更新时间', 'goc' => 'Rooty Trip 文章，更新于 ', 'ghichu' => '价格和行程可能因季节和天气而调整，预订前请与 Rooty Trip 确认。',
+			'hoso' => '查看简介', 'hoi' => '常见问题', 'hash' => '标签', 'all' => '查看全部攻略 →', 'chuoi' => '富国岛景点、旅行贴士与行程建议，由 Rooty Trip 导游分享。',
+			'nguoi' => '/人', 'tu' => '起价 ', 'qf' => '速览' ),
+		'ja'      => array( 'home' => 'ホーム', 'blog' => 'ブログ', 'dang' => '公開日', 'cn' => '更新日', 'xem' => '回閲覧', 'muc' => '目次',
+			'tour' => 'Rooty Trip ツアー', 'chitiet' => '詳しい日程を見る', 'cung' => '同じカテゴリーの記事', 'tv' => 'フーコック旅行のご相談',
+			'tvp' => 'ご旅行の日程に合わせたプランとお見積りは Rooty Trip へお問い合わせください。', 'share' => 'ガイドをシェア', 'copy' => 'リンクをコピー',
+			'nguon' => '出典・情報の更新時期', 'goc' => 'Rooty Trip の記事、更新日 ', 'ghichu' => '料金と日程は季節や天候により変わる場合があります。ご予約前に Rooty Trip へご確認ください。',
+			'hoso' => 'プロフィールを見る', 'hoi' => 'よくある質問', 'hash' => 'タグ', 'all' => 'ガイドをすべて見る →', 'chuoi' => 'フーコックの見どころ、旅のヒント、ツアー情報を Rooty Trip のガイドがお届けします。',
+			'nguoi' => '/人', 'tu' => '', 'qf' => 'ひと目でわかる' ),
+		'ru'      => array( 'home' => 'Главная', 'blog' => 'Блог', 'dang' => 'Опубликовано', 'cn' => 'Обновлено', 'xem' => 'просмотров', 'muc' => 'Содержание',
+			'tour' => 'Тур Rooty Trip', 'chitiet' => 'Подробная программа', 'cung' => 'Ещё в этой рубрике', 'tv' => 'Подбор маршрута по Фукуоку',
+			'tvp' => 'Напишите Rooty Trip — подберём маршрут и рассчитаем стоимость на ваши даты.', 'share' => 'Поделиться', 'copy' => 'Скопировать ссылку',
+			'nguon' => 'Источники и дата данных', 'goc' => 'Статья Rooty Trip, обновлено ', 'ghichu' => 'Цены и программы могут меняться в зависимости от сезона и погоды; уточняйте у Rooty Trip перед бронированием.',
+			'hoso' => 'Профиль', 'hoi' => 'Частые вопросы', 'hash' => 'Теги', 'all' => 'Все статьи →', 'chuoi' => 'Места, советы и маршруты по Фукуоку от гидов Rooty Trip.',
+			'nguoi' => '/чел.', 'tu' => 'от ', 'qf' => 'Коротко' ),
+	);
+	if ( isset( $TL[ $lang ] ) ) {
+		$T = array_merge( $T, $TL[ $lang ] );
+	}
 	// ô nhập ACF «Bố cục bài viết»
 	$f = function ( $k ) use ( $id ) {
 		return function_exists( 'get_field' ) ? get_field( $k, $id ) : null;
@@ -202,7 +233,7 @@ add_action( 'template_redirect', function () {
 <div class="rt-nm"><h4><?php echo esc_html( $tg ); ?></h4><a class="rt-ho" href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?></a></div></div></div>
 <div class="rt-ab"><?php foreach ( $doan as $x ) { echo '<p>' . wp_kses( $x, array( 'strong' => array() ) ) . '</p>'; } ?></div></div>
 </article></main>
-<aside class="rt-side"><?php if ( $kp ) : ?><div class="rt-card <?php echo 'huuich' === $f( 'bc_kp_kieu' ) ? 'rt-hi' : 'rt-ts'; ?>"><span class="rt-ct"><?php echo esc_html( trim( (string) $f( 'bc_kp_tieude' ) ) ?: ( $vi ? 'Thông tin nhanh' : 'Quick facts' ) ); ?></span>
+<aside class="rt-side"><?php if ( $kp ) : ?><div class="rt-card <?php echo 'huuich' === $f( 'bc_kp_kieu' ) ? 'rt-hi' : 'rt-ts'; ?>"><span class="rt-ct"><?php echo esc_html( trim( (string) $f( 'bc_kp_tieude' ) ) ?: $T['qf'] ); ?></span>
 <?php foreach ( $kp as $x ) : if ( 'huuich' === $f( 'bc_kp_kieu' ) ) : ?><div class="rt-it"><span class="rt-ic"><?php echo esc_html( $x['ic'] ?: '•' ); ?></span><div><?php if ( $x['nhan'] ) : ?><small><?php echo esc_html( $x['nhan'] ); ?></small><?php endif; ?><b><?php echo esc_html( $x['nd'] ); ?></b></div></div>
 <?php else : ?><div class="rt-li"><?php if ( $x['nhan'] ) : ?><b><?php echo esc_html( $x['nhan'] ); ?>:</b> <?php endif; echo esc_html( $x['nd'] ); ?></div><?php endif; endforeach; ?></div><?php endif; ?>
 <?php if ( $f( 'bc_tgnho' ) ) : ?><div class="rt-card rt-tgn"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div><b><?php echo esc_html( $tg ); ?></b><small><?php echo esc_html( $the[0] ); ?></small><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?> →</a></div></div><?php endif; ?>

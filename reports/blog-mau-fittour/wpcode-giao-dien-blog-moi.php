@@ -18,6 +18,20 @@ add_action( 'template_redirect', function () {
 		'tim' => 'Tìm bài viết, điểm đến, cẩm nang...', 'nut' => 'Tìm', 'tatca' => 'Tất cả', 'trong' => 'Chưa có bài phù hợp. Thử từ khoá khác hoặc chọn «Tất cả».', 'kq' => 'Kết quả cho', 'them' => 'Xem thêm bài' )
 		: array( 'home' => 'Home', 'h1' => 'Phu Quoc travel guide', 'sub' => 'First-hand tips on places, food and tours in Phu Quoc from Rooty Trip guides.',
 		'tim' => 'Search articles, places, guides...', 'nut' => 'Search', 'tatca' => 'All', 'trong' => 'No matching articles. Try another keyword or choose «All».', 'kq' => 'Results for', 'them' => 'More articles' );
+	// nhãn tiếng Hàn / Trung / Nhật / Nga
+	$TL = array(
+		'ko'      => array( 'home' => '홈', 'h1' => '푸꾸옥 여행 가이드', 'sub' => '푸꾸옥 명소, 맛집, 투어 팁을 Rooty Trip 현지 가이드가 직접 전해 드립니다.',
+			'tim' => '글, 여행지, 가이드 검색...', 'nut' => '검색', 'tatca' => '전체', 'trong' => '맞는 글이 없습니다. 다른 검색어를 입력하거나 «전체»를 선택해 주세요.', 'kq' => '검색 결과', 'them' => '글 더 보기' ),
+		'zh-hans' => array( 'home' => '首页', 'h1' => '富国岛旅游攻略', 'sub' => '富国岛景点、美食与行程贴士，由 Rooty Trip 当地导游亲身分享。',
+			'tim' => '搜索文章、目的地、攻略...', 'nut' => '搜索', 'tatca' => '全部', 'trong' => '没有找到相关文章。请换个关键词或选择「全部」。', 'kq' => '搜索结果', 'them' => '查看更多' ),
+		'ja'      => array( 'home' => 'ホーム', 'h1' => 'フーコック旅行ガイド', 'sub' => 'フーコックの見どころ、グルメ、ツアーのヒントを Rooty Trip の現地ガイドがお届けします。',
+			'tim' => '記事・観光地・ガイドを検索...', 'nut' => '検索', 'tatca' => 'すべて', 'trong' => '該当する記事がありません。別のキーワードを試すか「すべて」を選んでください。', 'kq' => '検索結果', 'them' => 'もっと見る' ),
+		'ru'      => array( 'home' => 'Главная', 'h1' => 'Путеводитель по Фукуоку', 'sub' => 'Места, еда и советы по турам на Фукуоке от местных гидов Rooty Trip.',
+			'tim' => 'Поиск статей, мест, советов...', 'nut' => 'Найти', 'tatca' => 'Все', 'trong' => 'Ничего не найдено. Попробуйте другой запрос или выберите «Все».', 'kq' => 'Результаты по запросу', 'them' => 'Показать ещё' ),
+	);
+	if ( isset( $TL[ $lang ] ) ) {
+		$T = array_merge( $T, $TL[ $lang ] );
+	}
 
 	$tu    = isset( $_GET['tu_khoa'] ) ? sanitize_text_field( wp_unslash( $_GET['tu_khoa'] ) ) : '';
 	$cm    = isset( $_GET['cm'] ) ? sanitize_title( wp_unslash( $_GET['cm'] ) ) : '';

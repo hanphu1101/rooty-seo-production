@@ -36,9 +36,18 @@ Snippet liên quan:
 | Bớt CSS/JS thừa (chế độ thử) | ĐẠT một phần | Bỏ CSS vòng quay (không có trên trang bài), 3 CSS WooCommerce và JS giỏ hàng. Bài mẫu: CSS 24 → 20 file, JS 50 → 46 file; header và menu vẫn hiển thị đúng. **Giữ** Popup Maker vì popup #55001 đang chạy trên bài, giữ sourcebuster/order-attribution (ghi nguồn khách) và WCML (đổi tiền). `wc-blocks-style` vẫn còn do được nạp muộn, để lại vì nhỏ. |
 | Redirect #545 (tag «Deal hot trong ngày») | ĐẠT (đã có sẵn) | Tag có 10 sản phẩm (đủ trang 2 theo 9 sản phẩm/trang). #545 đã nằm trong Thùng rác từ trước; `/tu-khoa-san-pham/deal-hot-trong-ngay/page/2/` trả 200 «Page 2 of 2», trang 3 là 404. |
 
+## 4. Đa ngôn ngữ (chị Hân chốt 02/12/2026)
+
+| Mục | Kết quả | Ghi chú |
+|---|---|---|
+| Nhãn giao diện KO / ZH / JA / RU | ĐẠT | Dịch nhãn nút và tiêu đề khối, không đụng nội dung bài (#87605 bài, #87610 trang blog). Đã kiểm bài KO 76125, ZH 79657, RU 78546 và trang blog KO/ZH/JA. |
+| Blog tiếng Nhật trống | ĐẠT | `/ja/phu-quoc-travel-guide/`: `noindex, follow` (không 301), bỏ khỏi sitemap. Tự mở lại khi có bài tiếng Nhật đăng (#87611 đếm bài JA, nhớ 6 giờ). |
+| hreflang="ja" trỏ tới trang trống | ĐẠT | Đã ẩn ở trang blog các bản VI/EN/KO/ZH, còn `vi,en,ko,zh,x-default`. |
+| Thẻ tác giả HDV Lâm Thành Nguyên ở bài ngoại ngữ | CÒN | Đoạn giới thiệu tác giả trong thẻ cuối bài vẫn là tiếng Việt ở mọi ngôn ngữ, chưa dịch (đây là nội dung, chờ chị duyệt bản dịch). |
+
 ## Nhật ký thay đổi
 
-Ghi 1 dòng ở bảng «Nhật ký thay đổi» cho thay đổi đã chạy trên link thường (`/cung-doc/`). Phép kiểm của dòng này:
+Ghi 3 dòng ở bảng «Nhật ký thay đổi» cho các thay đổi đã chạy trên link thường: SEO `/cung-doc/`, noindex blog JA, bỏ hreflang ja. Phép kiểm của dòng này:
 
 ```
 CÓ: og:type" content="website"

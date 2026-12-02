@@ -64,3 +64,39 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_dequeue_script( $h );
 	}
 }, 999 );
+
+// Blog tiếng Nhật chưa có bài: noindex, follow cho trang blog JA và bỏ hreflang="ja" trỏ tới nó (tự mở lại khi có bài JA đăng)
+function rooty_seo_ja_trong() {
+	$v = get_transient( 'rooty_so_bai_ja' );
+	if ( false === $v ) {
+		global $wpdb;
+		$v = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}icl_translations t JOIN {$wpdb->posts} p ON p.ID = t.element_id WHERE t.element_type = 'post_post' AND t.language_code = 'ja' AND p.post_status = 'publish'" );
+		set_transient( 'rooty_so_bai_ja', $v, 6 * HOUR_IN_SECONDS );
+	}
+	return 0 === (int) $v;
+}
+
+add_filter( 'rank_math/frontend/robots', function ( $r ) {
+	if ( rooty_seo_la_trang_blog() && defined( 'ICL_LANGUAGE_CODE' ) && 'ja' === ICL_LANGUAGE_CODE && rooty_seo_ja_trong() ) {
+		$r['index']  = 'noindex';
+		$r['follow'] = 'follow';
+	}
+	return $r;
+}, 99 );
+
+add_filter( 'wpml_hreflangs', function ( $h ) {
+	if ( rooty_seo_la_trang_blog() && rooty_seo_ja_trong() ) {
+		unset( $h['ja'] );
+	}
+	return $h;
+} );
+
+add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $obj ) {
+	if ( 'post' === $type && isset( $obj->ID ) && 'page-template/news-template.php' === get_page_template_slug( $obj->ID ) && rooty_seo_ja_trong() ) {
+		$l = apply_filters( 'wpml_post_language_details', null, $obj->ID );
+		if ( is_array( $l ) && 'ja' === $l['language_code'] ) {
+			return false;
+		}
+	}
+	return $url;
+}, 10, 3 );
