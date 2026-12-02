@@ -1,8 +1,8 @@
 <?php
 /**
- * Rooty · Giao diện bài viết mới (bố cục fittour) — CHẾ ĐỘ THỬ.
+ * Rooty · Giao diện bài viết mới (bố cục fittour) — ĐANG CHẠY CHO MỌI BÀI (bật 02/12/2026, chị Hân duyệt).
  *
- * Chỉ chạy khi URL bài viết có ?giao_dien=moi. Khách vào link thường vẫn thấy giao diện cũ.
+ * Xem lại giao diện cũ của một bài: thêm ?giao_dien=cu vào link.
  * Giữ header, menu, chân trang và wp_head/wp_footer của theme (Rank Math, GTM, WPML, WP Rocket…),
  * chỉ thay phần thân bài. Bài dựng bằng Elementor giữ giao diện cũ.
  * Bản mẫu chạy trên máy: reports/blog-mau-fittour/build.py · chị Hân duyệt xong mới bật cho mọi bài.
@@ -11,7 +11,7 @@
  * WPCode: PHP Snippet · Run Everywhere.
  */
 function rooty_gd_bat() {
-	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+	return ! ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] );
 }
 
 function rooty_gd_luot_xem( $id ) {
@@ -349,7 +349,6 @@ header.header{z-index:9999}
 .rtb .rt-art .wp-caption,.rtb .rt-art figure{border:0!important;background:none!important;padding:0!important;margin:28px 0!important;width:auto!important;max-width:100%;box-shadow:none!important}.rtb .rt-art .wp-caption img,.rtb .rt-art figure img{display:block;width:100%;height:auto;border-radius:16px;margin:0 auto}
 .rtb .rt-art .wp-caption-text,.rtb .rt-art figcaption{font-size:14px!important;font-style:normal!important;color:#475569!important;text-align:center;line-height:1.5;margin:12px 0 0!important;padding:0 8px!important}
 </style>
-<script>/* chế độ thử: link nội bộ trong bài giữ ?giao_dien=moi để đi tiếp vẫn thấy giao diện mới */(function(){document.querySelectorAll('.rtb a[href]').forEach(function(a){if(a.getAttribute('href').charAt(0)==='#')return;var u;try{u=new URL(a.href)}catch(e){return}if(u.origin!==location.origin||/^\/wp-(content|admin)/.test(u.pathname)||u.searchParams.has('giao_dien'))return;u.searchParams.set('giao_dien','moi');a.href=u.toString();});})();</script>
 	<?php
 	get_footer();
 	exit;

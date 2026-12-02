@@ -5,7 +5,7 @@
  * 1. Trang blog (template news-template) là trang tổng hợp: og:type website, bỏ article:* và nhãn «Time to read»,
  *    schema thêm CollectionPage (không có breadcrumb lồng trong — BreadcrumbList của Rank Math giữ ở gốc).
  *    og:image: Rank Math tự lấy «Ảnh đại diện» của trang /cung-doc/ (đặt ảnh 1200×630 cho trang là có).
- * 2. Chế độ thử ?giao_dien=moi (bài viết + trang blog): bỏ CSS vòng quay (không có trên trang) và CSS/JS giỏ hàng WooCommerce.
+ * 2. Giao diện mới (bài viết + trang blog, trừ khi ?giao_dien=cu): bỏ CSS vòng quay (không có trên trang) và CSS/JS giỏ hàng WooCommerce.
  *    Giữ Popup Maker (popup #55001 chạy trên bài), sourcebuster/order-attribution (nguồn khách) và WCML (đổi tiền).
  *
  * WPCode: PHP Snippet · Run Everywhere.
@@ -54,7 +54,7 @@ add_action( 'template_redirect', function () {
 }, 1 );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || ! ( is_singular( 'post' ) || rooty_seo_la_trang_blog() ) ) {
+	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! ( is_singular( 'post' ) || rooty_seo_la_trang_blog() ) ) {
 		return;
 	}
 	foreach ( array( 'mabel-wheel-of-fortune', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general', 'wc-blocks-style' ) as $h ) {

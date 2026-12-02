@@ -1,15 +1,15 @@
 <?php
 /**
- * Rooty · Giao diện trang blog mới (bố cục fittour.vn/blog) — CHẾ ĐỘ THỬ.
+ * Rooty · Giao diện trang blog mới (bố cục fittour.vn/blog) — ĐANG CHẠY (bật 02/12/2026, chị Hân duyệt).
  *
- * Chỉ chạy trên trang dùng template «news-template» (/cung-doc/ và bản dịch) khi URL có ?giao_dien=moi.
+ * Chạy trên trang dùng template «news-template» (/cung-doc/ và bản dịch); thêm ?giao_dien=cu để xem giao diện cũ.
  * Giữ header, menu, chân trang của theme; chỉ thay phần thân trang.
  * Tìm kiếm (?tu_khoa=), lọc chuyên mục (?cm=) và phân trang (?trang=) chạy ngay trên trang này.
  *
  * WPCode: PHP Snippet · Run Everywhere.
  */
 add_action( 'template_redirect', function () {
-	if ( ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || ! is_page_template( 'page-template/news-template.php' ) ) {
+	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! is_page_template( 'page-template/news-template.php' ) ) {
 		return;
 	}
 	$lang = defined( 'ICL_LANGUAGE_CODE' ) ? ICL_LANGUAGE_CODE : 'vi';
@@ -38,7 +38,7 @@ add_action( 'template_redirect', function () {
 	$trang = isset( $_GET['trang'] ) ? max( 1, (int) $_GET['trang'] ) : 1;
 	$goc   = get_permalink();
 	$url   = function ( $them ) use ( $goc, $tu, $cm ) {
-		return add_query_arg( array_filter( array_merge( array( 'giao_dien' => 'moi', 'tu_khoa' => $tu, 'cm' => $cm ), $them ), 'strlen' ), $goc );
+		return add_query_arg( array_filter( array_merge( array( 'tu_khoa' => $tu, 'cm' => $cm ), $them ), 'strlen' ), $goc );
 	};
 
 	$cats = get_categories( array( 'parent' => 0, 'hide_empty' => true ) );
@@ -69,7 +69,7 @@ add_action( 'template_redirect', function () {
 <div class="rtl-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php echo esc_html( $T['h1'] ); ?></div>
 <h1><?php echo esc_html( $T['h1'] ); ?></h1>
 <p class="rtl-sub"><?php echo esc_html( $T['sub'] ); ?></p>
-<form class="rtl-tim" method="get" action="<?php echo esc_url( $goc ); ?>"><input type="hidden" name="giao_dien" value="moi"><?php if ( $cm ) : ?><input type="hidden" name="cm" value="<?php echo esc_attr( $cm ); ?>"><?php endif; ?>
+<form class="rtl-tim" method="get" action="<?php echo esc_url( $goc ); ?>"><?php if ( $cm ) : ?><input type="hidden" name="cm" value="<?php echo esc_attr( $cm ); ?>"><?php endif; ?>
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <input type="search" name="tu_khoa" value="<?php echo esc_attr( $tu ); ?>" placeholder="<?php echo esc_attr( $T['tim'] ); ?>"><button type="submit"><?php echo esc_html( $T['nut'] ); ?></button></form>
 <nav class="rtl-cm"><a class="<?php echo $cm ? '' : 'on'; ?>" href="<?php echo esc_url( $url( array( 'cm' => '' ) ) ); ?>"><?php echo esc_html( $T['tatca'] ); ?></a>
@@ -78,7 +78,7 @@ add_action( 'template_redirect', function () {
 <div class="rtl-wrap">
 <?php if ( $tu ) : ?><p class="rtl-kq"><?php echo esc_html( $T['kq'] ); ?> «<?php echo esc_html( $tu ); ?>»: <?php echo (int) $q->found_posts; ?></p><?php endif; ?>
 <?php if ( $q->have_posts() ) : ?><div class="rtl-grid">
-<?php while ( $q->have_posts() ) : $q->the_post(); $th = get_the_post_thumbnail_url( null, 'medium_large' ); $link = add_query_arg( 'giao_dien', 'moi', get_permalink() ); ?>
+<?php while ( $q->have_posts() ) : $q->the_post(); $th = get_the_post_thumbnail_url( null, 'medium_large' ); $link = get_permalink(); ?>
 <a class="rtl-card" href="<?php echo esc_url( $link ); ?>"><span class="rtl-img"<?php echo $th ? ' style="background-image:url(' . esc_url( $th ) . ')"' : ''; ?>></span>
 <h2><?php the_title(); ?></h2><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : get_the_content() ), 30, '…' ) ); ?></p></a>
 <?php endwhile; wp_reset_postdata(); ?></div>

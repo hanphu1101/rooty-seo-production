@@ -64,3 +64,14 @@ Các thay đổi còn lại chỉ chạy ở `?giao_dien=moi`, sẽ ghi nhật k
 1. Chị Hân đặt Ảnh đại diện 1200×630 cho trang `/cung-doc/` để có og:image / twitter:image.
 2. Xem giao diện trên điện thoại thật (chưa kiểm).
 3. Khi bật live: bỏ điều kiện `?giao_dien=moi` ở #87605, #87610, #87611 và script giữ tham số trong #87605, xoá cache WP Rocket, rồi ghi nhật ký kèm phép kiểm.
+
+## Đã bật live — 02/12/2026
+
+Chị Hân duyệt, bỏ điều kiện `?giao_dien=moi` ở #87605, #87610, #87611. Xem lại bản cũ của một trang: thêm `?giao_dien=cu`.
+
+Kiểm trang thật (link thường, sau khi xoá cache WP Rocket):
+- Bài chi tiết và trang blog VI/EN chạy giao diện mới; canonical sạch; không còn link nội bộ dính `giao_dien`.
+- Trang chủ và trang sản phẩm không đổi.
+- Giả lập điện thoại 375px: không cuộn ngang, popup cookie gọn.
+
+Còn lại: ảnh đại diện 1200×630 cho /cung-doc/ và các bản dịch (để sau); bài nháp thử ID 87607 (riêng tư) chờ chị cho xoá.
