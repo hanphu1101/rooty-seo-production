@@ -6,6 +6,7 @@
  * Giữ header, menu, chân trang và wp_head/wp_footer của theme (Rank Math, GTM, WPML, WP Rocket…),
  * chỉ thay phần thân bài. Bài dựng bằng Elementor giữ giao diện cũ.
  * Bản mẫu chạy trên máy: reports/blog-mau-fittour/build.py · chị Hân duyệt xong mới bật cho mọi bài.
+ * Đọc ô nhập «Bố cục bài viết» (ACF, snippet wpcode-o-nhap-bo-cuc.php); ô trống → hiển thị tự động như cũ.
  *
  * WPCode: PHP Snippet · Run Everywhere.
  */
@@ -55,6 +56,23 @@ add_action( 'template_redirect', function () {
 		'tvp' => 'Contact Rooty Trip for an itinerary and a quote for your dates.', 'share' => 'Share this guide', 'copy' => 'Copy link',
 		'nguon' => 'Sources and data date', 'goc' => 'Rooty Trip article, updated ', 'ghichu' => 'Prices and itineraries may change by season and weather; please check with Rooty Trip before booking.',
 		'hoso' => 'View profile' );
+	$T  += $vi ? array( 'hoi' => 'Câu hỏi thường gặp', 'hash' => 'Từ khoá nổi bật', 'all' => 'Xem toàn bộ cẩm nang →', 'chuoi' => 'Điểm đến, kinh nghiệm và mẹo đi tour do hướng dẫn viên Rooty Trip chia sẻ.', 'nguoi' => '/người', 'tu' => 'Từ ' )
+		: array( 'hoi' => 'FAQ', 'hash' => 'Tags', 'all' => 'See all guides →', 'chuoi' => 'Places, tips and tour advice from Rooty Trip guides.', 'nguoi' => '/person', 'tu' => 'From ' );
+	// ô nhập ACF «Bố cục bài viết»
+	$f = function ( $k ) use ( $id ) {
+		return function_exists( 'get_field' ) ? get_field( $k, $id ) : null;
+	};
+	$dong = function ( $k ) use ( $f ) {
+		return array_values( array_filter( (array) $f( $k ), function ( $x ) {
+			return is_array( $x ) && '' !== trim( (string) ( isset( $x['nd'] ) ? $x['nd'] : ( isset( $x['q'] ) ? $x['q'] : ( isset( $x['t'] ) ? $x['t'] : '' ) ) ) );
+		} ) );
+	};
+	$gon   = ( 'gon' === $f( 'bc_dau' ) );
+	$sapo  = trim( (string) $f( 'bc_sapo' ) );
+	$nhanh = array_slice( $dong( 'bc_nhanh' ), 0, 4 );
+	$kp    = $dong( 'bc_kp' );
+	$hoi   = $dong( 'bc_hoi' );
+	$nguon = $dong( 'bc_nguon' );
 
 	// ---- nội dung: bỏ mục lục Easy TOC, gắn id H2, dựng mục lục đặt trước H2 đầu tiên
 	$c = apply_filters( 'the_content', $p->post_content );
@@ -62,6 +80,13 @@ add_action( 'template_redirect', function () {
 	$intro = rooty_gd_tat( has_excerpt( $id ) ? get_the_excerpt( $id ) : $p->post_content );
 	if ( preg_match( '#<p[^>]*>(.*?)</p>#s', $c, $m, PREG_OFFSET_CAPTURE ) && mb_substr( rooty_gd_tat( $m[1][0] ), 0, 60 ) === mb_substr( $intro, 0, 60 ) ) {
 		$c = substr_replace( $c, '', $m[0][1], strlen( $m[0][0] ) ); // đoạn mở đầu đã hiện ở hero
+	}
+	if ( $hoi ) {
+		$c .= '<h2>' . esc_html( $T['hoi'] ) . '</h2><div class="rt-faq">';
+		foreach ( $hoi as $n => $x ) {
+			$c .= '<details' . ( $n ? '' : ' open' ) . '><summary>' . esc_html( $x['q'] ) . '</summary><p>' . esc_html( $x['a'] ) . '</p></details>';
+		}
+		$c .= '</div>';
 	}
 	// mục lục đánh số: H2 → 1, 2…; H3 nằm dưới H2 nào → 1.1, 1.2…
 	$muc = array();
@@ -95,7 +120,16 @@ add_action( 'template_redirect', function () {
 
 	// ---- hộp tour đầu tiên trong bài → thẻ tour cột phải
 	$tour = '';
-	$i    = strpos( $c, 'class="productBox"' );
+	$che  = $f( 'bc_tour' ) ?: 'tudong';
+	$sp   = (int) $f( 'bc_tour_sp' );
+	$sp   = $sp ? (int) apply_filters( 'wpml_object_id', $sp, 'product', true ) : 0;
+	if ( 'chon' === $che && $sp && function_exists( 'wc_get_product' ) && ( $pr = wc_get_product( $sp ) ) ) {
+		$gia  = $pr->get_price() ? ( $pr->is_type( 'variable' ) ? $T['tu'] : '' ) . number_format( (float) $pr->get_price(), 0, ',', '.' ) . 'đ' . $T['nguoi'] : '';
+		$tour = '<div class="rt-card rt-tour"><span class="rt-badge">' . esc_html( $T['tour'] ) . '</span><h4>' . esc_html( get_the_title( $sp ) ) . '</h4>'
+			. ( $gia ? '<div class="rt-gia">' . esc_html( $gia ) . '</div>' : '' )
+			. '<a class="rt-btn" href="' . esc_url( get_permalink( $sp ) ) . '">' . esc_html( $T['chitiet'] ) . '</a></div>';
+	}
+	$i = 'tudong' === $che ? strpos( $c, 'class="productBox"' ) : false;
 	if ( false !== $i ) {
 		$k = substr( $c, $i, 3000 );
 		if ( preg_match( '#productBox_content_title[^>]*>(.*?)</#s', $k, $mt ) ) {
@@ -111,8 +145,10 @@ add_action( 'template_redirect', function () {
 	$cats = get_the_category( $id );
 	$cat  = $cats ? $cats[0] : null;
 	$lq   = '';
-	if ( $cat ) {
-		foreach ( get_posts( array( 'category' => $cat->term_id, 'numberposts' => 4, 'exclude' => array( $id ), 'suppress_filters' => false ) ) as $q ) {
+	$lqt  = trim( (string) $f( 'bc_lq_tieude' ) ) ?: $T['cung'];
+	$lqds = 'chon' === $f( 'bc_lq' ) ? array_filter( array_map( 'intval', (array) $f( 'bc_lq_ds' ) ) ) : array();
+	if ( $lqds || $cat ) {
+		foreach ( ( $lqds ? array_filter( array_map( 'get_post', $lqds ) ) : get_posts( array( 'category' => $cat->term_id, 'numberposts' => 4, 'exclude' => array( $id ), 'suppress_filters' => false ) ) ) as $q ) {
 			$th  = get_the_post_thumbnail_url( $q, 'thumbnail' );
 			$lq .= '<a href="' . esc_url( get_permalink( $q ) ) . '">' . ( $th ? '<span class="rt-th" style="background-image:url(' . esc_url( $th ) . ')"></span>' : '' ) . esc_html( get_the_title( $q ) ) . '</a>';
 		}
@@ -132,32 +168,42 @@ add_action( 'template_redirect', function () {
 	) : array( esc_html( get_the_author_meta( 'description', $aid ) ?: 'Bài viết của đội Rooty Trip Phú Quốc.' ) );
 
 	$xem  = rooty_gd_luot_xem( $id );
+	$tags = get_the_tags( $id );
+	$chuoi = ( 'an' !== $f( 'bc_chuoi' ) && $cat );
 	$anh  = get_the_post_thumbnail_url( $id, 'full' );
 	$link = get_permalink( $id );
 
 	get_header();
 	?>
 <div class="rtb">
-<section class="rt-hero" style="background-image:url('<?php echo esc_url( $anh ); ?>')"><div class="rt-in"><div class="rt-box">
+<section class="rt-hero<?php echo $gon ? ' rt-gon' : ''; ?>"<?php if ( ! $gon ) : ?> style="background-image:url('<?php echo esc_url( $anh ); ?>')"<?php endif; ?>><div class="rt-in"><div class="rt-box">
 <div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
 <h1><?php echo esc_html( get_the_title( $id ) ); ?></h1>
+<?php if ( $sapo ) : ?><p class="rt-sapo"><?php echo esc_html( $sapo ); ?></p><?php endif; ?>
 <p class="rt-intro"><?php echo esc_html( $intro ); ?></p>
 <div class="rt-meta"><img class="rt-av" src="<?php echo esc_url( $tganh ); ?>" alt=""><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $tg ); ?></a><span class="rt-tick">✔</span>
 <span class="rt-pill">🗓 <?php echo esc_html( $T['dang'] ); ?>: <?php echo esc_html( get_the_date( 'd/m/Y', $id ) ); ?></span>
 <span class="rt-pill">↻ <?php echo esc_html( $T['cn'] ); ?>: <?php echo esc_html( get_the_modified_date( 'd/m/Y', $id ) ); ?></span>
 <?php if ( null !== $xem ) : ?><span class="rt-rt">👁 <?php echo esc_html( number_format( $xem, 0, ',', '.' ) . ' ' . $T['xem'] ); ?></span><?php endif; ?></div>
-</div></div></section>
+</div><?php if ( $gon && $anh ) : ?><img class="rt-dd" src="<?php echo esc_url( $anh ); ?>" alt="<?php echo esc_attr( get_the_title( $id ) ); ?>"><?php endif; ?></div></section>
 <div class="rt-wrap"><div class="rt-grid">
-<main><article class="rt-art"><?php echo $c; // phpcs:ignore -- nội dung đã qua the_content ?>
-<section class="rt-src"><h2><?php echo esc_html( $T['nguon'] ); ?></h2><ul><li><?php echo esc_html( $T['goc'] . get_the_modified_date( 'd/m/Y', $id ) . '.' ); ?></li></ul><p class="rt-note"><?php echo esc_html( $T['ghichu'] ); ?></p></section>
+<main><article class="rt-art"><?php if ( $nhanh ) : ?><div class="rt-qk"><?php foreach ( $nhanh as $x ) : ?><div class="rt-qi"><span class="rt-ic"><?php echo esc_html( $x['ic'] ?: '•' ); ?></span><div><?php if ( $x['nhan'] ) : ?><small><?php echo esc_html( $x['nhan'] ); ?></small><?php endif; ?><b><?php echo esc_html( $x['nd'] ); ?></b></div></div><?php endforeach; ?></div><?php endif; ?>
+<?php echo $c; // phpcs:ignore -- nội dung đã qua the_content ?>
+<section class="rt-src"><h2><?php echo esc_html( $T['nguon'] ); ?></h2><ul><?php foreach ( $nguon as $x ) { echo '<li>' . esc_html( $x['t'] ) . '</li>'; } ?><li><?php echo esc_html( $T['goc'] . get_the_modified_date( 'd/m/Y', $id ) . '.' ); ?></li></ul><p class="rt-note"><?php echo esc_html( $T['ghichu'] ); ?></p></section>
+<?php if ( $chuoi ) : ?><div class="rt-chuoi"><div><b><?php echo esc_html( $cat->name ); ?></b><span><?php echo esc_html( rooty_gd_tat( category_description( $cat ), 140 ) ?: $T['chuoi'] ); ?></span></div><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $T['all'] ); ?></a></div><?php endif; ?>
+<?php if ( $tags ) : ?><div class="rt-hash"><span><?php echo esc_html( $T['hash'] ); ?></span><?php foreach ( $tags as $x ) { echo '<a href="' . esc_url( get_tag_link( $x ) ) . '">#' . esc_html( $x->name ) . '</a>'; } ?></div><?php endif; ?>
 <div class="rt-author"><div class="rt-ah"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div class="rt-an"><div class="rt-tags"><?php foreach ( $the as $x ) { echo '<span>' . esc_html( $x ) . '</span>'; } ?></div>
 <div class="rt-nm"><h4><?php echo esc_html( $tg ); ?></h4><a class="rt-ho" href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?></a></div></div></div>
 <div class="rt-ab"><?php foreach ( $doan as $x ) { echo '<p>' . wp_kses( $x, array( 'strong' => array() ) ) . '</p>'; } ?></div></div>
 </article></main>
-<aside class="rt-side"><?php echo $tour; // phpcs:ignore ?>
-<?php if ( $lq ) : ?><div class="rt-card rt-lq"><span class="rt-ct"><?php echo esc_html( $T['cung'] ); ?></span><?php echo $lq; // phpcs:ignore ?></div><?php endif; ?>
+<aside class="rt-side"><?php if ( $kp ) : ?><div class="rt-card <?php echo 'huuich' === $f( 'bc_kp_kieu' ) ? 'rt-hi' : 'rt-ts'; ?>"><span class="rt-ct"><?php echo esc_html( trim( (string) $f( 'bc_kp_tieude' ) ) ?: ( $vi ? 'Thông tin nhanh' : 'Quick facts' ) ); ?></span>
+<?php foreach ( $kp as $x ) : if ( 'huuich' === $f( 'bc_kp_kieu' ) ) : ?><div class="rt-it"><span class="rt-ic"><?php echo esc_html( $x['ic'] ?: '•' ); ?></span><div><?php if ( $x['nhan'] ) : ?><small><?php echo esc_html( $x['nhan'] ); ?></small><?php endif; ?><b><?php echo esc_html( $x['nd'] ); ?></b></div></div>
+<?php else : ?><div class="rt-li"><?php if ( $x['nhan'] ) : ?><b><?php echo esc_html( $x['nhan'] ); ?>:</b> <?php endif; echo esc_html( $x['nd'] ); ?></div><?php endif; endforeach; ?></div><?php endif; ?>
+<?php if ( $f( 'bc_tgnho' ) ) : ?><div class="rt-card rt-tgn"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div><b><?php echo esc_html( $tg ); ?></b><small><?php echo esc_html( $the[0] ); ?></small><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?> →</a></div></div><?php endif; ?>
+<?php echo $tour; // phpcs:ignore ?>
+<?php if ( $lq ) : ?><div class="rt-card rt-lq"><span class="rt-ct"><?php echo esc_html( $lqt ); ?></span><?php echo $lq; // phpcs:ignore ?></div><?php endif; ?>
 <div class="rt-card rt-tv"><span class="rt-ct"><?php echo esc_html( $T['tv'] ); ?></span><p><?php echo esc_html( $T['tvp'] ); ?></p><a class="rt-btn" href="tel:0886068886">Hotline: 0886 068 886</a></div>
-<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a><a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a></div></div>
+<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a><a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a><a href="#" onclick="navigator.clipboard.writeText('<?php echo esc_js( $link ); ?>');this.textContent='✓';return false"><?php echo esc_html( $T['copy'] ); ?></a></div></div>
 </aside></div></div></div>
 <style>
 header.header{z-index:9999}
@@ -219,6 +265,23 @@ header.header{z-index:9999}
 @media(max-width:900px){.rtb .rt-grid{grid-template-columns:1fr}.rtb .rt-side{position:static}.rtb .rt-hero h1{font-size:30px}.rtb .rt-toc ol{columns:1}
 .rtb .rt-hero:before{background:linear-gradient(180deg,rgba(5,20,17,.55),rgba(5,20,17,.92))}.rtb .rt-art table{display:block;overflow-x:auto}
 .rtb .rt-art .productBox{flex-direction:column;align-items:stretch}.rtb .rt-art .productBox img{width:100%;height:170px}.rtb .rt-art .productBox_content_info_button{margin-left:0}.rtb .rt-wrap,.rtb .rt-in{padding-left:16px;padding-right:16px}.rtb .rt-art h2{font-size:23px}}
+/* ô nhập ACF: đầu bài gọn, sapo, thẻ nhanh, khối cột phải, hỏi đáp, chuỗi cẩm nang, #thẻ */
+.rtb .rt-sapo{font-style:italic;color:#ffc46b;font-size:17px;margin:0 0 10px}
+.rtb .rt-gon{min-height:0;background:#fff;border-bottom:1px solid var(--line)}.rtb .rt-gon:before{display:none}.rtb .rt-gon .rt-in{color:var(--ink);padding-top:36px;padding-bottom:28px}
+.rtb .rt-gon h1,.rtb .rt-gon .rt-crumb a,.rtb .rt-gon .rt-meta a{color:var(--ink)}.rtb .rt-gon .rt-intro{color:var(--txt)}.rtb .rt-gon .rt-sapo{color:#b45309}
+.rtb .rt-gon .rt-meta{border-top-color:var(--line);color:var(--mut)}.rtb .rt-gon .rt-pill{background:#f4f7f6;border-color:var(--line)}.rtb .rt-gon .rt-rt{color:#b45309}
+.rtb .rt-dd{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:18px;margin-top:26px}
+.rtb .rt-qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 26px}
+.rtb .rt-qi,.rtb .rt-it{display:flex;gap:10px;align-items:center}.rtb .rt-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--o2);border-radius:10px;font-size:18px}
+.rtb .rt-qi small,.rtb .rt-it small{display:block;font-size:10.5px;text-transform:uppercase;color:var(--o);font-weight:700;letter-spacing:.04em}.rtb .rt-qi b,.rtb .rt-it b{display:block;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.rtb .rt-ts .rt-li{position:relative;padding:6px 0 6px 20px;font-size:13.5px;line-height:1.45}.rtb .rt-ts .rt-li:before{content:"✓";position:absolute;left:0;color:var(--o);font-weight:800}
+.rtb .rt-hi .rt-it{padding:8px 0;border-top:1px dashed var(--line)}.rtb .rt-hi .rt-it:first-of-type{border-top:0}
+.rtb .rt-tgn{display:flex;gap:12px;align-items:center}.rtb .rt-tgn img{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top}.rtb .rt-tgn b{display:block}.rtb .rt-tgn small{display:block;color:var(--mut);font-size:12px}.rtb .rt-tgn a{font-size:12.5px;color:var(--o);font-weight:700;text-decoration:none}
+.rtb .rt-faq details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 16px}.rtb .rt-faq summary{padding:12px 0;font-weight:700;cursor:pointer;color:var(--ink)}.rtb .rt-faq p{margin:0 0 14px}
+.rtb .rt-chuoi{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--o2);border:1px solid #fcd9bd;border-radius:16px;padding:16px 20px;margin:28px 0 12px}
+.rtb .rt-chuoi b{display:block;font-size:16px;color:var(--ink)}.rtb .rt-chuoi span{font-size:13.5px}.rtb .rt-art .rt-chuoi a{flex:none;background:var(--o);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px}
+.rtb .rt-hash{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.rtb .rt-hash span{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.rtb .rt-art .rt-hash a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--g);text-decoration:none}
 </style>
 	<?php
 	get_footer();
