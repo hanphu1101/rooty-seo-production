@@ -232,7 +232,7 @@ header.header{z-index:9999}
 .rtb .rt-art{font-size:15.5px;color:var(--txt);overflow-wrap:break-word}.rtb .rt-art p{margin:0 0 16px}.rtb .rt-art a{color:var(--o);text-decoration:underline;text-underline-offset:3px;font-weight:600}.rtb .rt-art a:hover{color:#c2410c}
 .rtb .rt-art h2{font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;border-left:4px solid var(--o);padding-left:16px;margin:44px 0 18px;scroll-margin-top:100px}
 .rtb .rt-art h3{font-size:20px;color:var(--ink);margin:26px 0 12px}
-.rtb .rt-art ul,.rtb .rt-art ol{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:0 0 20px}
+.rtb .rt-art ul,.rtb .rt-art ol{background:none;border:0;border-radius:0;padding:0 0 0 4px;margin:0 0 20px}
 .rtb .rt-art ul{list-style:none}.rtb .rt-art ul li{position:relative;padding-left:20px;margin:6px 0}.rtb .rt-art ul li:before{content:"+";position:absolute;left:0;color:var(--o);font-weight:800}
 .rtb .rt-art img{border-radius:16px}.rtb .rt-art .wp-caption{width:auto!important;max-width:100%;margin:22px 0}
 .rtb .rt-art .wp-caption-text,.rtb .rt-art figcaption{font-size:12.5px;font-style:italic;color:var(--mut);text-align:center}
