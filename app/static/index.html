@@ -1426,15 +1426,18 @@ async function drawKPI(wk, kpi, head){
   const months = DATA.danhgia.map(r=>r.fields).filter(f=>f['Tháng']).sort((a,b)=>String(a['Tháng']).localeCompare(String(b['Tháng'])));
   // thẻ KPI lấy tháng mới nhất kể cả tháng chưa hết (chị Hân chọn 30/11/2026) — tháng chưa hết ghi rõ «số tạm»
   const openM = new Date(Date.now()-4*864e5).toISOString().slice(0,7);
-  const part = months.find(f=>String(f['Tháng'])>=openM);
-  const cur = months[months.length-1], prev = months[months.length-2];
+  // tháng mới chỉ có vài ngày (đầu tháng) so với cả tháng trước ra -98% → thẻ hiện tháng trước đó, ghi chú ở dưới
+  const tooNew = months.length>1 && String(months[months.length-1]['Tháng'])===new Date().toISOString().slice(0,7) && new Date().getDate()<=7;
+  const ms = tooNew ? months.slice(0,-1) : months;
+  const cur = ms[ms.length-1], prev = ms[ms.length-2];
+  const part = cur && String(cur['Tháng'])>=openM ? cur : null;
   const K = [['Lượt nhấp','GSC',1],['Hiển thị','GSC',1],['CTR %','GSC',1],['Vị trí TB','GSC',-1],['Phiên organic','GA4',1],['Người dùng mới','GA4',1],['Người dùng cũ','GA4',1],['Tỷ lệ tương tác %','GA4',1],['Thời gian tương tác TB (giây)','GA4',1],['Tỷ lệ thoát %','GA4',-1],['Tỷ lệ chuyển đổi %','GA4',1],
     ['Khách đăng ký sales@','Mail',1],['Tỷ lệ đăng ký %','Mail',1],['Referral AI','AI',1],['Chuyển đổi từ AI','AI',1],['Hiển thị AI Google','AI',1]];
   const KL = {'Referral AI':'Phiên từ AI','Hiển thị AI Google':'Hiển thị trên Google AI','Người dùng mới':'Người dùng mới (organic)','Người dùng cũ':'Người dùng cũ (organic)'};
   kpi.innerHTML = cur ? K.map(([k,src,dir])=>{ const a=cur[k], b=prev&&prev[k]; const ch = (a!=null&&b) ? Math.round((a/b-1)*1000)/10 : null; const good = ch==null?null:(ch*dir>=0);
     return `<div class="kcard" style="cursor:default"><span class="stp">${src} · ${esc(KL[k]||k)}</span><b class="big">${a!=null?Number(a).toLocaleString('vi-VN'):'—'}</b>
       <span class="meta">${cur===part?`Tháng ${esc(cur['Tháng'])} (số tạm) · `:''}${ch!=null?`<b style="color:var(${good?'--ok':'--bad'})">${ch>0?'+':''}${ch}%</b> so tháng ${esc(prev['Tháng'])}`:`tháng ${esc(cur['Tháng'])}`}</span>${k==='Referral AI'&&cur['Phiên AI theo nguồn']?`<span class="meta">${esc(cur['Phiên AI theo nguồn'])}</span>`:''}${(k==='Người dùng mới'||k==='Người dùng cũ')&&cur[k+' (mọi kênh)']!=null?`<span class="meta">Chỉ kênh Organic Search · tất cả kênh (khớp giao diện GA4): ${Number(cur[k+' (mọi kênh)']).toLocaleString('vi-VN')}</span>`:''}</div>`; }).join('') : '<div class="banner" style="grid-column:1/-1">Chưa có số liệu tháng — nhập file GSC <i>Ngày</i> hoặc thêm dòng tháng ở bảng dưới.</div>';
-  if(cur && part && !head.querySelector('.ibtn') && !head.nextElementSibling?.matches('p.note')) head.insertAdjacentHTML('afterend', `<p class="meta note">Tháng ${esc(part['Tháng'])} chưa hết — thẻ đang hiện <b>số tạm</b> (Search Console trễ ~3 ngày), nên % so với cả tháng ${esc(prev?prev['Tháng']:'—')} thấp hơn thực tế. Đầu tháng sau lấy số lại để chốt đủ tháng.</p>`);
+  if(cur && (part||tooNew) && !head.querySelector('.ibtn') && !head.nextElementSibling?.matches('p.note')) head.insertAdjacentHTML('afterend', `<p class="meta note">${tooNew?`Tháng ${esc(months[months.length-1]['Tháng'])} mới có vài ngày nên thẻ đang hiện tháng ${esc(cur['Tháng'])}. `:''}${part?`Tháng ${esc(part['Tháng'])} là <b>số tạm</b> (Search Console trễ ~3 ngày, vài ngày cuối tháng còn được Google chốt lại). Bấm lấy số Google lần nữa sau ngày 4 để chốt đủ tháng.`:''}</p>`);
   let s = {};
   try{ s = await api('GET','/api/review/summary');
     if(s.week && wk.isConnected){ const w=s.week, bad = w.clicksChange!=null && w.clicksChange<=-20;
