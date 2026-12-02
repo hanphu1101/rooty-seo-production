@@ -182,6 +182,9 @@ add_action( 'template_redirect', function () {
 	// ---- bài cùng chuyên mục (có ảnh nhỏ)
 	$cats = get_the_category( $id );
 	$cat  = $cats ? $cats[0] : null;
+	// link chuyên mục / #thẻ về trang blog mới (/cung-doc/ theo ngôn ngữ) thay cho trang lưu trữ cũ của theme
+	$blog    = get_permalink( (int) apply_filters( 'wpml_object_id', 12568, 'page', true ) );
+	$cat_url = $cat ? add_query_arg( 'cm', $cat->slug, $blog ) : $blog;
 	$lq   = '';
 	$lqt  = trim( (string) $f( 'bc_lq_tieude' ) ) ?: $T['cung'];
 	$lqds = 'chon' === $f( 'bc_lq' ) ? array_filter( array_map( 'intval', (array) $f( 'bc_lq_ds' ) ) ) : array();
@@ -240,7 +243,7 @@ add_action( 'template_redirect', function () {
 	?>
 <div class="rtb">
 <section class="rt-hero<?php echo $gon ? ' rt-gon' : ''; ?>"<?php if ( ! $gon ) : ?> style="background-image:url('<?php echo esc_url( $anh ); ?>')"<?php endif; ?>><div class="rt-in"><div class="rt-box">
-<div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
+<div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( $cat_url ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
 <h1><?php echo esc_html( get_the_title( $id ) ); ?></h1>
 <?php if ( $sapo ) : ?><p class="rt-sapo"><?php echo esc_html( $sapo ); ?></p><?php endif; ?>
 <?php if ( '' !== $intro ) : ?><p class="rt-intro"><?php echo esc_html( $intro ); ?></p><?php endif; ?>
@@ -253,8 +256,8 @@ add_action( 'template_redirect', function () {
 <main><article class="rt-art"><?php if ( $nhanh ) : ?><div class="rt-qk"><?php foreach ( $nhanh as $x ) : ?><div class="rt-qi"><span class="rt-ic"><?php echo esc_html( $x['ic'] ?: '•' ); ?></span><div><?php if ( $x['nhan'] ) : ?><small><?php echo esc_html( $x['nhan'] ); ?></small><?php endif; ?><b><?php echo esc_html( $x['nd'] ); ?></b></div></div><?php endforeach; ?></div><?php endif; ?>
 <?php echo $c; // phpcs:ignore -- nội dung đã qua the_content ?>
 <section class="rt-src"><h2><?php echo esc_html( $T['nguon'] ); ?></h2><ul><?php foreach ( $nguon as $x ) { echo '<li>' . esc_html( $x['t'] ) . '</li>'; } ?><li><?php echo esc_html( $T['goc'] . get_the_modified_date( 'd/m/Y', $id ) . '.' ); ?></li></ul><p class="rt-note"><?php echo esc_html( $T['ghichu'] ); ?></p></section>
-<?php if ( $chuoi ) : ?><div class="rt-chuoi"><div><b><?php echo esc_html( $cat->name ); ?></b><span><?php echo esc_html( rooty_gd_tat( category_description( $cat ), 140 ) ?: $T['chuoi'] ); ?></span></div><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $T['all'] ); ?></a></div><?php endif; ?>
-<?php if ( $tags ) : ?><div class="rt-hash"><span><?php echo esc_html( $T['hash'] ); ?></span><?php foreach ( $tags as $x ) { echo '<a href="' . esc_url( get_tag_link( $x ) ) . '">#' . esc_html( $x->name ) . '</a>'; } ?></div><?php endif; ?>
+<?php if ( $chuoi ) : ?><div class="rt-chuoi"><div><b><?php echo esc_html( $cat->name ); ?></b><span><?php echo esc_html( rooty_gd_tat( category_description( $cat ), 140 ) ?: $T['chuoi'] ); ?></span></div><a href="<?php echo esc_url( $cat_url ); ?>"><?php echo esc_html( $T['all'] ); ?></a></div><?php endif; ?>
+<?php if ( $tags ) : ?><div class="rt-hash"><span><?php echo esc_html( $T['hash'] ); ?></span><?php foreach ( $tags as $x ) { echo '<a href="' . esc_url( add_query_arg( 'tu_khoa', $x->name, $blog ) ) . '">#' . esc_html( $x->name ) . '</a>'; } ?></div><?php endif; ?>
 <div class="rt-author"><div class="rt-ah"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div class="rt-an"><div class="rt-tags"><?php foreach ( $the as $x ) { echo '<span>' . esc_html( $x ) . '</span>'; } ?></div>
 <div class="rt-nm"><h4><?php echo esc_html( $tg ); ?></h4><a class="rt-ho" href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $T['hoso'] ); ?></a></div></div></div>
 <div class="rt-ab"><?php foreach ( $doan as $x ) { echo '<p>' . wp_kses( $x, array( 'strong' => array() ) ) . '</p>'; } ?></div></div>
