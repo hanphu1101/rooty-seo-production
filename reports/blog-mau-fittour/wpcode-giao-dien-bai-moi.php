@@ -182,9 +182,9 @@ add_action( 'template_redirect', function () {
 	// ---- bài cùng chuyên mục (có ảnh nhỏ)
 	$cats = get_the_category( $id );
 	$cat  = $cats ? $cats[0] : null;
-	// link chuyên mục / #thẻ về trang blog mới (/cung-doc/ theo ngôn ngữ) thay cho trang lưu trữ cũ của theme
+	// chuyên mục → URL chuyên mục gốc (đã dùng giao diện mới, khớp BreadcrumbList Rank Math); #thẻ → tìm trên /cung-doc/ (noindex)
 	$blog    = get_permalink( (int) apply_filters( 'wpml_object_id', 12568, 'page', true ) );
-	$cat_url = $cat ? add_query_arg( 'cm', $cat->slug, $blog ) : $blog;
+	$cat_url = $cat ? get_category_link( $cat ) : $blog;
 	$lq   = '';
 	$lqt  = trim( (string) $f( 'bc_lq_tieude' ) ) ?: $T['cung'];
 	$lqds = 'chon' === $f( 'bc_lq' ) ? array_filter( array_map( 'intval', (array) $f( 'bc_lq_ds' ) ) ) : array();

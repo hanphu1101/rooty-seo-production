@@ -2,14 +2,28 @@
 /**
  * Rooty · Giao diện trang blog mới (bố cục fittour.vn/blog) — ĐANG CHẠY (bật 02/12/2026, chị Hân duyệt).
  *
- * Chạy trên trang dùng template «news-template» (/cung-doc/ và bản dịch); thêm ?giao_dien=cu để xem giao diện cũ.
- * Giữ header, menu, chân trang của theme; chỉ thay phần thân trang.
- * Tìm kiếm (?tu_khoa=), lọc chuyên mục (?cm=) và phân trang (?trang=) chạy ngay trên trang này.
+ * Chạy trên trang dùng template «news-template» (/cung-doc/ và bản dịch) VÀ trang chuyên mục gốc (/vui-choi-phu-quoc/…, từ 02/12/2026);
+ * thêm ?giao_dien=cu để xem giao diện cũ. Giữ header, menu, chân trang của theme; chỉ thay phần thân trang.
+ * /cung-doc/: truy vấn riêng 12 bài, tìm (?tu_khoa=), phân trang (?trang=). Trang chuyên mục: dùng truy vấn chính (12 bài/trang qua
+ * pre_get_posts → khớp phân trang /page/N/, trang vượt quá do WordPress trả 404), tìm trong chuyên mục (?tu_khoa=, noindex ở #87611).
+ * Nút chuyên mục trỏ thẳng URL chuyên mục gốc; H1 duy nhất, tiêu đề bài H2.
  *
  * WPCode: PHP Snippet · Run Everywhere.
  */
+// Trang chuyên mục gốc: 12 bài/trang cho truy vấn chính = số thẻ trên giao diện; ?tu_khoa= tìm trong chuyên mục
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_category() || ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) ) {
+		return;
+	}
+	$q->set( 'posts_per_page', 12 );
+	if ( ! empty( $_GET['tu_khoa'] ) ) {
+		$q->set( 's', sanitize_text_field( wp_unslash( $_GET['tu_khoa'] ) ) );
+	}
+} );
+
 add_action( 'template_redirect', function () {
-	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! is_page_template( 'page-template/news-template.php' ) ) {
+	$la_cm = is_category();
+	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! ( $la_cm || is_page_template( 'page-template/news-template.php' ) ) ) {
 		return;
 	}
 	$lang = defined( 'ICL_LANGUAGE_CODE' ) ? ICL_LANGUAGE_CODE : 'vi';
@@ -34,9 +48,15 @@ add_action( 'template_redirect', function () {
 	}
 
 	$tu    = isset( $_GET['tu_khoa'] ) ? sanitize_text_field( wp_unslash( $_GET['tu_khoa'] ) ) : '';
-	$cm    = isset( $_GET['cm'] ) ? sanitize_title( wp_unslash( $_GET['cm'] ) ) : '';
-	$trang = isset( $_GET['trang'] ) ? max( 1, (int) $_GET['trang'] ) : 1;
-	$goc   = get_permalink();
+	$cm    = ( ! $la_cm && isset( $_GET['cm'] ) ) ? sanitize_title( wp_unslash( $_GET['cm'] ) ) : '';
+	$trang = $la_cm ? max( 1, (int) get_query_var( 'paged' ) ) : ( isset( $_GET['trang'] ) ? max( 1, (int) $_GET['trang'] ) : 1 );
+	$blog  = get_permalink( (int) apply_filters( 'wpml_object_id', 12568, 'page', true ) );
+	$cur   = $la_cm ? get_queried_object() : null;
+	$goc   = $la_cm ? get_category_link( $cur ) : get_permalink();
+	if ( $la_cm ) {
+		$T['h1']  = $cur->name;
+		$T['sub'] = trim( wp_strip_all_tags( category_description( $cur ) ) ) ?: $T['sub'];
+	}
 	$url   = function ( $them ) use ( $goc, $tu, $cm ) {
 		return add_query_arg( array_filter( array_merge( array( 'tu_khoa' => $tu, 'cm' => $cm ), $them ), 'strlen' ), $goc );
 	};
@@ -45,7 +65,7 @@ add_action( 'template_redirect', function () {
 	usort( $cats, function ( $a, $b ) {
 		return $b->count - $a->count;
 	} );
-	$q = new WP_Query( array(
+	$q = $la_cm ? $GLOBALS['wp_query'] : new WP_Query( array(
 		'post_type'        => 'post',
 		'post_status'      => 'publish',
 		'posts_per_page'   => 12,
@@ -55,7 +75,7 @@ add_action( 'template_redirect', function () {
 		'suppress_filters' => false,
 	) );
 
-	if ( $trang > 1 && $trang > $q->max_num_pages ) { // trang vượt số trang thật: 404 + noindex, không để trang rỗng 200
+	if ( ! $la_cm && $trang > 1 && $trang > $q->max_num_pages ) { // /cung-doc/?trang= vượt số trang thật: 404 + noindex (trang chuyên mục: WordPress tự 404)
 		status_header( 404 );
 		add_filter( 'rank_math/frontend/robots', function ( $r ) {
 			$r['index'] = 'noindex';
@@ -66,14 +86,14 @@ add_action( 'template_redirect', function () {
 	?>
 <div class="rtl">
 <section class="rtl-hero"><div class="rtl-in">
-<div class="rtl-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php echo esc_html( $T['h1'] ); ?></div>
+<div class="rtl-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php echo esc_html( $T['h1'] ); ?></div><?php // trùng BreadcrumbList Rank Math: Trang chủ › trang hiện tại ?>
 <h1><?php echo esc_html( $T['h1'] ); ?></h1>
 <p class="rtl-sub"><?php echo esc_html( $T['sub'] ); ?></p>
 <form class="rtl-tim" method="get" action="<?php echo esc_url( $goc ); ?>"><?php if ( $cm ) : ?><input type="hidden" name="cm" value="<?php echo esc_attr( $cm ); ?>"><?php endif; ?>
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <input type="search" name="tu_khoa" value="<?php echo esc_attr( $tu ); ?>" placeholder="<?php echo esc_attr( $T['tim'] ); ?>"><button type="submit"><?php echo esc_html( $T['nut'] ); ?></button></form>
-<nav class="rtl-cm"><a class="<?php echo $cm ? '' : 'on'; ?>" href="<?php echo esc_url( $url( array( 'cm' => '' ) ) ); ?>"><?php echo esc_html( $T['tatca'] ); ?></a>
-<?php foreach ( $cats as $c ) : ?><a class="<?php echo $cm === $c->slug ? 'on' : ''; ?>" href="<?php echo esc_url( $url( array( 'cm' => $c->slug ) ) ); ?>"><?php echo esc_html( $c->name ); ?> <span><?php echo (int) $c->count; ?></span></a><?php endforeach; ?></nav>
+<nav class="rtl-cm"><a class="<?php echo ( $cm || $la_cm ) ? '' : 'on'; ?>" href="<?php echo esc_url( $blog ); ?>"><?php echo esc_html( $T['tatca'] ); ?></a>
+<?php foreach ( $cats as $c ) : ?><a class="<?php echo ( $cm === $c->slug || ( $la_cm && (int) $cur->term_id === (int) $c->term_id ) ) ? 'on' : ''; ?>" href="<?php echo esc_url( get_category_link( $c ) ); ?>"><?php echo esc_html( $c->name ); ?> <span><?php echo (int) $c->count; ?></span></a><?php endforeach; ?></nav>
 </div></section>
 <div class="rtl-wrap">
 <?php if ( $tu ) : ?><p class="rtl-kq"><?php echo esc_html( $T['kq'] ); ?> «<?php echo esc_html( $tu ); ?>»: <?php echo (int) $q->found_posts; ?></p><?php endif; ?>
@@ -82,7 +102,7 @@ add_action( 'template_redirect', function () {
 <a class="rtl-card" href="<?php echo esc_url( $link ); ?>"><span class="rtl-img"<?php echo $th ? ' style="background-image:url(' . esc_url( $th ) . ')"' : ''; ?>></span>
 <h2><?php the_title(); ?></h2><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : get_the_content() ), 30, '…' ) ); ?></p></a>
 <?php endwhile; wp_reset_postdata(); ?></div>
-<?php if ( $trang < $q->max_num_pages ) : ?><a class="rtl-more" rel="next" href="<?php echo esc_url( $url( array( 'trang' => $trang + 1 ) ) ); ?>"><?php echo esc_html( $T['them'] ); ?></a><?php endif; ?>
+<?php if ( $trang < $q->max_num_pages ) : ?><a class="rtl-more" rel="next" href="<?php echo esc_url( $la_cm ? get_pagenum_link( $trang + 1 ) : $url( array( 'trang' => $trang + 1 ) ) ); ?>"><?php echo esc_html( $T['them'] ); ?></a><?php endif; ?>
 <?php else : ?><p class="rtl-trong"><?php echo esc_html( $T['trong'] ); ?></p><?php endif; ?>
 </div></div>
 <style>

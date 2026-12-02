@@ -43,3 +43,15 @@ Tổng 90 ngày: **23 nhấp / khoảng 4.300 lượt hiển thị** trên 17 tr
 2. Trỏ breadcrumb + «Xem toàn bộ cẩm nang» trong bài về **URL chuyên mục gốc**. Khi đó HTML và schema vị trí 2 khớp nhau tuyệt đối.
 3. Nút chuyên mục trên `/cung-doc/` trỏ thẳng tới URL chuyên mục gốc thay cho `?cm=`. Như vậy chỉ còn một giao diện và mỗi chuyên mục một URL index.
 4. Trang tìm kiếm `/cung-doc/?tu_khoa=` giữ `noindex, follow` (đã bật 02/12/2026).
+
+## Đã làm — 02/12/2026 (chị Hân chốt)
+
+| Tiêu chí | Kết quả | Thực tế trên trang thật |
+|---|---|---|
+| Phân trang khớp `posts_per_page` | ĐẠT | `pre_get_posts` đặt 12 bài/trang cho trang chuyên mục = số thẻ hiển thị. `/vui-choi-phu-quoc/` 86 bài: trang 8 có 2 bài (200), trang 9 trả 404 (WordPress). `/an-uong-phu-quoc/page/2/` 8 bài, 200. Nút «Xem thêm bài» trỏ `/page/N/`. |
+| 1 thẻ H1 = tên chuyên mục, thẻ bài H2 | ĐẠT | `/an-uong-phu-quoc/`: 1 H1 «Ăn uống Phú Quốc», 12 thẻ bài H2. |
+| `?tu_khoa=` noindex, follow | ĐẠT | `/an-uong-phu-quoc/?tu_khoa=ốc` và `/cung-doc/?tu_khoa=…`: `follow, noindex`. |
+| Canonical trang chuyên mục | ĐẠT | Tự trỏ về chính nó (kể cả `/page/2/`), URL có traffic giữ nguyên. |
+| Breadcrumb HTML = schema | ĐẠT | Bài Dinh Cậu: HTML `Trang chủ › /vui-choi-phu-quoc/`, schema vị trí 2 `https://rootytrip.com/vui-choi-phu-quoc/`. Trang chuyên mục: HTML `Trang chủ › tên chuyên mục`, schema `Home › /an-uong-phu-quoc/`. |
+| Nút chuyên mục trên `/cung-doc/` | ĐẠT | «Tất cả» → `/cung-doc/`, các nút → URL chuyên mục gốc. |
+| Đa ngôn ngữ | ĐẠT | `/en/what-to-eat-in-phu-quoc/` giao diện mới, canonical sạch, 12 bài, nút «What To Eat In Phu Quoc» đang chọn. |
