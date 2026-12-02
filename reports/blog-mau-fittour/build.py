@@ -23,6 +23,10 @@ AV_ROOTY = SITE + "/wp-content/uploads/2023/02/cropped-logo-tron-nho.jpg"
 TAC_GIA = {"Lâm Thành Nguyên": {"url": SITE + "/huong-dan-vien-lam-thanh-nguyen/", "vai": "Hướng dẫn viên quốc tế",
                                  "anh": SITE + "/wp-content/uploads/2023/06/327036649_699566078237754_6090751383859532415_n-600x800.jpg",
                                  "nhan": "10 năm dẫn tour Phú Quốc",
+                                 "the": ["Hướng dẫn viên du lịch quốc tế · Rooty Trip", "10 năm dẫn tour · Thẻ HDV quốc tế"],
+                                 "doan": ["Hướng dẫn viên du lịch quốc tế tại <strong>Rooty Trip Phú Quốc</strong> với <strong>10 năm dẫn tour</strong>, gắn bó với Rooty Trip từ năm 2018.",
+                                          "Am hiểu <strong>các điểm tham quan, hoạt động biển đảo và khám phá thiên nhiên Phú Quốc</strong>. Không chỉ dẫn tour, anh còn chia sẻ kinh nghiệm, thông tin hữu ích và gợi ý lịch trình qua các bài viết trên website Rooty Trip.",
+                                          "<strong>Kinh nghiệm thực địa:</strong> trực tiếp tổ chức và hướng dẫn các hoạt động biển đảo, khám phá thiên nhiên, đồng hành cùng du khách trong suốt hành trình."],
                                  "gioi_thieu": "Hướng dẫn viên bản địa của Rooty Trip, 10 năm dẫn tour Nam đảo, tour 4 đảo và cáp treo Hòn Thơm."}}
 
 BAI = {
@@ -125,7 +129,7 @@ def thong_tin(p):
             "tg": (em.get("author") or [{}])[0].get("name", "Rooty Trip"),
             "anh": (em.get("wp:featuredmedia") or [{}])[0].get("source_url", ""),
             "cm": ([t["name"] for g in em.get("wp:term", []) for t in g if t.get("taxonomy") == "category"] or ["Blog"])[0],
-            "ngay": "/".join(reversed(p["modified"][:10].split("-"))), "sapo": tat(p["excerpt"]["rendered"]), "link": p["link"]}
+            "ngay": "/".join(reversed(p["modified"][:10].split("-"))), "dang": "/".join(reversed(p["date"][:10].split("-"))), "sapo": tat(p["excerpt"]["rendered"]), "link": p["link"]}
 
 
 def link_tg(tg, tang=""):
@@ -141,6 +145,9 @@ def dung_bai(p, tt, cung_cm):
     if m and tat(m.group(1))[:60] and tat(m.group(1))[:60] == tt["sapo"][:60]:
         noi_dung = noi_dung[:m.start()] + noi_dung[m.end():]
     tu = len(re.sub(r"<[^>]+>", " ", noi_dung).split())
+    toc = f'<details class="toc" open><summary><span class="ct">Mục lục bài viết</span></summary><ol>{{MUCLUC}}</ol></details>'
+    i = noi_dung.find("<h2")
+    noi_dung = (noi_dung[:i] + toc + noi_dung[i:]) if i >= 0 else toc + noi_dung
     phut = max(1, round(tu / 220))
     tac = TAC_GIA.get(tt["tg"], {"url": SITE, "vai": "Tác giả Rooty Trip", "nhan": "TÁC GIẢ ROOTY TRIP",
                                  "gioi_thieu": "Bài viết của đội Rooty Trip Phú Quốc."})
@@ -164,11 +171,13 @@ def dung_bai(p, tt, cung_cm):
     for k, v in {"TITLE": e(tt["tieu_de"]), "ANH": tt["anh"], "LOGO": LOGO, "LOGOMAU": LOGO_MAU, "INTRO": e(tt["sapo"]),
                  "TGANH": tac.get("anh", AV_ROOTY), "CM": e(tt["cm"]), "H1": e(tt["tieu_de"]),
                  "SAPO": e(b.get("sapo", "")), "TG": e(tt["tg"]), "TGURL": link_tg(tt["tg"], "../"), "NGAY": tt["ngay"],
-                 "PHUT": str(phut), "NHANH": nhanh, "MUC": muc_luc, "NOIDUNG": noi_dung,
+                 "PHUT": str(phut), "DANG": tt["dang"], "XEM": f"{tt['xem']:,}".replace(",", ".") if tt.get("xem") is not None else "",
+                 "TGTHE": "".join(f"<span>{e(x)}</span>" for x in tac.get("the", [tac["vai"], tac["nhan"]])),
+                 "TGDOAN": "".join(f"<p>{x}</p>" for x in tac.get("doan", [e(tac["gioi_thieu"])])), "NHANH": nhanh, "MUC": muc_luc, "NOIDUNG": noi_dung.replace("{MUCLUC}", muc_luc),
                  "TSTEN": e(b.get("thong_so_ten", "Thông tin nhanh")), "THONGSO": thong_so, "TOUR": tour, "LQ": lq, "HOI": hoi,
                  "NGUON": nguon, "GOC": tt["link"], "TGNHAN": e(tac["nhan"]), "TGVAI": e(tac["vai"]), "TGGT": e(tac["gioi_thieu"])}.items():
         out = out.replace("{{" + k + "}}", v)
-    for cond, tag in ((b.get("hoi"), "HOI"), (nhanh, "QK"), (thong_so, "TS"), (b.get("sapo"), "SP")):
+    for cond, tag in ((b.get("hoi"), "HOI"), (nhanh, "QK"), (thong_so, "TS"), (b.get("sapo"), "SP"), (tt.get("xem") is not None, "LX")):
         if not cond:
             out = re.sub(rf"<!--{tag}-->.*?<!--/{tag}-->", "", out, flags=re.S)
     return out
@@ -186,6 +195,17 @@ def dung_het():
     (goc / "bai").mkdir(exist_ok=True)
     ds = lay_het()
     tts = [thong_tin(p) for p in ds]
+    from concurrent.futures import ThreadPoolExecutor
+
+    def xem(tt):
+        try:
+            m = re.search(r"Lượt xem:\s*([\d.,]+)", lay(tt["link"]))
+            return int(re.sub(r"\D", "", m.group(1))) if m else None
+        except Exception:
+            return None
+    with ThreadPoolExecutor(12) as ex:
+        for tt, v in zip(tts, ex.map(xem, tts)):
+            tt["xem"] = v
     for p, tt in zip(ds, tts):
         cung = [x for x in tts if x["cm"] == tt["cm"] and x["slug"] != tt["slug"]]
         (goc / "bai" / f"{tt['slug']}.html").write_text(dung_bai(p, tt, cung), encoding="utf-8")
@@ -230,14 +250,14 @@ a{color:var(--g)}img{max-width:100%;height:auto}
 .meta .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}
 .meta .rt{color:#ffc46b}
 .wrap{max-width:1280px;margin:0 auto;padding:36px 24px 60px}
-.grid{display:grid;grid-template-columns:3fr 6fr 3fr;gap:40px;align-items:start}.grid>*{min-width:0}
-.toc,.side{position:sticky;top:76px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:44px;align-items:start;max-width:1140px;margin:0 auto}.grid>*{min-width:0}
+.side{position:sticky;top:76px}.toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 30px}.toc summary{cursor:pointer;list-style:none;display:flex;align-items:center}.toc summary::-webkit-details-marker{display:none}.toc summary .ct{margin:0}.toc summary:after{content:"⌄";margin-left:auto;color:var(--mut);font-size:18px}.toc[open] summary:after{transform:rotate(180deg)}.toc[open] ol{margin-top:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px;margin-bottom:20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .ct{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border-left:3px solid var(--o);padding-left:9px;margin-bottom:12px}
-.toc ol{list-style:none;margin:0;padding:0 4px 0 0;font-size:13.5px;max-height:620px;overflow:auto}
+.toc ol{list-style:none;margin:0;padding:0;font-size:14px;background:none;border:0;columns:2;column-gap:24px}.toc li{break-inside:avoid;margin:0;padding:0}.toc li:before{display:none}
 .toc a{display:flex;gap:8px;padding:7px 6px;text-decoration:none;color:var(--mut);border-radius:8px;line-height:1.4}
 .toc a:before{content:"+";color:var(--o);font-weight:700}.toc a.on{color:var(--ink);font-weight:600;background:var(--o2)}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px}
 .qi{display:flex;gap:10px;align-items:center}.qi-ic{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--o2);border-radius:10px;font-size:18px}
 .qi small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--o);font-weight:700}.qi b{font-size:13.5px;line-height:1.3;display:block}
 article{font-size:15.5px;color:var(--txt);min-width:0;overflow-wrap:break-word}
@@ -279,33 +299,32 @@ article blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:1
 .faq details p{margin:0 0 16px 36px;color:var(--txt)}
 .src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.src h2{font-size:22px}
 .src ul{background:none;border:0;padding:0;font-size:13.5px}.src .note{font-size:12.5px;font-style:italic;color:var(--mut)}
-.author{display:flex;gap:18px;align-items:flex-start;margin:36px 0 0;padding:22px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b}
-.author img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.author{margin:36px 0 0;padding:22px 24px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b;display:flex;flex-direction:column;gap:14px}.author .ah{display:flex;align-items:center;gap:16px}.author .an{flex:1;min-width:0}.author .nm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.author .ab p{margin:0 0 8px;font-size:14.5px;line-height:1.6}.author .ab strong{color:#b45309}
+.author img{flex:none;width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fff;box-shadow:0 0 0 2px rgba(245,158,11,.25),0 2px 6px rgba(0,0,0,.08)}
 .author .tags span{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a12;background:#fbe7c6;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
-.author h4{font-family:"Playfair Display",Georgia,serif;margin:2px 0 6px;font-size:22px;color:var(--ink)}.author p{margin:0;font-size:14.5px}
-.author .ho{flex:none;margin-left:auto;border:1px solid #f3c98b;background:#fff;color:#8a5a12;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px}
+.author h4{font-family:"Playfair Display",Georgia,serif;margin:2px 0;font-size:22px;color:var(--ink)}
+.author .ho{flex:none;border:1px solid #f3c98b;background:#fff;color:#8a5a12;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px}
 .foot{background:var(--dk);color:#cfe3dd;font-size:13.5px}.foot .in{max-width:1280px;margin:0 auto;padding:44px 24px 30px;display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:30px}
 .foot h5{color:#fff;font-size:14px;margin:0 0 12px}.foot a{color:#cfe3dd;text-decoration:none;display:block;margin:6px 0}.foot img{height:38px}
 .foot .cp{border-top:1px solid rgba(255,255,255,.12);text-align:center;font-size:12px;padding:14px;color:#9bb8b0}
 .demo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff3cd;color:#664d03;font-size:13px;text-align:center;padding:7px}
-@media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr) 300px}.toc{display:none}}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 280px;gap:28px}}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.side{position:static}.nav nav{display:none}.hero h1{font-size:30px}.hero:before{background:linear-gradient(180deg,rgba(5,20,17,.55),rgba(5,20,17,.92))}
-.quick{grid-template-columns:1fr 1fr}.foot .in{grid-template-columns:1fr 1fr}article table{display:block;overflow-x:auto}.productBox{flex-direction:column;align-items:flex-start}
-.author{flex-wrap:wrap}.author .ho{margin-left:0}.trust{gap:10px;font-size:11.5px}.wrap{padding-left:16px;padding-right:16px}.hero .in{padding-left:16px;padding-right:16px}article h2{font-size:23px}}
+.quick{grid-template-columns:1fr 1fr}.toc ol{columns:1}.foot .in{grid-template-columns:1fr 1fr}article table{display:block;overflow-x:auto}.productBox{flex-direction:column;align-items:flex-start}
+.trust{gap:10px;font-size:11.5px}.wrap{padding-left:16px;padding-right:16px}.hero .in{padding-left:16px;padding-right:16px}article h2{font-size:23px}}
 </style></head><body>
 <div class="trust"><span>Lữ hành quốc tế · GP 91-041/2023/TCDL-GP LHQT</span><span>Công ty địa phương tại Phú Quốc từ 2018</span><span>TripAdvisor 4.9/5 · 610 đánh giá (11/2026)</span></div>
 <header class="nav"><div class="in"><a href="../index.html"><img src="{{LOGOMAU}}" alt="Rooty Trip"></a><nav><a href="https://rootytrip.com/tour-phu-quoc-trong-ngay/">Tour trong ngày</a><a href="https://rootytrip.com/tour-phu-quoc-tron-goi/3n2d/">Tour trọn gói</a><a href="https://rootytrip.com/combo-phu-quoc/">Combo</a><a href="../index.html">Blog</a><a href="../huong-dan-vien-lam-thanh-nguyen/">Tác giả</a></nav></div></header>
 <section class="hero" style="background-image:url('{{ANH}}')"><div class="in"><div class="box">
 <div class="crumb"><a href="https://rootytrip.com/">Trang chủ</a> › <a href="../index.html">Blog</a> › <b>{{CM}}</b></div>
 <h1>{{H1}}</h1><!--SP--><p class="sapo">{{SAPO}}</p><!--/SP--><p class="intro">{{INTRO}}</p>
-<div class="meta"><img class="av" src="{{TGANH}}" alt=""><a href="{{TGURL}}">{{TG}}</a><span class="tick">✔</span><span class="pill">🗓 Cập nhật: {{NGAY}}</span><span class="rt">⏱ {{PHUT}} phút đọc</span></div>
+<div class="meta"><img class="av" src="{{TGANH}}" alt=""><a href="{{TGURL}}">{{TG}}</a><span class="tick">✔</span><span class="pill">🗓 Ngày đăng: {{DANG}}</span><span class="pill">↻ Cập nhật: {{NGAY}}</span><!--LX--><span class="rt">👁 {{XEM}} lượt xem</span><!--/LX--></div>
 </div></div></section>
 <div class="wrap"><div class="grid">
-<aside class="toc"><div class="card"><span class="ct">Mục lục bài viết</span><ol>{{MUC}}</ol></div></aside>
 <main><!--QK--><div class="quick">{{NHANH}}</div><!--/QK--><article>{{NOIDUNG}}
 <!--HOI--><section class="faq" id="cau-hoi"><h2>Câu hỏi thường gặp</h2>{{HOI}}</section><!--/HOI-->
 <section class="src"><h2>Nguồn và thời điểm số liệu</h2><ul>{{NGUON}}</ul><p class="note">Giá và lịch trình có thể thay đổi theo mùa và điều kiện thời tiết; kiểm tra lại với Rooty Trip trước khi đặt.</p></section>
-<div class="author"><img src="{{TGANH}}" alt="{{TG}}"><div><div class="tags"><span>{{TGVAI}}</span><span>{{TGNHAN}}</span></div><h4>{{TG}}</h4><p>{{TGGT}}</p></div><a class="ho" href="{{TGURL}}">Xem hồ sơ</a></div>
+<div class="author"><div class="ah"><img src="{{TGANH}}" alt="{{TG}}"><div class="an"><div class="tags">{{TGTHE}}</div><div class="nm"><h4>{{TG}}</h4><a class="ho" href="{{TGURL}}">Xem hồ sơ</a></div></div></div><div class="ab">{{TGDOAN}}</div></div>
 </article></main>
 <aside class="side"><!--TS--><div class="card"><span class="ct">{{TSTEN}}</span><ul>{{THONGSO}}</ul></div><!--/TS-->{{TOUR}}
 <div class="card lq"><span class="ct">Cùng chuyên mục</span>{{LQ}}</div>
