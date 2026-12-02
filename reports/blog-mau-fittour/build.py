@@ -126,7 +126,7 @@ def thong_tin(p):
 
 
 def link_tg(tg, tang=""):
-    return tang + "tac-gia-lam-thanh-nguyen.html" if tg == "Lâm Thành Nguyên" else TAC_GIA.get(tg, {}).get("url", SITE)
+    return tang + "huong-dan-vien-lam-thanh-nguyen/" if tg == "Lâm Thành Nguyên" else TAC_GIA.get(tg, {}).get("url", SITE)
 
 
 def dung_bai(p, tt, cung_cm):
@@ -187,8 +187,9 @@ def dung_het():
                                     .replace("{{NUT}}", nut).replace("{{THE}}", "".join(the_bai(x) for x in tts)), encoding="utf-8")
     cua = [x for x in tts if x["tg"] == "Lâm Thành Nguyên"]
     bia = "".join(f'<div style="background-image:url(&quot;{x["anh"]}&quot;)"></div>' for x in [x for x in cua if x["anh"]][:4])
-    (goc / "tac-gia-lam-thanh-nguyen.html").write_text(TG_TEMPLATE.replace("{{LOGO}}", LOGO).replace("{{BIA}}", bia)
-                                                       .replace("{{N}}", str(len(cua))).replace("{{THE}}", "".join(the_bai(x) for x in cua)),
+    (goc / "huong-dan-vien-lam-thanh-nguyen").mkdir(exist_ok=True)
+    (goc / "huong-dan-vien-lam-thanh-nguyen" / "index.html").write_text(TG_TEMPLATE.replace("{{LOGO}}", LOGO).replace("{{BIA}}", bia)
+                                                       .replace("{{N}}", str(len(cua))).replace("{{THE}}", "".join(the_bai(x, "../") for x in cua)),
                                                        encoding="utf-8")
     print(f"Đã dựng {len(tts)} bài · trang danh sách · trang tác giả ({len(cua)} bài của anh Nguyên)")
 
@@ -300,7 +301,7 @@ DS_TEMPLATE = """<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 .dem{color:var(--mut);font-size:14px;margin:0 0 12px}
 </style></head><body>
 <div class="demo">Bản mẫu chạy trên máy — {{N}} bài lấy từ rootytrip.com, chưa đăng.</div>
-<header class="bar"><img src="{{LOGO}}" alt="Rooty Trip"><nav><a href="https://rootytrip.com/">Trang chủ</a><a href="index.html">Blog</a><a href="tac-gia-lam-thanh-nguyen.html">Tác giả</a></nav></header>
+<header class="bar"><img src="{{LOGO}}" alt="Rooty Trip"><nav><a href="https://rootytrip.com/">Trang chủ</a><a href="index.html">Blog</a><a href="huong-dan-vien-lam-thanh-nguyen/">Tác giả</a></nav></header>
 <section class="head"><div class="wrap"><h1>Cẩm nang du lịch Phú Quốc</h1><p>Kinh nghiệm, lịch trình, giá vé và điểm đến — viết bởi đội hướng dẫn viên Rooty Trip.</p></div></section>
 <div class="wrap"><div class="tool"><input id="q" placeholder="Tìm bài viết… (VD: cáp treo, Bãi Sao, tour 4 đảo)">{{NUT}}</div>
 <p class="dem" id="dem"></p><div class="grid3" id="ds">{{THE}}</div><div style="height:60px"></div></div>
@@ -321,13 +322,13 @@ TG_TEMPLATE = """<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 .card h2{margin:0 0 10px;font-size:20px}.card p{margin:0 0 10px}.row{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}.row span{flex:none}
 .chip{display:inline-block;background:#e9f4f1;color:var(--g3);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 .q{font-style:italic;border-left:4px solid var(--o);padding:6px 14px;background:#fff7f0;border-radius:0 10px 10px 0}
-.feed h2{margin:0 0 14px;font-size:22px}.feed .grid3{grid-template-columns:1fr 1fr}
+.feed h2{margin:0 0 14px;font-size:22px}.crumb{font-size:13px;color:var(--mut);margin:0 0 10px}.crumb a{color:var(--mut);text-decoration:none}.cta{background:linear-gradient(160deg,#0f4a40,#1e6b5d);color:#fff;border:0}.cta h2{color:#fff}.cta p{opacity:.9}.btn{display:block;text-align:center;background:var(--o);color:#fff;text-decoration:none;font-weight:700;padding:11px;border-radius:12px}.demo a{color:#664d03}.feed .grid3{grid-template-columns:1fr 1fr}
 @media(max-width:900px){.cols{grid-template-columns:1fr}.cv{height:200px;padding:14px}.id{margin:-60px 0 0 16px}.av{width:110px;height:110px}.cover{padding:0 16px}}
 @media(max-width:600px){.feed .grid3{grid-template-columns:1fr}.id{flex-direction:column;align-items:flex-start}.cv{grid-template-columns:1fr 1fr;height:220px}}
 </style></head><body>
-<div class="demo">Bản mẫu chạy trên máy — thông tin lấy từ trang tác giả thật trên rootytrip.com, chưa đăng.</div>
-<header class="bar"><img src="{{LOGO}}" alt="Rooty Trip"><nav><a href="https://rootytrip.com/">Trang chủ</a><a href="index.html">Blog</a><a href="tac-gia-lam-thanh-nguyen.html">Tác giả</a></nav></header>
-<div class="cover"><div class="cv">{{BIA}}</div>
+<div class="demo">Bản mẫu chạy trên máy — giao diện mới cho trang <a href="https://rootytrip.com/huong-dan-vien-lam-thanh-nguyen/">rootytrip.com/huong-dan-vien-lam-thanh-nguyen/</a>, cùng nội dung, chưa đăng.</div>
+<header class="bar"><img src="{{LOGO}}" alt="Rooty Trip"><nav><a href="https://rootytrip.com/">Trang chủ</a><a href="../index.html">Blog</a><a href="./">Tác giả</a></nav></header>
+<div class="cover"><div class="crumb"><a href="https://rootytrip.com/">Trang chủ</a> › <a href="../index.html">Tác giả</a> › <b>Lâm Thành Nguyên</b></div><div class="cv">{{BIA}}</div>
 <div class="id"><div class="av"></div><div><h1>Lâm Thành Nguyên<b title="Thẻ HDV quốc tế đã xác minh">✔</b></h1><p>Hướng dẫn viên du lịch quốc tế · 10 năm dẫn tour Phú Quốc</p></div></div></div>
 <div class="wrap"><div class="cols">
 <aside><div class="card"><h2>Giới thiệu</h2>
@@ -335,10 +336,10 @@ TG_TEMPLATE = """<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 <p>Gắn bó với Rooty Trip từ năm 2018, anh không chỉ dẫn tour mà còn chia sẻ kinh nghiệm, thông tin hữu ích và gợi ý lịch trình qua các bài viết trên website Rooty Trip.</p>
 <p class="q">“Mỗi hành trình không chỉ là chuyến đi, mà còn là cơ hội khám phá những câu chuyện, con người và vẻ đẹp riêng của đảo Ngọc.”</p>
 <div class="row"><span>💼</span>Làm việc tại Rooty Trip Phú Quốc (từ 2018)</div><div class="row"><span>🧭</span>Kinh nghiệm: 10 năm dẫn tour</div>
-<div class="row"><span>🗣️</span>Ngoại ngữ: Tiếng Anh</div><div class="row"><span>📍</span>Chuyên môn: Du lịch &amp; trải nghiệm Phú Quốc</div></div>
+<div class="row"><span>📍</span>Chuyên môn: Du lịch &amp; trải nghiệm Phú Quốc</div></div>
 <div class="card"><h2>Chứng chỉ hành nghề</h2><div class="row"><span>🪪</span>Thẻ hướng dẫn viên du lịch quốc tế</div><div class="row"><span>#</span>Số thẻ 192260742 · hạn 29/09/2031</div>
-<p style="margin:10px 0 0"><a href="https://rootytrip.com/huong-dan-vien-lam-thanh-nguyen/">Xem thông tin chứng chỉ trên trang Rooty ↗</a></p></div>
-<div class="card"><h2>Kinh nghiệm &amp; chuyên môn</h2><span class="chip">Điểm tham quan Phú Quốc</span><span class="chip">Hoạt động biển đảo</span><span class="chip">Khám phá thiên nhiên</span><span class="chip">Gợi ý lịch trình</span></div></aside>
+<div class="row"><span>🗣️</span>Ngoại ngữ: Tiếng Anh</div><p style="margin:10px 0 0"><a href="https://huongdanvien.vn/index.php/guide/cat/05?sothe=192260742">Tra cứu: Xem thông tin chứng chỉ ↗</a></p></div>
+<div class="card"><h2>Kinh nghiệm &amp; chuyên môn</h2><div class="row"><span>✔</span>Am hiểu các điểm tham quan, trải nghiệm tại Phú Quốc</div><div class="row"><span>✔</span>Tổ chức và hướng dẫn các hoạt động biển đảo, khám phá thiên nhiên</div><div class="row"><span>✔</span>Hỗ trợ và đồng hành cùng du khách trong suốt hành trình</div><div class="row"><span>✔</span>Chia sẻ kinh nghiệm du lịch và gợi ý lịch trình phù hợp</div></div><div class="card cta"><h2>Khám phá Phú Quốc cùng Rooty Trip</h2><p>Tham khảo các hành trình khám phá biển đảo, thiên nhiên và văn hóa địa phương.</p><a class="btn" href="https://rootytrip.com/tour-phu-quoc-tron-goi/3n2d/">Khám phá tour Phú Quốc →</a></div><div class="card"><h2>Liên hệ Rooty Trip</h2><div class="row"><span>📞</span><div>Đặt tour / Combo / Vé tham quan<br><a href="tel:0886068886">0886 068 886</a> Phú Quốc · <a href="tel:0933555222">0933 555 222</a> TP.HCM</div></div><div class="row"><span>💬</span><div>Trung tâm CSKH – Góp ý / phản ánh<br><a href="tel:0339062222">0339 06 2222</a> Zalo / WhatsApp</div></div><div class="row"><span>🤝</span><div>Đối tác lữ hành – Đại lý<br><a href="tel:0936828328">0936 828 328</a></div></div><div class="row"><span>✉️</span><div>Email công ty<br><a href="mailto:sales@rootytrip.com">sales@rootytrip.com</a></div></div><div class="row"><span>🏢</span><div>Trụ sở: 191 Trần Hưng Đạo, Khu phố Cửa Lấp, Đặc khu Phú Quốc, An Giang</div></div><div class="row"><span>🏙️</span><div>Chi nhánh TP.HCM: Tầng 5, Lite The Gateway, 132 Ngô Tất Tố, P. Thạnh Mỹ Tây, Hồ Chí Minh</div></div><div class="row"><span>🕗</span><div>Giờ hỗ trợ: 08:00 – 22:00 hàng ngày</div></div></div></aside>
 <main class="feed"><h2>Bài viết của anh Nguyên ({{N}})</h2><div class="grid3">{{THE}}</div></main>
 </div></div></body></html>"""
 
