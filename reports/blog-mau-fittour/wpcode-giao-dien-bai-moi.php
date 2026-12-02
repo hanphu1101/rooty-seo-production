@@ -108,8 +108,17 @@ add_action( 'template_redirect', function () {
 	// ---- nội dung: bỏ mục lục Easy TOC, gắn id H2, dựng mục lục đặt trước H2 đầu tiên
 	$c = apply_filters( 'the_content', $p->post_content );
 	$c = preg_replace( '#<div id="ez-toc-container".*?</nav>\s*</div>#s', '', $c );
-	// đầu bài chỉ hiện 1–2 câu tóm tắt nổi bật (chị Hân 02/12/2026); đoạn mở đầu đầy đủ giữ nguyên trong thân bài
-	$intro = rooty_gd_tat( has_excerpt( $id ) ? get_the_excerpt( $id ) : $p->post_content, 170 );
+	// sapo trên ảnh đầu bài: chỉ khi bài có ô Tóm tắt (Excerpt) riêng, khác câu mở đầu thân bài (chị Hân 02/12/2026).
+	// Chưa nhập Tóm tắt, hoặc Tóm tắt trùng câu đầu đoạn 1 → ẩn, đầu bài chỉ còn H1 + khối meta; thân bài giữ nguyên đoạn mở đầu.
+	$intro = has_excerpt( $id ) ? rooty_gd_tat( $p->post_excerpt, 170 ) : '';
+	if ( '' !== $intro ) {
+		$chu = function ( $s ) {
+			return mb_substr( preg_replace( '/[^\p{L}\p{N}]+/u', '', mb_strtolower( wp_strip_all_tags( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) ) ) ), 0, 40 );
+		};
+		if ( preg_match( '#<p[^>]*>(.*?)</p>#s', $c, $m ) && $chu( $m[1] ) === $chu( $intro ) ) {
+			$intro = '';
+		}
+	}
 	if ( $hoi ) {
 		$c .= '<h2>' . esc_html( $T['hoi'] ) . '</h2><div class="rt-faq">';
 		foreach ( $hoi as $n => $x ) {
@@ -234,7 +243,7 @@ add_action( 'template_redirect', function () {
 <div class="rt-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $T['home'] ); ?></a> › <?php if ( $cat ) : ?><a href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a><?php endif; ?></div>
 <h1><?php echo esc_html( get_the_title( $id ) ); ?></h1>
 <?php if ( $sapo ) : ?><p class="rt-sapo"><?php echo esc_html( $sapo ); ?></p><?php endif; ?>
-<p class="rt-intro"><?php echo esc_html( $intro ); ?></p>
+<?php if ( '' !== $intro ) : ?><p class="rt-intro"><?php echo esc_html( $intro ); ?></p><?php endif; ?>
 <div class="rt-meta"><img class="rt-av" src="<?php echo esc_url( $tganh ); ?>" alt=""><a href="<?php echo esc_url( $tgurl ); ?>"><?php echo esc_html( $tg ); ?></a><span class="rt-tick">✔</span>
 <span class="rt-pill">🗓 <?php echo esc_html( $T['dang'] ); ?>: <?php echo esc_html( get_the_date( 'd/m/Y', $id ) ); ?></span>
 <span class="rt-pill">↻ <?php echo esc_html( $T['cn'] ); ?>: <?php echo esc_html( get_the_modified_date( 'd/m/Y', $id ) ); ?></span>
