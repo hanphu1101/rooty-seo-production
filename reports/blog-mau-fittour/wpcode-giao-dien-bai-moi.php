@@ -63,18 +63,30 @@ add_action( 'template_redirect', function () {
 	if ( preg_match( '#<p[^>]*>(.*?)</p>#s', $c, $m, PREG_OFFSET_CAPTURE ) && mb_substr( rooty_gd_tat( $m[1][0] ), 0, 60 ) === mb_substr( $intro, 0, 60 ) ) {
 		$c = substr_replace( $c, '', $m[0][1], strlen( $m[0][0] ) ); // đoạn mở đầu đã hiện ở hero
 	}
+	// mục lục đánh số: H2 → 1, 2…; H3 nằm dưới H2 nào → 1.1, 1.2…
 	$muc = array();
-	$c   = preg_replace_callback( '#<h2([^>]*)>(.*?)</h2>#s', function ( $m ) use ( &$muc ) {
-		$t   = trim( wp_strip_all_tags( $m[2] ) );
-		$i   = sanitize_title( remove_accents( $t ) ) ?: 'muc-' . count( $muc );
-		$muc[] = array( $i, $t );
-		$attr = preg_replace( '/\sid="[^"]*"/', '', $m[1] );
-		return '<h2 id="' . esc_attr( $i ) . '"' . $attr . '>' . $m[2] . '</h2>';
+	$so  = array( 0, 0 );
+	$c   = preg_replace_callback( '#<h([23])([^>]*)>(.*?)</h\1>#s', function ( $m ) use ( &$muc, &$so ) {
+		$t = trim( wp_strip_all_tags( $m[3] ) );
+		if ( '3' === $m[1] && ! $so[0] ) {
+			return $m[0]; // H3 trước H2 đầu tiên: không đưa vào mục lục
+		}
+		if ( '2' === $m[1] ) {
+			$so = array( $so[0] + 1, 0 );
+			$n  = (string) $so[0];
+		} else {
+			$so[1]++;
+			$n = $so[0] . '.' . $so[1];
+		}
+		$i     = ( sanitize_title( remove_accents( $t ) ) ?: 'muc' ) . '-' . str_replace( '.', '-', $n );
+		$muc[] = array( $i, $t, $n, $m[1] );
+		$attr  = preg_replace( '/\sid="[^"]*"/', '', $m[2] );
+		return '<h' . $m[1] . ' id="' . esc_attr( $i ) . '"' . $attr . '>' . $m[3] . '</h' . $m[1] . '>';
 	}, $c );
 	if ( $muc ) {
 		$toc = '<details class="rt-toc" open><summary><span class="rt-ct">' . esc_html( $T['muc'] ) . '</span></summary><ol>';
 		foreach ( $muc as $x ) {
-			$toc .= '<li><a href="#' . esc_attr( $x[0] ) . '">' . esc_html( $x[1] ) . '</a></li>';
+			$toc .= '<li class="rt-l' . $x[3] . '"><a href="#' . esc_attr( $x[0] ) . '"><b>' . esc_html( $x[2] ) . '</b>' . esc_html( $x[1] ) . '</a></li>';
 		}
 		$toc .= '</ol></details>';
 		$pos = strpos( $c, '<h2' );
@@ -145,9 +157,10 @@ add_action( 'template_redirect', function () {
 <aside class="rt-side"><?php echo $tour; // phpcs:ignore ?>
 <?php if ( $lq ) : ?><div class="rt-card rt-lq"><span class="rt-ct"><?php echo esc_html( $T['cung'] ); ?></span><?php echo $lq; // phpcs:ignore ?></div><?php endif; ?>
 <div class="rt-card rt-tv"><span class="rt-ct"><?php echo esc_html( $T['tv'] ); ?></span><p><?php echo esc_html( $T['tvp'] ); ?></p><a class="rt-btn" href="tel:0886068886">Hotline: 0886 068 886</a></div>
-<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo rawurlencode( $link ); ?>" target="_blank" rel="noopener">Facebook</a><a href="#" onclick="navigator.clipboard.writeText('<?php echo esc_js( $link ); ?>');this.textContent='✓';return false"><?php echo esc_html( $T['copy'] ); ?></a></div></div>
+<div class="rt-card"><span class="rt-ct"><?php echo esc_html( $T['share'] ); ?></span><div class="rt-share"><a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a><a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a></div></div>
 </aside></div></div></div>
 <style>
+header.header{z-index:9999}
 .rtb{--g:#1e6b5d;--dk:#0d2e28;--o:#ff6600;--o2:#fff4ec;--ink:#14221f;--txt:#3a4744;--mut:#64716d;--line:#e2e8f0;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:var(--ink);line-height:1.65}
 .rtb *{box-sizing:border-box}.rtb img,.rtb iframe,.rtb video{max-width:100%}.rtb img{height:auto}
 .rtb .rt-hero{position:relative;min-height:480px;display:flex;align-items:flex-end;background:#0b2a24 center/cover no-repeat}
@@ -169,8 +182,8 @@ add_action( 'template_redirect', function () {
 .rtb .rt-toc summary:after{content:"⌄";margin-left:auto;color:var(--mut);font-size:18px}.rtb .rt-toc[open] summary:after{transform:rotate(180deg)}
 .rtb .rt-art .rt-toc ol{list-style:none;margin:12px 0 0;padding:0;font-size:14px;columns:2;column-gap:24px;background:none;border:0}
 .rtb .rt-toc li{break-inside:avoid;margin:0;padding:0}.rtb .rt-toc li:before{display:none}
-.rtb .rt-toc a{display:flex;gap:8px;padding:6px;text-decoration:none;color:var(--mut);border-radius:8px;line-height:1.4}.rtb .rt-toc a:before{content:"+";color:var(--o);font-weight:700}
-.rtb .rt-art{font-size:15.5px;color:var(--txt);overflow-wrap:break-word}.rtb .rt-art p{margin:0 0 16px}
+.rtb .rt-art .rt-toc a{display:flex;gap:8px;padding:6px;text-decoration:none;color:var(--ink);border-radius:8px;line-height:1.4}.rtb .rt-art .rt-toc a:hover{background:var(--o2)}.rtb .rt-toc a b{flex:none;min-width:24px;color:var(--o);font-weight:800}.rtb .rt-toc .rt-l3 a{padding-left:30px;color:var(--mut);font-size:13.5px}.rtb .rt-toc .rt-l3 a b{min-width:30px;font-weight:700}
+.rtb .rt-art{font-size:15.5px;color:var(--txt);overflow-wrap:break-word}.rtb .rt-art p{margin:0 0 16px}.rtb .rt-art a{color:var(--o);text-decoration:underline;text-underline-offset:3px;font-weight:600}.rtb .rt-art a:hover{color:#c2410c}
 .rtb .rt-art h2{font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;border-left:4px solid var(--o);padding-left:16px;margin:44px 0 18px;scroll-margin-top:100px}
 .rtb .rt-art h3{font-size:20px;color:var(--ink);margin:26px 0 12px}
 .rtb .rt-art ul,.rtb .rt-art ol{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:0 0 20px}
@@ -181,10 +194,10 @@ add_action( 'template_redirect', function () {
 .rtb .rt-art th,.rtb .rt-art td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .rtb .rt-art tr:first-child td,.rtb .rt-art th{background:#f1f5f9;font-weight:700;color:var(--ink)}
 .rtb .rt-art blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:16px;margin:20px 0;padding:16px 20px}
-.rtb .productBox{display:flex;gap:16px;align-items:center;border-radius:16px;padding:16px;margin:24px 0;background:linear-gradient(135deg,var(--dk),#16443b);color:#fff}
-.rtb .productBox img{width:140px;height:100px;object-fit:cover;border-radius:12px}.rtb .productBox a{text-decoration:none;color:#fff}
-.rtb .productBox_content_title{font-weight:700;font-size:17px;color:#fff}.rtb .productBox_content_info_price{color:#ffc46b;font-weight:800}
-.rtb .productBox_content_info_button{background:var(--o);color:#fff!important;padding:7px 16px;border-radius:999px;font-weight:700}
+.rtb .rt-art .productBox{display:flex;gap:18px;align-items:center;border-radius:18px;padding:16px;margin:24px 0;background:linear-gradient(135deg,var(--dk),#16443b)!important;color:#fff;border:0}
+.rtb .rt-art .productBox img{flex:none;width:200px;height:130px;object-fit:cover;border-radius:12px;margin:0}.rtb .rt-art .productBox_content{flex:1;min-width:0;background:transparent!important;padding:0!important;border:0!important}.rtb .rt-art .productBox,.rtb .rt-art .productBox *{font-family:Inter,system-ui,sans-serif!important;text-align:left!important}
+.rtb .rt-art .productBox_content_title{font-weight:800;font-size:18px;line-height:1.3;color:#fff!important;margin:0 0 10px}.rtb .rt-art .productBox_content_info{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start!important;gap:8px 14px}.rtb .rt-art .productBox_content_info_price{color:#ffc46b!important;font-weight:800;font-size:20px}.rtb .rt-art .productBox_content_info_day{color:#cfe3dd!important;font-size:13px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 10px}
+.rtb .rt-art .productBox_content_info_button{background:var(--o)!important;border-radius:999px;padding:0!important;margin-left:auto}.rtb .rt-art .productBox_content_info_button a{display:block;padding:9px 20px;color:#fff!important;text-decoration:none;font-weight:800;font-size:14px;text-transform:uppercase}
 .rtb .rt-tour{background:linear-gradient(160deg,var(--dk),#16443b);color:#fff;border:0}.rtb .rt-tour h4{color:#fff;margin:0 0 8px;font-size:18px}
 .rtb .rt-badge{display:inline-block;background:#ffc46b;color:#3a2405;font-size:11px;font-weight:800;text-transform:uppercase;border-radius:6px;padding:4px 9px;margin-bottom:10px}
 .rtb .rt-gia{font-size:22px;font-weight:800;color:#ffc46b;margin:10px 0}
@@ -192,7 +205,7 @@ add_action( 'template_redirect', function () {
 .rtb .rt-lq a{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.35}
 .rtb .rt-lq a:first-of-type{border-top:0}.rtb .rt-th{flex:none;width:76px;height:56px;border-radius:10px;background:#dfe9e6 center/cover}
 .rtb .rt-tv{background:var(--o2);border-color:#ffd6b8;text-align:center}.rtb .rt-tv .rt-ct{border:0;padding:0;color:var(--o)}.rtb .rt-tv p{font-size:13.5px;margin:0 0 12px}.rtb .rt-tv .rt-btn{background:var(--dk)}
-.rtb .rt-share{display:flex;gap:8px}.rtb .rt-share a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#f8fafc}
+.rtb .rt-share{display:flex;gap:8px}.rtb .rt-share a.rt-fb{background:#1877f2;color:#fff;border-color:#1877f2}.rtb .rt-share a.rt-tt{background:#111;color:#fff;border-color:#111}.rtb .rt-share a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#f8fafc}
 .rtb .rt-src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.rtb .rt-src h2{font-size:22px}.rtb .rt-src ul{background:none;border:0;padding:0;font-size:13.5px}
 .rtb .rt-note{font-size:12.5px;font-style:italic;color:var(--mut)}
 .rtb .rt-author{margin:36px 0 0;padding:22px 24px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b;display:flex;flex-direction:column;gap:14px}
@@ -201,10 +214,10 @@ add_action( 'template_redirect', function () {
 .rtb .rt-tags span{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a12;background:#fbe7c6;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
 .rtb .rt-author h4{font-family:Georgia,serif;margin:2px 0;font-size:22px;color:var(--ink)}
 .rtb .rt-ho{border:1px solid #f3c98b;background:#fff;color:#8a5a12;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:12px}
-.rtb .rt-ab p{margin:0 0 8px;font-size:14.5px}.rtb .rt-ab strong{color:#b45309}
+.rtb .rt-art .rt-ho{text-decoration:none;color:#8a5a12;font-weight:700}.rtb .rt-ab p{margin:0 0 8px;font-size:14.5px}.rtb .rt-ab strong{color:#b45309}
 @media(max-width:900px){.rtb .rt-grid{grid-template-columns:1fr}.rtb .rt-side{position:static}.rtb .rt-hero h1{font-size:30px}.rtb .rt-toc ol{columns:1}
 .rtb .rt-hero:before{background:linear-gradient(180deg,rgba(5,20,17,.55),rgba(5,20,17,.92))}.rtb .rt-art table{display:block;overflow-x:auto}
-.rtb .productBox{flex-direction:column;align-items:flex-start}.rtb .rt-wrap,.rtb .rt-in{padding-left:16px;padding-right:16px}.rtb .rt-art h2{font-size:23px}}
+.rtb .rt-art .productBox{flex-direction:column;align-items:stretch}.rtb .rt-art .productBox img{width:100%;height:170px}.rtb .rt-art .productBox_content_info_button{margin-left:0}.rtb .rt-wrap,.rtb .rt-in{padding-left:16px;padding-right:16px}.rtb .rt-art h2{font-size:23px}}
 </style>
 	<?php
 	get_footer();
