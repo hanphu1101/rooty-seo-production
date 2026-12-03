@@ -22,10 +22,24 @@ Kiểm thêm bằng tay:
 | Core Web Vitals | GSC → Trải nghiệm; PageSpeed Insights trang chủ + 1 trang tour + 1 bài | LCP < 2,5s, INP < 200ms, CLS < 0,1 trên di động |
 | Di động | xem trên điện thoại thật | Nút đặt tour dễ bấm, không popup che nội dung |
 | Schema | Rich Results Test | Không lỗi; có Organization, BreadcrumbList, BlogPosting/Article; trang tour có Product/TouristTrip + Offer nếu có giá |
-| Trang lỗi | crawl + GSC | 404 có link trỏ vào → sửa link hoặc 301 |
+| Trang lỗi | crawl + GSC | Link nội bộ trỏ vào 404 → sửa link (xem mục «Xử lý 404» bên dưới) |
 | Chuỗi redirect | crawl | Không quá 1 bước |
 | Trùng lặp | crawl: title/H1 trùng | Mỗi URL một title riêng |
 | Phân trang, tag, tác giả | crawl | Trang tag/lưu trữ mỏng → noindex |
+
+## Xử lý 404 theo tài liệu Google (Thu thập & lập chỉ mục, chị Hân gửi 03/12/2026)
+- **404 trong GSC là bình thường.** Nó không làm tụt hạng và không tốn ngân sách thu thập, nên không «sửa» 404 chỉ để GSC hết báo. Chỉ sửa khi: có link nội bộ trỏ vào, URL đó có traffic/backlink, hoặc trang lẽ ra phải tồn tại.
+- **Sitemap chỉ chứa URL trả 200 và cho index.** Thấy URL 404/410/301/noindex trong sitemap thì gỡ ra.
+- **Không chặn URL đã xoá bằng robots.txt.** Google phải vào được mới thấy 404/410 và gỡ trang khỏi chỉ mục.
+- **Không redirect trang đã xoá về trang chủ** hoặc trang chung chung: Google coi đó là soft 404 và người dùng bị lạc. Chỉ 301 khi có trang thay thế **cùng ý định**. Không có thì để 404, hoặc 410 nếu xoá hẳn.
+- **Trang 404 tốt** có các phần sau:
+  - Nói rõ là không tìm thấy trang.
+  - Cùng giao diện với cả web.
+  - Có ô tìm kiếm.
+  - Có link tới các bài/tour phổ biến nhất.
+  - Có link về trang chủ.
+  - Có cách báo link hỏng (Zalo/email).
+  - Trả đúng mã HTTP 404, không trả 200.
 
 ## R1 · Sửa lỗi kỹ thuật từ rà soát (T1–T2)
 Lỗi đã thấy ở audit 08/11/2026, ưu tiên theo tác động:
