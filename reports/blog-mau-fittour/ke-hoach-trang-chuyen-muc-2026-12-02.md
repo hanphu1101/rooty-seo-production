@@ -55,3 +55,12 @@ Tổng 90 ngày: **23 nhấp / khoảng 4.300 lượt hiển thị** trên 17 tr
 | Breadcrumb HTML = schema | ĐẠT | Bài Dinh Cậu: HTML `Trang chủ › /vui-choi-phu-quoc/`, schema vị trí 2 `https://rootytrip.com/vui-choi-phu-quoc/`. Trang chuyên mục: HTML `Trang chủ › tên chuyên mục`, schema `Home › /an-uong-phu-quoc/`. |
 | Nút chuyên mục trên `/cung-doc/` | ĐẠT | «Tất cả» → `/cung-doc/`, các nút → URL chuyên mục gốc. |
 | Đa ngôn ngữ | ĐẠT | `/en/what-to-eat-in-phu-quoc/` giao diện mới, canonical sạch, 12 bài, nút «What To Eat In Phu Quoc» đang chọn. |
+
+## Trang tác giả — 04/12/2026
+
+`/author/rootytrip/` bị vỡ: template cũ của theme có H1 rỗng, mất CSS, hiện danh sách chữ trần. Đã cho mọi trang `/author/…/` dùng chung giao diện blog mới (#87610):
+- H1 = tên tác giả, dòng giới thiệu = mô tả hồ sơ tác giả;
+- 12 bài/trang qua `pre_get_posts`, «Xem thêm bài» → `/page/N/`;
+- `?tu_khoa=` noindex (#87611).
+
+Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytrip/` và `/page/2/`: 200, 1 H1 «Rooty Trip», 12 bài, điện thoại không cuộn ngang.
