@@ -110,3 +110,13 @@ Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytr
   Kiểm 20 link `/xx/author/…/page/2/` + bản VI: tất cả 301 1 bước về đúng trang.
 - **og:image mặc định:** CHƯA làm — `/cung-doc/` (ID 12568) chưa lưu Ảnh đại diện (ô ảnh trống, sửa lần cuối 03/04/2026); 4 trang cẩm nang đều chưa có ảnh mới, Thư viện Media không có ảnh mới sau 03/12. Ô OpenGraph Thumbnail của Rank Math vẫn trống.
 - **2 số pháp lý:** lệnh gửi còn để nguyên 2 lựa chọn mẫu → giữ như hiện tại (ô «Trụ sở · Đặc khu Phú Quốc», không ghi số).
+
+## og:image — 04/12/2026 (xong)
+
+Chị Hân gắn Ảnh đại diện `/cung-doc/` = ID 82415 `phu-quoc-island-hopping-tour.jpg` (800×450). Đặt làm OpenGraph Thumbnail mặc định Rank Math. Kết quả `og:image` / `twitter:image`:
+
+| Trang | Ảnh |
+|---|---|
+| `/cung-doc/`, `/en/travel-guide/`, `/zh-hans/phu-quoc-travel-guide/` | island-hopping 800×450 |
+| `/ko/phu-quoc-travel/` | ảnh riêng sao biển 1024×683 |
+| Trang không ảnh (VD `/cookie-policy-eu/`) | tự dùng ảnh dự phòng island-hopping |
