@@ -384,3 +384,17 @@ robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow:
 **Giữ nguyên, có lý do:** chân trang mọi trang sản phẩm ghi «Business Registration Number: 1702144879 issued by the Kien Giang Department of Planning and Investment» — đây là cơ quan **đã cấp** giấy phép (sự thật lịch sử), đổi sang An Giang sẽ sai.
 
 **Phát hiện thêm, chờ chị:** bài `/phu-quoc-kiss-bridge/` cùng lỗi như Sunset Town nhưng nặng hơn — bảng giá theo khung giờ (50.000đ trước 16:00, 100.000đ 16:00–18:30, 50.000đ sau 20:30), khuyên ngắm hoàng hôn trên cầu 16:00–18:30 và 16:30–18:00; combo «Kiss of The Sea 2 vé 1.300.000đ → 650.000đ/khách» chưa có nguồn.
+
+---
+
+## H. Đợt 4 — pháp lý chân trang, hotline, bài Kiss Bridge (04/12/2026, chị Hân duyệt)
+
+**7 thay đổi, phép kiểm 7/7 đạt**, đã ghi 7 dòng Nhật ký, cache đã xoá.
+
+| Mục | Đã làm |
+|---|---|
+| Chân trang (Porto Builder #344) | Đối chiếu bộ pháp lý chị gửi: tên công ty, MSDN 1702144879 do Sở KH&ĐT Kiên Giang cấp 09/11/2018 — **đã khớp, giữ nguyên**. Chuẩn hoá dòng giấy phép thành «International and Domestic Tour Operator License No.: 91-041/2023/TCDL-GP LHQT»; **thêm** «Legal Representative: Mr. Pham Quang Hau». **Sửa lỗi hiển thị:** địa chỉ chi nhánh HCM bị bọc 8 div + 1 section dán từ ChatGPT, ký tự «>» trong class làm lộ chuỗi mã «*]:pointer-events-auto R6Vx5W_threadScrollVars…» ra mọi trang → gỡ phần bọc, giữ nguyên địa chỉ/SĐT/email chi nhánh. Đã chụp màn hình chân trang: hiển thị gọn. |
+| Hotline .vn | 2 bài CTA (Sunset Town, Snorkeling Options) **không có** 088.606.8886 (CTA dẫn `/contact-us/`). Số rootytrip.com còn ở 6 bài khác → đổi: link `wa.me/84886068886` → `wa.me/84915708328` ở best-resorts, romantic-things-to-do, india-to-phu-quoc, delhi-to-phu-quoc, vegetarian-food (9 link); dòng «Hotline: 0886 068 886» trong tin ca-nô (đã 301, noindex) → (+84) 915 708 328. Nút nổi gọi/WhatsApp và chân trang đã dùng +84915708328. |
+| Kiss Bridge (post 1888) | Bỏ bảng giá theo khung giờ và combo 650.000đ; giá vé 100.000đ một giá, dưới 1 m miễn phí (11/2026) + nhắn WhatsApp (+84) 915 708 328 để kiểm giá/combo mới; giờ vé thường 07:00–17:30 và sau 20:15, mời ra lúc 17:30; ở lại sau 17:30 cần vé kèm show (vd Symphony of the Sea); ngắm hoàng hôn từ bãi biển Sunset Town; đoạn golden hour sửa về 4:00–5:30 PM trên cầu. |
+
+**Còn trong bài Kiss Bridge, chưa sửa (chưa có nguồn để kết luận):** câu «On January 1st each year, the sun is aligned at the center of the 30 cm gap»; «Showtimes around 8:00–9:00 PM» của Kiss of the Sea; giá xe máy/taxi ước tính.
