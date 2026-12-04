@@ -80,3 +80,15 @@ Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytr
 - **Cache:** chỉ có WP Rocket (không thấy header Cloudflare / LiteSpeed cache) — đã xoá. `/dia-diem-du-lich-phu-quoc/` (cập nhật 04/12/2026) và `/tim-hieu-bai-khem-phu-quoc/` (03/12/2026) đã hiện giao diện mới ở phiên khách.
   - ⚠️ `/bai-khem-phu-quoc/` đang chuyển hướng 2 lần: → `/tim-hieu-bai-khem-phu-quoc/bai-khem-phu-quoc/` → `/tim-hieu-bai-khem-phu-quoc/`.
 - **og:image:** `/cung-doc/`, `/en/travel-guide/`, `/zh-hans/phu-quoc-travel-guide/` **chưa có**; `/ko/phu-quoc-travel/` có ảnh 1024×683 (chưa đúng 1200×630). Chờ chị đặt Ảnh đại diện 1200×630.
+
+## Đã làm theo lệnh chốt — 04/12/2026
+
+| Việc | Kết quả |
+|---|---|
+| Đăng `/ban-bien-tap-rooty-trip/` (ID 87632) | ĐẠT — 200, `index`, canonical sạch, 1 H1 «Rooty Trip», tiêu đề + mô tả Rank Math riêng. **Bỏ 2 dòng giấy phép lữ hành / MSDN** (lệnh chốt chưa điền xác nhận); ô «Giấy phép» đổi thành «Trụ sở · Đặc khu Phú Quốc». Khi chị xác nhận số thì thêm lại. |
+| WPCode #86077 thêm user 7 | ĐẠT — bài của Rooty Trip: link tên tác giả + thẻ tác giả → `/ban-bien-tap-rooty-trip/`; schema `author` = `{"@type":"Organization","@id":".../ban-bien-tap-rooty-trip/#organization","url":".../ban-bien-tap-rooty-trip/"}`. 2 HDV giữ `Person`. |
+| 301 `/author/rootytrip/*`, `/author/editor/*` | ĐẠT — Rank Math «Starts With», kể cả `/page/N/`. ⚠️ Bản ngôn ngữ `/en|ko|zh-hans|ru|ja/author/…/` (cả của 2 HDV) vẫn trả 200 (noindex, không có link nội bộ trỏ tới). |
+| Xoá user Như Quỳnh (ID 286) | ĐẠT — xoá vĩnh viễn, giao lại cho user 7 (đã 0 bài). Tài khoản có quyền Administrator. |
+| Bãi Khem 1 bước | ĐẠT — `/bai-khem-phu-quoc/` → 301 (Rank Math) → `/tim-hieu-bai-khem-phu-quoc/`. Nguyên nhân bước thừa: WPML chuyển `/bai-khem-phu-quoc/` về trang ảnh trùng slug (ID 48615) → đổi slug ảnh thành `bai-khem-phu-quoc-anh`. |
+| og:image mặc định Rank Math | CHỜ — ô OpenGraph Thumbnail (Titles & Meta → Global) đang trống; `/cung-doc/` chưa có Ảnh đại diện. Chờ chị chọn ảnh. |
+| Xoá cache WP Rocket | ĐẠT — xoá sau cùng, kiểm phiên khách. |
