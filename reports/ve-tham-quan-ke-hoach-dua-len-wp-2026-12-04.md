@@ -19,7 +19,9 @@ Thư mục `reports/ve-tham-quan-local/`, xem bằng preview `ve-tham-quan-local
 - Mỗi trang 1 H1; tiêu đề gói là H3 dưới H2 «Chọn gói vé…»; câu hỏi FAQ là H3 (đã thêm câu lịch cáp treo và hoàn huỷ vào FAQ).
 - Ảnh WebP có alt mô tả đúng ảnh, có `width`/`height`; khung ảnh dùng `aspect-ratio`; ảnh dưới màn hình đầu `loading="lazy"`, ảnh chính `fetchpriority="high"`.
 - Không có nút «Tư vấn qua Zalo».
-- Bản local chưa gửi đơn: bấm «Thanh toán ngay» chỉ hiện dữ liệu sẽ truyền sang checkout thật.
+- Ô đặt vé (theo mẫu chị gửi 04/12/2026): trái là ngày sử dụng (lịch + Hôm nay / Ngày mai, mặc định hôm nay) và số lượng; phải là Họ tên, Số điện thoại, Email (bắt buộc), tổng tiền và nút «Thanh toán ngay (Chuyển khoản / Thẻ)».
+- Bản local chưa gửi đơn: bấm «Thanh toán ngay» chỉ hiện dữ liệu sẽ truyền sang checkout thật. Thiếu họ tên, số điện thoại hoặc email thì trình duyệt báo lỗi, không đi tiếp.
+- Nhãn phương thức thanh toán ghi «Chuyển khoản / Thẻ» theo chân trang web; file mẫu ghi thêm VietQR — cần chị xác nhận cổng thanh toán đang dùng `[CẦN KIỂM CHỨNG]`.
 
 ## 2. Nguồn dữ kiện
 
@@ -48,7 +50,7 @@ Giá trên web khớp wiki cho cả 6 vé.
 ## 4. Cần chị xác nhận
 
 1. **Combo 1 chiều + buffet Mango**: cáp treo chiều nào? File mẫu ghi «từ Hòn Thơm về Ga Ánh Dương, cho khách đi tour cano»; wiki và trang thật không ghi chiều. Bản local để `[CẦN KIỂM CHỨNG]`.
-2. **Người cao tuổi ở vé Sun World** (Hòn Thơm, Symphony): wiki 04.1 không có giá cao tuổi. Bản local để dòng Người cao tuổi khoá, ghi `[CẦN KIỂM CHỨNG]`. Chị muốn: (a) ẩn dòng này ở vé Sun World, hay (b) tính như người lớn?
+2. **Người cao tuổi ở vé Sun World** (Hòn Thơm, Symphony): wiki 04.1 không có giá cao tuổi. Theo mẫu chị gửi 04/12/2026, ô đặt vé Hòn Thơm chỉ còn Người lớn và Trẻ em; dòng Người cao tuổi chỉ hiện ở vé có giá cao tuổi (VinWonders, Safari, Grand World).
 3. **Grand World «giá từ»**: danh mục trên web ghi 300.000 đ (show Tinh Hoa Việt Nam), nhưng gói rẻ nhất là 200.000 đ (Bảo Tàng Gấu / chèo thuyền Venice). Bản local ghi 200.000 đ.
 4. **Seawalker thuộc Nam đảo?** Wiki xếp vào «lặn biển trong tour đảo»; trang sản phẩm không ghi điểm lặn. Bản local lọc vào Nam đảo.
 5. **H1 trang danh mục** đang là «Đại lý vé». Bản local đổi thành «Vé tham quan Phú Quốc». Đổi H1 trên web cần chị duyệt.
@@ -78,6 +80,7 @@ Giá trên web khớp wiki cho cả 6 vé.
 1. Bản PHP (WPCode, giống cách làm blog Fittour) in HTML gói từ chính dữ liệu gói của sản phẩm (cùng nguồn theme đang dùng để in `p.m-tour`), nên giá và tên gói luôn theo trang sản phẩm. Tên trường meta/ACF của gói: đọc trong WP admin khi làm `[CẦN KIỂM CHỨNG]`.
 2. Mỗi thẻ gói mang `data-combo` = đúng chữ tên gói trong `p.m-tour`, `data-price`, `data-price-child`.
 3. Khi bấm «Thanh toán ngay» trong thẻ gói: JS mới ghi vào các ô ẩn của theme (`.m-date-start`, `.m-quantity-people`, `.m-quantity-child`, đặt `.active` cho `p.m-tour` cùng tên gói, `.price-main-combo[data-price_total]`) rồi kích `a.m-contact-product[data-action="checkout"]` của theme. Theme tự gọi `created_order_fake`, mở popup CF7 và chuyển sang trang thanh toán. Không viết lại AJAX, không đụng PHP của Mona.
+   Họ tên, số điện thoại, email khách nhập ở ô đặt vé được ghi sẵn vào popup CF7 (`your-name`, `your-tel`, `your-email`), khách chỉ cần bấm xác nhận.
 4. **Người cao tuổi** (VinWonders, Safari, Grand World có giá riêng): `created_order_fake` chỉ nhận người lớn và trẻ em. Hai cách, cần chị chọn:
    - (a) Nhờ Mona thêm `qtySenior/priceSenior` vào `created_order_fake` và form CF7.
    - (b) Không sửa theme: ghi số khách cao tuổi vào `typeCombo` (ví dụ «… · 2 cao tuổi × 800.000») và cộng vào `total`; CSKH xử lý tay. Cần kiểm server có tự tính lại tổng theo `priceAdult/priceChild` không.

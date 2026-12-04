@@ -117,7 +117,8 @@
         pack.classList.add('is-active');
         book.hidden = false;
         choose.setAttribute('aria-expanded', 'true');
-        choose.textContent = 'Đang chọn';
+        choose.textContent = 'Đang chọn ✓';
+        if (!date) setDate(today, false);
         book.querySelector('.rt-date-pill').focus({ preventScroll: true });
         book.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
@@ -135,8 +136,8 @@
     var setDate = function (iso, fromInput) {
       date = iso;
       Array.prototype.forEach.call(pills, function (p) { p.setAttribute('aria-pressed', !fromInput && p.dataset.date === iso ? 'true' : 'false'); });
-      input.classList.toggle('is-on', !!fromInput);
-      if (!fromInput) input.value = '';
+      input.classList.toggle('is-on', !!iso);
+      input.value = iso || '';
       dateNote.textContent = iso ? 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) : 'Chưa chọn ngày sử dụng.';
       update();
     };
@@ -145,6 +146,7 @@
     });
     input.addEventListener('change', function () {
       if (input.value && input.value >= today) setDate(input.value, true);
+      else setDate(null, false);
     });
 
     // Bộ tăng giảm số lượng
@@ -191,7 +193,9 @@
     }
 
     // Bản local: chưa gửi đi đâu, chỉ hiện dữ liệu sẽ truyền cho checkout thật
-    pay.addEventListener('click', function () {
+    book.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!book.checkValidity()) { book.reportValidity(); return; }
       var price = function (type) {
         var row = book.querySelector('.rt-qty[data-type="' + type + '"]');
         return row && row.dataset.price !== '' ? row.dataset.price : '';
@@ -204,10 +208,15 @@
         priceAdult: price('adult'),
         qtyChild: qty.child || 0,
         priceChild: price('child'),
-        qtySenior: qty.senior || 0,
-        priceSenior: price('senior'),
-        total: sum()
+        total: sum(),
+        name: book.elements.name.value.trim(),
+        phone: book.elements.phone.value.trim(),
+        email: book.elements.email.value.trim()
       };
+      if (qty.senior !== undefined) {
+        data.qtySenior = qty.senior;
+        data.priceSenior = price('senior');
+      }
       preview.querySelector('code').textContent = Object.keys(data).map(function (k) { return k + '=' + data[k]; }).join(' · ');
       preview.hidden = false;
     });
