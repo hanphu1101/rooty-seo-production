@@ -77,6 +77,49 @@
   detail.querySelector('.rt-gal-prev').addEventListener('click', function () { show(current - 1); });
   detail.querySelector('.rt-gal-next').addEventListener('click', function () { show(current + 1); });
 
+  // Xem ảnh toàn màn hình: bấm ảnh lớn (cả bộ ảnh) hoặc ảnh của gói (1 ảnh)
+  var box = document.createElement('dialog');
+  box.className = 'rt-lightbox';
+  box.setAttribute('aria-label', 'Xem ảnh');
+  box.innerHTML = '<button type="button" class="rt-lb-close" aria-label="Đóng ảnh">×</button>' +
+    '<button type="button" class="rt-lb-nav rt-lb-prev" aria-label="Ảnh trước">‹</button>' +
+    '<figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>' +
+    '<button type="button" class="rt-lb-nav rt-lb-next" aria-label="Ảnh sau">›</button>';
+  detail.appendChild(box);
+  var lbImg = box.querySelector('img');
+  var lbCap = box.querySelector('figcaption');
+  var lbList = [];
+  var lbAt = 0;
+  var lbShow = function (i) {
+    lbAt = (i + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbAt].src;
+    lbImg.alt = lbList[lbAt].alt;
+    lbCap.textContent = lbList[lbAt].alt + (lbList.length > 1 ? ' · ' + (lbAt + 1) + ' / ' + lbList.length : '');
+  };
+  var lbOpen = function (list, i) {
+    lbList = list;
+    box.classList.toggle('is-single', list.length < 2);
+    lbShow(i);
+    box.showModal();
+  };
+  box.querySelector('.rt-lb-close').addEventListener('click', function () { box.close(); });
+  box.querySelector('.rt-lb-prev').addEventListener('click', function () { lbShow(lbAt - 1); });
+  box.querySelector('.rt-lb-next').addEventListener('click', function () { lbShow(lbAt + 1); });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') lbShow(lbAt - 1);
+    if (e.key === 'ArrowRight') lbShow(lbAt + 1);
+  });
+  var galleryList = thumbs.map(function (t) { return { src: t.dataset.full, alt: t.querySelector('img').alt }; });
+  detail.querySelector('.rt-gal-zoom').addEventListener('click', function () { lbOpen(galleryList, current); });
+  mainImg.addEventListener('click', function () { lbOpen(galleryList, current); });
+  Array.prototype.forEach.call(detail.querySelectorAll('.rt-pack-img img'), function (img) {
+    img.addEventListener('click', function (e) {
+      e.stopPropagation();
+      lbOpen([{ src: img.currentSrc || img.src, alt: img.alt }], 0);
+    });
+  });
+
   // Ngày theo giờ Việt Nam
   var ymd = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
   var today = ymd.format(new Date());
@@ -105,10 +148,19 @@
 
     var book = pack.querySelector('.rt-book');
     var choose = pack.querySelector('.rt-choose');
+    // Bấm vào hàng gói (ngoài nút) = mở / thu gói
+    pack.querySelector('.rt-pack-row').addEventListener('click', function (e) {
+      if (!e.target.closest('button, a, input, img')) choose.click();
+    });
     choose.addEventListener('click', function () {
       var opening = book.hidden;
       packs.forEach(function (p) {
         p.classList.remove('is-active');
+        if (p !== pack || !opening) {
+          p.querySelector('.rt-pack-detail').hidden = true;
+          p.querySelector('.rt-more').setAttribute('aria-expanded', 'false');
+          p.querySelector('.rt-more').textContent = 'Chi tiết gói ▾';
+        }
         p.querySelector('.rt-book').hidden = true;
         p.querySelector('.rt-choose').setAttribute('aria-expanded', 'false');
         p.querySelector('.rt-choose').textContent = 'Chọn gói';
