@@ -92,3 +92,21 @@ Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytr
 | Bãi Khem 1 bước | ĐẠT — `/bai-khem-phu-quoc/` → 301 (Rank Math) → `/tim-hieu-bai-khem-phu-quoc/`. Nguyên nhân bước thừa: WPML chuyển `/bai-khem-phu-quoc/` về trang ảnh trùng slug (ID 48615) → đổi slug ảnh thành `bai-khem-phu-quoc-anh`. |
 | og:image mặc định Rank Math | CHỜ — ô OpenGraph Thumbnail (Titles & Meta → Global) đang trống; `/cung-doc/` chưa có Ảnh đại diện. Chờ chị chọn ảnh. |
 | Xoá cache WP Rocket | ĐẠT — xoá sau cùng, kiểm phiên khách. |
+
+## Link tác giả đa ngôn ngữ & og:image — 04/12/2026
+
+- **301 regex (Rank Math), khớp cả đường dẫn `(/.*)?$` để `/page/N/` không giữ đuôi:**
+
+  | Nguồn | Đích |
+  |---|---|
+  | `(en\|ko\|zh-hans\|ru\|ja)/author/(rootytrip\|editor)` | `/ban-bien-tap-rooty-trip/` |
+  | `en/author/lamthanhnguyen` | `/en/tour-guide-lam-thanh-nguyen/` |
+  | `ko/author/lamthanhnguyen` | `/ko/tour-guide-lam-thanh-nguyen/` |
+  | `(zh-hans\|ru\|ja)/author/lamthanhnguyen` | `/huong-dan-vien-lam-thanh-nguyen/` (chưa có bản dịch) |
+  | `en/author/ngotrungliem` | `/en/tour-guide-ngo-trung-liem/` |
+  | `ko/author/ngotrungliem` | `/ko/huong-dan-vien-ngo-trung-liem/` |
+  | `(zh-hans\|ru\|ja)/author/ngotrungliem` | `/huong-dan-vien-ngo-trung-liem/` |
+
+  Kiểm 20 link `/xx/author/…/page/2/` + bản VI: tất cả 301 1 bước về đúng trang.
+- **og:image mặc định:** CHƯA làm — `/cung-doc/` (ID 12568) chưa lưu Ảnh đại diện (ô ảnh trống, sửa lần cuối 03/04/2026); 4 trang cẩm nang đều chưa có ảnh mới, Thư viện Media không có ảnh mới sau 03/12. Ô OpenGraph Thumbnail của Rank Math vẫn trống.
+- **2 số pháp lý:** lệnh gửi còn để nguyên 2 lựa chọn mẫu → giữ như hiện tại (ô «Trụ sở · Đặc khu Phú Quốc», không ghi số).
