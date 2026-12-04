@@ -18,19 +18,17 @@
 <div class="demo-theme">[Header + menu theme monatheme · giữ nguyên, bản local không dựng lại]</div>
 
 <main class="rt-ticket-catalog">
-  <div class="rt-wrap">
-    <nav class="rt-crumb" aria-label="Breadcrumb"><a href="https://rootytrip.com/">Trang chủ</a> › <span aria-current="page">Vé tham quan</span></nav>
-
-    <header class="rt-head">
-      <div class="rt-banner">
-        <img src="photos/hon-thom/cau-hon.webp" alt="Cầu Hôn ở Sunset Town và trụ cáp treo Hòn Thơm, Nam đảo Phú Quốc" width="800" height="599" fetchpriority="high">
-        <div class="rt-banner-text">
-          <h1>Vé tham quan Phú Quốc</h1>
-          <p>Cáp treo Hòn Thơm · VinWonders · Safari · Symphony of the Sea · Grand World · Seawalker</p>
-        </div>
-      </div>
+  <!-- Banner: đổi ảnh nền ở thẻ img bên dưới (lớp phủ xanh giữ chữ dễ đọc) -->
+  <header class="rt-hero">
+    <img class="rt-hero-bg" src="photos/hon-thom/cau-hon.webp" alt="Cầu Hôn ở Sunset Town và trụ cáp treo Hòn Thơm, Nam đảo Phú Quốc" width="800" height="599" fetchpriority="high">
+    <div class="rt-wrap rt-hero-in">
+      <nav class="rt-crumb" aria-label="Breadcrumb"><a href="https://rootytrip.com/">Trang chủ</a> › <strong aria-current="page">Vé tham quan</strong></nav>
+      <h1>Vé tham quan Phú Quốc</h1>
       <p class="rt-lead">Rooty Trip bán 6 vé tham quan chính ở Phú Quốc: cáp treo Hòn Thơm (từ 850.000 đ), Symphony of the Sea (từ 700.000 đ) và Seawalker (từ 1.250.000 đ) ở Nam đảo; VinWonders (từ 1.050.000 đ), Vinpearl Safari (từ 950.000 đ) và Grand World (từ 200.000 đ) ở Bắc đảo. Giá trên là giá người lớn theo bảng giá Sun World và Vinpearl, cập nhật 12/2026. Bạn chọn ngày, chọn gói và số khách ngay trên trang vé, thanh toán online và nhận mã QR qua email để quét tại cổng.</p>
-    </header>
+    </div>
+  </header>
+
+  <div class="rt-wrap">
 
     <form class="rt-filter" role="search" onsubmit="return false">
       <label class="rt-search">
