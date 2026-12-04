@@ -288,3 +288,54 @@ Thứ tự ưu tiên (ảnh hưởng nhiều → ít):
 7. Gộp + 301 ba tin ngắn, noindex thư chúc Tết (B2).
 8. Bản địa hoá 3 bài snorkeling, quyết bài Nam Du theo GSC (B1).
 9. Title + link 2 chiều cặp things-to-do (B4).
+
+---
+
+## E. Kết quả triển khai (chiều 04/12/2026, chị Hân duyệt)
+
+Phép kiểm trên trang thật: **10/10 đạt**, đã ghi 10 dòng Nhật ký thay đổi (Base rootytrip.vn). Cache LiteSpeed đã xoá.
+
+| Việc | Đã làm | Ghi chú |
+|---|---|---|
+| D1 Tác giả Organization | **Xong** — không dùng snippet PHP: web tắt sửa file theme và không cài được plugin mới (WPCode). Cấu hình ngay trong saswp: Structured Data → Schema Types → **Article (#3038) → Modify Schema Output → Automatic**: Author Type = Organization, Author Name = Rooty Trip, Author URL = https://rootytrip.vn/ (Manual Text). Company Info → Organization Name: «Rooty Trip». | Còn `author.image` là gravatar 96px (thêm ảnh logo qua saswp làm hỏng cấu trúc JSON nên đã bỏ). `editor` vẫn Person «Rooty Trip» — saswp ép Person, không đổi được bằng cấu hình. Cả hai không phải lỗi validator. |
+| D2 noindex /author/ | **Xong** — Rank Math → Authors → No Index | |
+| D2 robots.txt | **Chưa làm được** — robots.txt là file thật trên hosting, WP không ghi được (Rank Math khoá ô sửa). | Chị sửa file `robots.txt` ở thư mục gốc trên hosting theo khối dưới. |
+| D3 Redirect 301 | **Xong** — 2 redirect Rank Math, HEAD trả 301 + Location đúng | |
+| D3 Link .bmp | **Xong** — `/phu-quoc-travel-guide/` link ảnh bản đồ → `/phu-quoc-map/` | Chưa đổi file .bmp sang WebP |
+| D4 Title /tour/ + %page% | **Xong** — `/tour/` (trang shop, page 8) + danh mục Snorkeling Tours (term 15). Meta /tour/ ghi «pick-up on request» theo trang sản phẩm. | Chỉ 2 lưu trữ này có trang 2 |
+| Nam Du | **Giữ index** (GSC 2 click, vị trí 8,7). Thêm H3 «Combining Nam Du with a Phu Quoc trip». | Chỉ dùng dữ kiện bài đã có; lịch tàu Phú Quốc – Nam Du chưa có nguồn chính thức (tra 04/12: có Superdong, Phú Quốc Express, Ngọc Thành, ~90 phút, không có giờ chạy) → không thêm giờ/giá. Giá vé 150.000–220.000đ trong bài là số cũ, nên kiểm lại. |
+| Romantic + things-to-do | **Xong** — title/meta/og bỏ «(2026)», link 2 chiều | |
+
+**robots.txt đề xuất — thay khối chặn tham số và bỏ `/author/`:**
+```
+# Rooty Trip - Phu Quoc Travel Robots.txt
+User-agent: *
+Disallow: /wp-admin/
+Disallow: /wp-includes/
+Disallow: /cgi-bin/
+Disallow: /trackback/
+Disallow: /xmlrpc.php
+Disallow: /wp-content/plugins/
+Disallow: /wp-content/cache/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /my-account/
+Disallow: /?s=
+Disallow: /*add-to-cart=*
+Disallow: /search/
+Disallow: /feed/
+Disallow: /*?*filter_
+Disallow: /*&filter_
+Disallow: /*?*query_type_
+Disallow: /*&query_type_
+Disallow: /*?*gridcookie=
+Disallow: /*&gridcookie=
+
+# Allow Googlebot to crawl CSS, JS
+Allow: /wp-content/themes/
+Allow: /wp-content/uploads/
+
+# Sitemap location
+Sitemap: https://rootytrip.vn/sitemap_index.xml
+```
+Phép kiểm sau khi chị sửa: `https://rootytrip.vn/robots.txt` → `CÓ: Disallow: /*?*filter_` · `KHÔNG: Disallow: /author/`.
