@@ -12,7 +12,7 @@
  */
 // Trang chuyên mục gốc: 12 bài/trang cho truy vấn chính = số thẻ trên giao diện; ?tu_khoa= tìm trong chuyên mục
 add_action( 'pre_get_posts', function ( $q ) {
-	if ( is_admin() || ! $q->is_main_query() || ! $q->is_category() || ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) ) {
+	if ( is_admin() || ! $q->is_main_query() || ! ( $q->is_category() || $q->is_author() ) || ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) ) {
 		return;
 	}
 	$q->set( 'posts_per_page', 12 );
@@ -22,7 +22,7 @@ add_action( 'pre_get_posts', function ( $q ) {
 } );
 
 add_action( 'template_redirect', function () {
-	$la_cm = is_category();
+	$la_cm = is_category() || is_author(); // trang tác giả (/author/…/) dùng chung giao diện từ 04/12/2026 — template cũ của theme bị vỡ
 	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! ( $la_cm || is_page_template( 'page-template/news-template.php' ) ) ) {
 		return;
 	}
@@ -52,10 +52,10 @@ add_action( 'template_redirect', function () {
 	$trang = $la_cm ? max( 1, (int) get_query_var( 'paged' ) ) : ( isset( $_GET['trang'] ) ? max( 1, (int) $_GET['trang'] ) : 1 );
 	$blog  = get_permalink( (int) apply_filters( 'wpml_object_id', 12568, 'page', true ) );
 	$cur   = $la_cm ? get_queried_object() : null;
-	$goc   = $la_cm ? get_category_link( $cur ) : get_permalink();
+	$goc   = $la_cm ? ( is_author() ? get_author_posts_url( $cur->ID ) : get_category_link( $cur ) ) : get_permalink();
 	if ( $la_cm ) {
-		$T['h1']  = $cur->name;
-		$T['sub'] = trim( wp_strip_all_tags( category_description( $cur ) ) ) ?: $T['sub'];
+		$T['h1']  = is_author() ? $cur->display_name : $cur->name;
+		$T['sub'] = trim( wp_strip_all_tags( is_author() ? get_the_author_meta( 'description', $cur->ID ) : category_description( $cur ) ) ) ?: $T['sub'];
 	}
 	$url   = function ( $them ) use ( $goc, $tu, $cm ) {
 		return add_query_arg( array_filter( array_merge( array( 'tu_khoa' => $tu, 'cm' => $cm ), $them ), 'strlen' ), $goc );
@@ -93,7 +93,7 @@ add_action( 'template_redirect', function () {
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <input type="search" name="tu_khoa" value="<?php echo esc_attr( $tu ); ?>" placeholder="<?php echo esc_attr( $T['tim'] ); ?>"><button type="submit"><?php echo esc_html( $T['nut'] ); ?></button></form>
 <nav class="rtl-cm"><a class="<?php echo ( $cm || $la_cm ) ? '' : 'on'; ?>" href="<?php echo esc_url( $blog ); ?>"><?php echo esc_html( $T['tatca'] ); ?></a>
-<?php foreach ( $cats as $c ) : ?><a class="<?php echo ( $cm === $c->slug || ( $la_cm && (int) $cur->term_id === (int) $c->term_id ) ) ? 'on' : ''; ?>" href="<?php echo esc_url( get_category_link( $c ) ); ?>"><?php echo esc_html( $c->name ); ?> <span><?php echo (int) $c->count; ?></span></a><?php endforeach; ?></nav>
+<?php foreach ( $cats as $c ) : ?><a class="<?php echo ( $cm === $c->slug || ( $la_cm && isset( $cur->term_id ) && (int) $cur->term_id === (int) $c->term_id ) ) ? 'on' : ''; ?>" href="<?php echo esc_url( get_category_link( $c ) ); ?>"><?php echo esc_html( $c->name ); ?> <span><?php echo (int) $c->count; ?></span></a><?php endforeach; ?></nav>
 </div></section>
 <div class="rtl-wrap">
 <?php if ( $tu ) : ?><p class="rtl-kq"><?php echo esc_html( $T['kq'] ); ?> «<?php echo esc_html( $tu ); ?>»: <?php echo (int) $q->found_posts; ?></p><?php endif; ?>

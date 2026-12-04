@@ -54,7 +54,7 @@ add_action( 'template_redirect', function () {
 }, 1 );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! ( is_singular( 'post' ) || rooty_seo_la_trang_blog() || is_category() ) ) {
+	if ( ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) || ! ( is_singular( 'post' ) || rooty_seo_la_trang_blog() || is_category() || is_author() ) ) {
 		return;
 	}
 	foreach ( array( 'mabel-wheel-of-fortune', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general', 'wc-blocks-style' ) as $h ) {
@@ -103,7 +103,7 @@ add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $obj ) {
 
 // Trang blog / trang chuyên mục lọc theo từ khoá hoặc #thẻ (?tu_khoa=): noindex, follow — không để Google index trang kết quả tìm kiếm (chị Hân 02/12/2026)
 add_filter( 'rank_math/frontend/robots', function ( $r ) {
-	if ( ( rooty_seo_la_trang_blog() || is_category() ) && isset( $_GET['tu_khoa'] ) && '' !== $_GET['tu_khoa'] ) {
+	if ( ( rooty_seo_la_trang_blog() || is_category() || is_author() ) && isset( $_GET['tu_khoa'] ) && '' !== $_GET['tu_khoa'] ) {
 		$r['index']  = 'noindex';
 		$r['follow'] = 'follow';
 	}
