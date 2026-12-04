@@ -64,3 +64,19 @@ Tổng 90 ngày: **23 nhấp / khoảng 4.300 lượt hiển thị** trên 17 tr
 - `?tu_khoa=` noindex (#87611).
 
 Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytrip/` và `/page/2/`: 200, 1 H1 «Rooty Trip», 12 bài, điện thoại không cuộn ngang.
+
+## Chuẩn hoá trang hồ sơ tác giả — 04/12/2026 (đang làm)
+
+- **Trang hồ sơ Rooty Trip (nháp, ID 87632, `/ban-bien-tap-rooty-trip/`):** chép khung Elementor từ trang Lâm Thành Nguyên. Nội dung chỉ dùng thông tin có nguồn (`00-context/brand.md`, trang chủ):
+  - năm 2018, «Công ty Cổ phần Rooty Trip Phú Quốc», trụ sở và chi nhánh, lĩnh vực hoạt động;
+  - TripAdvisor 4.9/5, 610 đánh giá (11/2026);
+  - liên hệ 088.606.8886, cskh@rootytrip.com;
+  - khối «Bài viết của Rooty Trip» tự lấy 4 bài mới của user 7.
+  - Giấy phép lữ hành quốc tế 91-041/2023/TCDL-GP LHQT và MSDN 1702144879 đang gắn **[CẦN KIỂM CHỨNG]**: brand.md ghi «chờ duyệt», lấy từ đoạn HTML ẩn, chưa đối chiếu giấy gốc.
+  - Bản nhân bản bằng plugin «Duplicate Page» (ID 87630) bị lỗi nghiêm trọng khi mở, đã chuyển vào Thùng rác.
+- **5 bài của Như Quỳnh (user 286)** đã chuyển sang Rooty Trip (tin công ty / team building). User 286 chưa xoá: chờ chị xác nhận vì xoá user không khôi phục được.
+- **Link tác giả + schema:** 2 HDV đã đúng qua WPCode #86077 (`author_link` + Person `@id`/`url` = trang hồ sơ). Rooty Trip sẽ thêm `7 => /ban-bien-tap-rooty-trip/` vào #86077 **sau khi đăng trang**.
+- **Sau khi đăng:** 301 `/author/rootytrip/` và `/author/editor/` → `/ban-bien-tap-rooty-trip/`; đặt trang `index`.
+- **Cache:** chỉ có WP Rocket (không thấy header Cloudflare / LiteSpeed cache) — đã xoá. `/dia-diem-du-lich-phu-quoc/` (cập nhật 04/12/2026) và `/tim-hieu-bai-khem-phu-quoc/` (03/12/2026) đã hiện giao diện mới ở phiên khách.
+  - ⚠️ `/bai-khem-phu-quoc/` đang chuyển hướng 2 lần: → `/tim-hieu-bai-khem-phu-quoc/bai-khem-phu-quoc/` → `/tim-hieu-bai-khem-phu-quoc/`.
+- **og:image:** `/cung-doc/`, `/en/travel-guide/`, `/zh-hans/phu-quoc-travel-guide/` **chưa có**; `/ko/phu-quoc-travel/` có ảnh 1024×683 (chưa đúng 1200×630). Chờ chị đặt Ảnh đại diện 1200×630.
