@@ -365,3 +365,22 @@ robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow:
 4. **Liên hệ cũ trên trang sản phẩm rootytrip.vn**: hotline (+84) 915 708 328 ở chân trang sản phẩm, «Contact us: 0936.828.328» (combo), «0945.918.328» (tour lặn), điểm hẹn «Suoi May intersection, Duong To, Phu Quoc, Kien Giang» (Night Squid Fishing). Liên hệ chuẩn: 088.606.8886, 191 Trần Hưng Đạo. CTA mới em dẫn về `/contact-us/`, không ghi số.
 5. **Sửa thông tin sai ở mục B3**: giá trang sản phẩm **không phải 0** — Store API trả 0 nhưng trang hiển thị giá (vd Rach Vem $37, 3 Islands từ $27). CTA vẫn không ghi giá theo yêu cầu.
 6. Bài Nam Du: giá vé tàu 150.000–220.000đ là số cũ, chưa có nguồn.
+
+---
+
+## G. Đợt 3 — 5 mục phần F (chiều 04/12/2026, chị Hân duyệt)
+
+**38 thay đổi, phép kiểm 38/38 đạt**, đã ghi 38 dòng Nhật ký, cache LiteSpeed đã xoá.
+
+| Mục | Đã làm |
+|---|---|
+| 1. 3 tin đã 301 | Giữ «Đã đăng» + noindex, follow (Rank Math). Lưu lại Sitemap Settings để Rank Math dựng lại sitemap → `post-sitemap.xml` còn 94 URL, không còn 3 tin. |
+| 2. Năm 2025/2026 | 19 bài: bỏ năm gượng ở title bài, H2, FAQ, thân bài; 12 bài sửa title/meta Rank Math. **Giữ** khối «Khem Beach Phu Quoc Update (December 2026)» (theo chị), các mốc sự kiện thật (bay Delhi từ 12/2025, dọn rạn 10/2025, Guinness 04/2025, casino 1/1/2025, chợ đêm đóng 31/12/2025, ca-nô 23/07/2026, bảo trì cáp treo 03/2026), câu «rules as of 2026» (visa), «2026 update» cầu gỗ Hàm Ninh và nhãn ngày đi kèm giá/quan sát («Ticket (2026)», «Price/Night (2026)», «Budget (2026)», «Coral (2026)»). Slug giữ nguyên. |
+| 2b. Bảng giá cáp treo | Không có nguồn giá 2026 → không tự điền giá mới. Bỏ cột hạn 2025, cột giá đổi tên «Reference price (USD)», mỗi dòng «Check current price», thêm câu: giá tham khảo theo bảng giá trước, kiểm giá hiện hành ở trang Hon Thom Cable Car Ticket hoặc hỏi Rooty Trip. |
+| 3. Sunset Town – Cầu Hôn | Vé thường 07:00–17:30 và sau 20:15, bị mời ra lúc 17:30; ở lại sau 17:30 cần vé kèm show (vd Symphony of the Sea); ngắm hoàng hôn từ bãi biển. Bảng giá 100.000đ một giá, dưới 1 m miễn phí (mốc 11/2026). Lịch trình gợi ý dời: Cầu Hôn 4:30–5:30 PM. |
+| 4. SĐT + An Giang | 12 sản phẩm: 0945.918.328 / 0936.828.328 → **(+84) 915 708 328**. 4 sản phẩm: «Kien Giang» → «An Giang» (điểm hẹn câu mực, địa chỉ Grand World, Sunset Town, VinWonders). Quét lại 36 trang sản phẩm thật: không còn số cũ. |
+| 5. CTA 2 bài thương mại | Đã chèn ở đợt 2 (mục F), phép kiểm vẫn đạt; không ghi giá. |
+
+**Giữ nguyên, có lý do:** chân trang mọi trang sản phẩm ghi «Business Registration Number: 1702144879 issued by the Kien Giang Department of Planning and Investment» — đây là cơ quan **đã cấp** giấy phép (sự thật lịch sử), đổi sang An Giang sẽ sai.
+
+**Phát hiện thêm, chờ chị:** bài `/phu-quoc-kiss-bridge/` cùng lỗi như Sunset Town nhưng nặng hơn — bảng giá theo khung giờ (50.000đ trước 16:00, 100.000đ 16:00–18:30, 50.000đ sau 20:30), khuyên ngắm hoàng hôn trên cầu 16:00–18:30 và 16:30–18:00; combo «Kiss of The Sea 2 vé 1.300.000đ → 650.000đ/khách» chưa có nguồn.
