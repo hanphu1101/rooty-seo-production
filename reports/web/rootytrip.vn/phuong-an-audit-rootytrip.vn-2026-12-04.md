@@ -398,3 +398,7 @@ robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow:
 | Kiss Bridge (post 1888) | Bỏ bảng giá theo khung giờ và combo 650.000đ; giá vé 100.000đ một giá, dưới 1 m miễn phí (11/2026) + nhắn WhatsApp (+84) 915 708 328 để kiểm giá/combo mới; giờ vé thường 07:00–17:30 và sau 20:15, mời ra lúc 17:30; ở lại sau 17:30 cần vé kèm show (vd Symphony of the Sea); ngắm hoàng hôn từ bãi biển Sunset Town; đoạn golden hour sửa về 4:00–5:30 PM trên cầu. |
 
 **Còn trong bài Kiss Bridge, chưa sửa (chưa có nguồn để kết luận):** câu «On January 1st each year, the sun is aligned at the center of the 30 cm gap»; «Showtimes around 8:00–9:00 PM» của Kiss of the Sea; giá xe máy/taxi ước tính.
+
+**Kiss Bridge — chốt 3 chỗ còn lại (chị Hân kiểm nguồn Sun Group / Sun World, 04/12/2026):** giữ chi tiết mặt trời ngày 1/1 nằm giữa khe 30 cm (đúng); giờ show Kiss of the Sea sửa thành 21:00 hằng ngày, ~30 phút, kết thúc ~21:30 kèm pháo hoa (lịch sunworld.vn 10/2026) + ghi chú có thể đổi theo thời tiết; câu «pháo hoa chỉ cuối tuần/lễ» sửa theo lịch mới; bỏ giá ước tính xe máy/taxi, thêm gợi ý 2 tour có đón khách sạn. Phép kiểm 7/7, đã ghi Nhật ký. **Bài Cầu Hôn hoàn thành.**
+
+Lệch còn lại: bài `/sunset-town-phu-quoc/` vẫn ghi show Kiss of the Sea «around 8:30 PM», pháo hoa «around 9:30 PM» và lịch trình «8:30 PM – 9:30 PM: Show & fireworks» — khác lịch 21:00 chị vừa kiểm.
