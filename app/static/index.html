@@ -1113,6 +1113,21 @@ VIEWS.audit = async v => {
   await fixSection(v);
 };
 
+/* Mọi URL lỗi của web đang chọn: lỗi crawl (đủ URL, không chỉ 6 ví dụ) + bảng Sửa lỗi từng trang */
+async function exportAuditAll(){
+  try{
+    toast('Đang gom danh sách link lỗi…');
+    const r = await api('GET','/api/audit/export');
+    if(!r.rows.length) return toast('Chưa có lỗi nào để xuất — chạy crawl hoặc nhập báo cáo lỗi trước', true);
+    const cols = ['Vấn đề','Hạng mục','Mức độ','URL','Chi tiết','Trang có link trỏ tới','Cách sửa','Trạng thái','Đã sửa gì','Nguồn'];
+    const q = v => { const s = v==null ? '' : String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+    const lines = [cols.join(',')].concat(r.rows.map(x=>cols.map(c=>q(x[c])).join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+lines.join('\n')], {type:'text/csv;charset=utf-8'}));
+    a.download = r.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    toast(`Đã xuất ${r.rows.length} dòng (mỗi dòng 1 lỗi × 1 link)`);
+  }catch(e){ toast(e.message, true); }
+}
+
 /* ---------- Sửa lỗi từng trang: lỗi × URL × trạng thái × thứ hạng trước/sau ---------- */
 const FIX_OPEN = ['Mới','Đã xác nhận','Đang sửa','Sửa chưa đạt','Tái phát'], FIX_DONE = ['Đã sửa','Hết lỗi (quét lại)'];
 async function fixSection(v){
@@ -1120,7 +1135,7 @@ async function fixSection(v){
   box.innerHTML = `<div class="sec"><h2><span>✓</span> Sửa lỗi từng trang — lưu trạng thái đến khi sửa xong, đo thứ hạng trước/sau</h2>
     <p class="meta note">Mỗi dòng = <b>1 lỗi trên 1 trang</b>. Nhập báo cáo lỗi (file Google Sheets: <i>Tệp → Tải xuống → Microsoft Excel (.xlsx)</i>; mỗi tab một loại lỗi, có cột <b>URL</b> hoặc <b>Các URL</b>). Đổi trạng thái khi làm: <b>Mới → Đã xác nhận → Đang sửa → Đã sửa</b> — hoặc chỉ cần ghi ô <b>“Đã sửa gì”</b> rồi Lưu, trang tự chuyển “Đã sửa”. Lúc chuyển sang “Đã sửa” trang tự ghi <b>ngày sửa</b> và chụp số liệu GSC lúc đó làm mốc <b>“trước”</b>. Sau ≥ 4 tuần, mỗi lần lấy số GSC ở B10 (bấm “Lấy số từ Google” hoặc nhập CSV Trang) app <b>tự ghi “sau”</b> và kết luận Tốt lên / Không đổi / Giảm — các ô trước/sau/hiệu quả không cần điền tay; nút “Đo hiệu quả” chỉ để đo ngay. So “trước/sau” chỉ khi hai kỳ cùng độ dài (VD cùng 28 ngày). Trang chưa sửa cùng loại lỗi được đo làm <b>nhóm đối chứng</b>, để biết thay đổi là do sửa hay do cả site lên/xuống. Nhập báo cáo đợt quét mới → lỗi còn thấy ở trang đã sửa thành <b>“Tái phát”</b>, lỗi không còn thấy thành <b>“Hết lỗi (quét lại)”</b>.</p></div>
     <div class="vhead"><button class="btn primary" id="fxImp">Nhập báo cáo lỗi (.xlsx)</button><input type="file" id="fxFile" accept=".xlsx" hidden>
-      <button class="btn" id="fxMeasure">Đo hiệu quả (sau khi nhập GSC mới)</button><span class="meta">Máy tự kiểm lại được: <b>Link tự thân</b>, <b>Đổi năm giả</b>; loại khác người kiểm.</span></div>
+      <button class="btn primary" id="fxExp">⬇ Xuất toàn bộ link lỗi (CSV)</button><button class="btn" id="fxMeasure">Đo hiệu quả (sau khi nhập GSC mới)</button><span class="meta">Máy tự kiểm lại được: <b>Link tự thân</b>, <b>Đổi năm giả</b>; loại khác người kiểm.</span></div>
     <div id="fxJob"></div>
     <div class="gwrap" style="padding:12px 14px"><b>Sửa tự động: Link tự thân</b> <span class="meta">— gỡ thẻ link trỏ về chính bài, giữ nguyên chữ, qua WordPress API. Mỗi bài sửa xong tự ghi «Đã sửa gì», chuyển «Đã sửa», chụp số GSC «trước» và thêm 1 dòng Nhật ký thay đổi (B10). WordPress giữ Bản sửa đổi nên quay lại được. Cần Mật khẩu ứng dụng WordPress (WP_USER, WP_APP_PASSWORD).</span>
       <div class="row" style="margin-top:8px"><button class="btn" id="slPrev">Xem trước (không sửa)</button></div><div id="slJob"></div></div>
@@ -1130,6 +1145,7 @@ async function fixSection(v){
   $('#fxFile').onchange = async e=>{ const file=e.target.files[0]; if(!file) return;
     const b64 = await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=no; r.readAsDataURL(file); });
     try{ toast('Đang nhập…'); const r=await api('POST','/api/loi/import',{name:file.name, b64}); toast(r.message); ['sualoi','audit'].forEach(k=>delete DATA[k]); renderNav(); render(); }catch(err){ toast(err.message,true); } };
+  $('#fxExp').onclick = exportAuditAll;
   $('#fxMeasure').onclick = ()=>act('/api/loi/measure',['sualoi']);
   const slPanel = ()=>jobPanel($('#slJob'), 'selflink', 'Gỡ link tự thân trên WordPress', '/api/loi/selflink', {}, ['sualoi','changelog']);
   slPanel();

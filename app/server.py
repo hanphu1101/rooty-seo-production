@@ -1665,6 +1665,23 @@ def import_audit():
     return {"ok": True, "message": msg}
 
 
+def audit_export():
+    """Nút «Xuất toàn bộ link lỗi» ở B5: mọi URL của lỗi crawl + mọi dòng bảng Sửa lỗi từng trang."""
+    try:
+        rows, src = TB.crawl_rows(site_dir())
+        st = {r["fields"].get("Vấn đề"): r["fields"].get("Trạng thái") or "" for r in STORE.list(_tname("audit"))}
+        out = [{"Nguồn": src, **x, "Trạng thái": st.get(x["Vấn đề"], "")} for x in TB.audit_export_rows(rows, site_dir())]
+    except FileNotFoundError:
+        out = []
+    for r in STORE.list(_tname("sualoi")):
+        f = r["fields"]
+        out.append({"Nguồn": f.get("Đợt quét") or "Báo cáo lỗi (.xlsx)", "Vấn đề": f.get("Loại lỗi") or "", "Hạng mục": "",
+                    "Mức độ": f.get("Mức độ") or "", "URL": f.get("URL") or "", "Chi tiết": f.get("Chi tiết lỗi") or "",
+                    "Cách sửa": f.get("Cần sửa gì") or "", "Trạng thái": f.get("Trạng thái") or "", "Đã sửa gì": f.get("Đã sửa gì") or ""})
+    host = urllib.parse.urlsplit(site_url()).netloc.replace("www.", "")
+    return {"name": f"loi-audit-{host}-{time.strftime('%Y-%m-%d')}.csv", "rows": out}
+
+
 # ------------------------------------------------------------------ Technical SEO: kiểm tự động + chạy crawl
 import subprocess  # noqa: E402
 import techcheck  # noqa: E402
@@ -4306,6 +4323,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(index_summary)
         if path == "/api/loi/summary":
             return self._guard(loi_summary)
+        if path == "/api/audit/export":
+            return self._guard(audit_export)
         if path == "/api/geo/summary":
             return self._guard(geo_summary)
         if path == "/api/review/summary":

@@ -726,13 +726,10 @@ def trang_from_crawl(rows, existing_urls: set):
     return out
 
 
-def audit_from_reports(rows, src_name, reports_dir: Path, existing: set):
-    """Gom lỗi theo loại từ CSV crawl + bảng tổng hợp của GEO audit mới nhất."""
+def audit_items(rows):
+    """Các loại lỗi lấy từ CSV crawl: (tên, hạng mục, mức độ, danh sách dòng crawl, cách sửa)."""
     ok200 = [r for r in rows if r.get("status") == "200" and r.get("title") is not None]
     is_page = lambda u: re.search(r"/page/\d+/?$", u)
-
-    def sample(rs, n=6, key="url"):
-        return "\n".join(r[key] for r in rs[:n])
 
     titles = {}
     for r in ok200:
@@ -755,7 +752,7 @@ def audit_from_reports(rows, src_name, reports_dir: Path, existing: set):
          [r for r in ok200 if r.get("noindex") == "True"],
          "Xác nhận noindex là có chủ đích (trang tag, giỏ hàng…). Trang tour/bài lõi không được noindex."),
         ("Title trùng giữa các trang khác nhau", "Onsite", "🟡 Vừa",
-         [rs[0] | {"url": " | ".join(x["url"] for x in rs[:3])} for rs in dup_real],
+         [rs[0] | {"url": " | ".join(x["url"] for x in rs[:3]), "_all": [x["url"] for x in rs]} for rs in dup_real],
          "Viết title riêng cho từng trang; nếu 2 trang cùng chủ đề → cân nhắc gộp (tranh từ khoá)."),
         ("Trang phân trang dùng chung title với trang danh mục", "Onsite", "🟢 Thấp",
          [rs[0] for rs in dup_paging],
@@ -776,8 +773,16 @@ def audit_from_reports(rows, src_name, reports_dir: Path, existing: set):
          [r for r in ok200 if (_int(r.get("inlinks")) or 0) <= 1 and r["url"].rstrip("/").count("/") > 2],
          "Lập kế hoạch link nội bộ theo cụm (tab B9) — ưu tiên trang tour/sản phẩm."),
     ]
+    return items
+
+
+def audit_from_reports(rows, src_name, reports_dir: Path, existing: set):
+    """Gom lỗi theo loại từ CSV crawl + bảng tổng hợp của GEO audit mới nhất."""
+    def sample(rs, n=6, key="url"):
+        return "\n".join(r[key] for r in rs[:n])
+
     out = []
-    for name, cat, lvl, rs, fix in items:
+    for name, cat, lvl, rs, fix in audit_items(rows):
         if not rs or name in existing:
             continue
         out.append({"Vấn đề": name, "Hạng mục": cat, "Mức độ": lvl, "Số trang": len(rs),
@@ -803,4 +808,36 @@ def audit_from_reports(rows, src_name, reports_dir: Path, existing: set):
             out.append({"Vấn đề": label, "Hạng mục": cat, "Mức độ": lvl, "Số trang": int(m.group(2)),
                         "URL ví dụ": f"Mẫu {m.group(2)}/{m.group(3)} trang quét", "Cách sửa": fix,
                         "Trạng thái": "Mới", "Nguồn": os.path.basename(g)})
+    return out
+
+
+def audit_export_rows(rows, reports_dir: Path):
+    """Toàn bộ URL của từng loại lỗi crawl (bảng Audit chỉ giữ 6 URL ví dụ) — mỗi dòng 1 lỗi × 1 URL."""
+    f = latest(str(reports_dir / "crawl-*.csv"))
+    links = Path(f[:-4] + ".links.tsv") if f else None
+    src = {}  # URL đích → các trang có link trỏ tới (để biết sửa link ở đâu)
+    if links and links.exists():
+        with open(links, encoding="utf-8-sig") as fh:
+            for e in csv.DictReader(fh, delimiter="\t"):
+                src.setdefault(e.get("to", ""), []).append(e.get("from", ""))
+    detail = {
+        "Trang lỗi 4xx/5xx còn được link nội bộ trỏ tới": lambda r: f"Mã {r.get('status')} {r.get('note') or ''}".strip(),
+        "Link nội bộ trỏ vào URL đã redirect": lambda r: f"Mã {r.get('status')} {r.get('note') or ''}".strip(),
+        "Canonical trỏ sang URL khác": lambda r: f"canonical: {r.get('canonical') or ''}",
+        "Trang đang noindex": lambda r: "noindex",
+        "Thiếu meta description": lambda r: f"title: {r.get('title') or ''}",
+        "H1 không phải đúng 1 thẻ": lambda r: f"{r.get('h1_count')} thẻ H1",
+        "Trang mỏng (< 300 từ)": lambda r: f"{r.get('words')} từ",
+        "Trang sâu hơn 3 click từ trang chủ": lambda r: f"sâu {r.get('depth')} click",
+        "Trang chỉ có ≤ 1 link nội bộ trỏ vào": lambda r: f"{r.get('inlinks')} link vào",
+    }
+    out = []
+    for name, cat, lvl, rs, fix in audit_items(rows):
+        for r in rs:
+            for u in r.get("_all") or [r["url"]]:
+                d = detail.get(name, lambda r: f"title: {r.get('title') or ''}")(r)
+                froms = sorted(set(src.get(u, [])))
+                out.append({"Vấn đề": name, "Hạng mục": cat, "Mức độ": lvl, "URL": u, "Chi tiết": d,
+                            "Trang có link trỏ tới": "\n".join(froms[:10]) + (f"\n… và {len(froms) - 10} trang khác" if len(froms) > 10 else ""),
+                            "Cách sửa": fix})
     return out
