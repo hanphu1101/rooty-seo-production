@@ -402,3 +402,5 @@ robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow:
 **Kiss Bridge — chốt 3 chỗ còn lại (chị Hân kiểm nguồn Sun Group / Sun World, 04/12/2026):** giữ chi tiết mặt trời ngày 1/1 nằm giữa khe 30 cm (đúng); giờ show Kiss of the Sea sửa thành 21:00 hằng ngày, ~30 phút, kết thúc ~21:30 kèm pháo hoa (lịch sunworld.vn 10/2026) + ghi chú có thể đổi theo thời tiết; câu «pháo hoa chỉ cuối tuần/lễ» sửa theo lịch mới; bỏ giá ước tính xe máy/taxi, thêm gợi ý 2 tour có đón khách sạn. Phép kiểm 7/7, đã ghi Nhật ký. **Bài Cầu Hôn hoàn thành.**
 
 Lệch còn lại: bài `/sunset-town-phu-quoc/` vẫn ghi show Kiss of the Sea «around 8:30 PM», pháo hoa «around 9:30 PM» và lịch trình «8:30 PM – 9:30 PM: Show & fireworks» — khác lịch 21:00 chị vừa kiểm.
+
+**Sunset Town — đồng bộ giờ show (04/12/2026):** show Kiss of the Sea 21:00 hằng ngày, ~30 phút, kết thúc ~21:30 kèm pháo hoa (Sun World 10/2026); lịch trình tối dời: ăn tối 7:00–8:30 PM, show 9:00–9:30 PM. Phép kiểm 4/4, đã ghi Nhật ký. Còn trong bài: «Ticket prices typically range from 800,000 to 1,000,000 VND» (vé show) chưa có nguồn.
