@@ -9,14 +9,14 @@ Thư mục `reports/ve-tham-quan-local/`, xem bằng preview `ve-tham-quan-local
 | Trang | File | Ghi chú |
 |---|---|---|
 | `/ve-tham-quan/` | `index.html` | Thanh lọc ngang (tìm tên vé không cần dấu · Nam đảo / Bắc đảo / Show tối · sắp xếp giá), lưới 3 cột 6 vé, cuối trang: nội dung SEO + bảng giá, FAQ, 3 thẻ cam kết |
-| `/san-pham/ve-cap-treo-hon-thom/` | `san-pham/ve-cap-treo-hon-thom/index.html` | Đầu trang 2 cột (gallery 7 ảnh + thumbnail · H1, đánh giá, điểm nhấn, giá từ, nút cuộn xuống gói), accordion «Thông tin vận hành & quy định» đặt trên bảng gói, 4 thẻ gói |
+| `/san-pham/ve-cap-treo-hon-thom/` | `san-pham/ve-cap-treo-hon-thom/index.html` | Đầu trang 2 cột (gallery 7 ảnh + thumbnail · đánh giá + địa điểm, H1, đoạn trả lời, 4 ô thông số, giá từ, nút «Chọn gói vé & Đặt ngay»), 4 thẻ gói; «Thông tin vận hành & quy định» nằm trong «Chi tiết gói» của từng gói (chị Hân yêu cầu 04/12/2026) |
 | CSS | `assets/ticket.css` | Mọi quy tắc bọc trong `.rt-ticket-catalog` / `.rt-ticket-detail`; không đụng header, footer, menu |
 | JS | `assets/ticket.js` | Không cần jQuery. Lọc/sắp xếp danh mục; gallery; «Chi tiết gói ▾»; «Chọn gói» → ngày (Hôm nay / Ngày mai / lịch, theo giờ VN) + tăng giảm Người lớn / Trẻ em / Người cao tuổi + tạm tính |
 
 Đã kiểm trong preview (04/12/2026):
-- Máy tính 1280 px: lưới 3 cột; trang vé 2 cột; khối vận hành nằm trên bảng gói.
+- Máy tính 1280 px: lưới 3 cột; trang vé 2 cột; quy định vận hành hiện trong «Chi tiết gói».
 - Điện thoại 375 px: 1 cột, không tràn ngang; chọn «Ngày mai» → «Thứ 7, 05/12/2026»; chọn lịch 25/12 → bỏ chọn nút nhanh; Người lớn không xuống dưới 1; 2 NL + 2 TE gói 2 chiều = 3.100.000 đ; chỉ một gói mở ô đặt vé một lúc; nút «Thanh toán ngay» khoá khi chưa chọn ngày.
-- Mỗi trang 1 H1; tiêu đề gói là H3 dưới H2 «Chọn gói vé…»; câu hỏi FAQ và mục vận hành là H3.
+- Mỗi trang 1 H1; tiêu đề gói là H3 dưới H2 «Chọn gói vé…»; câu hỏi FAQ là H3 (đã thêm câu lịch cáp treo và hoàn huỷ vào FAQ).
 - Ảnh WebP có alt mô tả đúng ảnh, có `width`/`height`; khung ảnh dùng `aspect-ratio`; ảnh dưới màn hình đầu `loading="lazy"`, ảnh chính `fetchpriority="high"`.
 - Không có nút «Tư vấn qua Zalo».
 - Bản local chưa gửi đơn: bấm «Thanh toán ngay» chỉ hiện dữ liệu sẽ truyền sang checkout thật.
@@ -105,7 +105,7 @@ KHÔNG: 31/12/2025
 
 /san-pham/ve-cap-treo-hon-thom/
 CÓ: rt-ticket-detail
-CÓ: 09:30 – 11:30
+CÓ: 09:30–11:30
 CÓ: 850.000
 KHÔNG: 01/04/2025
 KHÔNG: Tư vấn qua Zalo

@@ -222,8 +222,7 @@
 
 .rt-ticket-catalog .rt-seo,
 .rt-ticket-catalog .rt-faq,
-.rt-ticket-detail .rt-faq,
-.rt-ticket-detail .rt-ops {
+.rt-ticket-detail .rt-faq {
   background: #fff;
   border: 1px solid var(--rt-line);
   border-radius: var(--rt-r);
@@ -234,8 +233,7 @@
 
 .rt-ticket-catalog .rt-seo h2,
 .rt-ticket-catalog .rt-faq h2,
-.rt-ticket-detail .rt-faq h2,
-.rt-ticket-detail .rt-ops h2 { font-size: 21px; line-height: 1.3; margin: 0 0 12px; }
+.rt-ticket-detail .rt-faq h2 { font-size: 21px; line-height: 1.3; margin: 0 0 12px; }
 
 .rt-ticket-catalog .rt-seo h3 { font-size: 17px; margin: 18px 0 6px; }
 
@@ -350,21 +348,30 @@
 
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
-.rt-ticket-detail .rt-pill { background: var(--rt-soft); color: var(--rt-dk); font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.rt-ticket-detail .rt-rating { background: #fef3c7; color: #b45309; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
 
-.rt-ticket-detail .rt-rating { color: #8a5a00; font-weight: 700; }
+.rt-ticket-detail .rt-muted { color: var(--rt-muted); font-weight: 600; }
 
-.rt-ticket-detail .rt-rating a { color: inherit; }
+.rt-ticket-detail .rt-dot { color: var(--rt-muted); }
+
+.rt-ticket-detail .rt-place { color: var(--rt-dk); font-weight: 700; }
 
 .rt-ticket-detail h1 { font-size: clamp(22px, 2.6vw, 27px); line-height: 1.3; margin: 0 0 10px; }
 
-.rt-ticket-detail .rt-answer { margin: 0 0 12px; color: #34413c; }
+.rt-ticket-detail .rt-answer { margin: 0 0 14px; color: #34413c; }
 
-.rt-ticket-detail .rt-hl { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; font-size: 14.5px; }
+.rt-ticket-detail .rt-specs { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
-.rt-ticket-detail .rt-hl li { padding-left: 22px; position: relative; }
+.rt-ticket-detail .rt-specs li {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--rt-bg); border: 1px solid #eef2f0; border-radius: 10px; padding: 10px 12px;
+}
 
-.rt-ticket-detail .rt-hl li::before { content: "✓"; position: absolute; left: 0; color: var(--rt-dk); font-weight: 800; }
+.rt-ticket-detail .rt-spec-ic { font-size: 18px; line-height: 1.2; }
+
+.rt-ticket-detail .rt-specs small { display: block; font-size: 12px; color: var(--rt-muted); }
+
+.rt-ticket-detail .rt-specs strong { display: block; font-size: 13.5px; line-height: 1.4; }
 
 .rt-ticket-detail .rt-price-cta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -384,15 +391,6 @@
 .rt-ticket-detail .rt-btn:hover { background: var(--rt-o-2); }
 
 .rt-ticket-detail .rt-btn[disabled] { background: #b9c2bf; cursor: not-allowed; }
-
-.rt-ticket-detail .rt-ops { margin-top: 24px; }
-
-.rt-ticket-detail .rt-ops table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 8px; }
-
-.rt-ticket-detail .rt-ops th,
-.rt-ticket-detail .rt-ops td { border: 1px solid var(--rt-line); padding: 7px 10px; text-align: left; }
-
-.rt-ticket-detail .rt-ops th { background: var(--rt-tint); }
 
 /* Bảng gói */
 .rt-ticket-detail .rt-packs { scroll-margin-top: 16px; margin: 6px 0 22px; }
@@ -424,7 +422,7 @@
 
 .rt-ticket-detail .rt-pack-side { text-align: right; display: grid; gap: 8px; justify-items: end; }
 
-.rt-ticket-detail .rt-pack-price strong { display: block; font-size: 20px; color: var(--rt-dk); line-height: 1.2; }
+.rt-ticket-detail .rt-pack-price strong { display: block; font-size: 20px; color: var(--rt-o); line-height: 1.2; }
 
 .rt-ticket-detail .rt-pack-price span { display: block; font-size: 12.5px; color: var(--rt-muted); }
 
@@ -448,6 +446,10 @@
 .rt-ticket-detail .rt-pack-detail ul { margin: 0; padding-left: 18px; color: #3c4844; }
 
 .rt-ticket-detail .rt-pack-detail li { margin-bottom: 4px; }
+
+.rt-ticket-detail .rt-pack-ops { grid-column: 1 / -1; background: #fff; border: 1px solid #cfe2dc; border-radius: 10px; padding: 12px 14px; }
+
+.rt-ticket-detail .rt-pack-ops strong { color: var(--rt-ink); }
 
 /* Ô đặt vé trong gói */
 .rt-ticket-detail .rt-book { border-top: 1px solid #d5e5df; background: var(--rt-tint); padding: 16px; }
@@ -531,8 +533,7 @@
   .rt-ticket-catalog .rt-lead { font-size: 14px; }
   .rt-ticket-catalog .rt-seo,
   .rt-ticket-catalog .rt-faq,
-  .rt-ticket-detail .rt-faq,
-  .rt-ticket-detail .rt-ops { padding: 16px; }
+  .rt-ticket-detail .rt-faq { padding: 16px; }
   .rt-ticket-detail .rt-thumbs { grid-template-columns: repeat(7, 64px); overflow-x: auto; }
   .rt-ticket-detail .rt-pack-row { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px; }
   .rt-ticket-detail .rt-pack-side { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; text-align: left; }
