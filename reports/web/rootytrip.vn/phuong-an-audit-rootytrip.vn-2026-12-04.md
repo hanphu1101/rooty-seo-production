@@ -339,3 +339,29 @@ Allow: /wp-content/uploads/
 Sitemap: https://rootytrip.vn/sitemap_index.xml
 ```
 Phép kiểm sau khi chị sửa: `https://rootytrip.vn/robots.txt` → `CÓ: Disallow: /*?*filter_` · `KHÔNG: Disallow: /author/`.
+
+---
+
+## F. Đợt 2 — Nội dung / On-page (chiều 04/12/2026, chị Hân duyệt)
+
+robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow: /*?*filter_`, `/*&gridcookie=`, không còn `/author/`), đã ghi Nhật ký. Đợt 2: **22 thay đổi, phép kiểm 22/22 đạt**, đã ghi 22 dòng Nhật ký, cache LiteSpeed đã xoá.
+
+| Mục | Đã làm | Kiểm chứng |
+|---|---|---|
+| Starfish (bước 1) | Link «Rach Vem» mở đầu → `/starfish-beach-phu-quoc/`; bỏ `#rach_vem` chết; câu giới thiệu **Rach Vem Fishing Village Tour**; link coral reef care guide + snorkeling in Phu Quoc. Title/H1 giữ nguyên. | Trang sản phẩm: ghé Rạch Vẹm 9:45 → thuyền tới Hàm Rồng, đón khách sạn trung tâm. Trang **không** nhắc ngắm sao biển → câu CTA không hứa điều đó. |
+| CTA Sunset Town | 3 câu: Hon Thom Cable Car Tour 1 Day (lựa chọn kết thúc ở Sunset Town hoặc Cầu Hôn), 3 Islands by Speedboat (về khách sạn ~16:00), câu liên hệ cuối bài → `/contact-us/` | Lịch trình từng trang sản phẩm 04/12 |
+| CTA Snorkeling Options | 3 dòng «See more: URL» → câu CTA có tên tour (Coral Snorkeling with GoPro; Island-Hopping & Snorkeling with Hon Thom Cable Car; Sunset Tour đón 13:00, hoàng hôn 18:00) + câu liên hệ | Như trên. Không ghi giá. |
+| 3 tin ngắn | Gộp: ca-nô hoạt động lại 23/07/2026 → bài snorkeling options; bảo trì cáp treo 23–27/03/2026 → mục giờ chạy `/cable-car-in-phu-quoc/`; đóng cửa chợ đêm → `/phu-quoc-night-market/`. 3 redirect 301 (HEAD trả 301 đúng đích). | |
+| Bài chợ đêm | Thông báo đóng cửa 31/12/2025 + lý do (hết hạn thuê đất 10 năm, nguồn: thông báo Rooty 01/2026) lên đầu bài; H2 «Is Phu Quoc Night Market still open?»; bỏ mục giờ nên đi/né đông và mục đường đi/chỗ ở gần chợ; chuyển giới thiệu/giờ mở cửa sang quá khứ; mục chợ thay thế → «Where to Go Instead»; post title + title/meta Rank Math mới | Mục Grand World Night Market / VuiFest giữ nguyên chữ cũ, có câu «check before you go» — chưa kiểm còn hoạt động |
+| Thư chúc Tết | noindex, follow | |
+| 3 bài snorkeling | Title/H1 mới (bỏ «2025» ở bài kem chống nắng), mỗi bài 1 H2 gắn Phú Quốc/An Thới + link theo bảng B1 | Đồ lặn: mục Includes của 3 tour (tour 3 đảo không ghi chân vịt) |
+| Năm giả | Bỏ «in 2026» gượng ở starfish-beach, snorkeling-in-phu-quoc, ong-lang, mong-tay | |
+| 8 danh mục mỏng | Mô tả danh mục 157–182 từ (trước đó trống), dựa trên sản phẩm đang bán, không giá | Hiện trên trang thật |
+
+**Chưa làm / cần chị quyết:**
+1. **3 tin đã 301 vẫn ở trạng thái «Đã đăng»** — em định chuyển sang Bản nháp để ra khỏi sitemap nhưng hệ thống chặn thao tác này (chị cũng chưa yêu cầu). Đề xuất: chị chuyển 3 bài (ID 3368, 2905, 2838) sang Bản nháp, hoặc để em bật noindex.
+2. **«2026» còn ở ~20 bài khác** (ngoài 10 bài cờ «Đổi năm giả»), nhiều chỗ là tiêu đề mục kiểu «Best resorts on Long Beach Phu Quoc 2026», «Hon Thom Island in 2026?», «Khem Beach Update (December 2026)», «Xuong Island Phu Quoc 2026», «Cua Can Beach Phu Quoc 2026», «Sunset Sanato … 2026». Một số là mốc thật (Ham Ninh «2026 update: wooden pier still under reconstruction»). Ngoài ra còn «2025» trong title/H2: `/grand-world-phu-quoc-reviews/` (title «2025 Bucket List»), `/best-romantic-restaurants-in-phu-quoc/`, `/top-5-star-resorts-in-phu-quoc-for-honeymoon/`, `/best-hotels-phu-quoc-near-night-market/` («Updated 2025»), `/massage-in-phu-quoc/`, `/how-to-get-to-phu-quoc-island-viet-nam/`, bảng giá vé cáp treo hiệu lực «01/01/2025 – 31/12/2025» ở `/cable-car-in-phu-quoc/` (giá đã hết hạn). Sửa hàng loạt → chờ chị duyệt danh sách.
+3. **Bài Sunset Town khuyên đứng trên Cầu Hôn ngắm hoàng hôn 17:00–18:00** (mục «Watching sunset from Kiss Bridge» + lịch trình gợi ý) — trái luật đã chốt: vé thường bị mời ra lúc 17:30.
+4. **Liên hệ cũ trên trang sản phẩm rootytrip.vn**: hotline (+84) 915 708 328 ở chân trang sản phẩm, «Contact us: 0936.828.328» (combo), «0945.918.328» (tour lặn), điểm hẹn «Suoi May intersection, Duong To, Phu Quoc, Kien Giang» (Night Squid Fishing). Liên hệ chuẩn: 088.606.8886, 191 Trần Hưng Đạo. CTA mới em dẫn về `/contact-us/`, không ghi số.
+5. **Sửa thông tin sai ở mục B3**: giá trang sản phẩm **không phải 0** — Store API trả 0 nhưng trang hiển thị giá (vd Rach Vem $37, 3 Islands từ $27). CTA vẫn không ghi giá theo yêu cầu.
+6. Bài Nam Du: giá vé tàu 150.000–220.000đ là số cũ, chưa có nguồn.
