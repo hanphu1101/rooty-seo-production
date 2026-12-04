@@ -22,8 +22,9 @@
 - Giờ hỗ trợ: 7:30 – 21:00 hằng ngày (chờ duyệt) — nguồn: chân trang rootytrip.com
 - Năm thành lập: 2018 (chờ duyệt)
   - Nguồn: /ve-rooty-trip/ ghi "thành lập tại Phú Quốc từ năm 2018"; bài /rooty-trip-8th-anniversary-8-nam-kien-tao-gia-tri/ (đăng 03/08/2026) kể gala kỷ niệm 8 năm ngày 28/07/2026
-- Giấy phép lữ hành: Lữ hành quốc tế & nội địa · GP số 91-041/2023/TCDL-GP LHQT · MSDN 1702144879 do Sở KH&ĐT Kiên Giang cấp ngày 09/11/2018 · Đại diện pháp luật: ông Phạm Quang Hậu (chờ duyệt)
-  - Nguồn: mã nguồn chân trang bài /rooty-trip-8th-anniversary-8-nam-kien-tao-gia-tri/. ⚠️ Dòng này nằm trong đoạn HTML **đang bị ẩn** (không hiện cho khách xem), nên cần đối chiếu giấy phép gốc trước khi đưa vào bài. ✏️
+- Giấy phép lữ hành quốc tế số **91-041/2023/TCDL-GP LHQT** · MSDN **1702144879** — chị Hân xác nhận đúng 04/12/2026, đã đăng trên /ban-bien-tap-rooty-trip/
+  - Còn chờ duyệt: «Lữ hành quốc tế & nội địa», nơi cấp/ngày cấp MSDN (Sở KH&ĐT Kiên Giang, 09/11/2018), đại diện pháp luật ông Phạm Quang Hậu
+  - Nguồn gốc: mã nguồn chân trang bài /rooty-trip-8th-anniversary-8-nam-kien-tao-gia-tri/ (đoạn HTML đang bị ẩn)
 - Phương thức thanh toán: tiền mặt, chuyển khoản, cà thẻ — nguồn: chân trang rootytrip.com
 
 ## Điểm khác biệt (dùng cho "góc chỉ Rooty có")

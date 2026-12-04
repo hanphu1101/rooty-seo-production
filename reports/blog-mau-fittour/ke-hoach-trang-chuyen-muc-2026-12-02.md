@@ -85,7 +85,7 @@ Trang tác giả vẫn `noindex, follow` theo Rank Math. Kiểm `/author/rootytr
 
 | Việc | Kết quả |
 |---|---|
-| Đăng `/ban-bien-tap-rooty-trip/` (ID 87632) | ĐẠT — 200, `index`, canonical sạch, 1 H1 «Rooty Trip», tiêu đề + mô tả Rank Math riêng. **Bỏ 2 dòng giấy phép lữ hành / MSDN** (lệnh chốt chưa điền xác nhận); ô «Giấy phép» đổi thành «Trụ sở · Đặc khu Phú Quốc». Khi chị xác nhận số thì thêm lại. |
+| Đăng `/ban-bien-tap-rooty-trip/` (ID 87632) | ĐẠT — 200, `index`, canonical sạch, 1 H1 «Rooty Trip», tiêu đề + mô tả Rank Math riêng. **04/12/2026:** chị Hân xác nhận số → đã thêm lại GP LHQT 91-041/2023/TCDL-GP LHQT và MSDN 1702144879 (ô «Giấy phép · Lữ hành quốc tế» + danh sách «Pháp lý & đánh giá»), kiểm trang thật khi chưa đăng nhập: có cả 2 số, không còn «CẦN KIỂM CHỨNG». |
 | WPCode #86077 thêm user 7 | ĐẠT — bài của Rooty Trip: link tên tác giả + thẻ tác giả → `/ban-bien-tap-rooty-trip/`; schema `author` = `{"@type":"Organization","@id":".../ban-bien-tap-rooty-trip/#organization","url":".../ban-bien-tap-rooty-trip/"}`. 2 HDV giữ `Person`. |
 | 301 `/author/rootytrip/*`, `/author/editor/*` | ĐẠT — Rank Math «Starts With», kể cả `/page/N/`. ⚠️ Bản ngôn ngữ `/en|ko|zh-hans|ru|ja/author/…/` (cả của 2 HDV) vẫn trả 200 (noindex, không có link nội bộ trỏ tới). |
 | Xoá user Như Quỳnh (ID 286) | ĐẠT — xoá vĩnh viễn, giao lại cho user 7 (đã 0 bài). Tài khoản có quyền Administrator. |
