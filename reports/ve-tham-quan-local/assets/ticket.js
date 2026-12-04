@@ -111,8 +111,9 @@
     if (e.key === 'ArrowRight') lbShow(lbAt + 1);
   });
   var galleryList = thumbs.map(function (t) { return { src: t.dataset.full, alt: t.querySelector('img').alt }; });
-  detail.querySelector('.rt-gal-zoom').addEventListener('click', function () { lbOpen(galleryList, current); });
+  mainImg.tabIndex = 0;
   mainImg.addEventListener('click', function () { lbOpen(galleryList, current); });
+  mainImg.addEventListener('keydown', function (e) { if (e.key === 'Enter') lbOpen(galleryList, current); });
   Array.prototype.forEach.call(detail.querySelectorAll('.rt-pack-img img'), function (img) {
     img.addEventListener('click', function (e) {
       e.stopPropagation();

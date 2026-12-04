@@ -332,11 +332,6 @@
 
 .rt-ticket-detail .rt-gal-main img { cursor: zoom-in; }
 
-.rt-ticket-detail .rt-gal-zoom {
-  position: absolute; right: 10px; bottom: 10px; border: 0; border-radius: 8px;
-  background: rgba(255, 255, 255, .92); font-size: 13px; font-weight: 700; padding: 6px 10px;
-}
-
 .rt-ticket-detail .rt-pack-img img { cursor: zoom-in; }
 
 .rt-ticket-detail .rt-pack-row { cursor: pointer; }
