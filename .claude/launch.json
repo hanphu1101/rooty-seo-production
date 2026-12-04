@@ -24,6 +24,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8030", "--directory", "reports/blog-mau-fittour"],
       "port": 8030
+    },
+    {
+      "name": "ve-tham-quan-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8040", "--directory", "reports/ve-tham-quan-local"],
+      "port": 8040
     }
   ]
 }

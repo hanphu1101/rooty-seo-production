@@ -1,0 +1,112 @@
+# Vé tham quan rootytrip.com — bản local và kế hoạch đưa lên WP (04/12/2026)
+
+Trạng thái: **bản local chờ chị Hân duyệt.** Chưa sửa gì trên web thật.
+
+## 1. Bản local
+
+Thư mục `reports/ve-tham-quan-local/`, xem bằng preview `ve-tham-quan-local` (`.claude/launch.json`, cổng 8040).
+
+| Trang | File | Ghi chú |
+|---|---|---|
+| `/ve-tham-quan/` | `index.html` | Thanh lọc ngang (tìm tên vé không cần dấu · Nam đảo / Bắc đảo / Show tối · sắp xếp giá), lưới 3 cột 6 vé, cuối trang: nội dung SEO + bảng giá, FAQ, 3 thẻ cam kết |
+| `/san-pham/ve-cap-treo-hon-thom/` | `san-pham/ve-cap-treo-hon-thom/index.html` | Đầu trang 2 cột (gallery 7 ảnh + thumbnail · H1, đánh giá, điểm nhấn, giá từ, nút cuộn xuống gói), accordion «Thông tin vận hành & quy định» đặt trên bảng gói, 4 thẻ gói |
+| CSS | `assets/ticket.css` | Mọi quy tắc bọc trong `.rt-ticket-catalog` / `.rt-ticket-detail`; không đụng header, footer, menu |
+| JS | `assets/ticket.js` | Không cần jQuery. Lọc/sắp xếp danh mục; gallery; «Chi tiết gói ▾»; «Chọn gói» → ngày (Hôm nay / Ngày mai / lịch, theo giờ VN) + tăng giảm Người lớn / Trẻ em / Người cao tuổi + tạm tính |
+
+Đã kiểm trong preview (04/12/2026):
+- Máy tính 1280 px: lưới 3 cột; trang vé 2 cột; khối vận hành nằm trên bảng gói.
+- Điện thoại 375 px: 1 cột, không tràn ngang; chọn «Ngày mai» → «Thứ 7, 05/12/2026»; chọn lịch 25/12 → bỏ chọn nút nhanh; Người lớn không xuống dưới 1; 2 NL + 2 TE gói 2 chiều = 3.100.000 đ; chỉ một gói mở ô đặt vé một lúc; nút «Thanh toán ngay» khoá khi chưa chọn ngày.
+- Mỗi trang 1 H1; tiêu đề gói là H3 dưới H2 «Chọn gói vé…»; câu hỏi FAQ và mục vận hành là H3.
+- Ảnh WebP có alt mô tả đúng ảnh, có `width`/`height`; khung ảnh dùng `aspect-ratio`; ảnh dưới màn hình đầu `loading="lazy"`, ảnh chính `fetchpriority="high"`.
+- Không có nút «Tư vấn qua Zalo».
+- Bản local chưa gửi đơn: bấm «Thanh toán ngay» chỉ hiện dữ liệu sẽ truyền sang checkout thật.
+
+## 2. Nguồn dữ kiện
+
+| Dữ kiện | Nguồn | Ngày lấy |
+|---|---|---|
+| Giá cáp treo Hòn Thơm, buffet Mango, Symphony, Cầu Hôn | Wiki 04.1 Vé Sun World (cáp treo từ 01/01/2026; buffet Mango lẻ từ 13/11/2026; Sunset Town từ 08/11/2026) | 04/12/2026 |
+| Giá VinWonders, Safari, Grand World, giá cao tuổi | Wiki 04.2 Vé VinWonders – Safari – Grand World (từ 01/10/2026) | 04/12/2026 |
+| Giá Seawalker | Wiki 04.3, tab Đi bộ dưới đáy biển (Trải nghiệm 1.250.000 / Tiêu chuẩn 1.550.000 / VIP 2.150.000) | 04/12/2026 |
+| Lịch 3 chuyến cáp treo, giờ khu vui chơi, quy định trẻ em, hoàn huỷ, hành lý | Trang sản phẩm `/san-pham/ve-cap-treo-hon-thom/` | 04/12/2026 |
+| Giờ VinWonders, Safari, show Symphony, big show Grand World, tuổi Seawalker | Các trang sản phẩm tương ứng | 04/12/2026 |
+| Tripadvisor 4,9/5 · 610 đánh giá | `CLAUDE.md` (11/2026) | — |
+| Liên hệ 088.606.8886, cskh@rootytrip.com, 08:00–22:00 | `CLAUDE.md`, chân trang web | 04/12/2026 |
+
+Giá trên web khớp wiki cho cả 6 vé.
+
+## 3. Đã bỏ hoặc sửa so với file mẫu chị gửi
+
+- Bỏ khuyến mãi 2025: khối DRINK COUPON «01/04/2025 – 31/12/2025» trên trang Hòn Thơm thật; quà tặng hiện tại lấy theo wiki: «vé Cầu Hôn + 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác».
+- Bỏ con số không có nguồn: «Đã bán 12.500+ vé», «★ 4.9/5» gắn cho từng vé, «Đại lý cấp 1», «nhận vé QR trong 3–5 phút», «VinBus 17/19 miễn phí».
+- Giờ show Symphony: file mẫu ghi 19:45, trang sản phẩm ghi **19:30–20:05** → dùng 19:30.
+- Giá trong file mẫu không có trong wiki, không dùng: VinWonders sau 16h 650.000, Safari + xe VIP 1.350.000, Safari + buffet Giraffe 1.200.000, VinWonders + buffet 1.300.000 (wiki 1.330.000), combo VinWonders + Safari 1.450.000 (wiki 1.500.000).
+- Trẻ em: trang thật ghi «99 cm trở xuống miễn phí, 100 đến dưới 139 cm vé trẻ em, từ 140 cm vé người lớn»; wiki ghi «dưới 1 m miễn phí, 1 m – 1,4 m». Bản local viết «dưới 1 m / 1 m đến dưới 1,4 m / từ 1,4 m».
+- Thời gian mỗi chiều cáp treo: zip ghi 15–20 phút, trang thật ghi **15–30 phút** → dùng 15–30.
+- Alt ảnh trong zip sai: `cap-treo.webp` là bãi biển hàng dừa, không phải cabin. Không ảnh nào trong zip chụp cabin cáp treo. Ảnh đầu đổi sang Cầu Hôn (thấy trụ cáp treo). Khi lên WP nên dùng ảnh cabin trong gallery sản phẩm 558 nếu có.
+
+## 4. Cần chị xác nhận
+
+1. **Combo 1 chiều + buffet Mango**: cáp treo chiều nào? File mẫu ghi «từ Hòn Thơm về Ga Ánh Dương, cho khách đi tour cano»; wiki và trang thật không ghi chiều. Bản local để `[CẦN KIỂM CHỨNG]`.
+2. **Người cao tuổi ở vé Sun World** (Hòn Thơm, Symphony): wiki 04.1 không có giá cao tuổi. Bản local để dòng Người cao tuổi khoá, ghi `[CẦN KIỂM CHỨNG]`. Chị muốn: (a) ẩn dòng này ở vé Sun World, hay (b) tính như người lớn?
+3. **Grand World «giá từ»**: danh mục trên web ghi 300.000 đ (show Tinh Hoa Việt Nam), nhưng gói rẻ nhất là 200.000 đ (Bảo Tàng Gấu / chèo thuyền Venice). Bản local ghi 200.000 đ.
+4. **Seawalker thuộc Nam đảo?** Wiki xếp vào «lặn biển trong tour đảo»; trang sản phẩm không ghi điểm lặn. Bản local lọc vào Nam đảo.
+5. **H1 trang danh mục** đang là «Đại lý vé». Bản local đổi thành «Vé tham quan Phú Quốc». Đổi H1 trên web cần chị duyệt.
+
+## 5. WP hiện có (đọc chỉ đọc, 04/12/2026)
+
+- Theme **monatheme** (Mona Media), WooCommerce 9.6.4, WPML (vi, en, ja, ko, ru, zh), WP Rocket, Rank Math, Contact Form 7, Elementor (kit 757), plugin `mona-filter-login`.
+- `/ve-tham-quan/` = **trang 286**, page template `tour-template.php` của theme + Elementor. Danh sách vé hiện có 9 sản phẩm (thêm Kiss of the Sea, Cầu Hôn, Giao Lộ Thế Giới), bộ lọc Loại hình vé / Khu vực.
+- `/san-pham/ve-cap-treo-hon-thom/` = **sản phẩm WooCommerce 558**, template single-product của theme.
+- Schema Rank Math: trang 286 có BreadcrumbList; sản phẩm 558 có Product + Offer + ItemPage + BreadcrumbList. **Giữ nguyên, không chèn tay schema.**
+
+### Form đặt vé hiện tại (sản phẩm 558)
+
+- Khung `#m-form-order` trong `.m-tour-class` (`data-no-price="Liên hệ"`, `data-currency="đ"`, `data-purchased`, `data-payment-url`).
+- Ngày: input ẩn `.m-date-start` (class `single-date`, datepicker của theme). Định dạng chuỗi ngày `[CẦN KIỂM CHỨNG]` — mở trang, chọn ngày, đọc giá trị `.m-date-start`.
+- Gói: các `.spc-item.m-tour-child-price` chứa `p.m-tour` với `data-price`, `data-price-child`, `data-price-surcharge`, `data-note-type`, `data-price-old`; tên gói là chữ trong `p.m-tour` (theme gửi đi làm `typeCombo`).
+- Số lượng: `.m-quantity-people` (1–12), `.m-quantity-child` (0–12). **Không có trường người cao tuổi.**
+- Nút «Thanh toán ngay» = `a.m-contact-product[data-action="checkout"]`. Xử lý trong `wp-content/themes/monatheme/js/modules/default.js`:
+  1. Đổ dữ liệu vào popup CF7: `your-product-id`, `your-quantity-people`, `your-price-people`, `your-quantity-child`, `your-price-child`, `your-date-start`, `your-type-combo`, `your-surcharge`, `your-total`, `submit-type`.
+  2. Gọi AJAX `admin-ajax.php?mona-ajax`, `action=created_order_fake`, `formData = proId=…&qtyAdult=…&priceAdult=…&qtyChild=…&priceChild=…&typeCombo=…&dateStart=…&surcharge=…&total=…&submitType=checkout` → trả `orderId`, `payment_url`.
+  3. Mở popup CF7 (form tiếng Việt 66867; các ngôn ngữ khác 31318, 52161, 66868, 66871). Khi CF7 `mail_sent` và `submit-type = checkout` → chuyển sang `payment_url`.
+
+## 6. Cách nối nút «Thanh toán ngay» vào checkout thật
+
+Đề xuất: **giữ nguyên luồng của theme**, giao diện mới chỉ thay phần nhìn.
+
+1. Bản PHP (WPCode, giống cách làm blog Fittour) in HTML gói từ chính dữ liệu gói của sản phẩm (cùng nguồn theme đang dùng để in `p.m-tour`), nên giá và tên gói luôn theo trang sản phẩm. Tên trường meta/ACF của gói: đọc trong WP admin khi làm `[CẦN KIỂM CHỨNG]`.
+2. Mỗi thẻ gói mang `data-combo` = đúng chữ tên gói trong `p.m-tour`, `data-price`, `data-price-child`.
+3. Khi bấm «Thanh toán ngay» trong thẻ gói: JS mới ghi vào các ô ẩn của theme (`.m-date-start`, `.m-quantity-people`, `.m-quantity-child`, đặt `.active` cho `p.m-tour` cùng tên gói, `.price-main-combo[data-price_total]`) rồi kích `a.m-contact-product[data-action="checkout"]` của theme. Theme tự gọi `created_order_fake`, mở popup CF7 và chuyển sang trang thanh toán. Không viết lại AJAX, không đụng PHP của Mona.
+4. **Người cao tuổi** (VinWonders, Safari, Grand World có giá riêng): `created_order_fake` chỉ nhận người lớn và trẻ em. Hai cách, cần chị chọn:
+   - (a) Nhờ Mona thêm `qtySenior/priceSenior` vào `created_order_fake` và form CF7.
+   - (b) Không sửa theme: ghi số khách cao tuổi vào `typeCombo` (ví dụ «… · 2 cao tuổi × 800.000») và cộng vào `total`; CSKH xử lý tay. Cần kiểm server có tự tính lại tổng theo `priceAdult/priceChild` không.
+5. Lưu ý an toàn: `priceAdult`, `priceChild`, `total` hiện do trình duyệt gửi lên. Nên hỏi Mona server có kiểm lại giá theo sản phẩm không (chỉ ghi nhận, chưa thử).
+
+## 7. Thứ tự đưa lên (sau khi chị duyệt bản local)
+
+1. Dựng 5 trang vé còn lại ở local (VinWonders, Safari, Symphony, Grand World, Seawalker) theo mẫu Hòn Thơm, giá theo wiki 04.2/04.1/04.3.
+2. Viết WPCode snippet: nạp `ticket.css`/`ticket.js` chỉ trên trang 286 và 6 sản phẩm; in giao diện mới **chỉ khi có `?giao_dien=moi`** để chị xem trên web thật trước, khách vẫn thấy giao diện cũ.
+3. Chị duyệt trên web thật → bật cho mọi khách, giữ `?giao_dien=cu` để so sánh như bản blog Fittour.
+4. Trang 286 dựng bằng Elementor: trước khi lưu, đọc lại widget để không ghi đè nội dung (luật học được 01/12/2026). Chỉ sửa bản tiếng Việt; bản EN/RU/ZH/KO/JA để nguyên.
+5. Xoá cache WP Rocket cho `/ve-tham-quan/` và 6 URL sản phẩm; kiểm WP Rocket không trì hoãn `ticket.js` làm nút bấm chết.
+6. Kiểm Rank Math schema bằng validator.schema.org trước và sau — phải giống nhau.
+7. Ghi Nhật ký thay đổi (app SEO Automation · B11) kèm Phép kiểm.
+
+### Phép kiểm đề xuất (trang thật, sau khi bật)
+
+```
+/ve-tham-quan/
+CÓ: rt-ticket-catalog
+CÓ: Vé tham quan Phú Quốc
+CÓ: 088.606.8886
+KHÔNG: 0983.267.889
+KHÔNG: 31/12/2025
+
+/san-pham/ve-cap-treo-hon-thom/
+CÓ: rt-ticket-detail
+CÓ: 09:30 – 11:30
+CÓ: 850.000
+KHÔNG: 01/04/2025
+KHÔNG: Tư vấn qua Zalo
+```
