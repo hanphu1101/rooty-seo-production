@@ -396,6 +396,8 @@
 
 .rt-ticket-detail .rt-hl li::before { content: "✓"; position: absolute; left: 2px; color: #10b981; font-weight: 800; }
 
+.rt-ticket-detail .rt-hl strong { font-weight: 700; color: var(--rt-ink); }
+
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
 .rt-ticket-detail .rt-rating { background: #fef3c7; color: #b45309; font-weight: 800; padding: 3px 9px; border-radius: 6px; }

@@ -12,7 +12,8 @@
  * Nút «Thanh toán ngay» gọi luồng đặt vé của theme: created_order_fake → popup CF7 66867 → trang thanh toán.
  * Người cao tuổi: luồng của theme chỉ nhận NL/TE → ghi số khách cao tuổi vào tên gói và cộng vào tổng tiền.
  *
- * Nạp nội dung mẫu (1 lần, quản trị viên): /wp-admin/?rooty_vtq_nap=1 (chỉ điền ô đang trống; thêm &ghi_de=1 để ghi đè).
+ * Nạp nội dung mẫu (quản trị viên): /wp-admin/?rooty_vtq_nap=1 (chỉ điền ô đang trống; &ghi_de=1 ghi đè;
+ *   &chi=1524,558:noi_bat chỉ nạp bài 1524 và ô «noi_bat» của bài 558).
  * Nguồn: reports/ve-tham-quan-local/ · dựng bằng wp/build.py, KHÔNG sửa tay file này.
  * WPCode: PHP Snippet · Run Everywhere.
  */
@@ -50,7 +51,7 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'tim' ), 'label' => 'Từ khoá tìm', 'name' => 'rt_vtq_tim', 'type' => 'text', 'instructions' => 'Từ khách hay gõ ở ô tìm của danh mục.' ),
 			array( 'key' => $k( 'tab_dau' ), 'label' => 'Đầu trang vé', 'name' => '', 'type' => 'tab' ),
 			array( 'key' => $k( 'gallery' ), 'label' => 'Ảnh lớn + thumbnail', 'name' => 'rt_vtq_gallery', 'type' => 'gallery', 'return_format' => 'id' ),
-			array( 'key' => $k( 'noi_bat' ), 'label' => 'Điểm nổi bật trải nghiệm', 'name' => 'rt_vtq_noi_bat', 'type' => 'textarea', 'rows' => 5, 'new_lines' => '', 'instructions' => $hd ),
+			array( 'key' => $k( 'noi_bat' ), 'label' => 'Điểm nổi bật trải nghiệm', 'name' => 'rt_vtq_noi_bat', 'type' => 'textarea', 'rows' => 5, 'new_lines' => '', 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
 			array( 'key' => $k( 'diem' ), 'label' => 'Điểm đánh giá', 'name' => 'rt_vtq_diem', 'type' => 'text', 'placeholder' => '4,9/5' ),
 			array( 'key' => $k( 'diem_chu' ), 'label' => 'Chữ cạnh điểm', 'name' => 'rt_vtq_diem_chu', 'type' => 'text', 'placeholder' => '610 đánh giá Tripadvisor' ),
 			array( 'key' => $k( 'dia_diem' ), 'label' => 'Địa điểm', 'name' => 'rt_vtq_dia_diem', 'type' => 'text' ),
@@ -75,6 +76,11 @@ add_action( 'acf/init', function () {
 				array( 'key' => $k( 'g_cd' ), 'label' => 'Cách sử dụng vé', 'name' => 'cach_dung', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd ),
 				array( 'key' => $k( 'g_vh' ), 'label' => 'Thông tin vận hành & quy định', 'name' => 'van_hanh', 'type' => 'textarea', 'rows' => 6, 'new_lines' => '', 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
 			) ),
+			array( 'key' => $k( 'nhan_nl' ), 'label' => 'Nhãn người lớn', 'name' => 'rt_vtq_nhan_nl', 'type' => 'text', 'placeholder' => 'Người lớn (từ 1,4 m)' ),
+			array( 'key' => $k( 'nhan_te' ), 'label' => 'Nhãn trẻ em', 'name' => 'rt_vtq_nhan_te', 'type' => 'text', 'placeholder' => 'Trẻ em (1 m – dưới 1,4 m)' ),
+			array( 'key' => $k( 'nhan_ct' ), 'label' => 'Nhãn người cao tuổi', 'name' => 'rt_vtq_nhan_ct', 'type' => 'text', 'placeholder' => 'Người cao tuổi' ),
+			array( 'key' => $k( 'mot_gia' ), 'label' => 'Một giá cho mọi khách', 'name' => 'rt_vtq_mot_gia', 'type' => 'true_false', 'ui' => 1, 'instructions' => 'Bật khi trẻ em cùng giá người lớn và không cần tách (ví dụ Seawalker): ẩn dòng trẻ em.' ),
+			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí' ),
 			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text' ),
 			array( 'key' => $k( 'tab_faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => '', 'type' => 'tab' ),
 			array( 'key' => $k( 'faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => 'rt_vtq_faq', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm câu', 'sub_fields' => array(
@@ -113,6 +119,12 @@ function rooty_vtq_dong( $s ) {
 
 function rooty_vtq_dam( $s ) {
 	return preg_replace( '/\*\*(.+?)\*\*/u', '<strong>$1</strong>', esc_html( $s ) );
+}
+
+/** Tên vé đặt giữa câu: viết thường chữ đầu nếu là từ thường (Vé, Cáp treo…), giữ nguyên tên riêng (VinWonders, Grand World). */
+function rooty_vtq_giua_cau( $s ) {
+	$dau = mb_strtolower( strtok( $s, ' ' ) );
+	return in_array( $dau, array( 'vé', 'cáp', 'show', 'đi', 'combo', 'tour', 'gói' ), true ) ? mb_strtolower( mb_substr( $s, 0, 1 ) ) . mb_substr( $s, 1 ) : $s;
 }
 
 function rooty_vtq_tien( $n ) {
@@ -318,7 +330,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 	}
 	$hl = '';
 	foreach ( rooty_vtq_dong( $g( 'rt_vtq_noi_bat' ) ) as $d ) {
-		$hl .= '<li>' . esc_html( $d ) . '</li>';
+		$hl .= '<li>' . rooty_vtq_dam( $d ) . '</li>';
 	}
 	$ts = '';
 	foreach ( (array) $g( 'rt_vtq_thong_so' ) as $r ) {
@@ -337,8 +349,16 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. '<div class="rt-qty-info"><strong>' . esc_html( $nhan ) . '</strong><span>' . esc_html( $phu ) . '</span></div>'
 			. '<div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">−</button><output>' . $so . '</output><button type="button" data-step="1" aria-label="Thêm 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">+</button></div></div>';
 	};
+	$mot    = (bool) $g( 'rt_vtq_mot_gia' );
+	$n_nl   = trim( (string) $g( 'rt_vtq_nhan_nl' ) ) ?: 'Người lớn (từ 1,4 m)';
+	$n_te   = trim( (string) $g( 'rt_vtq_nhan_te' ) ) ?: 'Trẻ em (1 m – dưới 1,4 m)';
+	$n_ct   = trim( (string) $g( 'rt_vtq_nhan_ct' ) ) ?: 'Người cao tuổi';
+	$ghi    = trim( (string) $g( 'rt_vtq_ghi_chu_gia' ) ) ?: ( $mot ? '' : 'Dưới 1 m: miễn phí' );
 	$goi_h  = '';
 	foreach ( $goi as $j => $r ) {
+		if ( $mot ) {
+			$r['te'] = 0;
+		}
 		$i      = $j + 1;
 		$td     = trim( (string) $r['tieu_de'] ) ?: $r['ten_goi'];
 		$gia_ct = $r['ct'] ? '<span>Cao tuổi: ' . rooty_vtq_tien( $r['ct'] ) . '</span>' : '';
@@ -358,7 +378,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. ( $r['mo_ta'] ? '<p class="rt-pack-sum">' . esc_html( $r['mo_ta'] ) . '</p>' : '' )
 			. '<button type="button" class="rt-more" aria-expanded="false" aria-controls="pk' . $i . '-d">Chi tiết gói ▾</button></div>'
 			. '<div class="rt-pack-side"><p class="rt-pack-price"><strong>' . ( $r['nl'] ? rooty_vtq_tien( $r['nl'] ) : 'Liên hệ' ) . '</strong>'
-			. ( $r['te'] ? '<span>Trẻ em: ' . rooty_vtq_tien( $r['te'] ) . '</span>' : '' ) . $gia_ct . '<span class="rt-free">Dưới 1 m: miễn phí</span></p>'
+			. ( $r['te'] ? '<span>Trẻ em: ' . rooty_vtq_tien( $r['te'] ) . '</span>' : '' ) . $gia_ct . ( $ghi ? '<span class="rt-free">' . esc_html( $ghi ) . '</span>' : '' ) . '</p>'
 			. '<button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk' . $i . '-b">Chọn gói</button></div>'
 			. '</div>'
 			. '<div class="rt-pack-detail" id="pk' . $i . '-d" hidden>' . $cot . '</div>'
@@ -368,9 +388,9 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. '<button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button><button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>'
 			. '</div><p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p></fieldset>'
 			. '<fieldset class="rt-qty-box"><legend class="rt-sr">Số lượng khách</legend>'
-			. $buoc( 'adult', 'Người lớn (từ 1,4 m)', rooty_vtq_tien( $r['nl'] ) . ' / vé', $r['nl'], 1, 1 )
-			. ( $r['te'] ? $buoc( 'child', 'Trẻ em (1 m – dưới 1,4 m)', rooty_vtq_tien( $r['te'] ) . ' / vé · dưới 1 m miễn phí', $r['te'], 0, 0 ) : '' )
-			. ( $r['ct'] ? $buoc( 'senior', 'Người cao tuổi', rooty_vtq_tien( $r['ct'] ) . ' / vé', $r['ct'], 0, 0 ) : '' )
+			. $buoc( 'adult', $n_nl, rooty_vtq_tien( $r['nl'] ) . ' / vé', $r['nl'], 1, 1 )
+			. ( $r['te'] ? $buoc( 'child', $n_te, rooty_vtq_tien( $r['te'] ) . ' / vé · dưới 1 m miễn phí', $r['te'], 0, 0 ) : '' )
+			. ( $r['ct'] ? $buoc( 'senior', $n_ct, rooty_vtq_tien( $r['ct'] ) . ' / vé', $r['ct'], 0, 0 ) : '' )
 			. '</fieldset></div>'
 			. '<div class="rt-book-card rt-buyer"><div class="rt-field-2">'
 			. '<label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>'
@@ -423,12 +443,12 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
       </aside>
     </div>
     <section id="chon-goi" class="rt-packs" aria-labelledby="rt-packs-h">
-      <h2 id="rt-packs-h">Chọn gói <?php echo esc_html( mb_strtolower( mb_substr( $ten, 0, 1 ) ) . mb_substr( $ten, 1 ) ); ?></h2>
+      <h2 id="rt-packs-h">Chọn gói <?php echo esc_html( rooty_vtq_giua_cau( $ten ) ); ?></h2>
       <p>Bấm «Chi tiết gói» để xem gói gồm gì, bấm «Chọn gói» để chọn ngày và số khách.</p>
       <?php echo $goi_h; ?>
       <?php if ( $g( 'rt_vtq_goi_nguon' ) ) : ?><p class="rt-src"><?php echo esc_html( $g( 'rt_vtq_goi_nguon' ) ); ?></p><?php endif; ?>
     </section>
-    <?php echo rooty_vtq_faq( $g( 'rt_vtq_faq' ), 'Câu hỏi thường gặp về ' . mb_strtolower( mb_substr( $ten, 0, 1 ) ) . mb_substr( $ten, 1 ) ); ?>
+    <?php echo rooty_vtq_faq( $g( 'rt_vtq_faq' ), 'Câu hỏi thường gặp về ' . rooty_vtq_giua_cau( $ten ) ); ?>
   </div>
 </main>
 	<?php
@@ -1002,6 +1022,8 @@ RTVTQ;
 
 .rt-ticket-detail .rt-hl li::before { content: "✓"; position: absolute; left: 2px; color: #10b981; font-weight: 800; }
 
+.rt-ticket-detail .rt-hl strong { font-weight: 700; color: var(--rt-ink); }
+
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
 .rt-ticket-detail .rt-rating { background: #fef3c7; color: #b45309; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
@@ -1555,6 +1577,7 @@ add_action( 'admin_init', function () {
 		return;
 	}
 	$ghi_de = ! empty( $_GET['ghi_de'] );
+	$chi    = empty( $_GET['chi'] ) ? array() : array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_GET['chi'] ) ) ) ); // vd &chi=558:noi_bat,1524
 	$data   = json_decode( <<<'RTVTQ'
 [
  {
@@ -1581,7 +1604,7 @@ add_action( 'admin_init', function () {
     87680,
     87686
    ],
-   "field_rtvtq_noi_bat": "Ngắm biển An Thới từ cabin cáp treo chạy giữa Ga Ánh Dương và đảo Hòn Thơm, mỗi chiều khoảng 15–30 phút.\nVui chơi công viên nước Aquatopia và Exotica Park trên đảo Hòn Thơm, đã gồm trong vé.\nTặng vé Cầu Hôn ở Sunset Town và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác.\nNhận mã QR qua email sau khi thanh toán, quét mã tại cổng Ga Ánh Dương, không cần in vé.",
+   "field_rtvtq_noi_bat": "**Ngắm biển An Thới từ cabin cáp treo** chạy giữa Ga Ánh Dương và đảo Hòn Thơm, mỗi chiều khoảng 15–30 phút.\n**Vui chơi công viên nước Aquatopia và Exotica Park** trên đảo Hòn Thơm, đã gồm trong vé.\n**Tặng vé Cầu Hôn** ở Sunset Town và **1 phần bia Sun KraftBeer** hoặc 1 đồ uống khác.\n**Nhận mã QR qua email** sau khi thanh toán, quét mã tại cổng Ga Ánh Dương, không cần in vé.",
    "field_rtvtq_diem": "4,9/5",
    "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
    "field_rtvtq_dia_diem": "Ga Ánh Dương, An Thới, Phú Quốc",
@@ -1701,7 +1724,86 @@ add_action( 'admin_init', function () {
    "field_rtvtq_the_nhan": "Tặng vé Bảo Tàng Gấu\nCó combo VinWonders + Safari 1 ngày",
    "field_rtvtq_the_tick": "Mở cửa 09:00–21:00, nhận khách đến 19:00",
    "field_rtvtq_gia_tu": 1050000,
-   "field_rtvtq_tim": "Vé VinWonders Phú Quốc công viên chủ đề"
+   "field_rtvtq_tim": "Vé VinWonders Phú Quốc công viên chủ đề",
+   "field_rtvtq_gallery": [
+    87692,
+    87723,
+    87729,
+    87735
+   ],
+   "field_rtvtq_noi_bat": "**Hơn 100 trò chơi** từ nhẹ nhàng đến cảm giác mạnh, chia trong 6 phân khu.\n**Cung điện Hải Vương**: thủy cung hình rùa, có màn nàng tiên cá lúc 11:00 và 14:00.\n**Công viên nước** nhiều đường trượt ống, đã gồm trong vé.\n**Show thực cảnh Once** lúc 19:00–19:20 mỗi tối.\n**Tặng vé Bảo Tàng Gấu** ở Grand World khi mua vé VinWonders lẻ.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Bãi Dài, Gành Dầu, Bắc đảo Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé VinWonders Phú Quốc giá 1.050.000 đ người lớn, 800.000 đ trẻ em cao 1 m đến dưới 1,4 m và người cao tuổi từ 60 tuổi; trẻ dưới 1 m miễn phí. Vé gồm vào cổng các phân khu trò chơi, công viên nước và show Once, tặng vé Bảo Tàng Gấu ở Grand World. VinWonders mở 09:00–21:00, nhận khách đến 19:00.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "⏱️",
+     "nhan": "Giờ mở cửa",
+     "gia_tri": "09:00–21:00, nhận khách đến 19:00"
+    },
+    {
+     "icon": "🎫",
+     "nhan": "Vé QR",
+     "gia_tri": "Nhận qua email, quét tại cổng"
+    },
+    {
+     "icon": "📏",
+     "nhan": "Trẻ em, cao tuổi",
+     "gia_tri": "Dưới 1 m miễn phí · từ 60 tuổi vé cao tuổi"
+    },
+    {
+     "icon": "🎭",
+     "nhan": "Show Once",
+     "gia_tri": "19:00–19:20 mỗi tối"
+    }
+   ],
+   "field_rtvtq_nhan_ct": "Người cao tuổi (từ 60 tuổi)",
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Vé VinWonders Phú Quốc",
+     "tieu_de": "Vé VinWonders Phú Quốc 1 ngày",
+     "nhan": "Tặng vé Bảo Tàng Gấu",
+     "mo_ta": "Vào cổng VinWonders: các phân khu trò chơi, công viên nước, thủy cung và show Once.",
+     "anh": 87729,
+     "gia_cao_tuoi": 800000,
+     "bao_gom": "Vé vào cổng VinWonders Phú Quốc trong ngày đã chọn\nTrò chơi trong các phân khu và công viên nước\nXem show thực cảnh Once (19:00–19:20)\nTặng 1 vé Bảo Tàng Gấu ở Grand World",
+     "khong_bao_gom": "Di chuyển đến VinWonders\nĂn uống\nXe điện nội khu (80.000–100.000 đ/khách), thuê xe đẩy, dù và chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nQuét mã tại cổng VinWonders trong ngày đã chọn, trước 19:00\nKhách cao tuổi mang CCCD hoặc hộ chiếu",
+     "van_hanh": "**Giờ mở cửa VinWonders:** 09:00–21:00, ngừng nhận khách sau 19:00.\n**Show Once:** 19:00–19:20 tại Lâu đài Huyền bí; nàng tiên cá ở Cung điện Hải Vương 11:00 và 14:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Combo VinWonders + Safari 1 ngày",
+     "tieu_de": "Combo VinWonders + Vinpearl Safari 1 ngày",
+     "nhan": "Hai công viên trong 1 ngày",
+     "mo_ta": "Vinpearl Safari buổi sáng và VinWonders buổi chiều, dùng trong cùng một ngày.",
+     "anh": 87723,
+     "gia_cao_tuoi": 1100000,
+     "bao_gom": "Vé vào cổng Vinpearl Safari\nVé vào cổng VinWonders cùng ngày, gồm công viên nước và show Once",
+     "khong_bao_gom": "Di chuyển đến hai công viên\nĂn uống\nXe điện nội khu, cho thú ăn, chụp ảnh cùng động vật",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nDùng cả hai công viên trong đúng ngày đã chọn\nNên vào Safari buổi sáng (mở 09:00–16:00), sang VinWonders buổi chiều",
+     "van_hanh": "**Giờ mở cửa Safari:** 09:00–16:00.\n**Giờ mở cửa VinWonders:** 09:00–21:00, ngừng nhận khách sau 19:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá theo bảng giá VinWonders – Safari áp dụng từ 01/10/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé VinWonders Phú Quốc bao nhiêu tiền?",
+     "dap": "Vé VinWonders Phú Quốc giá 1.050.000 đ người lớn, 800.000 đ trẻ em cao 1 m đến dưới 1,4 m và người cao tuổi từ 60 tuổi, áp dụng từ 01/10/2026; trẻ dưới 1 m miễn phí. Combo VinWonders + Safari 1 ngày giá 1.500.000 đ người lớn, 1.100.000 đ trẻ em và người cao tuổi."
+    },
+    {
+     "hoi": "VinWonders Phú Quốc mở cửa mấy giờ?",
+     "dap": "VinWonders Phú Quốc mở cửa 09:00–21:00 hằng ngày và ngừng nhận khách sau 19:00. Show Once diễn 19:00–19:20, nên vào trước 19:00 nếu muốn xem."
+    },
+    {
+     "hoi": "Vé VinWonders có gồm công viên nước không?",
+     "dap": "Có. Vé VinWonders gồm các trò chơi trong phân khu, công viên nước và show Once; ăn uống, xe điện nội khu và thuê đồ tính riêng."
+    },
+    {
+     "hoi": "Đi VinWonders và Safari trong 1 ngày có kịp không?",
+     "dap": "Kịp nếu vào Vinpearl Safari buổi sáng (mở 09:00–16:00) rồi sang VinWonders buổi chiều. Combo 1 ngày dùng cả hai công viên trong đúng ngày đã chọn."
+    }
+   ]
   }
  },
  {
@@ -1718,7 +1820,109 @@ add_action( 'admin_init', function () {
    "field_rtvtq_the_nhan": "Tặng vé Bảo Tàng Gấu",
    "field_rtvtq_the_tick": "Hơn 150 loài động vật, đi xe bus vào khu thú",
    "field_rtvtq_gia_tu": 950000,
-   "field_rtvtq_tim": "Vé Vinpearl Safari Phú Quốc vườn thú"
+   "field_rtvtq_tim": "Vé Vinpearl Safari Phú Quốc vườn thú",
+   "field_rtvtq_gallery": [
+    87698,
+    87741,
+    87747
+   ],
+   "field_rtvtq_noi_bat": "**Người trong xe, thú thả tự do**: đi xe chuyên dụng vào khu bán hoang dã.\n**Show động vật và nhảy Zulu** lúc 09:20, 11:20 và 15:30.\n**Cho hươu cao cổ, voi ăn** tại chỗ (30.000 đ/phần).\n**Kid Zoo** cho bé thử làm người chăm sóc thú.\n**Tặng vé Bảo Tàng Gấu** ở Grand World khi mua vé Safari lẻ.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Gành Dầu, Bắc đảo Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé Vinpearl Safari Phú Quốc giá 950.000 đ người lớn, 710.000 đ trẻ em cao 1 m đến dưới 1,4 m và người cao tuổi; trẻ dưới 1 m miễn phí. Vé vào cửa các điểm tham quan trong công viên và tặng vé Bảo Tàng Gấu ở Grand World. Vinpearl Safari mở cửa 09:00–16:00, nên đi buổi sáng khi trời mát.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "⏱️",
+     "nhan": "Giờ mở cửa",
+     "gia_tri": "09:00–16:00"
+    },
+    {
+     "icon": "🎫",
+     "nhan": "Vé QR",
+     "gia_tri": "Nhận qua email, quét tại cổng"
+    },
+    {
+     "icon": "📏",
+     "nhan": "Trẻ em, cao tuổi",
+     "gia_tri": "Dưới 1 m miễn phí · từ 60 tuổi vé cao tuổi"
+    },
+    {
+     "icon": "🦒",
+     "nhan": "Show động vật",
+     "gia_tri": "09:20 · 11:20 · 15:30"
+    }
+   ],
+   "field_rtvtq_nhan_ct": "Người cao tuổi (từ 60 tuổi)",
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Vé Safari",
+     "tieu_de": "Vé Vinpearl Safari Phú Quốc",
+     "nhan": "Tặng vé Bảo Tàng Gấu",
+     "mo_ta": "Vào cửa các điểm tham quan của Vinpearl Safari, gồm khu thú bán hoang dã.",
+     "anh": 87741,
+     "gia_cao_tuoi": 710000,
+     "bao_gom": "Vé vào cửa các điểm tham quan Vinpearl Safari\nTặng 1 vé Bảo Tàng Gấu ở Grand World",
+     "khong_bao_gom": "Di chuyển đến Safari\nCho voi hoặc hươu cao cổ ăn (30.000 đ/phần)\nChụp ảnh cùng động vật (50.000 đ/lượt), xe điện (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nQuét mã tại cổng Safari, trong giờ 09:00–16:00",
+     "van_hanh": "**Giờ mở cửa Safari:** 09:00–16:00.\n**Show động vật và nhảy Zulu:** 09:20, 11:20 và 15:30 ở khu cổng chính.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Combo Safari + VinWonders 1 ngày",
+     "tieu_de": "Combo Vinpearl Safari + VinWonders 1 ngày",
+     "nhan": "Hai công viên trong 1 ngày",
+     "mo_ta": "Safari buổi sáng, VinWonders buổi chiều trong cùng một ngày.",
+     "anh": 87723,
+     "gia_cao_tuoi": 1100000,
+     "bao_gom": "Vé vào cổng Vinpearl Safari\nVé vào cổng VinWonders cùng ngày, gồm công viên nước và show Once",
+     "khong_bao_gom": "Di chuyển đến hai công viên\nĂn uống, xe điện nội khu, cho thú ăn",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nDùng cả hai công viên trong đúng ngày đã chọn\nVào Safari trước 16:00, VinWonders nhận khách đến 19:00",
+     "van_hanh": "**Giờ mở cửa Safari:** 09:00–16:00.\n**Giờ mở cửa VinWonders:** 09:00–21:00, ngừng nhận khách sau 19:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Vé Safari Phú Quốc + Xe Zoo Trạm + Lối vào cổng ưu tiên tại Safari",
+     "tieu_de": "Vé Safari + xe Zoo Tram + lối vào cổng ưu tiên",
+     "nhan": "Đỡ đi bộ",
+     "mo_ta": "Vé Safari kèm xe Zoo Tram trong công viên và lối vào cổng ưu tiên, tặng vé Bảo Tàng Gấu.",
+     "anh": 87747,
+     "gia_cao_tuoi": 960000,
+     "bao_gom": "Vé vào cửa các điểm tham quan Vinpearl Safari\nXe Zoo Tram trong công viên\nLối vào cổng ưu tiên tại Safari\nTặng 1 vé Bảo Tàng Gấu ở Grand World",
+     "khong_bao_gom": "Di chuyển đến Safari\nCho thú ăn, chụp ảnh cùng động vật\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nQuét mã tại lối vào ưu tiên của cổng Safari",
+     "van_hanh": "**Giờ mở cửa Safari:** 09:00–16:00.\n**Show động vật và nhảy Zulu:** 09:20, 11:20 và 15:30 ở khu cổng chính.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Vé Night Safari Phú Quốc",
+     "tieu_de": "Vé Night Safari Phú Quốc",
+     "nhan": "Buổi tối",
+     "mo_ta": "Tham quan Vinpearl Safari vào buổi tối.",
+     "anh": 87741,
+     "gia_cao_tuoi": 710000,
+     "bao_gom": "Vé tham quan Night Safari Phú Quốc trong ngày đã chọn",
+     "khong_bao_gom": "Di chuyển đến Safari\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nGiờ vào Night Safari: [CẦN KIỂM CHỨNG]",
+     "van_hanh": "**Giờ Night Safari:** [CẦN KIỂM CHỨNG]\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Người cao tuổi:** từ 60 tuổi, mang CCCD hoặc hộ chiếu để xuất trình tại cổng.\n**Hoàn, huỷ, đổi ngày:** không hoàn, huỷ hay đổi sau khi mua; nếu nhà điều hành huỷ vì bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá theo bảng giá VinWonders – Safari áp dụng từ 01/10/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé Vinpearl Safari Phú Quốc bao nhiêu tiền?",
+     "dap": "Vé Vinpearl Safari giá 950.000 đ người lớn, 710.000 đ trẻ em cao 1 m đến dưới 1,4 m và người cao tuổi, áp dụng từ 01/10/2026; trẻ dưới 1 m miễn phí. Vé kèm xe Zoo Tram và lối vào ưu tiên giá 1.200.000 đ người lớn."
+    },
+    {
+     "hoi": "Vinpearl Safari mở cửa mấy giờ?",
+     "dap": "Vinpearl Safari mở cửa 09:00–16:00 hằng ngày. Show động vật và nhảy Zulu diễn lúc 09:20, 11:20 và 15:30."
+    },
+    {
+     "hoi": "Nên đi Vinpearl Safari buổi sáng hay buổi chiều?",
+     "dap": "Nên đi buổi sáng khi trời mát. Gần trưa trời nắng, nhiều loài thú đi nghỉ nên khó thấy hơn."
+    },
+    {
+     "hoi": "Có được mang đồ ăn vào Vinpearl Safari không?",
+     "dap": "Vinpearl Safari không cho mang đồ ăn vào. Gia đình có em bé nhỏ có thể mang theo một ít đồ ăn cho bé."
+    }
+   ]
   }
  },
  {
@@ -1736,7 +1940,150 @@ add_action( 'admin_init', function () {
    "field_rtvtq_the_nhan": "Tặng vé Cầu Hôn\nTặng đồ uống và bỏng ngô",
    "field_rtvtq_the_tick": "Show chính 19:30–20:05 tại Sunset Town",
    "field_rtvtq_gia_tu": 700000,
-   "field_rtvtq_tim": "Vé Symphony of the Sea show pháo hoa Sunset Town"
+   "field_rtvtq_tim": "Vé Symphony of the Sea show pháo hoa Sunset Town",
+   "field_rtvtq_gallery": [
+    87704,
+    87753,
+    87759,
+    87765,
+    87771
+   ],
+   "field_rtvtq_noi_bat": "**Sân khấu 3.000 m²**, dài 200 m trên mặt biển Sunset Town.\n**14 jetski và 8 flyboard** biểu diễn cùng pháo hoa, âm nhạc và ánh sáng.\n**Show chính 19:30–20:05**, pháo hoa tầm cao 21:30–21:35.\n**Vé khán đài tặng vé Cầu Hôn**, 1 phần đồ uống và bỏng ngô.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Sunset Town, An Thới, Nam đảo Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé Symphony of the Sea xem ở khán đài giá 700.000 đ, người lớn và trẻ em cùng giá; trẻ dưới 1 m miễn phí. Show chính diễn 19:30–20:05 trên biển Sunset Town (An Thới). Vé khán đài tặng vé Cầu Hôn, 1 phần đồ uống và bỏng ngô; có thêm gói xem show kèm buffet tối hoặc kèm Kiss of the Sea.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "🎆",
+     "nhan": "Show chính",
+     "gia_tri": "19:30–20:05 mỗi tối"
+    },
+    {
+     "icon": "🏟️",
+     "nhan": "Khán đài mở cửa",
+     "gia_tri": "Từ 18:00, nên đến sớm 30 phút"
+    },
+    {
+     "icon": "📏",
+     "nhan": "Trẻ em",
+     "gia_tri": "Dưới 1 m miễn phí"
+    },
+    {
+     "icon": "🎁",
+     "nhan": "Quà vé khán đài",
+     "gia_tri": "Vé Cầu Hôn + đồ uống + bỏng ngô"
+    }
+   ],
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Symphony of the Sea",
+     "tieu_de": "Vé Symphony of the Sea – xem tại khán đài",
+     "nhan": "Tặng vé Cầu Hôn",
+     "mo_ta": "Ghế khán đài, tặng vé Cầu Hôn, 1 phần đồ uống và bỏng ngô.",
+     "anh": 87753,
+     "bao_gom": "Vé xem show Symphony of the Sea tại khán đài\nVé tham quan Cầu Hôn\n1 phần đồ uống và bỏng ngô",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nCó mặt ở khán đài từ 18:00, nên đến sớm 30 phút\nVé Cầu Hôn vào từ 07:00 đến trước 17:30 hoặc sau 20:15",
+     "van_hanh": "**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Combo Kiss of The Sea (2 vé)",
+     "tieu_de": "Combo Kiss of the Sea (2 vé)",
+     "nhan": "800.000 đ/khách, mua theo cặp",
+     "mo_ta": "Giá combo 1.600.000 đ cho 2 khách, tặng vé Cầu Hôn.",
+     "anh": 87771,
+     "bao_gom": "2 vé xem show Kiss of the Sea\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nCombo tính theo cặp: đặt số khách chẵn (2, 4, 6…)\nVé Cầu Hôn vào từ 07:00 đến trước 17:30 hoặc sau 20:15",
+     "van_hanh": "**Kiss of the Sea:** 21:00–21:30, nghỉ thứ 3.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Combo 2 Show",
+     "tieu_de": "Combo 2 show: Symphony of the Sea + Kiss of the Sea",
+     "nhan": "2 show trong 1 tối",
+     "mo_ta": "Xem Symphony of the Sea lúc 19:30 và Kiss of the Sea lúc 21:00, tặng vé Cầu Hôn.",
+     "anh": 87759,
+     "bao_gom": "Vé Symphony of the Sea\nVé Kiss of the Sea\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nVé Cầu Hôn vào từ 07:00 đến trước 17:30 hoặc sau 20:15",
+     "van_hanh": "**Kiss of the Sea:** 21:00–21:30, nghỉ thứ 3.\n**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Chill Show Bãi Biển",
+     "tieu_de": "Chill Show – xem trên bãi biển Vịnh Hoàng Hôn",
+     "nhan": "Kèm đồ ăn",
+     "mo_ta": "Xem Symphony of the Sea trên bãi biển kèm đồ ăn, uống (F&B).",
+     "anh": 87777,
+     "bao_gom": "Chỗ xem Symphony of the Sea ở bãi biển Vịnh Hoàng Hôn\nĐồ ăn, uống (F&B) theo gói\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nKhu bãi biển mở cửa từ 18:00",
+     "van_hanh": "**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Dinner Show – CN đến T5",
+     "tieu_de": "Dinner Show (Chủ nhật – thứ 5)",
+     "nhan": "Buffet tối",
+     "mo_ta": "Symphony of the Sea + buffet tối + đồ uống không giới hạn tại Sun Bavaria.",
+     "anh": 87765,
+     "bao_gom": "Xem Symphony of the Sea tại nhà hàng Sun Bavaria\nBuffet tối và đồ uống không giới hạn\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Phụ thu bàn VIP sát biển: 800.000 đ bàn 4 chỗ, 1.600.000 đ bàn 8 chỗ, 3.200.000 đ bàn 16 chỗ\nĐưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nChỉ dùng cho ngày Chủ nhật đến thứ 5\nBuffet phục vụ 18:00–21:00",
+     "van_hanh": "**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Dinner Show – T6 & T7",
+     "tieu_de": "Dinner Show (thứ 6, thứ 7)",
+     "nhan": "Buffet tối cuối tuần",
+     "mo_ta": "Symphony of the Sea + buffet tối + đồ uống không giới hạn tại Sun Bavaria.",
+     "anh": 87765,
+     "bao_gom": "Xem Symphony of the Sea tại nhà hàng Sun Bavaria\nBuffet tối và đồ uống không giới hạn\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Phụ thu bàn VIP sát biển: 800.000 đ bàn 4 chỗ, 1.600.000 đ bàn 8 chỗ, 3.200.000 đ bàn 16 chỗ\nĐưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nChỉ dùng cho thứ 6 và thứ 7\nBuffet phục vụ 18:00–21:00",
+     "van_hanh": "**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Night Paradise",
+     "tieu_de": "Night Paradise: Kiss of the Sea + buffet tối + Symphony of the Sea",
+     "nhan": "Trọn buổi tối",
+     "mo_ta": "Buffet tối, đồ uống không giới hạn, xem cả Symphony of the Sea và Kiss of the Sea.",
+     "anh": 87771,
+     "bao_gom": "Xem Symphony of the Sea\nVé Kiss of the Sea\nBuffet tối và đồ uống không giới hạn\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nBuffet phục vụ 18:00–21:00",
+     "van_hanh": "**Kiss of the Sea:** 21:00–21:30, nghỉ thứ 3.\n**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    },
+    {
+     "ten_goi": "Sun Paradise 2 ngày",
+     "tieu_de": "Sun Paradise 2 ngày",
+     "nhan": "Gói 2 ngày",
+     "mo_ta": "Cáp treo Hòn Thơm khứ hồi + buffet Mango + Kiss of the Sea + Symphony of the Sea + buffet tối.",
+     "anh": 87759,
+     "bao_gom": "Vé cáp treo Hòn Thơm khứ hồi và buffet trưa Mango\nVé Kiss of the Sea\nXem Symphony of the Sea kèm buffet tối và đồ uống không giới hạn\nVé tham quan Cầu Hôn",
+     "khong_bao_gom": "Đưa đón\nĂn uống, chi tiêu cá nhân ngoài gói",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nLịch dùng dịch vụ trong 2 ngày: [CẦN KIỂM CHỨNG]",
+     "van_hanh": "**Kiss of the Sea:** 21:00–21:30, nghỉ thứ 3.\n**Show chính:** 19:30–20:05; pháo hoa tầm cao 21:30–21:35.\n**Khán đài và bãi biển** mở cửa từ 18:00; nhà hàng Sun Bavaria 17:00–23:00, buffet 18:00–21:00.\n**Trẻ em:** dưới 1 m miễn phí; từ 1 m tính như người lớn (riêng Sun Paradise có giá trẻ em 1 m – dưới 1,4 m).\n**Huỷ vé:** huỷ trước 24 giờ hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn.\n**Thời tiết xấu:** show có thể tạm hoãn; vé được đổi ngày xem hoặc hoàn 100% nếu không sắp xếp lại được."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá theo bảng giá Sun World – Sunset Town và nhà hàng Bavaria áp dụng từ 08/11/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé Symphony of the Sea bao nhiêu tiền?",
+     "dap": "Vé Symphony of the Sea xem ở khán đài giá 700.000 đ, người lớn và trẻ em cùng giá, trẻ dưới 1 m miễn phí (bảng giá Sun World từ 08/11/2026). Chill Show trên bãi biển giá 800.000 đ, Dinner Show 1.200.000 đ (Chủ nhật – thứ 5) và 1.300.000 đ (thứ 6, thứ 7)."
+    },
+    {
+     "hoi": "Show Symphony of the Sea diễn mấy giờ?",
+     "dap": "Show chính Symphony of the Sea diễn 19:30–20:05 trên biển Sunset Town, pháo hoa tầm cao 21:30–21:35. Khán đài mở cửa từ 18:00."
+    },
+    {
+     "hoi": "Vé Symphony of the Sea có tặng vé Cầu Hôn không?",
+     "dap": "Có. Vé khán đài tặng vé Cầu Hôn, 1 phần đồ uống và bỏng ngô. Vé Cầu Hôn vào từ 07:00 đến trước 17:30 hoặc sau 20:15, nên có thể lên cầu sau khi xem show."
+    },
+    {
+     "hoi": "Huỷ vé Symphony of the Sea có được hoàn tiền không?",
+     "dap": "Huỷ trước 24 giờ được hoàn 80%; huỷ trong 24 giờ trước giờ diễn, đến muộn hoặc không đến thì không hoàn. Nếu show hoãn vì thời tiết, vé được đổi ngày hoặc hoàn 100%."
+    }
+   ]
   }
  },
  {
@@ -1754,7 +2101,171 @@ add_action( 'admin_init', function () {
    "field_rtvtq_the_nhan": "Chèo thuyền sông Venice\nBảo Tàng Gấu",
    "field_rtvtq_the_tick": "Big show buổi tối 20:15–21:00",
    "field_rtvtq_gia_tu": 300000,
-   "field_rtvtq_tim": "Vé Grand World Phú Quốc Tinh Hoa Việt Nam Bảo Tàng Gấu Venice"
+   "field_rtvtq_tim": "Vé Grand World Phú Quốc Tinh Hoa Việt Nam Bảo Tàng Gấu Venice",
+   "field_rtvtq_gallery": [
+    87710,
+    87783,
+    87789,
+    87795,
+    87801,
+    87807
+   ],
+   "field_rtvtq_noi_bat": "**Show Tinh Hoa Việt Nam**: big show buổi tối 20:15–21:00.\n**Chèo thuyền gondola trên kênh Venice** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy** mở 08:00–22:00.\n**Khuôn viên mở 06:00–23:59**, nhiều show đường phố từ 15:30.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Bãi Dài, Gành Dầu, Bắc đảo Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé show Tinh Hoa Việt Nam ở Grand World Phú Quốc giá 300.000 đ người lớn, 230.000 đ trẻ em cao 1 m đến dưới 1,4 m và người cao tuổi; vé Bảo tàng Gấu Teddy hoặc chèo thuyền gondola 200.000 đ, combo 2–3 dịch vụ 300.000–500.000 đ. Khuôn viên Grand World mở 06:00–23:59, big show Tinh Hoa Việt Nam diễn 20:15–21:00.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "🕕",
+     "nhan": "Khuôn viên",
+     "gia_tri": "06:00–23:59 hằng ngày"
+    },
+    {
+     "icon": "🎭",
+     "nhan": "Tinh Hoa Việt Nam",
+     "gia_tri": "Big show 20:15–21:00"
+    },
+    {
+     "icon": "🛶",
+     "nhan": "Thuyền gondola",
+     "gia_tri": "07:30–10:30 · 15:30–18:30"
+    },
+    {
+     "icon": "🧸",
+     "nhan": "Bảo tàng Gấu",
+     "gia_tri": "08:00–22:00"
+    }
+   ],
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Vé show Tinh Hoa Việt Nam",
+     "tieu_de": "Vé show Tinh Hoa Việt Nam",
+     "nhan": "Show tối",
+     "mo_ta": "Big show thực cảnh 20:15–21:00 tại Grand World.",
+     "anh": 87783,
+     "gia_cao_tuoi": 230000,
+     "bao_gom": "Show Tinh Hoa Việt Nam (big show 20:15–21:00)",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nCó mặt trước giờ diễn 20:15",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Vé đi thuyền Gondola",
+     "tieu_de": "Vé chèo thuyền gondola trên kênh Venice",
+     "nhan": "",
+     "mo_ta": "Đi thuyền gondola trên kênh Venice.",
+     "anh": 87807,
+     "gia_cao_tuoi": 150000,
+     "bao_gom": "Chèo thuyền gondola trên kênh Venice",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nLên thuyền trong khung 07:30–10:30 hoặc 15:30–18:30",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Vé bảo tàng Gấu Teddy",
+     "tieu_de": "Vé Bảo tàng Gấu Teddy",
+     "nhan": "",
+     "mo_ta": "Tham quan Bảo tàng Gấu Teddy, mở 08:00–22:00.",
+     "anh": 87801,
+     "gia_cao_tuoi": 150000,
+     "bao_gom": "Bảo tàng Gấu Teddy",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nVào bảo tàng trong giờ 08:00–22:00",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Tinh Hoa Việt Nam + Bảo Tàng Gấu",
+     "tieu_de": "Combo Tinh Hoa Việt Nam + Bảo tàng Gấu",
+     "nhan": "Combo 2 dịch vụ",
+     "mo_ta": "Xem big show Tinh Hoa Việt Nam và tham quan Bảo tàng Gấu Teddy.",
+     "anh": 87801,
+     "gia_cao_tuoi": 340000,
+     "bao_gom": "Show Tinh Hoa Việt Nam (big show 20:15–21:00)\nBảo tàng Gấu Teddy",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nDùng cả hai dịch vụ trong ngày đã chọn",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Chèo thuyền Venice + Bảo Tàng Gấu",
+     "tieu_de": "Combo chèo thuyền Venice + Bảo tàng Gấu",
+     "nhan": "Combo 2 dịch vụ",
+     "mo_ta": "Đi thuyền gondola trên kênh Venice và tham quan Bảo tàng Gấu Teddy.",
+     "anh": 87789,
+     "gia_cao_tuoi": 225000,
+     "bao_gom": "Chèo thuyền gondola trên kênh Venice\nBảo tàng Gấu Teddy",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nDùng cả hai dịch vụ trong ngày đã chọn",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Chèo thuyền Venice + Tinh Hoa Việt Nam",
+     "tieu_de": "Combo chèo thuyền Venice + Tinh Hoa Việt Nam",
+     "nhan": "Combo 2 dịch vụ",
+     "mo_ta": "Đi thuyền gondola buổi chiều rồi xem big show Tinh Hoa Việt Nam.",
+     "anh": 87807,
+     "gia_cao_tuoi": 300000,
+     "bao_gom": "Chèo thuyền gondola trên kênh Venice\nShow Tinh Hoa Việt Nam (big show 20:15–21:00)",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nĐi thuyền 15:30–18:30, xem show 20:15",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu",
+     "tieu_de": "Combo 3 dịch vụ: thuyền Venice + Tinh Hoa Việt Nam + Bảo tàng Gấu",
+     "nhan": "Trọn Grand World",
+     "mo_ta": "Đi thuyền gondola, tham quan Bảo tàng Gấu và xem big show Tinh Hoa Việt Nam.",
+     "anh": 87789,
+     "gia_cao_tuoi": 380000,
+     "bao_gom": "Chèo thuyền gondola trên kênh Venice\nBảo tàng Gấu Teddy\nShow Tinh Hoa Việt Nam (big show 20:15–21:00)",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nDùng cả ba dịch vụ trong ngày đã chọn",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Daily Tour Grand World – Phú Quốc Trọn Vị",
+     "tieu_de": "Daily tour Grand World – Phú Quốc Trọn Vị",
+     "nhan": "Tour ngày",
+     "mo_ta": "Gói tour ngày Grand World «Phú Quốc Trọn Vị».",
+     "anh": 87795,
+     "gia_cao_tuoi": 350000,
+     "bao_gom": "Lịch trình và dịch vụ gồm trong tour: [CẦN KIỂM CHỨNG]",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nRooty Trip liên hệ xác nhận giờ đón: [CẦN KIỂM CHỨNG]",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "ten_goi": "Daily Tour Grand World – Phú Quốc Hết Ý",
+     "tieu_de": "Daily tour Grand World – Phú Quốc Hết Ý",
+     "nhan": "Tour ngày",
+     "mo_ta": "Gói tour ngày Grand World «Phú Quốc Hết Ý».",
+     "anh": 87795,
+     "gia_cao_tuoi": 350000,
+     "bao_gom": "Lịch trình và dịch vụ gồm trong tour: [CẦN KIỂM CHỨNG]",
+     "khong_bao_gom": "Di chuyển đến Grand World\nXe điện nội khu (100.000 đ/khách)\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nRooty Trip liên hệ xác nhận giờ đón: [CẦN KIỂM CHỨNG]",
+     "van_hanh": "**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.\n**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.\n**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy:** 08:00–22:00.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.\n**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá theo bảng giá Grand World Phú Quốc áp dụng từ 01/10/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé Grand World Phú Quốc bao nhiêu tiền?",
+     "dap": "Ở Grand World, mỗi dịch vụ bán vé riêng: show Tinh Hoa Việt Nam 300.000 đ, Bảo tàng Gấu Teddy và chèo thuyền gondola 200.000 đ mỗi vé (giá người lớn, từ 01/10/2026). Combo 3 dịch vụ giá 500.000 đ người lớn."
+    },
+    {
+     "hoi": "Show Tinh Hoa Việt Nam diễn mấy giờ?",
+     "dap": "Big show Tinh Hoa Việt Nam diễn buổi tối 20:15–21:00; buổi sáng có mini show 08:00–12:00. Lịch có thể đổi theo thời tiết."
+    },
+    {
+     "hoi": "Chèo thuyền gondola ở Grand World mấy giờ?",
+     "dap": "Thuyền gondola trên kênh Venice chạy 07:30–10:30 và 15:30–18:30. Đi chuyến chiều rồi ở lại xem Tinh Hoa Việt Nam lúc 20:15 là hợp lý."
+    },
+    {
+     "hoi": "Vé Grand World có hoàn, huỷ được không?",
+     "dap": "Vé đã mua không hoàn, huỷ hay đổi. Trường hợp bất khả kháng, bạn được đổi ngày hoặc yêu cầu hoàn tiền."
+    }
+   ]
   }
  },
  {
@@ -1771,7 +2282,92 @@ add_action( 'admin_init', function () {
    "field_rtvtq_the_nhan": "Không cần biết bơi\nKhách từ 4 đến 65 tuổi",
    "field_rtvtq_the_tick": "Đi bộ dưới biển 10–20 phút tuỳ gói",
    "field_rtvtq_gia_tu": 1250000,
-   "field_rtvtq_tim": "Vé đi bộ dưới đáy biển Seawalker lặn san hô"
+   "field_rtvtq_tim": "Vé đi bộ dưới đáy biển Seawalker lặn san hô",
+   "field_rtvtq_gallery": [
+    87716,
+    87813,
+    87819
+   ],
+   "field_rtvtq_noi_bat": "**Không cần biết bơi**: đội mũ chuyên dụng, thở bình thường, không ướt tóc.\n**Đi bộ dưới đáy biển 10–20 phút** tuỳ gói, ngắm san hô và cho cá ăn.\n**Thợ lặn đi kèm** dưới nước.\n**Gói Tiêu chuẩn và VIP** có chụp hình, quay phim dưới nước.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Công viên san hô, đi kèm tour cano đảo Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé đi bộ dưới đáy biển Seawalker giá 1.250.000 đ gói Trải nghiệm (10 phút), 1.550.000 đ gói Tiêu chuẩn (15 phút, có chụp hình, quay phim) và 2.150.000 đ gói VIP (20 phút); mọi khách cùng giá. Không cần biết bơi, nhận khách từ 4 đến 65 tuổi có sức khoẻ tốt.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "🤿",
+     "nhan": "Không cần biết bơi",
+     "gia_tri": "Đội mũ chuyên dụng"
+    },
+    {
+     "icon": "👨‍👩‍👧",
+     "nhan": "Độ tuổi",
+     "gia_tri": "Từ 4 đến 65 tuổi"
+    },
+    {
+     "icon": "⏱️",
+     "nhan": "Dưới nước",
+     "gia_tri": "10–20 phút tuỳ gói"
+    },
+    {
+     "icon": "🚤",
+     "nhan": "Đi kèm",
+     "gia_tri": "Tour cano đảo"
+    }
+   ],
+   "field_rtvtq_mot_gia": 1,
+   "field_rtvtq_nhan_nl": "Mỗi khách (từ 4 đến 65 tuổi)",
+   "field_rtvtq_ghi_chu_gia": "Một giá cho mọi khách",
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Gói Trải nghiệm",
+     "tieu_de": "Gói Trải nghiệm – 10 phút",
+     "nhan": "Lần đầu thử",
+     "mo_ta": "Đi bộ dưới đáy biển, khám phá công viên san hô 10 phút, cho cá ăn.",
+     "anh": 87813,
+     "bao_gom": "Đi bộ dưới đáy biển 10 phút\nCho cá ăn dưới biển\nMũ lặn chuyên dụng, thợ lặn đi kèm",
+     "khong_bao_gom": "Chụp hình, quay phim dưới nước\nDi chuyển ra điểm lặn (đi kèm tour cano đảo)\nChi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nKhông tham gia nếu có bệnh tim mạch, hô hấp",
+     "van_hanh": "**Độ tuổi:** từ 4 đến 65 tuổi, sức khoẻ tốt.\n**Sức khoẻ:** không tham gia nếu có bệnh tim mạch, hô hấp vì áp suất thay đổi khi xuống nước.\n**Giờ và điểm lặn:** theo lịch tour cano đảo [CẦN KIỂM CHỨNG].\n**Hoàn, huỷ:** theo chính sách thanh toán và hoàn huỷ của Rooty Trip."
+    },
+    {
+     "ten_goi": "Gói Tiêu chuẩn",
+     "tieu_de": "Gói Tiêu chuẩn – 15 phút, có chụp hình",
+     "nhan": "Có ảnh và video",
+     "mo_ta": "Đi bộ dưới đáy biển 15 phút, cho cá ăn, combo chụp hình và quay phim.",
+     "anh": 87819,
+     "bao_gom": "Đi bộ dưới đáy biển 15 phút\nCho cá ăn dưới biển\nCombo chụp hình và quay phim dưới nước\nMũ lặn chuyên dụng, thợ lặn đi kèm",
+     "khong_bao_gom": "Di chuyển ra điểm lặn (đi kèm tour cano đảo)\nChi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nKhông tham gia nếu có bệnh tim mạch, hô hấp",
+     "van_hanh": "**Độ tuổi:** từ 4 đến 65 tuổi, sức khoẻ tốt.\n**Sức khoẻ:** không tham gia nếu có bệnh tim mạch, hô hấp vì áp suất thay đổi khi xuống nước.\n**Giờ và điểm lặn:** theo lịch tour cano đảo [CẦN KIỂM CHỨNG].\n**Hoàn, huỷ:** theo chính sách thanh toán và hoàn huỷ của Rooty Trip."
+    },
+    {
+     "ten_goi": "Gói VIP",
+     "tieu_de": "Gói VIP – 20 phút",
+     "nhan": "Lâu nhất",
+     "mo_ta": "Đi bộ dưới đáy biển 20 phút, cho cá ăn, vũ điệu bong bóng, chụp hình và quay phim.",
+     "anh": 87716,
+     "bao_gom": "Đi bộ dưới đáy biển 20 phút\nCho cá ăn dưới biển\nVũ điệu bong bóng dưới nước\nCombo chụp hình và quay phim dưới nước\nMũ lặn chuyên dụng, thợ lặn đi kèm",
+     "khong_bao_gom": "Di chuyển ra điểm lặn (đi kèm tour cano đảo)\nChi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nKhông tham gia nếu có bệnh tim mạch, hô hấp",
+     "van_hanh": "**Độ tuổi:** từ 4 đến 65 tuổi, sức khoẻ tốt.\n**Sức khoẻ:** không tham gia nếu có bệnh tim mạch, hô hấp vì áp suất thay đổi khi xuống nước.\n**Giờ và điểm lặn:** theo lịch tour cano đảo [CẦN KIỂM CHỨNG].\n**Hoàn, huỷ:** theo chính sách thanh toán và hoàn huỷ của Rooty Trip."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá theo bảng giá dịch vụ đi bộ dưới đáy biển Seawalker (wiki 04.3), đối chiếu trang sản phẩm 05/12/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé đi bộ dưới đáy biển Seawalker bao nhiêu tiền?",
+     "dap": "Vé Seawalker giá 1.250.000 đ gói Trải nghiệm (10 phút), 1.550.000 đ gói Tiêu chuẩn (15 phút, có chụp hình, quay phim) và 2.150.000 đ gói VIP (20 phút). Mọi khách cùng giá."
+    },
+    {
+     "hoi": "Không biết bơi có đi bộ dưới đáy biển được không?",
+     "dap": "Được. Khách đội mũ chuyên dụng và thở bình thường dưới nước, có thợ lặn đi kèm, không cần biết bơi."
+    },
+    {
+     "hoi": "Trẻ em mấy tuổi được đi Seawalker?",
+     "dap": "Seawalker nhận khách từ 4 đến 65 tuổi có sức khoẻ tốt. Người có bệnh tim mạch, hô hấp không nên tham gia."
+    }
+   ]
   }
  },
  {
@@ -1834,6 +2430,10 @@ RTVTQ
 			continue;
 		}
 		foreach ( $muc['fields'] as $key => $val ) {
+			$ngan = str_replace( 'field_rtvtq_', '', $key );
+			if ( $chi && ! in_array( (string) $pid, $chi, true ) && ! in_array( $pid . ':' . $ngan, $chi, true ) ) {
+				continue;
+			}
 			$cu = get_field( $key, $pid, false );
 			if ( ! $ghi_de && ! empty( $cu ) ) {
 				$log[] = $pid . ' · ' . $key . ': giữ nguyên (đã có)';

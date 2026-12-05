@@ -158,3 +158,16 @@ Chị Hân chốt 05/12/2026: combo 1 chiều là **chiều về** (Hòn Thơm �
 
 Kiểm 05/12/2026: 2 link thử dựng từ ô nhập (6 thẻ, 4 gói, 7 ảnh, 21 dòng vận hành, FAQ 4 + 6), không lỗi PHP, mọi ảnh có alt; link thường và schema không đổi; thử đặt vé chế độ khô đúng gói/ngày/số lượng/tổng.
 
+## 10. Dựng 5 trang vé còn lại (05/12/2026, chế độ thử)
+
+- Nội dung 5 vé: `wp/ve_khac.py` (nạp vào ô nhập; sửa tiếp trong CMS). Tên gói khớp ô «Loại gói dịch vụ» của từng sản phẩm, không có cảnh báo lệch.
+  - VinWonders (1524): 2 gói, giá cao tuổi 800.000 / 1.100.000 đ.
+  - Vinpearl Safari (1525): 4 gói, giá cao tuổi 710.000 / 1.100.000 / 960.000 / 710.000 đ. Giờ Night Safari `[CẦN KIỂM CHỨNG]`.
+  - Symphony of the Sea (64149): 8 gói (khán đài, Kiss of the Sea, 2 show, Chill Show, Dinner Show ×2, Night Paradise, Sun Paradise). Lịch dùng Sun Paradise 2 ngày `[CẦN KIỂM CHỨNG]`.
+  - Grand World (58845): 9 gói, giá cao tuổi = giá trẻ em. 2 gói Daily Tour Grand World chưa có lịch trình `[CẦN KIỂM CHỨNG]`.
+  - Seawalker (18337): 3 gói, «Một giá cho mọi khách» (4–65 tuổi). Giờ, điểm lặn theo tour cano `[CẦN KIỂM CHỨNG]`.
+- 17 ảnh WebP mới (ID 87723–87819), alt theo đúng nội dung ảnh. Bỏ ảnh có dấu nước Klook / bên khác (VinWonders 2, Safari 4–5), ảnh không rõ nguồn hoặc không chắc chụp ở Phú Quốc (VinWonders 4, Safari 6, Seawalker 2–3). Alt ảnh thẻ Seawalker (87716) bỏ chữ «Phú Quốc» vì không chắc nơi chụp.
+- Ô mới trong tab «Gói vé»: nhãn người lớn / trẻ em / cao tuổi, «Một giá cho mọi khách», dòng ghi chú dưới giá. «Điểm nổi bật» in đậm được bằng `**…**` (Hòn Thơm đã in đậm).
+- Nạp riêng: `/wp-admin/?rooty_vtq_nap=1&chi=1524,558:noi_bat` (chỉ bài / ô được chọn).
+- Kiểm: 6 link thử không lỗi, ảnh đều có alt, link thường giữ nguyên; thử đặt vé VinWonders chế độ khô 1 NL + 1 TE + 2 cao tuổi → tổng 3.450.000 đ, tên gói «Vé VinWonders Phú Quốc · Người cao tuổi: 2 × 800.000 đ»; điện thoại 375 px không tràn ngang.
+

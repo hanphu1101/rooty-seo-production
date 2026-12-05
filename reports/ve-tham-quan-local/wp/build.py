@@ -126,6 +126,14 @@ seed.append({'id': TRANG, 'fields': {
         r'<div class="rt-trust-card">.*?<h3>(.*?)</h3><p>(.*?)</p>', cat, flags=re.S)],
 }})
 
+# ---- 5 vé còn lại: nội dung trang vé (wp/ve_khac.py) ----
+import sys  # noqa: E402
+sys.path.insert(0, str(ROOT / 'wp'))
+from ve_khac import VE_KHAC  # noqa: E402
+for muc in seed:
+    if muc['id'] in VE_KHAC:
+        muc['fields'].update({K(k): v for k, v in VE_KHAC[muc['id']].items()})
+
 seed_json = json.dumps(seed, ensure_ascii=False, indent=1)
 (ROOT / 'wp' / 'noi-dung-nap.json').write_text(seed_json + '\n', encoding='utf-8')
 
