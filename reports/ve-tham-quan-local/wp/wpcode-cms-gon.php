@@ -165,16 +165,71 @@ body.rt-cms-ve #acf-group_rtvtq_sanpham .acf-field-accordion > .acf-label.acf-ac
 body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-repeater > table,
 body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-repeater .acf-table { border: 0; background: transparent; }
 
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-repeater,
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-repeater .acf-table,
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-repeater tbody { display: block; width: 100%; max-width: 100%; box-sizing: border-box; }
+
 body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row {
-  display: block;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid var(--rc-line);
   border-radius: var(--rc-r);
   margin-bottom: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td { border: 0; }
+
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td.acf-row-handle { flex: 0 0 28px; }
+
+/* Lưới 12 cột co giãn trong mỗi gói: hàng 1 định danh · hàng 2 ba ô giá · hàng 3 ảnh + mô tả · hàng 4 ô soạn thảo */
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td.acf-fields {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 14px;
+  box-sizing: border-box;
+}
+
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td.acf-fields > .acf-field {
+  grid-column: span 12;
+  width: auto !important;
+  float: none !important;
+  min-width: 0;
+  border-left: 0 !important;
+  box-sizing: border-box;
+}
+
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td.acf-fields > .acf-field.acf-hidden,
+body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row.-collapsed > td.acf-fields > .acf-field:not(.-collapsed-target) { display: none; }
+
+body.rt-cms-ve [data-key="field_rtvtq_g_ten"] { grid-column: span 5 !important; }
+body.rt-cms-ve [data-key="field_rtvtq_g_td"] { grid-column: span 4 !important; }
+body.rt-cms-ve [data-key="field_rtvtq_g_nhan"] { grid-column: span 3 !important; }
+body.rt-cms-ve [data-key="field_rtvtq_g_nl"],
+body.rt-cms-ve [data-key="field_rtvtq_g_te"],
+body.rt-cms-ve [data-key="field_rtvtq_g_ct"] { grid-column: span 4 !important; background: var(--rc-bg); }
+body.rt-cms-ve [data-key="field_rtvtq_g_anh"] { grid-column: span 3 !important; }
+body.rt-cms-ve [data-key="field_rtvtq_g_mota"] { grid-column: span 9 !important; }
+body.rt-cms-ve .acf-row.-collapsed [data-key="field_rtvtq_g_td"] { grid-column: span 12 !important; }
+
+body.rt-cms-ve [data-key="field_rtvtq_g_mota"] textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+
+@media (max-width: 1280px) {
+  body.rt-cms-ve [data-key="field_rtvtq_g_ten"] { grid-column: span 12 !important; }
+  body.rt-cms-ve [data-key="field_rtvtq_g_td"],
+  body.rt-cms-ve [data-key="field_rtvtq_g_nhan"] { grid-column: span 6 !important; }
+  body.rt-cms-ve [data-key="field_rtvtq_g_anh"] { grid-column: span 4 !important; }
+  body.rt-cms-ve [data-key="field_rtvtq_g_mota"] { grid-column: span 8 !important; }
+}
+
+@media (max-width: 900px) {
+  body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > td.acf-fields > .acf-field { grid-column: span 12 !important; }
+}
 
 body.rt-cms-ve [data-key="field_rtvtq_goi"] .acf-row > .acf-row-handle.order {
   background: var(--rc-soft);
@@ -214,6 +269,21 @@ body.rt-cms-ve .rtvtq-gia.ct { background: var(--rc-o-soft); color: #8a5a00; }
 body.rt-cms-ve .rtvtq-gia.lech { background: #fde8e8; color: #a32020; }
 
 body.rt-cms-ve .rtvtq-mo { margin-left: auto; color: var(--rc-dk); font-weight: 700; font-size: 12px; }
+
+/* Khung cũ của theme: thu gọn, ghi chú, ô giá khoá */
+body.rt-cms .postbox.rt-cu > .postbox-header { background: #f3f4f4; }
+
+body.rt-cms .rt-cu-nhan {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  background: #eceff0; color: #5f6d68; font-size: 11px; font-weight: 600;
+}
+
+body.rt-cms .rt-cu-ghi {
+  margin: 10px 12px; padding: 8px 12px; border-left: 4px solid var(--rc-o);
+  background: var(--rc-o-soft); color: #6b4a00; border-radius: 6px;
+}
+
+body.rt-cms-ve input.rt-khoa { background: #f1f3f2 !important; color: #5f6d68; cursor: not-allowed; }
 
 /* Ô soạn thảo trong vé */
 body.rt-cms-ve #acf-group_rtvtq_sanpham .acf-field-wysiwyg .wp-editor-container { border-color: #d5ddd9; border-radius: 8px; overflow: hidden; }
@@ -323,6 +393,67 @@ body.rt-cms-bai #publish {
   body.rt-cms-bai #post-body.columns-2 #postbox-container-1 { position: static; max-height: none; }
 }
 
+/* Meta box «Bố cục bài viết (giao diện mới)» */
+body.rt-cms-bai #acf-group_rooty_bocuc { border-color: var(--rc-dk); }
+
+body.rt-cms-bai #acf-group_rooty_bocuc > .postbox-header { background: var(--rc-dk); }
+
+body.rt-cms-bai #acf-group_rooty_bocuc > .postbox-header h2,
+body.rt-cms-bai #acf-group_rooty_bocuc > .postbox-header .handle-actions button { color: #fff; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-fields > .acf-field { padding: 20px; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-tab-wrap { background: var(--rc-bg); padding: 10px 14px 0; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-tab-group { border: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-tab-group li a {
+  border-radius: 999px; border: 1px solid var(--rc-line); background: #fff; color: var(--rc-mut);
+  font-weight: 600; padding: 6px 14px; margin-bottom: 10px;
+}
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-tab-group li.active a { background: var(--rc-dk); border-color: var(--rc-dk); color: #fff; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-label label {
+  display: inline-block; font-size: 12px; font-weight: 700; color: var(--rc-dk);
+  background: var(--rc-soft); padding: 3px 10px; border-radius: 6px;
+}
+
+/* Radio → thẻ chọn bo góc */
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list { display: flex; flex-wrap: wrap; gap: 10px; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list li { margin: 0; }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid #d5ddd9;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rc-ink);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list label:hover { border-color: var(--rc-dk); }
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list input[type=radio] {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;
+}
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list label.selected {
+  background: #ECFDF5; border-color: #1B4D3E; color: #1B4D3E; font-weight: 700; box-shadow: inset 0 0 0 1px #1B4D3E;
+}
+
+body.rt-cms-bai #acf-group_rooty_bocuc .acf-radio-list label:focus-within { outline: 2px solid #1B4D3E; outline-offset: 2px; }
+
+/* Sapo vàng */
+body.rt-cms-bai #acf-group_rooty_bocuc [data-name="bc_sapo"] input {
+  border: 1px solid #fcd58a; border-left: 4px solid #F59E0B; background: #fffaf0; border-radius: 8px; padding: 8px 12px; font-style: italic;
+}
+
 /* Hộp chọn vé / tour để chèn vào bài */
 .rt-cms-pick { position: fixed; inset: 0; z-index: 100100; background: rgba(15, 25, 22, .45); display: grid; place-items: center; }
 
@@ -397,16 +528,19 @@ jQuery(function ($) {
 	var tien = function (n) { return Number(n).toLocaleString('vi-VN') + ' đ'; };
 	function dau(row) {
 		var $r = $(row), ten = $.trim($r.find('[data-key="field_rtvtq_g_ten"] input').val() || ''),
+			nl = $r.find('[data-key="field_rtvtq_g_nl"] input').val(),
+			te = $r.find('[data-key="field_rtvtq_g_te"] input').val(),
 			ct = $r.find('[data-key="field_rtvtq_g_ct"] input').val(),
 			img = $r.find('[data-key="field_rtvtq_g_anh"] img').attr('src'),
-			g = (window.rootyCmsGia || {})[ten], $h = $r.find('.rtvtq-goi-head');
+			khop = ten in (window.rootyCmsGia || {}), $h = $r.find('.rtvtq-goi-head');
 		if (!$h.length) {
 			$h = $('<div class="rtvtq-goi-head" title="Bấm để mở / thu gói"></div>');
 			$r.find('[data-key="field_rtvtq_g_td"] > .acf-label').prepend($h);
 		}
 		$h.html((img ? '<img src="' + img + '" alt="">' : '')
-			+ (g ? '<span class="rtvtq-gia">NL ' + tien(g[0]) + '</span><span class="rtvtq-gia">TE ' + tien(g[1]) + '</span>'
-				: '<span class="rtvtq-gia lech">Chưa khớp tên gói trong «Loại gói dịch vụ»</span>')
+			+ (nl ? '<span class="rtvtq-gia">NL ' + tien(nl) + '</span>' : '')
+			+ (te ? '<span class="rtvtq-gia">TE ' + tien(te) + '</span>' : '')
+			+ (khop ? '' : '<span class="rtvtq-gia lech">Chưa khớp tên gói trong «Loại gói dịch vụ»</span>')
 			+ (ct ? '<span class="rtvtq-gia ct">Cao tuổi ' + tien(ct) + '</span>' : '')
 			+ '<span class="rtvtq-mo">' + ($r.hasClass('-collapsed') ? 'Mở ▾' : 'Thu ▴') + '</span>');
 	}
@@ -420,6 +554,30 @@ jQuery(function ($) {
 	});
 	$(document).on('change', '[data-key="field_rtvtq_goi"] input', function () { dau($(this).closest('.acf-row')); });
 	if (window.acf) { acf.addAction('append', function ($el) { if ($el.is('.acf-row')) dau($el); }); }
+
+	/* Khung cũ của theme: thu gọn sẵn, ghi rõ vai trò; khoá ô tên gói + giá gói (đã nhập ở khung mới) */
+	var cu = {
+		'acf-group_62f0caa71b6a2': 'Trang đang bán (giao diện cũ) vẫn dùng khung này. Giá gói NL/TE nhập ở khung «Rooty · Trang vé tham quan» → tab ②, tự lưu về đây; ô giá ở đây đã khoá.',
+		'acf-group_672450d7d6396': 'Chỉ giao diện cũ dùng. Giao diện mới: bài liên quan chọn ở tab ④.',
+		'acf-group_64631ce3da417': 'Chỉ giao diện cũ dùng.',
+		'woocommerce-product-images': 'Chỉ giao diện cũ dùng. Giao diện mới: thư viện ảnh ở tab ①.'
+	};
+	$.each(cu, function (id, ghi) {
+		var $b = $('#' + id);
+		if (!$b.length) return;
+		$b.addClass('closed rt-cu').find('.postbox-header h2').append(' <span class="rt-cu-nhan">Dữ liệu giao diện cũ · bấm để mở</span>');
+		$b.find('.inside').first().prepend($('<div class="rt-cu-ghi"></div>').text(ghi));
+	});
+	$('#acf-group_62f0caa71b6a2 .acf-field-repeater').each(function () {
+		var ten = $(this).data('name') || '';
+		if (!/^type_product_(ticket|tour|combo)$/.test(ten)) return;
+		$(this).find('.acf-field[data-name^="title_type_product"] input, .acf-field[data-name^="price_type_product"] input, .acf-field[data-name^="price_by_type_product"] input, .acf-field[data-name^="price_child_type_product"] input')
+			.prop('readonly', true).addClass('rt-khoa').attr('title', 'Sửa ở khung mới (tab ② Bảng giá & Gói vé)');
+	});
+	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Brands|Hạng Sao|Loại hình nơi ở|Loại hình Tour|Loại hình du lịch|WPCode Page Scripts|Reviews/i;
+	$('#poststuff .postbox').each(function () {
+		if (phu.test($(this).find('.postbox-header h2').text())) $(this).addClass('closed');
+	});
 });
 RTCMS
 		);
@@ -428,9 +586,21 @@ RTCMS
 		wp_add_inline_script( 'jquery', 'window.rootyCms=' . wp_json_encode( array( 'ajax' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'rooty_cms' ) ) ) . ';' . <<<'RTCMS'
 jQuery(function ($) {
 	/* Hộp phụ ít dùng: thu gọn sẵn (bấm tiêu đề để mở) */
-	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Post Attributes|Sticky News|Send Trackbacks|Related Post Single|Custom Fields/i;
+	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Post Attributes|Send Trackbacks|Custom Fields|Discussion|WPCode Page Scripts/i;
 	$('#postbox-container-2 .postbox, #postbox-container-1 .postbox').each(function () {
 		if (phu.test($(this).find('.postbox-header h2').text())) $(this).addClass('closed rt-phu');
+	});
+	/* Khung bố cục cũ: giao diện bài mới không dùng → thu gọn, ghi rõ chỗ nhập đúng */
+	var cu = {
+		'acf-group_65f7c09b6bab5': 'Chỉ giao diện bài cũ (?giao_dien=cu, bài Elementor) dùng. Giao diện mới: chọn bài liên quan ở «Bố cục bài viết» → tab «Tour & bài liên quan».',
+		'acf-group_636ccc9bea3eb': 'Chỉ giao diện bài cũ dùng. Giao diện mới: «Bố cục bài viết» → tab «Tour & bài liên quan».',
+		'acf-group_6355fc5d26ebe': 'Chỉ giao diện cũ dùng.'
+	};
+	$.each(cu, function (id, ghi) {
+		var $b = $('#' + id);
+		if (!$b.length) return;
+		$b.addClass('closed rt-cu').find('.postbox-header h2').append(' <span class="rt-cu-nhan">Dữ liệu giao diện cũ · bấm để mở</span>');
+		$b.find('.inside').first().prepend($('<div class="rt-cu-ghi"></div>').text(ghi));
 	});
 	/* Cột phải: Xuất bản (điểm SEO Rank Math) → Ảnh đại diện → Chuyên mục → Thẻ → Mục lục (chỉ đổi chỗ hiển thị) */
 	var $side = $('#side-sortables'), dau = ['#submitdiv', '#postimagediv', '#categorydiv', '#tagsdiv-post'];

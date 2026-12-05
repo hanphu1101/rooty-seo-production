@@ -76,7 +76,7 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'acc_the_end' ), 'label' => '', 'name' => '', 'type' => 'accordion', 'endpoint' => 1 ),
 			/* ---- Tab 2 ---- */
 			array( 'key' => $k( 'tab_2' ), 'label' => '② Bảng giá & Gói vé', 'name' => '', 'type' => 'tab' ),
-			array( 'key' => $k( 'gia_note' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => 'Giá <strong>Người lớn / Trẻ em</strong> của từng gói sửa ở ô «Loại gói dịch vụ» của sản phẩm (ô thanh toán đang đọc) và hiện trên đầu mỗi thẻ gói bên dưới. Giá <strong>Người cao tuổi</strong> nhập trong thẻ gói.' ),
+			array( 'key' => $k( 'gia_note' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => 'Nhập giá <strong>Người lớn / Trẻ em / Cao tuổi</strong> ngay trong thẻ gói. Bấm «Cập nhật» là giá NL/TE tự lưu về ô «Loại gói dịch vụ» của theme (trang đang bán và nút thanh toán đọc ô đó). Ô giá cũ của theme đã khoá để không nhập hai nơi.' ),
 			array( 'key' => $k( 'nhan_nl' ), 'label' => 'Nhãn người lớn', 'name' => 'rt_vtq_nhan_nl', 'type' => 'text', 'placeholder' => 'Người lớn (từ 1,4 m)', 'wrapper' => $w( 25 ) ),
 			array( 'key' => $k( 'nhan_te' ), 'label' => 'Nhãn trẻ em', 'name' => 'rt_vtq_nhan_te', 'type' => 'text', 'placeholder' => 'Trẻ em (1 m – dưới 1,4 m)', 'wrapper' => $w( 25 ) ),
 			array( 'key' => $k( 'nhan_ct' ), 'label' => 'Nhãn người cao tuổi', 'name' => 'rt_vtq_nhan_ct', 'type' => 'text', 'placeholder' => 'Người cao tuổi', 'wrapper' => $w( 25 ) ),
@@ -84,12 +84,14 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí', 'wrapper' => $w( 50 ) ),
 			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text', 'wrapper' => $w( 50 ) ),
 			array( 'key' => $k( 'goi' ), 'label' => 'Danh sách gói vé (bấm thanh gói để mở / thu)', 'name' => 'rt_vtq_goi', 'type' => 'repeater', 'layout' => 'block', 'collapsed' => $k( 'g_td' ), 'button_label' => '+ Thêm gói', 'sub_fields' => array(
-				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt ô «Loại gói dịch vụ»)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1, 'wrapper' => $w( 50 ) ),
-				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => $w( 50 ) ),
-				array( 'key' => $k( 'g_anh' ), 'label' => 'Ảnh gói', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'wrapper' => $w( 20 ) ),
-				array( 'key' => $k( 'g_nhan' ), 'label' => 'Nhãn cam', 'name' => 'nhan', 'type' => 'text', 'wrapper' => $w( 25 ) ),
-				array( 'key' => $k( 'g_ct' ), 'label' => 'Giá người cao tuổi (đ)', 'name' => 'gia_cao_tuoi', 'type' => 'number', 'wrapper' => $w( 25 ), 'instructions' => 'Trống = không có giá cao tuổi.' ),
-				array( 'key' => $k( 'g_mota' ), 'label' => 'Mô tả ngắn', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'wrapper' => $w( 30 ) ),
+				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt ô «Loại gói dịch vụ»)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1, 'wrapper' => $w( 40 ) ),
+				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => $w( 35 ) ),
+				array( 'key' => $k( 'g_nhan' ), 'label' => 'Nhãn cam (vd: Chọn nhiều nhất)', 'name' => 'nhan', 'type' => 'text', 'wrapper' => $w( 25 ) ),
+				array( 'key' => $k( 'g_nl' ), 'label' => 'Giá người lớn (đ)', 'name' => 'gia_nl', 'type' => 'number', 'wrapper' => $w( 33 ), 'instructions' => 'Lưu vào ô «Loại gói dịch vụ» (ô thanh toán đọc).' ),
+				array( 'key' => $k( 'g_te' ), 'label' => 'Giá trẻ em (đ)', 'name' => 'gia_te', 'type' => 'number', 'wrapper' => $w( 33 ), 'instructions' => 'Lưu vào ô «Loại gói dịch vụ».' ),
+				array( 'key' => $k( 'g_ct' ), 'label' => 'Giá người cao tuổi (đ)', 'name' => 'gia_cao_tuoi', 'type' => 'number', 'wrapper' => $w( 34 ), 'instructions' => 'Để trống = không áp dụng.' ),
+				array( 'key' => $k( 'g_anh' ), 'label' => 'Ảnh thumbnail gói', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'wrapper' => $w( 25 ) ),
+				array( 'key' => $k( 'g_mota' ), 'label' => 'Mô tả ngắn', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '', 'wrapper' => $w( 75 ) ),
 				$rt( 'g_bg', 'Bao gồm', 'bao_gom' ),
 				$rt( 'g_kbg', 'Không bao gồm', 'khong_bao_gom' ),
 				$rt( 'g_cd', 'Cách sử dụng vé & giờ áp dụng', 'cach_dung' ),
@@ -164,6 +166,78 @@ add_filter( 'acf/fields/wysiwyg/toolbars', function ( $t ) {
 	$t['rooty'] = array( 1 => array( 'formatselect', 'bold', 'italic', 'underline', 'bullist', 'numlist', 'link', 'unlink', 'backcolor', 'removeformat', 'undo', 'redo' ) );
 	return $t;
 } );
+
+/* Giá NL/TE trong thẻ gói = ô «Loại gói dịch vụ» của theme (một nguồn).
+   Mở trang sửa: điền giá theme vào ô mới. Bấm Cập nhật: ghi giá ô mới về ô theme (khớp theo tên gói).
+   Ô giá theme bị khoá chỉ đọc (snippet CMS gọn) nên không có hai nơi nhập. */
+function rooty_vtq_lap_theme( $pid ) {
+	foreach ( array( 'type_product_ticket', 'type_product_tour', 'type_product_combo' ) as $f ) {
+		$rows = get_field( $f, $pid, false );
+		if ( is_array( $rows ) && $rows ) {
+			return array( $f, $rows );
+		}
+	}
+	return array( '', array() );
+}
+
+add_filter( 'acf/load_value/key=field_rtvtq_goi', function ( $rows, $pid ) {
+	if ( ! is_array( $rows ) || ! is_numeric( $pid ) ) {
+		return $rows;
+	}
+	$gia = rooty_vtq_gia_theme( (int) $pid );
+	foreach ( $rows as &$r ) {
+		$ten = trim( (string) ( $r['field_rtvtq_g_ten'] ?? '' ) );
+		if ( isset( $gia[ $ten ] ) ) {
+			$r['field_rtvtq_g_nl'] = $gia[ $ten ][0];
+			$r['field_rtvtq_g_te'] = $gia[ $ten ][1];
+		}
+	}
+	return $rows;
+}, 20, 2 );
+
+add_action( 'acf/save_post', function ( $pid ) {
+	if ( ! is_numeric( $pid ) || 'product' !== get_post_type( $pid ) || empty( $_POST['acf']['field_rtvtq_goi'] ) || ! is_array( $_POST['acf']['field_rtvtq_goi'] ) ) {
+		return;
+	}
+	$moi = array();
+	foreach ( wp_unslash( $_POST['acf']['field_rtvtq_goi'] ) as $r ) {
+		$ten = trim( (string) ( $r['field_rtvtq_g_ten'] ?? '' ) );
+		if ( '' !== $ten ) {
+			$moi[ $ten ] = array( $r['field_rtvtq_g_nl'] ?? '', $r['field_rtvtq_g_te'] ?? '' );
+		}
+	}
+	list( $f, $rows ) = rooty_vtq_lap_theme( (int) $pid );
+	$cha = $f ? acf_get_field( $f ) : null;
+	if ( ! $cha || empty( $cha['sub_fields'] ) ) {
+		return;
+	}
+	$khoa = array();
+	foreach ( $cha['sub_fields'] as $sf ) {
+		$khoa[ $sf['name'] ] = $sf['key'];
+	}
+	$k_ten = $khoa[ 'title_' . $f ] ?? '';
+	$k_nl  = $khoa[ 'price_' . $f ] ?? ( $khoa[ 'price_by_' . $f ] ?? '' );
+	$k_te  = $khoa[ 'price_child_' . $f ] ?? '';
+	if ( ! $k_ten || ! $k_nl ) {
+		return;
+	}
+	$doi = false;
+	foreach ( $rows as &$r ) {
+		$ten = trim( (string) ( $r[ $k_ten ] ?? '' ) );
+		if ( ! isset( $moi[ $ten ] ) ) {
+			continue;
+		}
+		foreach ( array( array( $k_nl, $moi[ $ten ][0] ), array( $k_te, $moi[ $ten ][1] ) ) as list( $kk, $v ) ) {
+			if ( $kk && '' !== $v && is_numeric( $v ) && (string) (int) $v !== (string) ( $r[ $kk ] ?? '' ) ) {
+				$r[ $kk ] = (int) $v;
+				$doi      = true;
+			}
+		}
+	}
+	if ( $doi ) {
+		update_field( $f, $rows, (int) $pid );
+	}
+}, 20 );
 
 /* Tab ④: kiểm tra nhanh H1, mô tả SEO, schema, ảnh, gói */
 add_filter( 'acf/load_field/key=field_rtvtq_seo_check', function ( $field ) {

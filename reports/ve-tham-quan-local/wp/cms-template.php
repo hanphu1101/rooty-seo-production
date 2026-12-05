@@ -67,16 +67,19 @@ jQuery(function ($) {
 	var tien = function (n) { return Number(n).toLocaleString('vi-VN') + ' đ'; };
 	function dau(row) {
 		var $r = $(row), ten = $.trim($r.find('[data-key="field_rtvtq_g_ten"] input').val() || ''),
+			nl = $r.find('[data-key="field_rtvtq_g_nl"] input').val(),
+			te = $r.find('[data-key="field_rtvtq_g_te"] input').val(),
 			ct = $r.find('[data-key="field_rtvtq_g_ct"] input').val(),
 			img = $r.find('[data-key="field_rtvtq_g_anh"] img').attr('src'),
-			g = (window.rootyCmsGia || {})[ten], $h = $r.find('.rtvtq-goi-head');
+			khop = ten in (window.rootyCmsGia || {}), $h = $r.find('.rtvtq-goi-head');
 		if (!$h.length) {
 			$h = $('<div class="rtvtq-goi-head" title="Bấm để mở / thu gói"></div>');
 			$r.find('[data-key="field_rtvtq_g_td"] > .acf-label').prepend($h);
 		}
 		$h.html((img ? '<img src="' + img + '" alt="">' : '')
-			+ (g ? '<span class="rtvtq-gia">NL ' + tien(g[0]) + '</span><span class="rtvtq-gia">TE ' + tien(g[1]) + '</span>'
-				: '<span class="rtvtq-gia lech">Chưa khớp tên gói trong «Loại gói dịch vụ»</span>')
+			+ (nl ? '<span class="rtvtq-gia">NL ' + tien(nl) + '</span>' : '')
+			+ (te ? '<span class="rtvtq-gia">TE ' + tien(te) + '</span>' : '')
+			+ (khop ? '' : '<span class="rtvtq-gia lech">Chưa khớp tên gói trong «Loại gói dịch vụ»</span>')
 			+ (ct ? '<span class="rtvtq-gia ct">Cao tuổi ' + tien(ct) + '</span>' : '')
 			+ '<span class="rtvtq-mo">' + ($r.hasClass('-collapsed') ? 'Mở ▾' : 'Thu ▴') + '</span>');
 	}
@@ -90,6 +93,30 @@ jQuery(function ($) {
 	});
 	$(document).on('change', '[data-key="field_rtvtq_goi"] input', function () { dau($(this).closest('.acf-row')); });
 	if (window.acf) { acf.addAction('append', function ($el) { if ($el.is('.acf-row')) dau($el); }); }
+
+	/* Khung cũ của theme: thu gọn sẵn, ghi rõ vai trò; khoá ô tên gói + giá gói (đã nhập ở khung mới) */
+	var cu = {
+		'acf-group_62f0caa71b6a2': 'Trang đang bán (giao diện cũ) vẫn dùng khung này. Giá gói NL/TE nhập ở khung «Rooty · Trang vé tham quan» → tab ②, tự lưu về đây; ô giá ở đây đã khoá.',
+		'acf-group_672450d7d6396': 'Chỉ giao diện cũ dùng. Giao diện mới: bài liên quan chọn ở tab ④.',
+		'acf-group_64631ce3da417': 'Chỉ giao diện cũ dùng.',
+		'woocommerce-product-images': 'Chỉ giao diện cũ dùng. Giao diện mới: thư viện ảnh ở tab ①.'
+	};
+	$.each(cu, function (id, ghi) {
+		var $b = $('#' + id);
+		if (!$b.length) return;
+		$b.addClass('closed rt-cu').find('.postbox-header h2').append(' <span class="rt-cu-nhan">Dữ liệu giao diện cũ · bấm để mở</span>');
+		$b.find('.inside').first().prepend($('<div class="rt-cu-ghi"></div>').text(ghi));
+	});
+	$('#acf-group_62f0caa71b6a2 .acf-field-repeater').each(function () {
+		var ten = $(this).data('name') || '';
+		if (!/^type_product_(ticket|tour|combo)$/.test(ten)) return;
+		$(this).find('.acf-field[data-name^="title_type_product"] input, .acf-field[data-name^="price_type_product"] input, .acf-field[data-name^="price_by_type_product"] input, .acf-field[data-name^="price_child_type_product"] input')
+			.prop('readonly', true).addClass('rt-khoa').attr('title', 'Sửa ở khung mới (tab ② Bảng giá & Gói vé)');
+	});
+	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Brands|Hạng Sao|Loại hình nơi ở|Loại hình Tour|Loại hình du lịch|WPCode Page Scripts|Reviews/i;
+	$('#poststuff .postbox').each(function () {
+		if (phu.test($(this).find('.postbox-header h2').text())) $(this).addClass('closed');
+	});
 });
 RTCMS
 		);
@@ -98,9 +125,21 @@ RTCMS
 		wp_add_inline_script( 'jquery', 'window.rootyCms=' . wp_json_encode( array( 'ajax' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'rooty_cms' ) ) ) . ';' . <<<'RTCMS'
 jQuery(function ($) {
 	/* Hộp phụ ít dùng: thu gọn sẵn (bấm tiêu đề để mở) */
-	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Post Attributes|Sticky News|Send Trackbacks|Related Post Single|Custom Fields/i;
+	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Post Attributes|Send Trackbacks|Custom Fields|Discussion|WPCode Page Scripts/i;
 	$('#postbox-container-2 .postbox, #postbox-container-1 .postbox').each(function () {
 		if (phu.test($(this).find('.postbox-header h2').text())) $(this).addClass('closed rt-phu');
+	});
+	/* Khung bố cục cũ: giao diện bài mới không dùng → thu gọn, ghi rõ chỗ nhập đúng */
+	var cu = {
+		'acf-group_65f7c09b6bab5': 'Chỉ giao diện bài cũ (?giao_dien=cu, bài Elementor) dùng. Giao diện mới: chọn bài liên quan ở «Bố cục bài viết» → tab «Tour & bài liên quan».',
+		'acf-group_636ccc9bea3eb': 'Chỉ giao diện bài cũ dùng. Giao diện mới: «Bố cục bài viết» → tab «Tour & bài liên quan».',
+		'acf-group_6355fc5d26ebe': 'Chỉ giao diện cũ dùng.'
+	};
+	$.each(cu, function (id, ghi) {
+		var $b = $('#' + id);
+		if (!$b.length) return;
+		$b.addClass('closed rt-cu').find('.postbox-header h2').append(' <span class="rt-cu-nhan">Dữ liệu giao diện cũ · bấm để mở</span>');
+		$b.find('.inside').first().prepend($('<div class="rt-cu-ghi"></div>').text(ghi));
 	});
 	/* Cột phải: Xuất bản (điểm SEO Rank Math) → Ảnh đại diện → Chuyên mục → Thẻ → Mục lục (chỉ đổi chỗ hiển thị) */
 	var $side = $('#side-sortables'), dau = ['#submitdiv', '#postimagediv', '#categorydiv', '#tagsdiv-post'];

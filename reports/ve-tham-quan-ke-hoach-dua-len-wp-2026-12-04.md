@@ -192,3 +192,10 @@ Chị chốt: vận hành nhập 1 lần, hiện trong mọi gói; giá NL/TE v�
 
 Bật cho mọi người viết bài: sửa `ROOTY_CMS_NGUOI` trong #87825 (hoặc bỏ điều kiện) sau khi chị dùng thử ưng.
 
+## 12. Sửa và làm gọn CMS lần 2 (05/12/2026, lệnh chị Hân)
+
+- **Thẻ gói vé** (tab ②): lưới 12 cột co giãn, không còn bị cắt trên laptop 13 inch. Bốn hàng: (1) Tên gói trong theme · Tiêu đề H3 · Nhãn cam; (2) **Giá người lớn · Giá trẻ em · Giá người cao tuổi** cạnh nhau; (3) Ảnh thumbnail + Mô tả ngắn (4 dòng, kéo giãn được); (4) ô soạn thảo Bao gồm / Không bao gồm / Cách sử dụng & giờ áp dụng.
+- **Một nguồn giá:** ô NL/TE trong thẻ gói hiện giá đang có ở «Loại gói dịch vụ» của theme; bấm Cập nhật thì giá NL/TE ghi ngược về ô theme (khớp theo tên gói), nên trang đang bán, nút thanh toán và trang mới cùng một giá. Ô tên gói + giá ở khung theme bị khoá chỉ đọc. Đã thử trên bản nháp sao chép của Hòn Thơm (ID 87826): đổi gói 1 thành 851.000 / 701.000 → ô theme đổi đúng, 3 gói khác và ghi chú «Tặng 01 DRINK COUPON» giữ nguyên; sản phẩm 558 không bị đụng; bản nháp đã chuyển vào thùng rác.
+- **Khung cũ thu gọn + ghi chú** «Dữ liệu giao diện cũ · bấm để mở»: trang vé — Single Product (theme), Có thể bạn sẽ thích, Tiêu đề banner, Product gallery; bài viết — Related posts, Related Post Single, Sticky News (giao diện bài mới dùng «Bố cục bài viết» → «Tour & bài liên quan»). Hộp ít dùng (WP Rocket, Cookiebanner, Brands, Hạng Sao…) thu gọn.
+- **Bố cục bài viết (giao diện mới):** radio → thẻ chọn bo góc (chọn: nền `#ECFDF5`, viền `#1B4D3E`, chữ đậm, cách 10 px), padding 20 px, nhãn nhóm dạng huy hiệu, tab dạng viên, ô Sapo vàng viền cam `#F59E0B`. Chỉ áp dụng cho tài khoản đang thử (ID 7) như phần soạn bài.
+
