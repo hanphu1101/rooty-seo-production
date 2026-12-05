@@ -161,6 +161,19 @@ add_action( 'admin_init', function () {
 	update_option( 'rooty_vtq_wpml_ban', $ban, false );
 } );
 
+// Khung nhập hiện ở mọi sản phẩm thuộc «Vé tham quan» (cả bản dịch), không phụ thuộc ngôn ngữ đang chọn trong quản trị:
+// WPML đổi danh mục của bài sang ngôn ngữ quản trị nên luật «product_cat:ve-tham-quan» của ACF có lúc không khớp → kiểm thẳng trong CSDL theo bản tiếng Việt.
+add_filter( 'acf/location/rule_match/post_taxonomy', function ( $match, $rule, $screen ) {
+	if ( $match || '==' !== ( $rule['operator'] ?? '' ) || 'product_cat:ve-tham-quan' !== ( $rule['value'] ?? '' ) || empty( $screen['post_id'] ) || ! is_numeric( $screen['post_id'] ) ) {
+		return $match;
+	}
+	global $wpdb;
+	return (bool) $wpdb->get_var( $wpdb->prepare(
+		"SELECT 1 FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tr.object_id = %d AND tt.term_id = 59 LIMIT 1",
+		rooty_vtq_goc( (int) $screen['post_id'] )
+	) );
+}, 10, 3 );
+
 /** Link xem thử: ?giao_dien=moi (chỉ để duyệt, gắn noindex). */
 function rooty_vtq_bat() {
 	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];

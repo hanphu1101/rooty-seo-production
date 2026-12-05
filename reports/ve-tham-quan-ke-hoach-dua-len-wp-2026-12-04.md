@@ -259,3 +259,11 @@ Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo
 | Điện thoại | 375 px: 1 cột, không tràn ngang, ô nhập không cắt chữ, nút thanh toán 1 dòng | EN Hòn Thơm |
 
 Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản phẩm Symphony bản KO có chữ «Sao chép» ở cuối.
+
+## 19. Bật cho khách: vé Hòn Thơm VN + EN (05/12/2026, chị Hân: «Bật Hòn Thơm VN + EN»)
+
+- Bật nút «Dùng giao diện vé mới (khách thấy)» ở sản phẩm 558 (VN) và 30620 (EN), xoá cache WP Rocket của 2 trang («Clear this cache» ở danh sách sản phẩm). Lưu sản phẩm không tự xoá cache trang → sau mỗi lần bật / tắt nhớ xoá cache trang đó.
+- Link thật /san-pham/ve-cap-treo-hon-thom/ và /en/product/phu-quoc-cable-car-ticket-price/: giao diện mới, robots «index» giữ nguyên, 2 khối schema Rank Math giữ nguyên, 1 H1, hreflang VN ↔ EN đúng. /ve-tham-quan/, /en/service-ticket/, Symphony, /tour-phu-quoc-tron-goi/ không đổi.
+- Thanh toán trên link thật (chặn `created_order_fake`, không tạo đơn): EN gói buffet 24/12 → form 31318, 1.150.000; VN «Combo vé Hòn Thơm 1 chiều + Buffet Mango» 26/12, 1 NL + 1 TE → form 66867, 1.070.000 + 800.000 = 1.870.000.
+- Sửa lỗi trước khi bật: khung nhập vé không hiện ở sản phẩm VN khi WPML đang nhớ ngôn ngữ quản trị là EN (luật «product_cat:ve-tham-quan» của ACF bị WPML đổi danh mục) → thêm kiểm thẳng trong CSDL theo bản tiếng Việt (`acf/location/rule_match/post_taxonomy`). Tour 54234 vẫn không có khung.
+- Tắt lại: bỏ nút ở sản phẩm → Cập nhật → «Clear this cache».
