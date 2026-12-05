@@ -404,3 +404,9 @@ robots.txt chị sửa trên hosting → phép kiểm đạt 3/3 (có `Disallow:
 Lệch còn lại: bài `/sunset-town-phu-quoc/` vẫn ghi show Kiss of the Sea «around 8:30 PM», pháo hoa «around 9:30 PM» và lịch trình «8:30 PM – 9:30 PM: Show & fireworks» — khác lịch 21:00 chị vừa kiểm.
 
 **Sunset Town — đồng bộ giờ show (04/12/2026):** show Kiss of the Sea 21:00 hằng ngày, ~30 phút, kết thúc ~21:30 kèm pháo hoa (Sun World 10/2026); lịch trình tối dời: ăn tối 7:00–8:30 PM, show 9:00–9:30 PM. Phép kiểm 4/4, đã ghi Nhật ký. Còn trong bài: «Ticket prices typically range from 800,000 to 1,000,000 VND» (vé show) chưa có nguồn.
+
+---
+
+## I. Cập nhật app SEO Automation (05/12/2026)
+
+Bảng «Sửa lỗi từng trang» (Base rootytrip.vn): 117 dòng → Đã sửa (Tác giả 96, Đổi năm giả 10, Lạc chủ đề 4, Đa ngôn ngữ 4, Thương mại 2, Trùng từ khoá 1), 1 dòng → Đang sửa (`/can-starfish-be-eaten/` — mới làm bước 1, chờ đổi title/H1). Mỗi dòng có «Đã sửa gì», «Ngày sửa», mốc GSC «trước» để đo hiệu quả sau ≥ 28 ngày. Bảng Audit: 7 vấn đề crawl → Đã sửa, 4 → Bỏ qua (canonical tham số, noindex tài khoản, trang sâu, ≤1 link); dòng có dòng con tự đồng bộ (audit_sync). **Lưu ý:** đừng bấm «Nạp lỗi từ báo cáo» khi chưa có crawl mới — crawl 17/11 sẽ mở lại các vấn đề đã sửa.
