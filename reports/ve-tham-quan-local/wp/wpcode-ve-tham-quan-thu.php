@@ -84,10 +84,10 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí', 'wrapper' => $w( 50 ) ),
 			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text', 'wrapper' => $w( 50 ) ),
 			array( 'key' => $k( 'pt_lich' ), 'label' => 'Tăng / giảm giá theo % (áp cho mọi gói của vé này)', 'name' => 'rt_vtq_pt_lich', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
-				'instructions' => 'Vd 25/12 – 01/01, 20 → mọi gói tăng 20% (giá NL / TE / CT, làm tròn đến 1.000 đ). Nhập số âm để giảm (vd -10). Nếu gói có «Giá theo lịch» trùng ngày thì giá riêng của gói được ưu tiên.',
+				'instructions' => 'Vd 25/12 – 01/01, 20 → mọi gói tăng 20% (giá NL / TE / CT, làm tròn đến 1.000 đ). Nhập số âm để giảm (vd -10). Nếu gói có «Giá theo lịch» trùng ngày thì giá riêng của gói được ưu tiên. Để trống «Đến ngày» = từ «Từ ngày» trở đi.',
 				'sub_fields' => array(
 				array( 'key' => $k( 'p_tu' ), 'label' => 'Từ ngày', 'name' => 'tu', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
-				array( 'key' => $k( 'p_den' ), 'label' => 'Đến ngày', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+				array( 'key' => $k( 'p_den' ), 'label' => 'Đến ngày (trống = trở đi)', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
 				array( 'key' => $k( 'p_pt' ), 'label' => 'Tăng / giảm (%)', 'name' => 'pt', 'type' => 'number', 'step' => 1, 'min' => -90, 'max' => 300, 'required' => 1, 'append' => '%' ),
 				array( 'key' => $k( 'p_ghi' ), 'label' => 'Ghi chú (vd: Tết Dương lịch)', 'name' => 'ghi', 'type' => 'text' ),
 			) ),
@@ -110,10 +110,10 @@ add_action( 'acf/init', function () {
 					'choices' => array( '1' => 'T2', '2' => 'T3', '3' => 'T4', '4' => 'T5', '5' => 'T6', '6' => 'T7', '0' => 'CN' ),
 					'instructions' => 'Bỏ trống = bán mọi ngày. Ngày không bán: khách chọn sẽ thấy báo và không thanh toán được.' ),
 				array( 'key' => $k( 'g_lich' ), 'label' => 'Giá theo lịch (tuỳ chọn)', 'name' => 'lich', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
-					'instructions' => 'Khách chọn ngày nằm trong khoảng (tính cả ngày đầu và ngày cuối) thì dùng giá này thay giá thường. Ô giá nào để trống thì dùng giá thường của ô đó. Khoảng ở trên được ưu tiên.',
+					'instructions' => 'Khách chọn ngày nằm trong khoảng (tính cả ngày đầu và ngày cuối) thì dùng giá này thay giá thường. Ô giá nào để trống thì dùng giá thường của ô đó. Khoảng ở trên được ưu tiên. Để trống «Đến ngày» = áp dụng từ «Từ ngày» trở đi.',
 					'sub_fields' => array(
 					array( 'key' => $k( 'l_tu' ), 'label' => 'Từ ngày', 'name' => 'tu', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
-					array( 'key' => $k( 'l_den' ), 'label' => 'Đến ngày', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+					array( 'key' => $k( 'l_den' ), 'label' => 'Đến ngày (trống = trở đi)', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
 					array( 'key' => $k( 'l_nl' ), 'label' => 'Người lớn (đ)', 'name' => 'nl', 'type' => 'number' ),
 					array( 'key' => $k( 'l_te' ), 'label' => 'Trẻ em (đ)', 'name' => 'te', 'type' => 'number' ),
 					array( 'key' => $k( 'l_ct' ), 'label' => 'Cao tuổi (đ)', 'name' => 'ct', 'type' => 'number' ),
@@ -588,7 +588,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 	$mot    = (bool) $g( 'rt_vtq_mot_gia' );
 	$pt_lich = array();
 	foreach ( (array) $g( 'rt_vtq_pt_lich' ) as $l ) {
-		if ( is_array( $l ) && ! empty( $l['tu'] ) && ! empty( $l['den'] ) && is_numeric( $l['pt'] ) && 0 != $l['pt'] ) {
+		if ( is_array( $l ) && ! empty( $l['tu'] ) && is_numeric( $l['pt'] ) && 0 != $l['pt'] ) {
 			$pt_lich[] = $l;
 		}
 	}
@@ -620,8 +620,8 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 		}
 		$lich = array();
 		foreach ( (array) ( $r['lich'] ?? array() ) as $l ) {
-			if ( ! empty( $l['tu'] ) && ! empty( $l['den'] ) ) {
-				$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'], 'nl' => (int) $l['nl'], 'te' => $mot ? 0 : (int) $l['te'], 'ct' => (int) $l['ct'], 'ghi' => (string) $l['ghi'] );
+			if ( ! empty( $l['tu'] ) ) {
+				$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'] ?: '9999-12-31', 'nl' => (int) $l['nl'], 'te' => $mot ? 0 : (int) $l['te'], 'ct' => (int) $l['ct'], 'ghi' => (string) $l['ghi'] );
 			}
 		}
 		// Tăng/giảm % của cả vé: đứng sau lịch riêng của gói (lịch riêng được ưu tiên), làm tròn 1.000 đ
@@ -630,7 +630,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 				return $gia ? (int) ( round( $gia * ( 100 + (float) $l['pt'] ) / 100 / 1000 ) * 1000 ) : 0;
 			};
 			$ghi_pt = ( $l['pt'] > 0 ? '+' : '' ) . rtrim( rtrim( number_format( (float) $l['pt'], 1, ',', '' ), '0' ), ',' ) . '%';
-			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'], 'nl' => $tinh( $r['nl'] ), 'te' => $mot ? 0 : $tinh( $r['te'] ), 'ct' => $tinh( $r['ct'] ),
+			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'] ?: '9999-12-31', 'nl' => $tinh( $r['nl'] ), 'te' => $mot ? 0 : $tinh( $r['te'] ), 'ct' => $tinh( $r['ct'] ),
 				'ghi' => trim( $l['ghi'] ) ? trim( $l['ghi'] ) . ', ' . $ghi_pt : $ghi_pt );
 		}
 		$thu = array_map( 'intval', array_filter( (array) ( $r['thu'] ?? array() ), 'strlen' ) );
@@ -1820,7 +1820,7 @@ RTVTQ;
       dateNote.classList.toggle('is-err', blocked);
       dateNote.textContent = !iso ? (hanDat || 'Chưa chọn ngày sử dụng.')
         : blocked ? weekday(iso) + ' gói này không bán (chỉ bán ' + pack.dataset.thuChu + '). Vui lòng chọn ngày khác.'
-        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + vnDate(ky.tu) + '–' + vnDate(ky.den) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
+        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + (ky.den === '9999-12-31' ? 'từ ' + vnDate(ky.tu) : vnDate(ky.tu) + '–' + vnDate(ky.den)) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
       update();
     };
     Array.prototype.forEach.call(pills, function (p) {

@@ -243,7 +243,7 @@
       dateNote.classList.toggle('is-err', blocked);
       dateNote.textContent = !iso ? (hanDat || 'Chưa chọn ngày sử dụng.')
         : blocked ? weekday(iso) + ' gói này không bán (chỉ bán ' + pack.dataset.thuChu + '). Vui lòng chọn ngày khác.'
-        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + vnDate(ky.tu) + '–' + vnDate(ky.den) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
+        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + (ky.den === '9999-12-31' ? 'từ ' + vnDate(ky.tu) : vnDate(ky.tu) + '–' + vnDate(ky.den)) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
       update();
     };
     Array.prototype.forEach.call(pills, function (p) {

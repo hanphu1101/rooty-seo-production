@@ -218,3 +218,10 @@ Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo
 - **Giới hạn đặt trước (tab ②, bật / tắt theo từng vé):** «Đặt trước tối thiểu (ngày)» (0 = đặt trong ngày, 1 = sớm nhất ngày mai…) + «Giờ chốt hằng ngày» tuỳ chọn (vd 17:00: sau 17:00 giờ Việt Nam ngày sớm nhất lùi thêm 1 ngày). Trên trang: lịch không cho chọn ngày sớm hơn, nút «Hôm nay / Ngày mai» ẩn khi không hợp lệ, hiện nút «Sớm nhất dd/mm»; chọn tay ngày quá sớm → báo «Vé này cần đặt trước…», khoá nút thanh toán. Tắt công tắc = đặt được cả trong ngày như cũ.
 - **Đã kiểm trên vé Symphony (05/12, lúc 11:57 giờ VN), dữ liệu thử đã xoá sau khi kiểm:** +20% từ 25/12 – 01/01 → 700.000 → 840.000; 800.000 → 960.000; 1.450.000 → 1.740.000; ngày 31/12 hiện «giá áp dụng 25/12/2026–01/01/2027 (…, +20%)». Đặt trước 1 ngày → ẩn «Hôm nay», ngày sớm nhất 06/12, chọn 05/12 bị chặn. Giả lập giờ chốt 11:00 → ẩn cả «Ngày mai», nút «Sớm nhất 07/12».
 - **Form đặt vé sửa ở đâu:** chữ trong khung đặt vé (nút, gợi ý ô họ tên / SĐT / email, tổng tiền) → trang «Vé tham quan» (286) › «Chữ trên trang vé». Form khách điền sau khi bấm thanh toán (popup) là Contact Form 7 #66867 (Liên hệ › Contact Forms) — dùng chung với trang cũ, sửa ở đó ảnh hưởng cả trang đang bán.
+
+## 15. Giá theo tháng / khoảng mở (05/12/2026)
+
+- «Đến ngày» trong «Giá theo lịch» và «Tăng / giảm giá theo %» không còn bắt buộc: để trống = áp dụng từ «Từ ngày» trở đi (trang ghi «giá áp dụng từ dd/mm/yyyy»).
+- Nhiều khoảng (tháng 1, tháng 2, 1–25/1, từ 26/1…) = nhiều dòng; dòng ở trên thắng khi trùng ngày → đặt khoảng ngắn / cụ thể lên trên, khoảng mở («trở đi») xuống cuối.
+- Đã giả lập trên Symphony (không lưu): Tháng 2 = 900.000 (trên cùng) · 01–25/1 = 800.000 · từ 26/1 trở đi = 850.000 → 30/12: 700.000 · 10/01: 800.000 · 26/01: 850.000 · 14/02: 900.000 · 05/03: 850.000.
+- Ảnh hướng dẫn chỗ sửa: `reports/ve-tham-quan-local/huong-dan/` (1: chữ nút / khung đặt vé ở trang 286; 2: form thanh toán CF7 #66867 «Form Complete Combo_VN» — các dòng `[text* your-… class:btn-hidden]` là ô ẩn nhận dữ liệu đơn, không được xoá / đổi tên).
