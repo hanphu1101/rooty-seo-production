@@ -267,3 +267,11 @@ Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản 
 - Thanh toán trên link thật (chặn `created_order_fake`, không tạo đơn): EN gói buffet 24/12 → form 31318, 1.150.000; VN «Combo vé Hòn Thơm 1 chiều + Buffet Mango» 26/12, 1 NL + 1 TE → form 66867, 1.070.000 + 800.000 = 1.870.000.
 - Sửa lỗi trước khi bật: khung nhập vé không hiện ở sản phẩm VN khi WPML đang nhớ ngôn ngữ quản trị là EN (luật «product_cat:ve-tham-quan» của ACF bị WPML đổi danh mục) → thêm kiểm thẳng trong CSDL theo bản tiếng Việt (`acf/location/rule_match/post_taxonomy`). Tour 54234 vẫn không có khung.
 - Tắt lại: bỏ nút ở sản phẩm → Cập nhật → «Clear this cache».
+
+## 20. Thanh toán thẳng, bỏ khung «Thông tin đặt tour» của theme (05/12/2026, chị Hân)
+
+- Trước: bấm «Thanh toán ngay» → theme mở popup bắt điền lại danh xưng, họ tên, SĐT, email → gửi form CF7 (Cloudflare Turnstile) → mới sang trang thanh toán. Chị đặt thử bị kẹt «Please verify that you are human»: ô xác minh Turnstile nằm trong popup cao 0 px nên khi Cloudflare cần bấm xác minh thì khách không thấy ô để bấm.
+- Giờ: đoạn nối dùng họ tên / SĐT / email khách đã nhập trong khung đặt vé, gọi tạo đơn tạm của theme (`created_order_fake`), đóng popup ngay khi theme mở, tự gửi form CF7 ngầm → theme nghe `mail_sent` và chuyển sang trang thanh toán như cũ (đơn, email báo đơn, Google Sheets của CF7 giữ nguyên). Dưới nút hiện «Đang chuyển sang trang thanh toán…».
+- Cloudflare: dùng mã sẵn có của form; trống / hết hạn → hiện ô xác minh ngay dưới nút thanh toán, xác minh xong tự gửi. Form báo lỗi (invalid / spam / mail failed) → mở lại popup cũ để khách tự sửa (đường dự phòng).
+- Các ô popup khách không còn chọn: danh xưng lấy mặc định của form («Anh» / bản EN tương ứng), cách liên hệ «Gọi điện», thời điểm «Càng sớm càng tốt», lời nhắn trống.
+- Đã kiểm trên link thật (chặn tạo đơn và chặn gửi form, không có đơn): VN 2 NL «Vé cáp treo 2 chiều» 20/12 → form gửi đủ 23 ô, tổng 1.700.000, popup không mở; EN gói buffet, xoá mã Cloudflare → ô xác minh tự tạo, Cloudflare cho qua, gửi tổng 1.150.000. Chưa kiểm bước chuyển sang trang thanh toán thật (cần đơn thật).

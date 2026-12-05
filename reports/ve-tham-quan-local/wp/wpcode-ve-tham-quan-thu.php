@@ -102,7 +102,10 @@ function rooty_vtq_bang( $ngu ) {
 			'. Ngày sớm nhất: {d}.' => '. Earliest date: {d}.', 'Sớm nhất {d}' => 'Earliest {d}',
 			'{w} gói này không bán (chỉ bán {t}). Vui lòng chọn ngày khác.' => 'This package is not available on {w} (only {t}). Please choose another date.',
 			'Ngày sử dụng: {w}, {d}' => 'Date of visit: {w}, {d}', ' · giá áp dụng {k}' => ' · price valid {k}', 'từ {d}' => 'from {d}',
-			'Chọn ngày sử dụng trước' => 'Choose a date first', 'Gói không bán vào ngày đã chọn' => 'Not available on the selected date',
+			'Chọn ngày sử dụng trước' => 'Choose a date first',
+			'Đang chuyển sang trang thanh toán…' => 'Taking you to payment…',
+			'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.' => 'Please complete the check below; you will be taken to payment automatically.',
+			'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' => 'Your booking details could not be sent. Please check the fields in the form that just opened.', 'Gói không bán vào ngày đã chọn' => 'Not available on the selected date',
 		),
 	);
 	return $bang[ $ngu ] ?? array();
@@ -953,6 +956,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. '<label><span class="rt-sr">' . rooty_vtq_t( 'Email nhận vé điện tử QR' ) . '</span><input type="email" name="email" placeholder="' . esc_attr( rooty_vtq_chu( 'email', 'Email nhận vé QR *' ) ) . '" autocomplete="email" required></label>'
 			. '<div class="rt-total"><span>' . esc_html( rooty_vtq_chu( 'tong', 'Tổng tiền thanh toán:' ) ) . '</span><output aria-live="polite">' . rooty_vtq_tien( $r['nl'] ) . '</output></div>'
 			. '<button type="submit" class="rt-btn rt-pay">' . esc_html( rooty_vtq_chu( 'tt', 'Thanh toán ngay' ) ) . '</button>'
+			. '<div class="rt-human" hidden></div><p class="rt-pay-msg" role="status" aria-live="polite" hidden></p>'
 			. '<div class="rt-preview" hidden><strong>' . rooty_vtq_t( 'Dữ liệu sẽ gửi:' ) . '</strong><br><code></code></div>'
 			. '</div></div></form></article>';
 	}
@@ -1833,6 +1837,12 @@ RTVTQ;
 
 .rt-ticket-detail .rt-pay { width: 100%; min-height: 52px; font-size: 15px; white-space: normal; line-height: 1.3; box-shadow: 0 4px 14px rgba(255, 102, 0, .28); }
 
+.rt-ticket-detail .rt-pay-msg { margin: 8px 0 0; font-size: 13.5px; color: var(--rt-dk); font-weight: 600; text-align: center; }
+
+.rt-ticket-detail .rt-pay-msg[hidden], .rt-ticket-detail .rt-human[hidden] { display: none; }
+
+.rt-ticket-detail .rt-human { margin-top: 10px; display: flex; justify-content: center; }
+
 .rt-ticket-detail .rt-preview { margin-top: 10px; background: #fff; border: 1px dashed var(--rt-dk); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 
 .rt-ticket-detail .rt-preview[hidden] { display: none; }
@@ -2270,7 +2280,40 @@ document.addEventListener('rt:checkout', function (e) {
 	var bridge = document.querySelector('.rt-theme-bridge .m-contact-product');
 	if (!bridge) return;
 	e.preventDefault();
-	var d = e.detail, lan = 0;
+	var d = e.detail, book = e.target, lan = 0;
+	var pay = book.querySelector('.rt-pay'), msg = book.querySelector('.rt-pay-msg'), human = book.querySelector('.rt-human');
+	var chu = { di: '<?php echo esc_js( rooty_vtq_t( 'Đang chuyển sang trang thanh toán…' ) ); ?>',
+		xm: '<?php echo esc_js( rooty_vtq_t( 'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.' ) ); ?>',
+		loi: '<?php echo esc_js( rooty_vtq_t( 'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' ) ); ?>' };
+	var bao = function (t) { msg.textContent = t; msg.hidden = !t; };
+	var popup = document.querySelector('.m-buy-product-popup');
+	var form = popup && popup.querySelector('form.wpcf7-form');
+	// Lỗi → mở lại khung của theme để khách tự sửa (đường dự phòng)
+	var mo_khung = function () { pay.disabled = false; bao(chu.loi); popup.classList.add('open'); };
+	// Gửi form CF7 ẩn; theme nghe «wpcf7submit / mail_sent» rồi chuyển sang trang thanh toán
+	var gui = function () {
+		var nghe = function (ev) {
+			if (!form.contains(ev.target)) return;
+			['wpcf7invalid', 'wpcf7spam', 'wpcf7mailfailed'].forEach(function (t) { document.removeEventListener(t, nghe); });
+			mo_khung();
+		};
+		['wpcf7invalid', 'wpcf7spam', 'wpcf7mailfailed'].forEach(function (t) { document.addEventListener(t, nghe); });
+		if (form.requestSubmit) form.requestSubmit(); else window.jQuery(form).trigger('submit');
+	};
+	// Cloudflare Turnstile: dùng mã sẵn có của form; hết hạn / cần bấm xác minh → hiện ô xác minh ngay trong khung đặt vé
+	var xac_minh = function () {
+		var o = form.querySelector('[name="cf-turnstile-response"]'), w = form.querySelector('.cf-turnstile'), ts = window.turnstile;
+		if (!o || !w || !ts) { gui(); return; }
+		var het = false;
+		try { het = ts.isExpired('#' + w.id); } catch (x) { het = false; }
+		if (o.value && !het) { gui(); return; }
+		bao(chu.xm);
+		human.hidden = false;
+		human.innerHTML = '';
+		ts.render(human, { sitekey: w.getAttribute('data-sitekey'), action: w.getAttribute('data-action') || 'contact-form-7',
+			language: w.getAttribute('data-language') || 'auto',
+			callback: function (tok) { o.value = tok; human.hidden = true; bao(chu.di); gui(); } });
+	};
 	// WP Rocket tải jQuery / script theme trễ (chạy khi khách chạm trang) → chờ tới khi nút của theme đã gắn sự kiện
 	var go = function () {
 		var $ = window.jQuery;
@@ -2293,7 +2336,20 @@ document.addEventListener('rt:checkout', function (e) {
 		$("[data-name='your-name'] input").val(d.name);
 		$("[data-name='your-tel'] input").val(d.phone);
 		$("[data-name='your-email'] input").val(d.email);
+		pay.disabled = true;
+		bao(chu.di);
+		popup.classList.remove('open');
 		$(bridge).trigger('click');
+		// Theme tạo đơn tạm (created_order_fake) xong thì mở khung → đóng ngay, tự gửi form
+		var cho = 0;
+		var doi = setInterval(function () {
+			if (popup.classList.contains('open') || ++cho > 75) {
+				clearInterval(doi);
+				popup.classList.remove('open');
+				if (!form || !document.querySelector('.m-tour-class').getAttribute('data-payment-url')) { mo_khung(); return; }
+				xac_minh();
+			}
+		}, 200);
 	};
 	go();
 });
