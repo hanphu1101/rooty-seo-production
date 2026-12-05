@@ -171,6 +171,11 @@ for muc in seed:
         f[K(key)] = html_ds(NL.join(dong))
     f[K('tra_loi')] = '<p>' + H.escape(f[K('tra_loi')], quote=False) + '</p>'
 
+# ---- Bản tiếng Anh (thử): chỉ chữ, đã ở dạng HTML (wp/ve_en.py) ----
+from ve_en import VE_EN  # noqa: E402
+for eid, fields in VE_EN.items():
+    seed.append({'id': eid, 'fields': {K(k): v for k, v in fields.items()}})
+
 seed_json = json.dumps(seed, ensure_ascii=False, indent=1)
 (ROOT / 'wp' / 'noi-dung-nap.json').write_text(seed_json + '\n', encoding='utf-8')
 

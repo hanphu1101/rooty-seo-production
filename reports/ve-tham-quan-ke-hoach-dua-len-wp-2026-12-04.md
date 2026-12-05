@@ -230,3 +230,16 @@ Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo
 
 - Trang «Vé tham quan» (286) › ô mới «Ảnh banner thêm (trình chiếu)» (tối đa 8 ảnh, kéo đổi thứ tự). Có ảnh thêm → banner tự chuyển 5 giây/ảnh, chấm chọn ảnh ở góc dưới phải, dừng khi rê chuột / tab ẩn / máy bật giảm chuyển động. Ảnh đầu tải ngay, ảnh sau tải chậm (lazy). Để trống = 1 ảnh như cũ.
 - Đã thêm 2 ảnh có sẵn để thử: 87692 (VinWonders), 87704 (Symphony). Đã kiểm: chuyển ảnh sau 5 giây, bấm chấm 3 → ảnh 3.
+
+## 17. Bản tiếng Anh thử (05/12/2026, chị Hân: «Làm thử EN trước»)
+
+**Link thử:** /en/service-ticket/?giao_dien=moi · /en/product/phu-quoc-cable-car-ticket-price/?giao_dien=moi (noindex như bản VN).
+
+- **Bật ngôn ngữ:** hằng `ROOTY_VTQ_NGU` = vi, en (snippet #87722). Form thanh toán theo ngôn ngữ `ROOTY_VTQ_CF7`: vi 66867, en 31318.
+- **Chữ giao diện:** bảng dịch `rooty_vtq_bang()` (khoá = chữ tiếng Việt) dùng cho PHP và gửi cho ticket.js (`window.RT_VTQ_T`); tiền EN hiện «850,000 VND». Chữ trong khung đặt vé sửa ở trang danh mục EN (24136) › «Chữ trên trang vé» (trống = chữ dịch sẵn). Popup thanh toán: tiêu đề và nhãn đổi theo ngôn ngữ.
+- **Một chỗ nhập giá:** bản dịch chỉ nhập chữ. Ảnh, giá, giá theo lịch, %, ngày bán, hạn đặt trước, danh sách vé lấy từ bản tiếng Việt (`ROOTY_VTQ_CHUNG`); các ô này ẩn ở trang sửa bản dịch, có ghi chú «Bản dịch: …». Gói EN khớp gói VN qua ô «Gói tiếng Việt tương ứng». Lưu giá ở bản VN → tự ghi giá NL/TE vào «Loại gói dịch vụ» của bản EN.
+- **Nội dung EN (AI dịch từ bản VN, chờ duyệt):** `wp/ve_en.py` — Hòn Thơm EN (30620) đủ trang; danh mục EN (24136): H1, mở đầu, bảng giá, 4 câu hỏi, 3 thẻ cam kết; thẻ danh mục cho 5 vé EN còn lại (24348, 24349, 64150, 58846, 30479), bấm vào vẫn mở trang EN cũ.
+- **Hòn Thơm EN chỉ có 2 gói** (theme EN chỉ bán «Round-trip Cable Car» và «Round-trip Cable Car + Lunch buffet»).
+- **Sửa lỗi thanh toán (cả bản VN):** (1) lúc tải trang theme đặt `data-purchased="false"` cho khung ẩn chưa có giá nên nút thanh toán của theme bỏ qua lượt bấm → đoạn nối đặt lại `true`; (2) WP Rocket tải jQuery / script theme trễ tới khi khách chạm trang → đoạn nối chờ tối đa 10 giây.
+- **Đã kiểm (05/12, chặn `created_order_fake` nên không tạo đơn):** EN — 2 NL Round-trip ngày 24/12 → popup tiếng Anh, form 31318, tổng 1.700.000; gói buffet 1 NL + 1 TE → 2.050.000. VN — popup 66867, «Vé cáp treo 2 chiều», 850.000. Danh mục và trang vé VN vẫn chạy.
+- **Còn thiếu:** alt ảnh vẫn tiếng Việt trên trang EN; 5 vé EN còn lại chưa có trang vé mới; KO / ZH / RU / JA chưa làm.

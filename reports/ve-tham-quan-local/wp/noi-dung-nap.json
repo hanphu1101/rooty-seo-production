@@ -890,5 +890,199 @@
     }
    ]
   }
+ },
+ {
+  "id": 30620,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Hon Thom round-trip cable car",
+   "field_rtvtq_thoi_gian": "Half day",
+   "field_rtvtq_the_loai": "Cable car & water park",
+   "field_rtvtq_the_goc": "Best seller",
+   "field_rtvtq_the_nhan": "Free Kiss Bridge ticket\nIncludes Aquatopia and Exotica Park\nFree drink",
+   "field_rtvtq_the_tick": "3 cable car runs a day, 15–30 minutes each way",
+   "field_rtvtq_tim": "Hon Thom cable car ticket Sun World Aquatopia Exotica",
+   "field_rtvtq_noi_bat": "**See the An Thoi sea from the cable car cabin** running between Anh Duong station and Hon Thom island, about 15–30 minutes each way.\n**Play at Aquatopia water park and Exotica Park** on Hon Thom island, included in the ticket.\n**Free Kiss Bridge ticket** at Sunset Town plus **1 Sun KraftBeer** or another drink.\n**Get your QR code by email** after payment and scan it at the Anh Duong station gate, no printing needed.",
+   "field_rtvtq_diem_chu": "610 Tripadvisor reviews",
+   "field_rtvtq_dia_diem": "Anh Duong station, An Thoi, Phu Quoc",
+   "field_rtvtq_tra_loi": "<p>The Hon Thom round-trip cable car ticket costs 850,000 VND for adults and 700,000 VND for children (1 m to under 1.4 m tall); children under 1 m go free. The ticket covers the cable car from Anh Duong station (An Thoi) to Hon Thom island and back, entry to Aquatopia water park and Exotica Park, a free Kiss Bridge ticket and 1 drink.</p>",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "⏱️",
+     "nhan": "Duration",
+     "gia_tri": "Half day"
+    },
+    {
+     "icon": "🎫",
+     "nhan": "QR ticket",
+     "gia_tri": "Sent by email, scan at the gate"
+    },
+    {
+     "icon": "📏",
+     "nhan": "Children",
+     "gia_tri": "Under 1 m free · 1 m – under 1.4 m child ticket"
+    },
+    {
+     "icon": "🚡",
+     "nhan": "Cable car schedule",
+     "gia_tri": "3 runs a day, 15–30 minutes each way"
+    }
+   ],
+   "field_rtvtq_nhan_nl": "Adult (1.4 m and taller)",
+   "field_rtvtq_nhan_te": "Child (1 m – under 1.4 m)",
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Round-trip Cable Car",
+     "goc": "Vé cáp treo 2 chiều",
+     "tieu_de": "Hon Thom round-trip cable car ticket",
+     "nhan": "Most popular",
+     "mo_ta": "Round-trip cable car + Aquatopia + Exotica Park + free Kiss Bridge ticket and 1 drink.",
+     "bao_gom": "<ul>\n<li>Round-trip cable car Anh Duong station – Hon Thom</li>\n<li>Entry to Aquatopia water park and Exotica Park</li>\n<li>Free Kiss Bridge ticket and 1 Sun KraftBeer or another drink</li>\n</ul>",
+     "khong_bao_gom": "<ul>\n<li>Lunch buffet at Mango restaurant</li>\n<li>Transfer to Anh Duong station and transport on the island</li>\n<li>Food, drinks and other personal expenses</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Scan it at the Anh Duong station gate and take the 09:30–11:30 or 13:30–14:00 run</li>\n<li>Keep the code to scan for the return trip from Hon Thom station</li>\n</ul>",
+     "van_hanh": ""
+    },
+    {
+     "ten_goi": "Round-trip Cable Car + Lunch buffet",
+     "goc": "Vé cáp treo 2 chiều và Buffet trưa",
+     "tieu_de": "Hon Thom round-trip cable car + Mango lunch buffet combo",
+     "nhan": "90,000 VND cheaper than buying separately",
+     "mo_ta": "Round-trip cable car + Aquatopia + Exotica Park + Mango lunch buffet 11:00–14:30 + free Kiss Bridge ticket.",
+     "bao_gom": "<ul>\n<li>Round-trip cable car Anh Duong station – Hon Thom</li>\n<li>Entry to Aquatopia and Exotica Park</li>\n<li>Lunch buffet at Mango restaurant (11:00–14:30)</li>\n<li>Free Kiss Bridge ticket and 1 Sun KraftBeer or another drink</li>\n</ul>",
+     "khong_bao_gom": "<ul>\n<li>Transfer to Anh Duong station and transport on the island</li>\n<li>Extra drinks and other personal expenses</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Scan it at the Anh Duong station gate; take the morning run 09:30–11:30 to be in time for the buffet</li>\n<li>Show the code at Mango restaurant and keep it to scan for the return trip</li>\n</ul>",
+     "van_hanh": ""
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Listed prices follow the Sun World price list: cable car from 01/01/2026, Mango buffet from 13/11/2026. Operating hours and rules follow the rootytrip.com product page, checked on 04/12/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "How much is the Hon Thom cable car ticket?",
+     "dap": "The Hon Thom round-trip cable car ticket costs 850,000 VND for adults and 700,000 VND for children 1 m to under 1.4 m tall (Sun World price list from 01/01/2026). The round-trip combo with the Mango lunch buffet costs 1,150,000 VND for adults and 900,000 VND for children."
+    },
+    {
+     "hoi": "Does the Hon Thom cable car ticket include Aquatopia water park?",
+     "dap": "Yes. Both cable car packages include entry to Aquatopia water park and Exotica Park on Hon Thom island."
+    },
+    {
+     "hoi": "How many cable car runs are there each day?",
+     "dap": "The Hon Thom cable car runs 3 times a day between Anh Duong station (An Thoi) and Hon Thom island: morning 09:30–11:30, midday 13:30–14:00 and afternoon 15:30–17:30. Each way takes about 15–30 minutes."
+    },
+    {
+     "hoi": "Can I cancel, get a refund or change the date of a Hon Thom cable car ticket?",
+     "dap": "No. After payment the Hon Thom cable car ticket cannot be changed to another ticket type or date, and cancellation is charged 100%. If Sun World cancels for force majeure such as weather or a breakdown, you can choose another date or ask for a refund."
+    },
+    {
+     "hoi": "Which cable car run should I take?",
+     "dap": "Take the morning run (09:30–11:30) to have enough time for Aquatopia, Exotica Park and lunch, then come back on the afternoon run (15:30–17:30). The free Kiss Bridge ticket is valid before 17:30 or after 20:15, so take an early afternoon run back if you want to walk on the bridge the same day."
+    },
+    {
+     "hoi": "Where is the Hon Thom cable car station?",
+     "dap": "The departure station of the Hon Thom cable car is Anh Duong station in An Thoi, in the south of Phu Quoc, in the Sunset Town area. The ticket does not include transfers to the station."
+    }
+   ],
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Cable car:</strong> 3 runs a day: morning 09:30–11:30, midday 13:30–14:00, afternoon 15:30–17:30; about 15–30 minutes each way.</li>\n<li><strong>On the island:</strong> Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, beach 09:30–16:00, Mango buffet 11:00–14:30.</li>\n<li><strong>Kiss Bridge ticket</strong> (Sunset Town): entry from 07:00 to before 17:30, or after 20:15.</li>\n<li><strong>Not allowed in the cabin:</strong> luggage longer than 80 cm or heavier than 30 kg, animals, prohibited goods, weapons, strong-smelling or frozen food, chemicals, flammable or explosive items.</li>\n<li><strong>Mango buffet</strong> is served 11:00–14:30 on Hon Thom island.</li>\n</ul>",
+   "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>Children:</strong> under 1 m free; 1 m – under 1.4 m child ticket; 1.4 m and taller adult ticket.</li>\n</ul>",
+   "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>Refunds, cancellations, date changes:</strong> full payment when booking; after payment the ticket type and date cannot be changed; cancellation is charged 100%; failed payments are refunded 100%. If Sun World cancels for force majeure (weather, breakdown), you can choose another date or ask for a refund.</li>\n</ul>"
+  }
+ },
+ {
+  "id": 24136,
+  "fields": {
+   "field_rtvtq_dm_h1": "Phu Quoc attraction tickets",
+   "field_rtvtq_dm_mo_dau": "Rooty Trip sells 6 main attraction tickets in Phu Quoc: the Hon Thom cable car (from 850,000 VND), Symphony of the Sea (from 700,000 VND) and Seawalker (from 1,250,000 VND) in the south of the island; VinWonders (from 1,050,000 VND), Vinpearl Safari (from 950,000 VND) and Grand World (from 300,000 VND) in the north. These are adult prices from the Sun World and Vinpearl price lists, updated 12/2026. Choose your date, package and number of guests on the ticket page, pay online and get a QR code by email to scan at the gate.",
+   "field_rtvtq_dm_seo": "<h2>How much do Phu Quoc attraction tickets cost in December 2026?</h2>\n<p>Adult tickets in Phu Quoc in December 2026 range from 300,000 VND (Essence of Vietnam show at Grand World) to 1,250,000 VND (Seawalker, experience package). Children 1 m to under 1.4 m tall buy a child ticket, and children under 1 m go free at Sun World and Vinpearl attractions.</p>\n<div class=\"rt-table-scroll\">\n<table>\n<thead><tr><th scope=\"col\">Ticket</th><th scope=\"col\">Area</th><th scope=\"col\">Adult</th><th scope=\"col\">Child 1 m – under 1.4 m</th></tr></thead>\n<tbody>\n<tr><td>Hon Thom round-trip cable car</td><td>South island</td><td>850,000 VND</td><td>700,000 VND</td></tr>\n<tr><td>Symphony of the Sea (grandstand)</td><td>South island</td><td>700,000 VND</td><td>700,000 VND</td></tr>\n<tr><td>Seawalker, experience package</td><td>South island</td><td>1,250,000 VND</td><td>1,250,000 VND (from age 4)</td></tr>\n<tr><td>VinWonders Phu Quoc</td><td>North island</td><td>1,050,000 VND</td><td>800,000 VND</td></tr>\n<tr><td>Vinpearl Safari</td><td>North island</td><td>950,000 VND</td><td>710,000 VND</td></tr>\n<tr><td>Grand World: Essence of Vietnam show</td><td>North island</td><td>300,000 VND</td><td>230,000 VND</td></tr>\n</tbody>\n</table>\n</div>\n<p class=\"rt-src\">Source: Rooty Trip price list (Sun World from 01/01/2026 and 08/11/2026; Vinpearl, Grand World from 01/10/2026; Seawalker per supplier price list), checked against the product pages on 04/12/2026.</p>\n<h3>Which tickets suit a day in the south of Phu Quoc?</h3>\n<p>The best day in the south is the Hon Thom cable car in the morning, back to Anh Duong station on the 15:30–17:30 run, then Symphony of the Sea at 19:30 in Sunset Town. Both the cable car and Symphony tickets come with a free Kiss Bridge ticket; a regular ticket enters the Kiss Bridge from 07:00 to before 17:30 or after 20:15, so watch the sunset from Sunset Town beach.</p>\n<h3>Which tickets suit a day in the north of Phu Quoc?</h3>\n<p>In the north, families with young children usually visit Vinpearl Safari in the morning (open 09:00–16:00) and VinWonders in the afternoon with the VinWonders + Safari 1-day combo, 1,500,000 VND per adult. In the evening you can stop at Grand World in the same Ganh Dau area for the Essence of Vietnam show or a gondola ride on the Venice river.</p>",
+   "field_rtvtq_dm_faq": [
+    {
+     "hoi": "How do I receive tickets booked with Rooty Trip?",
+     "dap": "After payment, Rooty Trip sends a QR code by email; show the QR code on your phone to scan at the gate, no paper ticket needed. If you have not received the code, call or message WhatsApp / Zalo 088.606.8886 (08:00–22:00 daily)."
+    },
+    {
+     "hoi": "From what height do children need a ticket?",
+     "dap": "At Sun World and Vinpearl attractions, children under 1 m go free, children 1 m to under 1.4 m buy a child ticket, and from 1.4 m an adult ticket. Seawalker has one price for all guests and only accepts children from age 4."
+    },
+    {
+     "hoi": "Can I change the date or get a refund after buying?",
+     "dap": "Hon Thom cable car tickets cannot be refunded, cancelled or changed after purchase; if Sun World suspends operations because of weather or force majeure, you can choose another date or ask for a refund. The conditions for each ticket are listed under “Operating information & rules” on its page."
+    },
+    {
+     "hoi": "Are there senior prices?",
+     "dap": "VinWonders, Vinpearl Safari and Grand World have senior prices (60 and over, show your ID card or passport at the gate); for entry tickets the senior price equals the child price. The Sun World price list currently has no separate senior price for the Hon Thom cable car or Symphony of the Sea."
+    }
+   ],
+   "field_rtvtq_dm_ck": [
+    {
+     "tieu_de": "Prices from supplier price lists",
+     "mo_ta": "Ticket prices come from the Sun World, Vinpearl and Seawalker price lists, with the date they apply from."
+    },
+    {
+     "tieu_de": "QR code by email",
+     "mo_ta": "Pay online, get a QR code by email and scan it at the gate, no printing needed."
+    },
+    {
+     "tieu_de": "Support 08:00–22:00 daily",
+     "mo_ta": "Hotline, Zalo, WhatsApp 088.606.8886 · email cskh@rootytrip.com · 191 Tran Hung Dao, Phu Quoc."
+    }
+   ]
+  }
+ },
+ {
+  "id": 24348,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "VinWonders Phu Quoc",
+   "field_rtvtq_thoi_gian": "Full day",
+   "field_rtvtq_the_loai": "Theme park",
+   "field_rtvtq_the_goc": "Family favourite",
+   "field_rtvtq_the_nhan": "Free Teddy Bear Museum ticket\nVinWonders + Safari 1-day combo available",
+   "field_rtvtq_the_tick": "Open 09:00–21:00, last entry 19:00",
+   "field_rtvtq_tim": "VinWonders Phu Quoc theme park ticket"
+  }
+ },
+ {
+  "id": 24349,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Vinpearl Safari Phu Quoc",
+   "field_rtvtq_thoi_gian": "Half day",
+   "field_rtvtq_the_loai": "Open-range safari park",
+   "field_rtvtq_the_goc": "Family favourite",
+   "field_rtvtq_the_nhan": "Free Teddy Bear Museum ticket",
+   "field_rtvtq_the_tick": "Over 150 animal species, bus ride through the open zone",
+   "field_rtvtq_tim": "Vinpearl Safari Phu Quoc zoo ticket"
+  }
+ },
+ {
+  "id": 64150,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Symphony of the Sea show",
+   "field_rtvtq_thoi_gian": "Evening",
+   "field_rtvtq_the_loai": "Fireworks show on the sea",
+   "field_rtvtq_the_goc": "Night show",
+   "field_rtvtq_the_nhan": "Free Kiss Bridge ticket\nFree drink and popcorn",
+   "field_rtvtq_the_tick": "Main show 19:30–20:05 at Sunset Town",
+   "field_rtvtq_tim": "Symphony of the Sea fireworks show Sunset Town ticket"
+  }
+ },
+ {
+  "id": 58846,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Grand World Phu Quoc",
+   "field_rtvtq_thoi_gian": "Half day",
+   "field_rtvtq_the_loai": "Night town & live show",
+   "field_rtvtq_the_goc": "Night show",
+   "field_rtvtq_the_nhan": "Venice river gondola\nTeddy Bear Museum",
+   "field_rtvtq_the_tick": "Big evening show 20:15–21:00",
+   "field_rtvtq_tim": "Grand World Phu Quoc Essence of Vietnam Teddy Bear Museum Venice ticket"
+  }
+ },
+ {
+  "id": 30479,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Seawalker underwater walk",
+   "field_rtvtq_thoi_gian": "Half day",
+   "field_rtvtq_the_loai": "Underwater sea walk",
+   "field_rtvtq_the_goc": "Sea experience",
+   "field_rtvtq_the_nhan": "No swimming needed\nAges 4 to 65",
+   "field_rtvtq_the_tick": "10–20 minutes on the seabed, depending on package",
+   "field_rtvtq_tim": "Seawalker underwater walk coral ticket"
+  }
  }
 ]

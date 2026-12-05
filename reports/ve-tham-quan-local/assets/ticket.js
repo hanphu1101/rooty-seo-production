@@ -3,8 +3,15 @@
 (function () {
   'use strict';
 
-  var money = new Intl.NumberFormat('vi-VN');
-  var dong = function (n) { return money.format(n) + ' đ'; };
+  // Chữ theo ngôn ngữ: trang tiếng Việt không có bảng dịch → giữ nguyên chữ gốc.
+  // Bảng dịch (window.RT_VTQ_T) do WPCode in ra cho trang EN…; khoá = chữ tiếng Việt, {x} = chỗ điền.
+  var T = function (s, v) {
+    var t = (window.RT_VTQ_T && window.RT_VTQ_T[s]) || s;
+    for (var k in v || {}) t = t.split('{' + k + '}').join(v[k]);
+    return t;
+  };
+  var money = new Intl.NumberFormat(T('_locale') === '_locale' ? 'vi-VN' : T('_locale'));
+  var dong = function (n) { return money.format(n) + (T('_donvi') === '_donvi' ? ' đ' : T('_donvi')); };
 
   /* ---------- Trang danh mục: tìm, lọc, sắp xếp ---------- */
   var catalog = document.querySelector('.rt-ticket-catalog');
@@ -57,7 +64,7 @@
         ordered.sort(function (a, b) { return a.dataset.order - b.dataset.order; });
       }
       ordered.forEach(function (li) { grid.appendChild(li); });
-      count.textContent = 'Hiển thị ' + shown.length + ' / ' + items.length + ' vé';
+      count.textContent = T('Hiển thị {a} / {b} vé', { a: shown.length, b: items.length });
       empty.hidden = shown.length > 0;
     };
 
@@ -99,11 +106,11 @@
   // Xem ảnh toàn màn hình: bấm ảnh lớn (cả bộ ảnh) hoặc ảnh của gói (1 ảnh)
   var box = document.createElement('dialog');
   box.className = 'rt-lightbox';
-  box.setAttribute('aria-label', 'Xem ảnh');
-  box.innerHTML = '<button type="button" class="rt-lb-close" aria-label="Đóng ảnh">×</button>' +
-    '<button type="button" class="rt-lb-nav rt-lb-prev" aria-label="Ảnh trước">‹</button>' +
+  box.setAttribute('aria-label', T('Xem ảnh'));
+  box.innerHTML = '<button type="button" class="rt-lb-close" aria-label="' + T('Đóng ảnh') + '">×</button>' +
+    '<button type="button" class="rt-lb-nav rt-lb-prev" aria-label="' + T('Ảnh trước') + '">‹</button>' +
     '<figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>' +
-    '<button type="button" class="rt-lb-nav rt-lb-next" aria-label="Ảnh sau">›</button>';
+    '<button type="button" class="rt-lb-nav rt-lb-next" aria-label="' + T('Ảnh sau') + '">›</button>';
   detail.appendChild(box);
   var lbImg = box.querySelector('img');
   var lbCap = box.querySelector('figcaption');
@@ -150,14 +157,14 @@
   };
   var vnDate = function (iso) { return iso.split('-').reverse().join('/'); };
   var weekday = function (iso) {
-    return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(iso + 'T00:00:00Z').getUTCDay()];
+    return T(['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(iso + 'T00:00:00Z').getUTCDay()]);
   };
 
   var packs = Array.prototype.slice.call(detail.querySelectorAll('.rt-pack'));
   var productId = detail.dataset.productId;
   // Chữ nút sửa được trong CMS (trang Vé tham quan › «Chữ trên trang vé»)
-  var tChon = detail.dataset.tChon || 'Chọn gói';
-  var tDang = detail.dataset.tDang || 'Đang chọn ✓';
+  var tChon = detail.dataset.tChon || T('Chọn gói');
+  var tDang = detail.dataset.tDang || T('Đang chọn ✓');
   // Hạn đặt trước (bật/tắt theo từng vé trong CMS): ngày sớm nhất khách được chọn
   var earliest = today;
   var hanDat = '';
@@ -167,8 +174,8 @@
     var bayGio = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
     if (gio && bayGio >= gio) nTruoc += 1;
     earliest = addDays(today, nTruoc);
-    hanDat = 'Vé này cần đặt trước' + (Number(detail.dataset.datTruoc) ? ' ' + detail.dataset.datTruoc + ' ngày' : '')
-      + (gio ? ', chốt ' + gio + ' hằng ngày' : '') + '. Ngày sớm nhất: ' + vnDate(earliest) + '.';
+    hanDat = T('Vé này cần đặt trước') + (Number(detail.dataset.datTruoc) ? T(' {n} ngày', { n: detail.dataset.datTruoc }) : '')
+      + (gio ? T(', chốt {g} hằng ngày', { g: gio }) : '') + T('. Ngày sớm nhất: {d}.', { d: vnDate(earliest) });
   }
 
   packs.forEach(function (pack) {
@@ -178,7 +185,7 @@
       var open = info.hidden;
       info.hidden = !open;
       more.setAttribute('aria-expanded', open ? 'true' : 'false');
-      more.textContent = open ? 'Thu gọn ▴' : 'Chi tiết gói ▾';
+      more.textContent = open ? T('Thu gọn ▴') : T('Chi tiết gói ▾');
     });
 
     var book = pack.querySelector('.rt-book');
@@ -194,7 +201,7 @@
         if (p !== pack || !opening) {
           p.querySelector('.rt-pack-detail').hidden = true;
           p.querySelector('.rt-more').setAttribute('aria-expanded', 'false');
-          p.querySelector('.rt-more').textContent = 'Chi tiết gói ▾';
+          p.querySelector('.rt-more').textContent = T('Chi tiết gói ▾');
         }
         p.querySelector('.rt-book').hidden = true;
         p.querySelector('.rt-choose').setAttribute('aria-expanded', 'false');
@@ -226,7 +233,7 @@
       var nutSom = pills[1].cloneNode(false);
       nutSom.hidden = false;
       nutSom.dataset.date = earliest;
-      nutSom.textContent = 'Sớm nhất ' + vnDate(earliest).slice(0, 5);
+      nutSom.textContent = T('Sớm nhất {d}', { d: vnDate(earliest).slice(0, 5) });
       pills[1].after(nutSom);
     }
     pills = book.querySelectorAll('.rt-date-pill:not([hidden])');
@@ -248,7 +255,7 @@
         row.dataset.price = gia;
         var span = row.querySelector('.rt-qty-info span');
         var cu = span.dataset.goc;
-        span.textContent = dong(gia) + cu.slice(cu.indexOf(' / vé'));
+        span.textContent = dong(gia) + (span.dataset.sau !== undefined ? span.dataset.sau : cu.slice(cu.indexOf(' / vé')));
       });
       return ky;
     };
@@ -260,9 +267,10 @@
       blocked = !!(iso && thu && thu.indexOf(new Date(iso + 'T00:00:00Z').getUTCDay()) < 0);
       var ky = applyPrices(iso);
       dateNote.classList.toggle('is-err', blocked);
-      dateNote.textContent = !iso ? (hanDat || 'Chưa chọn ngày sử dụng.')
-        : blocked ? weekday(iso) + ' gói này không bán (chỉ bán ' + pack.dataset.thuChu + '). Vui lòng chọn ngày khác.'
-        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + (ky.den === '9999-12-31' ? 'từ ' + vnDate(ky.tu) : vnDate(ky.tu) + '–' + vnDate(ky.den)) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
+      dateNote.textContent = !iso ? (hanDat || T('Chưa chọn ngày sử dụng.'))
+        : blocked ? T('{w} gói này không bán (chỉ bán {t}). Vui lòng chọn ngày khác.', { w: weekday(iso), t: pack.dataset.thuChu })
+        : T('Ngày sử dụng: {w}, {d}', { w: weekday(iso), d: vnDate(iso) })
+          + (ky ? T(' · giá áp dụng {k}', { k: ky.den === '9999-12-31' ? T('từ {d}', { d: vnDate(ky.tu) }) : vnDate(ky.tu) + '–' + vnDate(ky.den) }) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
       update();
     };
     Array.prototype.forEach.call(pills, function (p) {
@@ -315,7 +323,7 @@
       var people = rows.reduce(function (s, row) { return s + qty[row.dataset.type]; }, 0);
       total.textContent = dong(sum());
       pay.disabled = !date || blocked || people < 1;
-      pay.title = !date ? 'Chọn ngày sử dụng trước' : blocked ? 'Gói không bán vào ngày đã chọn' : '';
+      pay.title = !date ? T('Chọn ngày sử dụng trước') : blocked ? T('Gói không bán vào ngày đã chọn') : '';
       preview.hidden = true;
     }
 
