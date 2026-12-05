@@ -83,6 +83,22 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'mot_gia' ), 'label' => 'Một giá cho mọi khách', 'name' => 'rt_vtq_mot_gia', 'type' => 'true_false', 'ui' => 1, 'wrapper' => $w( 25 ), 'instructions' => 'Ẩn dòng trẻ em (vd Seawalker).' ),
 			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí', 'wrapper' => $w( 50 ) ),
 			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text', 'wrapper' => $w( 50 ) ),
+			array( 'key' => $k( 'pt_lich' ), 'label' => 'Tăng / giảm giá theo % (áp cho mọi gói của vé này)', 'name' => 'rt_vtq_pt_lich', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
+				'instructions' => 'Vd 25/12 – 01/01, 20 → mọi gói tăng 20% (giá NL / TE / CT, làm tròn đến 1.000 đ). Nhập số âm để giảm (vd -10). Nếu gói có «Giá theo lịch» trùng ngày thì giá riêng của gói được ưu tiên.',
+				'sub_fields' => array(
+				array( 'key' => $k( 'p_tu' ), 'label' => 'Từ ngày', 'name' => 'tu', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+				array( 'key' => $k( 'p_den' ), 'label' => 'Đến ngày', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+				array( 'key' => $k( 'p_pt' ), 'label' => 'Tăng / giảm (%)', 'name' => 'pt', 'type' => 'number', 'step' => 1, 'min' => -90, 'max' => 300, 'required' => 1, 'append' => '%' ),
+				array( 'key' => $k( 'p_ghi' ), 'label' => 'Ghi chú (vd: Tết Dương lịch)', 'name' => 'ghi', 'type' => 'text' ),
+			) ),
+			array( 'key' => $k( 'dat_bat' ), 'label' => 'Giới hạn đặt trước', 'name' => 'rt_vtq_dat_bat', 'type' => 'true_false', 'ui' => 1, 'wrapper' => $w( 25 ),
+				'instructions' => 'Bật: khách phải đặt trước số ngày bên cạnh. Tắt: đặt được cả trong ngày.' ),
+			array( 'key' => $k( 'dat_truoc' ), 'label' => 'Đặt trước tối thiểu (ngày)', 'name' => 'rt_vtq_dat_truoc', 'type' => 'number', 'min' => 0, 'max' => 60, 'step' => 1, 'default_value' => 1, 'wrapper' => $w( 25 ),
+				'instructions' => '0 = đặt trong ngày · 1 = sớm nhất là ngày mai…',
+				'conditional_logic' => array( array( array( 'field' => $k( 'dat_bat' ), 'operator' => '==', 'value' => '1' ) ) ) ),
+			array( 'key' => $k( 'dat_gio' ), 'label' => 'Giờ chốt hằng ngày (tuỳ chọn)', 'name' => 'rt_vtq_dat_gio', 'type' => 'time_picker', 'display_format' => 'H:i', 'return_format' => 'H:i', 'wrapper' => $w( 50 ),
+				'instructions' => 'Vd 17:00: sau 17:00 (giờ Việt Nam) ngày sớm nhất lùi thêm 1 ngày. Bỏ trống = không có giờ chốt.',
+				'conditional_logic' => array( array( array( 'field' => $k( 'dat_bat' ), 'operator' => '==', 'value' => '1' ) ) ) ),
 			array( 'key' => $k( 'goi' ), 'label' => 'Danh sách gói vé (bấm thanh gói để mở / thu)', 'name' => 'rt_vtq_goi', 'type' => 'repeater', 'layout' => 'block', 'collapsed' => $k( 'g_td' ), 'button_label' => '+ Thêm gói', 'sub_fields' => array(
 				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt ô «Loại gói dịch vụ»)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1, 'wrapper' => $w( 40 ) ),
 				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => $w( 35 ) ),
@@ -570,6 +586,15 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. '<div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">−</button><output>' . $so . '</output><button type="button" data-step="1" aria-label="Thêm 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">+</button></div></div>';
 	};
 	$mot    = (bool) $g( 'rt_vtq_mot_gia' );
+	$pt_lich = array();
+	foreach ( (array) $g( 'rt_vtq_pt_lich' ) as $l ) {
+		if ( is_array( $l ) && ! empty( $l['tu'] ) && ! empty( $l['den'] ) && is_numeric( $l['pt'] ) && 0 != $l['pt'] ) {
+			$pt_lich[] = $l;
+		}
+	}
+	// Hạn đặt trước: bật/tắt theo từng vé
+	$dat_truoc = $g( 'rt_vtq_dat_bat' ) ? max( 0, (int) $g( 'rt_vtq_dat_truoc' ) ) : 0;
+	$dat_gio   = $g( 'rt_vtq_dat_bat' ) ? trim( (string) $g( 'rt_vtq_dat_gio' ) ) : '';
 	$n_nl   = trim( (string) $g( 'rt_vtq_nhan_nl' ) ) ?: 'Người lớn (từ 1,4 m)';
 	$n_te   = trim( (string) $g( 'rt_vtq_nhan_te' ) ) ?: 'Trẻ em (1 m – dưới 1,4 m)';
 	$n_ct   = trim( (string) $g( 'rt_vtq_nhan_ct' ) ) ?: 'Người cao tuổi';
@@ -598,6 +623,15 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			if ( ! empty( $l['tu'] ) && ! empty( $l['den'] ) ) {
 				$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'], 'nl' => (int) $l['nl'], 'te' => $mot ? 0 : (int) $l['te'], 'ct' => (int) $l['ct'], 'ghi' => (string) $l['ghi'] );
 			}
+		}
+		// Tăng/giảm % của cả vé: đứng sau lịch riêng của gói (lịch riêng được ưu tiên), làm tròn 1.000 đ
+		foreach ( $pt_lich as $l ) {
+			$tinh = function ( $gia ) use ( $l ) {
+				return $gia ? (int) ( round( $gia * ( 100 + (float) $l['pt'] ) / 100 / 1000 ) * 1000 ) : 0;
+			};
+			$ghi_pt = ( $l['pt'] > 0 ? '+' : '' ) . rtrim( rtrim( number_format( (float) $l['pt'], 1, ',', '' ), '0' ), ',' ) . '%';
+			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'], 'nl' => $tinh( $r['nl'] ), 'te' => $mot ? 0 : $tinh( $r['te'] ), 'ct' => $tinh( $r['ct'] ),
+				'ghi' => trim( $l['ghi'] ) ? trim( $l['ghi'] ) . ', ' . $ghi_pt : $ghi_pt );
 		}
 		$thu = array_map( 'intval', array_filter( (array) ( $r['thu'] ?? array() ), 'strlen' ) );
 		$goi_h .= '<article class="rt-pack" data-combo="' . esc_attr( $r['ten_goi'] ) . '"'
@@ -638,7 +672,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 	$main0 = $anh ? $anh[0] : 0;
 	ob_start();
 	?>
-<main class="rt-ticket-detail" data-product-id="<?php echo (int) $pid; ?>" data-t-chon="<?php echo esc_attr( rooty_vtq_chu( 'chon', 'Chọn gói' ) ); ?>" data-t-dang="<?php echo esc_attr( rooty_vtq_chu( 'dang', 'Đang chọn ✓' ) ); ?>">
+<main class="rt-ticket-detail" data-product-id="<?php echo (int) $pid; ?>"<?php if ( $g( 'rt_vtq_dat_bat' ) ) : ?> data-dat-truoc="<?php echo (int) $dat_truoc; ?>" data-dat-gio="<?php echo esc_attr( $dat_gio ); ?>"<?php endif; ?> data-t-chon="<?php echo esc_attr( rooty_vtq_chu( 'chon', 'Chọn gói' ) ); ?>" data-t-dang="<?php echo esc_attr( rooty_vtq_chu( 'dang', 'Đang chọn ✓' ) ); ?>">
   <div class="rt-wrap">
     <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> › <a href="<?php echo esc_url( add_query_arg( 'giao_dien', 'moi', get_permalink( ROOTY_VTQ_TRANG ) ) ); ?>">Vé tham quan</a> › <span aria-current="page"><?php echo esc_html( $ten ); ?></span></nav>
     <div class="rt-top">
@@ -1433,6 +1467,8 @@ RTVTQ;
   min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rt-line); background: #eef2f6; font-weight: 700; font-size: 14px; white-space: nowrap;
 }
 
+.rt-ticket-detail .rt-date-pill[hidden] { display: none; }
+
 .rt-ticket-detail .rt-date-pill[aria-pressed="true"] { background: var(--rt-dk-2); border-color: var(--rt-dk-2); color: #fff; }
 
 .rt-ticket-detail .rt-date-note { font-size: 13px; color: var(--rt-muted); margin: 8px 0 0; }
@@ -1680,6 +1716,18 @@ RTVTQ;
   // Chữ nút sửa được trong CMS (trang Vé tham quan › «Chữ trên trang vé»)
   var tChon = detail.dataset.tChon || 'Chọn gói';
   var tDang = detail.dataset.tDang || 'Đang chọn ✓';
+  // Hạn đặt trước (bật/tắt theo từng vé trong CMS): ngày sớm nhất khách được chọn
+  var earliest = today;
+  var hanDat = '';
+  if (detail.dataset.datTruoc !== undefined) {
+    var nTruoc = Number(detail.dataset.datTruoc) || 0;
+    var gio = detail.dataset.datGio;
+    var bayGio = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    if (gio && bayGio >= gio) nTruoc += 1;
+    earliest = addDays(today, nTruoc);
+    hanDat = 'Vé này cần đặt trước' + (Number(detail.dataset.datTruoc) ? ' ' + detail.dataset.datTruoc + ' ngày' : '')
+      + (gio ? ', chốt ' + gio + ' hằng ngày' : '') + '. Ngày sớm nhất: ' + vnDate(earliest) + '.';
+  }
 
   packs.forEach(function (pack) {
     var more = pack.querySelector('.rt-more');
@@ -1715,8 +1763,8 @@ RTVTQ;
         book.hidden = false;
         choose.setAttribute('aria-expanded', 'true');
         choose.textContent = tDang;
-        if (!date) setDate(today, false);
-        book.querySelector('.rt-date-pill').focus({ preventScroll: true });
+        if (!date) setDate(earliest, false);
+        book.querySelector('.rt-date-pill:not([hidden])').focus({ preventScroll: true });
         book.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     });
@@ -1726,10 +1774,20 @@ RTVTQ;
     var pills = book.querySelectorAll('.rt-date-pill');
     var input = book.querySelector('.rt-date-input');
     var dateNote = book.querySelector('.rt-date-note');
-    input.min = today;
+    input.min = earliest;
     input.max = addDays(today, 180);
     pills[0].dataset.date = today;
     pills[1].dataset.date = addDays(today, 1);
+    // Hôm nay / Ngày mai trước ngày sớm nhất → ẩn, thêm nút ngày sớm nhất
+    Array.prototype.forEach.call(pills, function (p) { if (p.dataset.date < earliest) p.hidden = true; });
+    if (earliest > pills[1].dataset.date) {
+      var nutSom = pills[1].cloneNode(false);
+      nutSom.hidden = false;
+      nutSom.dataset.date = earliest;
+      nutSom.textContent = 'Sớm nhất ' + vnDate(earliest).slice(0, 5);
+      pills[1].after(nutSom);
+    }
+    pills = book.querySelectorAll('.rt-date-pill:not([hidden])');
     // Giá theo lịch + ngày bán trong tuần (nhập trong CMS, từng gói)
     var lich = pack.dataset.lich ? JSON.parse(pack.dataset.lich) : [];
     var thu = pack.dataset.thu ? pack.dataset.thu.split(',').map(Number) : null;
@@ -1760,7 +1818,7 @@ RTVTQ;
       blocked = !!(iso && thu && thu.indexOf(new Date(iso + 'T00:00:00Z').getUTCDay()) < 0);
       var ky = applyPrices(iso);
       dateNote.classList.toggle('is-err', blocked);
-      dateNote.textContent = !iso ? 'Chưa chọn ngày sử dụng.'
+      dateNote.textContent = !iso ? (hanDat || 'Chưa chọn ngày sử dụng.')
         : blocked ? weekday(iso) + ' gói này không bán (chỉ bán ' + pack.dataset.thuChu + '). Vui lòng chọn ngày khác.'
         : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + vnDate(ky.tu) + '–' + vnDate(ky.den) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
       update();
@@ -1769,7 +1827,7 @@ RTVTQ;
       p.addEventListener('click', function () { setDate(p.dataset.date, false); });
     });
     input.addEventListener('change', function () {
-      if (input.value && input.value >= today) setDate(input.value, true);
+      if (input.value && input.value >= earliest) setDate(input.value, true);
       else setDate(null, false);
     });
 
