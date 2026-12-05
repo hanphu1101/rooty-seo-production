@@ -16,9 +16,8 @@ function rooty_vtq_bat() {
 }
 
 function rooty_vtq_anh( $html ) {
-	return preg_replace_callback( '/\{\{IMG:([a-z0-9-]+)\}\}/', function ( $m ) {
-		$a = get_page_by_path( $m[1], OBJECT, 'attachment' );
-		return $a ? esc_url( wp_get_attachment_url( $a->ID ) ) : '';
+	return preg_replace_callback( '/\{\{IMG:(\d+)\}\}/', function ( $m ) {
+		return esc_url( (string) wp_get_attachment_url( (int) $m[1] ) );
 	}, $html );
 }
 
@@ -76,7 +75,7 @@ add_action( 'template_redirect', function () {
 <main class="rt-ticket-catalog">
   <!-- Banner: đổi ảnh nền ở thẻ img bên dưới (lớp phủ xanh giữ chữ dễ đọc) -->
   <header class="rt-hero">
-    <img class="rt-hero-bg" src="{{IMG:cau-hon-sunset-town-tru-cap-treo-hon-thom}}" alt="Cầu Hôn ở Sunset Town và trụ cáp treo Hòn Thơm, Nam đảo Phú Quốc" width="800" height="599" fetchpriority="high">
+    <img class="rt-hero-bg" src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town và trụ cáp treo Hòn Thơm, Nam đảo Phú Quốc" width="800" height="599" fetchpriority="high">
     <div class="rt-wrap rt-hero-in">
       <nav class="rt-crumb" aria-label="Breadcrumb"><a href="https://rootytrip.com/">Trang chủ</a> › <strong aria-current="page">Vé tham quan</strong></nav>
       <h1>Vé tham quan Phú Quốc</h1>
@@ -109,7 +108,7 @@ add_action( 'template_redirect', function () {
     <ul class="rt-grid">
       <li data-order="1" data-name="Vé cáp treo Hòn Thơm Sun World Aquatopia Exotica" data-tags="nam" data-price="850000">
         <a class="rt-card" href="/san-pham/ve-cap-treo-hon-thom/?giao_dien=moi">
-          <div class="rt-card-img"><img src="{{IMG:cong-vien-nuoc-aquatopia-hon-thom-tren-cao}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Bán chạy</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87656}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Bán chạy</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Cáp treo &amp; công viên nước</p>
             <h2>Cáp treo Hòn Thơm khứ hồi</h2>
@@ -121,7 +120,7 @@ add_action( 'template_redirect', function () {
       </li>
       <li data-order="2" data-name="Vé VinWonders Phú Quốc công viên chủ đề" data-tags="bac" data-price="1050000">
         <a class="rt-card" href="https://rootytrip.com/san-pham/ve-vinwonders-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:toan-canh-vinwonders-phu-quoc}}" alt="Toàn cảnh lâu đài và đường trượt nước ở VinWonders Phú Quốc" width="1000" height="655"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1 ngày</span><span class="rt-hot">Hợp gia đình</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87692}}" alt="Toàn cảnh lâu đài và đường trượt nước ở VinWonders Phú Quốc" width="1000" height="655"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1 ngày</span><span class="rt-hot">Hợp gia đình</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Công viên chủ đề</p>
             <h2>VinWonders Phú Quốc</h2>
@@ -133,7 +132,7 @@ add_action( 'template_redirect', function () {
       </li>
       <li data-order="3" data-name="Vé Vinpearl Safari Phú Quốc vườn thú" data-tags="bac" data-price="950000">
         <a class="rt-card" href="https://rootytrip.com/san-pham/ve-vinpearl-safari-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:cong-vinpearl-safari-phu-quoc}}" alt="Cổng vào Vinpearl Safari Phú Quốc với tượng voi, hươu cao cổ và tê giác" width="1000" height="523" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Gia đình yêu thích</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87698}}" alt="Cổng vào Vinpearl Safari Phú Quốc với tượng voi, hươu cao cổ và tê giác" width="1000" height="523" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Gia đình yêu thích</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Vườn thú bán hoang dã</p>
             <h2>Vinpearl Safari Phú Quốc</h2>
@@ -145,7 +144,7 @@ add_action( 'template_redirect', function () {
       </li>
       <li data-order="4" data-name="Vé Symphony of the Sea show pháo hoa Sunset Town" data-tags="nam show" data-price="700000">
         <a class="rt-card" href="https://rootytrip.com/san-pham/ve-symphony-of-the-sea/">
-          <div class="rt-card-img"><img src="{{IMG:show-symphony-of-the-sea-sunset-town}}" alt="Pháo hoa và ánh sáng trên biển trong show Symphony of the Sea ở Sunset Town" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · Buổi tối</span><span class="rt-hot">Show tối</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87704}}" alt="Pháo hoa và ánh sáng trên biển trong show Symphony of the Sea ở Sunset Town" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · Buổi tối</span><span class="rt-hot">Show tối</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Show pháo hoa trên biển</p>
             <h2>Show Symphony of the Sea</h2>
@@ -157,7 +156,7 @@ add_action( 'template_redirect', function () {
       </li>
       <li data-order="5" data-name="Vé Grand World Phú Quốc Tinh Hoa Việt Nam Bảo Tàng Gấu Venice" data-tags="bac show" data-price="200000">
         <a class="rt-card" href="https://rootytrip.com/san-pham/ve-grand-world-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:nhac-nuoc-kenh-venice-grand-world-phu-quoc}}" alt="Nhạc nước và pháo hoa trên kênh Venice ở Grand World Phú Quốc buổi tối" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Show tối</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87710}}" alt="Nhạc nước và pháo hoa trên kênh Venice ở Grand World Phú Quốc buổi tối" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Show tối</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Phố đêm &amp; show thực cảnh</p>
             <h2>Grand World Phú Quốc</h2>
@@ -169,7 +168,7 @@ add_action( 'template_redirect', function () {
       </li>
       <li data-order="6" data-name="Vé đi bộ dưới đáy biển Seawalker lặn san hô" data-tags="nam" data-price="1250000">
         <a class="rt-card" href="https://rootytrip.com/san-pham/ve-di-bo-duoi-day-bien-seawalker/">
-          <div class="rt-card-img"><img src="{{IMG:san-ho-di-bo-duoi-day-bien-seawalker}}" alt="San hô và cá vàng dưới biển Phú Quốc khi đi bộ dưới đáy biển Seawalker" width="1000" height="571" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Trải nghiệm biển</span></div>
+          <div class="rt-card-img"><img src="{{IMG:87716}}" alt="San hô và cá vàng dưới biển Phú Quốc khi đi bộ dưới đáy biển Seawalker" width="1000" height="571" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Trải nghiệm biển</span></div>
           <div class="rt-card-body">
             <p class="rt-cat">Đi bộ dưới đáy biển</p>
             <h2>Đi bộ dưới đáy biển Seawalker</h2>
@@ -256,20 +255,20 @@ RTVTQ
       <div class="rt-left">
       <div class="rt-box rt-gallery">
         <figure class="rt-gal-main">
-          <img id="rt-gal-img" src="{{IMG:cau-hon-sunset-town-tru-cap-treo-hon-thom}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" fetchpriority="high">
+          <img id="rt-gal-img" src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" fetchpriority="high">
           <figcaption id="rt-gal-cap">Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm</figcaption>
           <span class="rt-gal-count">1 / 7</span>
           <button type="button" class="rt-gal-nav rt-gal-prev" aria-label="Ảnh trước">‹</button>
           <button type="button" class="rt-gal-nav rt-gal-next" aria-label="Ảnh sau">›</button>
         </figure>
         <div class="rt-thumbs" aria-label="Chọn ảnh">
-          <button type="button" class="rt-thumb" aria-current="true" data-full="{{IMG:cau-hon-sunset-town-tru-cap-treo-hon-thom}}"><img src="{{IMG:cau-hon-sunset-town-tru-cap-treo-hon-thom}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:cong-vien-nuoc-aquatopia-hon-thom-tren-cao}}"><img src="{{IMG:cong-vien-nuoc-aquatopia-hon-thom-tren-cao}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:duong-truot-nuoc-aquatopia-hon-thom}}"><img src="{{IMG:duong-truot-nuoc-aquatopia-hon-thom}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:tau-luon-go-moc-xa-thinh-no-exotica-park}}"><img src="{{IMG:tau-luon-go-moc-xa-thinh-no-exotica-park}}" alt="Tàu lượn gỗ Mộc Xà Thịnh Nộ ở Exotica Park, Hòn Thơm" width="800" height="800" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:bai-bien-hang-dua-dao-hon-thom}}"><img src="{{IMG:bai-bien-hang-dua-dao-hon-thom}}" alt="Bãi biển hàng dừa trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:bai-bien-cat-trang-dao-hon-thom}}"><img src="{{IMG:bai-bien-cat-trang-dao-hon-thom}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:buffet-nha-hang-mango-hon-thom}}"><img src="{{IMG:buffet-nha-hang-mango-hon-thom}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="true" data-full="{{IMG:87650}}"><img src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87656}}"><img src="{{IMG:87656}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87662}}"><img src="{{IMG:87662}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87668}}"><img src="{{IMG:87668}}" alt="Tàu lượn gỗ Mộc Xà Thịnh Nộ ở Exotica Park, Hòn Thơm" width="800" height="800" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87674}}"><img src="{{IMG:87674}}" alt="Bãi biển hàng dừa trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87680}}"><img src="{{IMG:87680}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"></button>
+          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87686}}"><img src="{{IMG:87686}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"></button>
         </div>
       </div>
       <section class="rt-box rt-highlights" aria-labelledby="rt-hl-h">
@@ -313,7 +312,7 @@ RTVTQ
 
       <article class="rt-pack" data-combo="Vé cáp treo 2 chiều" aria-labelledby="pk1-h">
         <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:cau-hon-sunset-town-tru-cap-treo-hon-thom}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
+          <div class="rt-pack-img"><img src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
           <div class="rt-pack-copy">
             <div class="rt-pack-title"><h3 id="pk1-h">Vé cáp treo Hòn Thơm 2 chiều</h3><span class="rt-pack-tag">Chọn nhiều nhất</span></div>
             <p class="rt-pack-sum">Cáp treo khứ hồi + Aquatopia + Exotica Park + tặng vé Cầu Hôn và 1 đồ uống.</p>
@@ -370,7 +369,7 @@ RTVTQ
 
       <article class="rt-pack" data-combo="Vé cáp treo 2 chiều và Buffet trưa" aria-labelledby="pk2-h">
         <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:buffet-nha-hang-mango-hon-thom}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
+          <div class="rt-pack-img"><img src="{{IMG:87686}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
           <div class="rt-pack-copy">
             <div class="rt-pack-title"><h3 id="pk2-h">Combo cáp treo Hòn Thơm 2 chiều + buffet Mango</h3><span class="rt-pack-tag">Rẻ hơn mua lẻ 90.000 đ</span></div>
             <p class="rt-pack-sum">Cáp treo khứ hồi + Aquatopia + Exotica Park + buffet trưa Mango 11:00–14:30 + tặng vé Cầu Hôn.</p>
@@ -427,7 +426,7 @@ RTVTQ
 
       <article class="rt-pack" data-combo="Combo vé Hòn Thơm 1 chiều + Buffet Mango" aria-labelledby="pk3-h">
         <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:bai-bien-cat-trang-dao-hon-thom}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
+          <div class="rt-pack-img"><img src="{{IMG:87680}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
           <div class="rt-pack-copy">
             <div class="rt-pack-title"><h3 id="pk3-h">Combo cáp treo Hòn Thơm 1 chiều + buffet Mango</h3><span class="rt-pack-tag">Cho khách đi tour cano</span></div>
             <p class="rt-pack-sum">Cáp treo 1 chiều + Aquatopia + Exotica Park + buffet trưa Mango + tặng vé Cầu Hôn.</p>
@@ -484,7 +483,7 @@ RTVTQ
 
       <article class="rt-pack" data-combo="Vé Buffet trưa nhà hàng Mango (Hòn Thơm, 11:00–14:30)" aria-labelledby="pk4-h">
         <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:duong-truot-nuoc-aquatopia-hon-thom}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
+          <div class="rt-pack-img"><img src="{{IMG:87662}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
           <div class="rt-pack-copy">
             <div class="rt-pack-title"><h3 id="pk4-h">Vé buffet trưa nhà hàng Mango (Hòn Thơm)</h3><span class="rt-pack-tag">Chỉ buffet</span></div>
             <p class="rt-pack-sum">Buffet trưa trên đảo Hòn Thơm, phục vụ 11:00–14:30. Không gồm cáp treo và vé vui chơi.</p>

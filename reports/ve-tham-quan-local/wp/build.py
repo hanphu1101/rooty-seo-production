@@ -12,20 +12,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'wp' / 'wpcode-ve-tham-quan-thu.php'
 
-# Ảnh local → tên file đã đưa lên Media Library (slug attachment = tên file bỏ .webp)
+# Ảnh local → ID ảnh trên Media Library (tải lên 05/12/2026, alt đã điền).
+# Tìm theo ID, không theo tên file: tên «toan-canh-vinwonders-phu-quoc» trùng một ảnh cũ (ID 81160).
 IMG = {
-    'hon-thom/cau-hon': 'cau-hon-sunset-town-tru-cap-treo-hon-thom',
-    'hon-thom/aquatopia': 'cong-vien-nuoc-aquatopia-hon-thom-tren-cao',
-    'hon-thom/truot-nuoc': 'duong-truot-nuoc-aquatopia-hon-thom',
-    'hon-thom/exotica': 'tau-luon-go-moc-xa-thinh-no-exotica-park',
-    'hon-thom/cap-treo': 'bai-bien-hang-dua-dao-hon-thom',
-    'hon-thom/bai-bien': 'bai-bien-cat-trang-dao-hon-thom',
-    'hon-thom/buffet': 'buffet-nha-hang-mango-hon-thom',
-    'the/vinwonders': 'toan-canh-vinwonders-phu-quoc',
-    'the/safari': 'cong-vinpearl-safari-phu-quoc',
-    'the/symphony': 'show-symphony-of-the-sea-sunset-town',
-    'the/grand-world': 'nhac-nuoc-kenh-venice-grand-world-phu-quoc',
-    'the/seawalker': 'san-ho-di-bo-duoi-day-bien-seawalker',
+    'hon-thom/cau-hon': 87650,
+    'hon-thom/aquatopia': 87656,
+    'hon-thom/truot-nuoc': 87662,
+    'hon-thom/exotica': 87668,
+    'hon-thom/cap-treo': 87674,
+    'hon-thom/bai-bien': 87680,
+    'hon-thom/buffet': 87686,
+    'the/vinwonders': 87692,
+    'the/safari': 87698,
+    'the/symphony': 87704,
+    'the/grand-world': 87710,
+    'the/seawalker': 87716,
 }
 
 
@@ -37,7 +38,7 @@ def main_block(path):
 
 def wp_links(html):
     for local, slug in IMG.items():
-        html = re.sub(r'(?:\.\./\.\./)?photos/' + re.escape(local) + r'\.webp', '{{IMG:' + slug + '}}', html)
+        html = re.sub(r'(?:\.\./\.\./)?photos/' + re.escape(local) + r'\.webp', '{{IMG:' + str(slug) + '}}', html)
     assert 'photos/' not in html, 'còn ảnh chưa có trên Media Library'
     html = html.replace('href="san-pham/ve-cap-treo-hon-thom/"', 'href="/san-pham/ve-cap-treo-hon-thom/?giao_dien=moi"')
     html = html.replace('href="../../"', 'href="/ve-tham-quan/?giao_dien=moi"')
@@ -79,9 +80,8 @@ function rooty_vtq_bat() {{
 }}
 
 function rooty_vtq_anh( $html ) {{
-	return preg_replace_callback( '/\\{{\\{{IMG:([a-z0-9-]+)\\}}\\}}/', function ( $m ) {{
-		$a = get_page_by_path( $m[1], OBJECT, 'attachment' );
-		return $a ? esc_url( wp_get_attachment_url( $a->ID ) ) : '';
+	return preg_replace_callback( '/\\{{\\{{IMG:(\\d+)\\}}\\}}/', function ( $m ) {{
+		return esc_url( (string) wp_get_attachment_url( (int) $m[1] ) );
 	}}, $html );
 }}
 

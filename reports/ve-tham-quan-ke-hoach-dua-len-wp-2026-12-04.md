@@ -114,7 +114,7 @@ KHÔNG: 01/04/2025
 KHÔNG: Tư vấn qua Zalo
 ```
 
-## 8. Bản thử trên WP (05/12/2026) — chuẩn bị xong, chờ chị cho phép thao tác trên web
+## 8. Bản thử trên WP (05/12/2026) — ĐÃ LÊN, chờ chị duyệt
 
 Snippet: `reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php`, dựng bằng `wp/build.py` từ đúng bản local (không sửa tay).
 
@@ -127,4 +127,12 @@ Snippet: `reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php`, dựng b�
 - **Ảnh:** 12 ảnh WebP (7 Hòn Thơm + 5 ảnh thẻ danh mục) đặt tên chuẩn SEO, đưa lên Media Library kèm alt; snippet tìm ảnh theo tên file.
 - **Em không tự đặt đơn:** bấm «Thanh toán ngay» trên web sẽ tạo đơn chờ trong WooCommerce, nên đặt đơn thử là của chị.
 
-Việc cần chị cho phép trong phiên này (thao tác ghi lên rootytrip.com): (1) tải 12 ảnh WebP lên Media Library và điền alt; (2) tạo snippet WPCode mới, bật chạy (chỉ hiện với `?giao_dien=moi`).
+Đã làm (chị Hân cho phép 05/12/2026):
+- 12 ảnh WebP lên Media Library, có alt: ID 87650, 87656, 87662, 87668, 87674, 87680, 87686 (Hòn Thơm), 87692 VinWonders, 87698 Safari, 87704 Symphony, 87710 Grand World, 87716 Seawalker. Snippet tìm ảnh theo ID.
+- **Sự cố đã khắc phục:** ảnh VinWonders mới trùng tên (slug) với ảnh cũ ID 81160 (`toan-canh-vinwonders-tour-phu-quoc-3n2d-nam-bac-dao.jpg`, dùng ở `/san-pham/tour-phu-quoc-3n2d-nam-bac-dao/`) nên lần điền alt đầu ghi đè alt và tiêu đề ảnh cũ. Đã trả lại đúng giá trị cũ theo Simple History («toàn cảnh vinwonders phú quốc»); ảnh mới là ID 87692 (slug `…-2`).
+- WPCode **#87722** «Rooty · Vé tham quan giao diện mới (CHẾ ĐỘ THỬ · chỉ hiện với ?giao_dien=moi)», PHP · Run Everywhere, đang bật.
+- Kiểm 05/12/2026: link thường `/ve-tham-quan/` và `/san-pham/ve-cap-treo-hon-thom/` không đổi (H1, robots index, schema). Link thử: giao diện mới, robots `noindex`, schema Rank Math giống hệt (Product, Offer, ItemPage, BreadcrumbList…). Giá ACF khớp, không có cảnh báo. Điện thoại 375 px không tràn ngang.
+- Thử luồng đặt vé ở chế độ khô (gỡ tạm handler của theme trên tab đang xem, không tạo đơn): gói «Vé cáp treo 2 chiều và Buffet trưa», ngày `2026/12/06`, 2 NL + 1 TE, tổng 3.200.000, họ tên/SĐT/email điền đúng vào CF7, product id 558.
+- Nhật ký thay đổi (app · changelog): 2 dòng, phép kiểm chạy tay đạt cả 10.
+
+Chị cần làm: đặt 1 đơn thử trên link `?giao_dien=moi` (bấm «Thanh toán ngay» → điền popup → xác nhận) để xem đơn trong WooCommerce có đúng ngày, gói, số lượng, tổng tiền.
