@@ -2,89 +2,274 @@
 /**
  * Rooty · Vé tham quan giao diện mới — CHẾ ĐỘ THỬ (chỉ hiện khi link có ?giao_dien=moi).
  *
- * Trang: /ve-tham-quan/ (trang 286) và /san-pham/ve-cap-treo-hon-thom/ (sản phẩm 558), chỉ bản tiếng Việt.
- * Khách vào link thường vẫn thấy giao diện cũ. Link ?giao_dien=moi gắn noindex, canonical giữ link thật.
- * Giữ header, menu, chân trang, wp_head/wp_footer của theme (Rank Math schema, GTM, WPML, WP Rocket…).
- * Nút «Thanh toán ngay» gọi đúng luồng đặt vé của theme: created_order_fake → popup CF7 66867 → trang thanh toán.
- * CSS/JS chỉ in trên 2 trang này.
+ * Nội dung nhập trong WordPress (CMS), không viết cứng trong snippet:
+ *  - Sản phẩm vé → khung «Rooty · Giao diện vé mới»: thẻ ngoài danh mục, ảnh, điểm nổi bật, thông số, gói vé
+ *    (Bao gồm / Không bao gồm / Cách dùng / Vận hành, giá người cao tuổi), câu hỏi thường gặp.
+ *    Giá người lớn / trẻ em của gói lấy từ ô «Loại gói dịch vụ» có sẵn của theme (khớp theo tên gói) → đặt vé đúng giá.
+ *  - Trang Vé tham quan (286) → khung «Rooty · Trang danh mục vé mới»: tiêu đề, ảnh banner, đoạn mở đầu,
+ *    danh sách vé, nội dung SEO, câu hỏi thường gặp, thẻ cam kết.
+ * Một sản phẩm hiện giao diện mới khi đã có ít nhất 1 dòng «Gói vé». Link thử gắn noindex, schema Rank Math giữ nguyên.
+ * Nút «Thanh toán ngay» gọi luồng đặt vé của theme: created_order_fake → popup CF7 66867 → trang thanh toán.
+ * Người cao tuổi: luồng của theme chỉ nhận NL/TE → ghi số khách cao tuổi vào tên gói và cộng vào tổng tiền.
  *
- * Nguồn: reports/ve-tham-quan-local/ (bản local) · dựng lại bằng wp/build.py, KHÔNG sửa tay file này.
+ * Nạp nội dung mẫu (1 lần, quản trị viên): /wp-admin/?rooty_vtq_nap=1 (chỉ điền ô đang trống; thêm &ghi_de=1 để ghi đè).
+ * Nguồn: reports/ve-tham-quan-local/ · dựng bằng wp/build.py, KHÔNG sửa tay file này.
  * WPCode: PHP Snippet · Run Everywhere.
  */
+const ROOTY_VTQ_TRANG = 286;
+
 function rooty_vtq_bat() {
 	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
 }
 
-function rooty_vtq_anh( $html ) {
-	return preg_replace_callback( '/\{\{IMG:(\d+)\}\}/', function ( $m ) {
-		return esc_url( (string) wp_get_attachment_url( (int) $m[1] ) );
-	}, $html );
+/* ---------- Ô nhập ACF ---------- */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$k = function ( $n ) {
+		return 'field_rtvtq_' . $n;
+	};
+	$hd = 'Mỗi dòng một ý.';
+	acf_add_local_field_group( array(
+		'key'      => 'group_rtvtq_sanpham',
+		'title'    => 'Rooty · Giao diện vé mới (xem thử: thêm ?giao_dien=moi vào link)',
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'menu_order' => 90,
+		'fields'   => array(
+			array( 'key' => $k( 'tab_the' ), 'label' => 'Thẻ ngoài danh mục', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'the_tieu_de' ), 'label' => 'Tên vé ngắn', 'name' => 'rt_vtq_the_tieu_de', 'type' => 'text', 'instructions' => 'Hiện trên thẻ và breadcrumb. Để trống = tên sản phẩm.' ),
+			array( 'key' => $k( 'the_anh' ), 'label' => 'Ảnh thẻ', 'name' => 'rt_vtq_the_anh', 'type' => 'image', 'return_format' => 'id', 'instructions' => 'WebP, nhớ điền alt trong Thư viện ảnh.' ),
+			array( 'key' => $k( 'khu_vuc' ), 'label' => 'Bộ lọc', 'name' => 'rt_vtq_khu_vuc', 'type' => 'checkbox', 'choices' => array( 'nam' => 'Nam đảo', 'bac' => 'Bắc đảo', 'show' => 'Show tối' ) ),
+			array( 'key' => $k( 'thoi_gian' ), 'label' => 'Thời gian', 'name' => 'rt_vtq_thoi_gian', 'type' => 'text', 'placeholder' => '1/2 ngày' ),
+			array( 'key' => $k( 'the_loai' ), 'label' => 'Loại vé (dòng nhỏ trên tên)', 'name' => 'rt_vtq_the_loai', 'type' => 'text' ),
+			array( 'key' => $k( 'the_goc' ), 'label' => 'Nhãn cam góc ảnh', 'name' => 'rt_vtq_the_goc', 'type' => 'text' ),
+			array( 'key' => $k( 'the_nhan' ), 'label' => 'Nhãn xanh', 'name' => 'rt_vtq_the_nhan', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd . ' Dòng đầu hiện ra, các dòng sau gộp vào ô «+N».' ),
+			array( 'key' => $k( 'the_tick' ), 'label' => 'Dòng ✓', 'name' => 'rt_vtq_the_tick', 'type' => 'text' ),
+			array( 'key' => $k( 'gia_tu' ), 'label' => 'Giá từ (đ)', 'name' => 'rt_vtq_gia_tu', 'type' => 'number', 'instructions' => 'Để trống = giá người lớn thấp nhất trong các gói.' ),
+			array( 'key' => $k( 'tim' ), 'label' => 'Từ khoá tìm', 'name' => 'rt_vtq_tim', 'type' => 'text', 'instructions' => 'Từ khách hay gõ ở ô tìm của danh mục.' ),
+			array( 'key' => $k( 'tab_dau' ), 'label' => 'Đầu trang vé', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'gallery' ), 'label' => 'Ảnh lớn + thumbnail', 'name' => 'rt_vtq_gallery', 'type' => 'gallery', 'return_format' => 'id' ),
+			array( 'key' => $k( 'noi_bat' ), 'label' => 'Điểm nổi bật trải nghiệm', 'name' => 'rt_vtq_noi_bat', 'type' => 'textarea', 'rows' => 5, 'new_lines' => '', 'instructions' => $hd ),
+			array( 'key' => $k( 'diem' ), 'label' => 'Điểm đánh giá', 'name' => 'rt_vtq_diem', 'type' => 'text', 'placeholder' => '4,9/5' ),
+			array( 'key' => $k( 'diem_chu' ), 'label' => 'Chữ cạnh điểm', 'name' => 'rt_vtq_diem_chu', 'type' => 'text', 'placeholder' => '610 đánh giá Tripadvisor' ),
+			array( 'key' => $k( 'dia_diem' ), 'label' => 'Địa điểm', 'name' => 'rt_vtq_dia_diem', 'type' => 'text' ),
+			array( 'key' => $k( 'tra_loi' ), 'label' => 'Đoạn trả lời dưới H1', 'name' => 'rt_vtq_tra_loi', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '', 'instructions' => '40–60 từ: giá, vé gồm gì. H1 = tên sản phẩm.' ),
+			array( 'key' => $k( 'thong_so' ), 'label' => '4 ô thông số', 'name' => 'rt_vtq_thong_so', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm ô', 'sub_fields' => array(
+				array( 'key' => $k( 'ts_icon' ), 'label' => 'Biểu tượng', 'name' => 'icon', 'type' => 'text', 'placeholder' => '⏱️' ),
+				array( 'key' => $k( 'ts_nhan' ), 'label' => 'Nhãn', 'name' => 'nhan', 'type' => 'text' ),
+				array( 'key' => $k( 'ts_gt' ), 'label' => 'Nội dung', 'name' => 'gia_tri', 'type' => 'text' ),
+			) ),
+			array( 'key' => $k( 'tab_goi' ), 'label' => 'Gói vé', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'goi' ), 'label' => 'Gói vé', 'name' => 'rt_vtq_goi', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm gói',
+				'instructions' => 'Giá người lớn / trẻ em lấy từ ô «Loại gói dịch vụ» của sản phẩm, khớp theo «Tên gói trong theme». Đổi giá thì sửa ở ô đó.',
+				'sub_fields' => array(
+				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1 ),
+				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text' ),
+				array( 'key' => $k( 'g_nhan' ), 'label' => 'Nhãn cam', 'name' => 'nhan', 'type' => 'text' ),
+				array( 'key' => $k( 'g_mota' ), 'label' => 'Mô tả ngắn', 'name' => 'mo_ta', 'type' => 'text' ),
+				array( 'key' => $k( 'g_anh' ), 'label' => 'Ảnh gói', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id' ),
+				array( 'key' => $k( 'g_ct' ), 'label' => 'Giá người cao tuổi (đ)', 'name' => 'gia_cao_tuoi', 'type' => 'number', 'instructions' => 'Để trống nếu vé không có giá cao tuổi.' ),
+				array( 'key' => $k( 'g_bg' ), 'label' => 'Bao gồm', 'name' => 'bao_gom', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '', 'instructions' => $hd ),
+				array( 'key' => $k( 'g_kbg' ), 'label' => 'Không bao gồm', 'name' => 'khong_bao_gom', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd ),
+				array( 'key' => $k( 'g_cd' ), 'label' => 'Cách sử dụng vé', 'name' => 'cach_dung', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd ),
+				array( 'key' => $k( 'g_vh' ), 'label' => 'Thông tin vận hành & quy định', 'name' => 'van_hanh', 'type' => 'textarea', 'rows' => 6, 'new_lines' => '', 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
+			) ),
+			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text' ),
+			array( 'key' => $k( 'tab_faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => 'rt_vtq_faq', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm câu', 'sub_fields' => array(
+				array( 'key' => $k( 'f_hoi' ), 'label' => 'Câu hỏi (H3)', 'name' => 'hoi', 'type' => 'text' ),
+				array( 'key' => $k( 'f_dap' ), 'label' => 'Trả lời', 'name' => 'dap', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
+			) ),
+		),
+	) );
+
+	acf_add_local_field_group( array(
+		'key'      => 'group_rtvtq_danhmuc',
+		'title'    => 'Rooty · Trang danh mục vé mới (xem thử: thêm ?giao_dien=moi vào link)',
+		'location' => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) ROOTY_VTQ_TRANG ) ) ),
+		'fields'   => array(
+			array( 'key' => $k( 'dm_h1' ), 'label' => 'Tiêu đề H1', 'name' => 'rt_vtq_dm_h1', 'type' => 'text' ),
+			array( 'key' => $k( 'dm_banner' ), 'label' => 'Ảnh banner', 'name' => 'rt_vtq_dm_banner', 'type' => 'image', 'return_format' => 'id' ),
+			array( 'key' => $k( 'dm_mo_dau' ), 'label' => 'Đoạn mở đầu (trả lời thẳng)', 'name' => 'rt_vtq_dm_mo_dau', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '' ),
+			array( 'key' => $k( 'dm_ve' ), 'label' => 'Vé hiện trên lưới (kéo để sắp thứ tự)', 'name' => 'rt_vtq_dm_ve', 'type' => 'relationship', 'post_type' => array( 'product' ), 'return_format' => 'id', 'filters' => array( 'search' ) ),
+			array( 'key' => $k( 'dm_seo' ), 'label' => 'Nội dung SEO cuối trang', 'name' => 'rt_vtq_dm_seo', 'type' => 'wysiwyg', 'tabs' => 'all', 'media_upload' => 0, 'instructions' => 'Bắt đầu bằng một H2 là câu hỏi thật; các ý con dùng H3.' ),
+			array( 'key' => $k( 'dm_faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => 'rt_vtq_faq', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm câu', 'sub_fields' => array(
+				array( 'key' => $k( 'dmf_hoi' ), 'label' => 'Câu hỏi (H3)', 'name' => 'hoi', 'type' => 'text' ),
+				array( 'key' => $k( 'dmf_dap' ), 'label' => 'Trả lời', 'name' => 'dap', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
+			) ),
+			array( 'key' => $k( 'dm_ck' ), 'label' => '3 thẻ cam kết', 'name' => 'rt_vtq_dm_cam_ket', 'type' => 'repeater', 'layout' => 'table', 'max' => 3, 'button_label' => 'Thêm thẻ', 'sub_fields' => array(
+				array( 'key' => $k( 'ck_td' ), 'label' => 'Tiêu đề', 'name' => 'tieu_de', 'type' => 'text' ),
+				array( 'key' => $k( 'ck_mt' ), 'label' => 'Mô tả', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
+			) ),
+		),
+	) );
+} );
+
+/* ---------- Hàm nhỏ ---------- */
+function rooty_vtq_dong( $s ) {
+	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $s ) ), 'strlen' ) );
 }
 
-add_action( 'template_redirect', function () {
-	if ( ! rooty_vtq_bat() || ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) ) {
-		return;
-	}
-	$id = get_queried_object_id();
-	if ( is_page( 286 ) ) {
-		$trang = 'catalog';
-	} elseif ( is_singular( 'product' ) && 558 === $id ) {
-		$trang = 'detail';
-	} else {
-		return;
-	}
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {
-		$r['index'] = 'noindex';
-		return $r;
-	} );
+function rooty_vtq_dam( $s ) {
+	return preg_replace( '/\*\*(.+?)\*\*/u', '<strong>$1</strong>', esc_html( $s ) );
+}
 
-	// So giá bản mới với giá gói trong sản phẩm (ACF). Lệch thì chỉ người quản trị thấy cảnh báo.
-	$lech = array();
-	if ( 'detail' === $trang && function_exists( 'get_field' ) ) {
-		$gia = array(
-		'Vé cáp treo 2 chiều' => array( 850000, 700000 ),
-		'Vé cáp treo 2 chiều và Buffet trưa' => array( 1150000, 900000 ),
-		'Combo vé Hòn Thơm 1 chiều + Buffet Mango' => array( 1070000, 800000 ),
-		'Vé Buffet trưa nhà hàng Mango (Hòn Thơm, 11:00–14:30)' => array( 390000, 290000 )
-		);
-		foreach ( array( 'type_product_ticket', 'type_product_tour', 'type_product_combo' ) as $f ) {
-			$rows = get_field( $f, $id );
-			if ( ! is_array( $rows ) || ! $rows ) {
-				continue;
-			}
-			foreach ( $rows as $r ) {
-				$ten = trim( (string) ( $r[ 'title_' . $f ] ?? '' ) );
-				$nl  = (int) ( $r[ 'price_' . $f ] ?? $r[ 'price_by_' . $f ] ?? 0 );
-				$te  = (int) ( $r[ 'price_child_' . $f ] ?? 0 );
-				if ( ! isset( $gia[ $ten ] ) ) {
-					$lech[] = 'Gói «' . $ten . '» có trong sản phẩm nhưng chưa có trong giao diện mới';
-				} elseif ( $gia[ $ten ] !== array( $nl, $te ) ) {
-					$lech[] = 'Gói «' . $ten . '»: sản phẩm ' . $nl . ' / ' . $te . ', giao diện mới ' . $gia[ $ten ][0] . ' / ' . $gia[ $ten ][1];
-				}
-			}
-			break;
+function rooty_vtq_tien( $n ) {
+	return number_format( (float) $n, 0, ',', '.' ) . ' đ';
+}
+
+function rooty_vtq_anh( $id, $extra = '', $lazy = true ) {
+	$src = $id ? wp_get_attachment_image_src( (int) $id, 'full' ) : false;
+	if ( ! $src ) {
+		return '';
+	}
+	$alt = trim( (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) );
+	return '<img src="' . esc_url( $src[0] ) . '" alt="' . esc_attr( $alt ) . '" width="' . (int) $src[1] . '" height="' . (int) $src[2] . '"' . ( $lazy ? ' loading="lazy"' : '' ) . $extra . '>';
+}
+
+function rooty_vtq_alt( $id ) {
+	return trim( (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) );
+}
+
+/** Gói của theme: tên → [người lớn, trẻ em] (ô «Loại gói dịch vụ»). */
+function rooty_vtq_gia_theme( $pid ) {
+	$out = array();
+	if ( ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( array( 'type_product_ticket', 'type_product_tour', 'type_product_combo' ) as $f ) {
+		$rows = get_field( $f, $pid );
+		if ( ! is_array( $rows ) || ! $rows ) {
+			continue;
 		}
+		foreach ( $rows as $r ) {
+			$ten = trim( (string) ( $r[ 'title_' . $f ] ?? '' ) );
+			if ( '' !== $ten ) {
+				$out[ $ten ] = array( (int) ( $r[ 'price_' . $f ] ?? $r[ 'price_by_' . $f ] ?? 0 ), (int) ( $r[ 'price_child_' . $f ] ?? 0 ) );
+			}
+		}
+		break;
 	}
+	return $out;
+}
 
-	get_header();
-	if ( $lech && current_user_can( 'edit_products' ) ) {
-		echo '<div style="background:#fff4c2;border:1px solid #e0b400;padding:10px 16px;font-size:14px">Chỉ quản trị thấy · giá lệch, cần dựng lại snippet: ' . esc_html( implode( ' · ', $lech ) ) . '</div>';
+/** Gói hiển thị = ô «Gói vé» + giá theme. */
+function rooty_vtq_goi( $pid ) {
+	$gia  = rooty_vtq_gia_theme( $pid );
+	$rows = function_exists( 'get_field' ) ? get_field( 'rt_vtq_goi', $pid ) : array();
+	$out  = array();
+	foreach ( is_array( $rows ) ? $rows : array() as $r ) {
+		$ten = trim( (string) $r['ten_goi'] );
+		if ( '' === $ten ) {
+			continue;
+		}
+		$r['ten_goi'] = $ten;
+		$r['nl']      = $gia[ $ten ][0] ?? 0;
+		$r['te']      = $gia[ $ten ][1] ?? 0;
+		$r['ct']      = (int) $r['gia_cao_tuoi'];
+		$r['khop']    = isset( $gia[ $ten ] );
+		$out[]        = $r;
 	}
-	if ( 'catalog' === $trang ) {
-		echo rooty_vtq_anh( <<<'RTVTQ'
+	return $out;
+}
+
+function rooty_vtq_gia_tu( $pid ) {
+	$tu = (int) ( function_exists( 'get_field' ) ? get_field( 'rt_vtq_gia_tu', $pid ) : 0 );
+	if ( $tu ) {
+		return $tu;
+	}
+	$nl = array_filter( array_column( rooty_vtq_goi( $pid ), 'nl' ) );
+	if ( ! $nl ) {
+		$nl = array_filter( array_column( rooty_vtq_gia_theme( $pid ), 0 ) );
+	}
+	return $nl ? min( $nl ) : 0;
+}
+
+function rooty_vtq_faq( $rows, $tieu_de ) {
+	if ( ! is_array( $rows ) || ! $rows ) {
+		return '';
+	}
+	$h = '<section class="rt-faq" aria-labelledby="rt-faq-h"><h2 id="rt-faq-h">' . esc_html( $tieu_de ) . '</h2>';
+	foreach ( $rows as $r ) {
+		if ( '' === trim( (string) $r['hoi'] ) ) {
+			continue;
+		}
+		$h .= '<details class="rt-acc"><summary><h3>' . esc_html( $r['hoi'] ) . '</h3></summary><div class="rt-acc-body"><p>' . esc_html( $r['dap'] ) . '</p></div></details>';
+	}
+	return $h . '</section>';
+}
+
+/* ---------- Trang danh mục ---------- */
+function rooty_vtq_danh_muc( $page_id ) {
+	$f   = function ( $n ) use ( $page_id ) {
+		return get_field( $n, $page_id );
+	};
+	$ve  = array_filter( (array) $f( 'rt_vtq_dm_ve' ) );
+	$the = '';
+	$i   = 0;
+	foreach ( $ve as $pid ) {
+		$i++;
+		$g     = function ( $n ) use ( $pid ) {
+			return get_field( $n, $pid );
+		};
+		$ten   = trim( (string) $g( 'rt_vtq_the_tieu_de' ) ) ?: get_the_title( $pid );
+		$kv    = (array) $g( 'rt_vtq_khu_vuc' );
+		$vung  = in_array( 'bac', $kv, true ) ? 'Bắc đảo' : ( in_array( 'nam', $kv, true ) ? 'Nam đảo' : '' );
+		$tg    = trim( (string) $g( 'rt_vtq_thoi_gian' ) );
+		$badge = implode( ' · ', array_filter( array( $vung, $tg ) ) );
+		$nhan  = rooty_vtq_dong( $g( 'rt_vtq_the_nhan' ) );
+		$tags  = '';
+		if ( $nhan ) {
+			$tags = '<span class="rt-tag">' . esc_html( array_shift( $nhan ) ) . '</span>';
+			if ( $nhan ) {
+				$tags .= '<span class="rt-tag rt-tag-more" title="' . esc_attr( implode( ' · ', $nhan ) ) . '"><span aria-hidden="true">+' . count( $nhan ) . '</span><span class="rt-sr">' . esc_html( implode( '; ', $nhan ) ) . '</span></span>';
+			}
+		}
+		$gia   = rooty_vtq_gia_tu( $pid );
+		$link  = get_permalink( $pid );
+		if ( rooty_vtq_goi( $pid ) ) {
+			$link = add_query_arg( 'giao_dien', 'moi', $link );
+		}
+		$anh   = rooty_vtq_anh( $g( 'rt_vtq_the_anh' ), '', $i > 2 );
+		$goc   = trim( (string) $g( 'rt_vtq_the_goc' ) );
+		$tick  = trim( (string) $g( 'rt_vtq_the_tick' ) );
+		$the  .= '<li data-order="' . $i . '" data-name="' . esc_attr( $ten . ' ' . $g( 'rt_vtq_tim' ) ) . '" data-tags="' . esc_attr( implode( ' ', $kv ) ) . '" data-price="' . (int) $gia . '">'
+			. '<a class="rt-card" href="' . esc_url( $link ) . '">'
+			. '<div class="rt-card-img">' . $anh . ( $badge ? '<span class="rt-badge"><span aria-hidden="true">📍</span> ' . esc_html( $badge ) . '</span>' : '' ) . ( $goc ? '<span class="rt-hot">' . esc_html( $goc ) . '</span>' : '' ) . '</div>'
+			. '<div class="rt-card-body">'
+			. ( $g( 'rt_vtq_the_loai' ) ? '<p class="rt-cat">' . esc_html( $g( 'rt_vtq_the_loai' ) ) . '</p>' : '' )
+			. '<h2>' . esc_html( $ten ) . '</h2>'
+			. ( $tags ? '<p class="rt-tags">' . $tags . '</p>' : '' )
+			. ( $tick ? '<p class="rt-perk">✓ ' . esc_html( $tick ) . '</p>' : '' )
+			. '</div>'
+			. '<div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>' . ( $gia ? rooty_vtq_tien( $gia ) : 'Liên hệ' ) . '</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>'
+			. '</a></li>';
+	}
+	$n   = count( $ve );
+	$ban = rooty_vtq_anh( $f( 'rt_vtq_dm_banner' ), ' class="rt-hero-bg" fetchpriority="high"', false );
+	$ck  = '';
+	$ic  = array(
+		'<path d="M3 7h18v10H3z"/><path d="M7 11h4M7 14h7"/>',
+		'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/>',
+		'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
+	);
+	foreach ( array_values( (array) $f( 'rt_vtq_dm_cam_ket' ) ) as $j => $c ) {
+		$ck .= '<div class="rt-trust-card"><span class="rt-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' . $ic[ $j % 3 ] . '</svg></span><div><h3>' . esc_html( $c['tieu_de'] ) . '</h3><p>' . esc_html( $c['mo_ta'] ) . '</p></div></div>';
+	}
+	$seo = (string) $f( 'rt_vtq_dm_seo' );
+	ob_start();
+	?>
 <main class="rt-ticket-catalog">
-  <!-- Banner: đổi ảnh nền ở thẻ img bên dưới (lớp phủ xanh giữ chữ dễ đọc) -->
   <header class="rt-hero">
-    <img class="rt-hero-bg" src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town và trụ cáp treo Hòn Thơm, Nam đảo Phú Quốc" width="800" height="599" fetchpriority="high">
+    <?php echo $ban; ?>
     <div class="rt-wrap rt-hero-in">
-      <nav class="rt-crumb" aria-label="Breadcrumb"><a href="https://rootytrip.com/">Trang chủ</a> › <strong aria-current="page">Vé tham quan</strong></nav>
-      <h1>Vé tham quan Phú Quốc</h1>
-      <p class="rt-lead">Rooty Trip bán 6 vé tham quan chính ở Phú Quốc: cáp treo Hòn Thơm (từ 850.000 đ), Symphony of the Sea (từ 700.000 đ) và Seawalker (từ 1.250.000 đ) ở Nam đảo; VinWonders (từ 1.050.000 đ), Vinpearl Safari (từ 950.000 đ) và Grand World (từ 200.000 đ) ở Bắc đảo. Giá trên là giá người lớn theo bảng giá Sun World và Vinpearl, cập nhật 12/2026. Bạn chọn ngày, chọn gói và số khách ngay trên trang vé, thanh toán online và nhận mã QR qua email để quét tại cổng.</p>
+      <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> › <strong aria-current="page">Vé tham quan</strong></nav>
+      <h1><?php echo esc_html( $f( 'rt_vtq_dm_h1' ) ?: get_the_title( $page_id ) ); ?></h1>
+      <p class="rt-lead"><?php echo esc_html( $f( 'rt_vtq_dm_mo_dau' ) ); ?></p>
     </div>
   </header>
-
   <div class="rt-wrap">
-
     <form class="rt-filter" role="search" onsubmit="return false">
       <label class="rt-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -102,476 +287,186 @@ add_action( 'template_redirect', function () {
         <option value="desc">Giá: cao đến thấp</option>
       </select>
     </form>
-
-    <p class="rt-count" aria-live="polite">Hiển thị 6 / 6 vé</p>
-
-    <ul class="rt-grid">
-      <li data-order="1" data-name="Vé cáp treo Hòn Thơm Sun World Aquatopia Exotica" data-tags="nam" data-price="850000">
-        <a class="rt-card" href="/san-pham/ve-cap-treo-hon-thom/?giao_dien=moi">
-          <div class="rt-card-img"><img src="{{IMG:87656}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Bán chạy</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Cáp treo &amp; công viên nước</p>
-            <h2>Cáp treo Hòn Thơm khứ hồi</h2>
-            <p class="rt-tags"><span class="rt-tag">Tặng vé Cầu Hôn</span><span class="rt-tag rt-tag-more" title="Gồm Aquatopia và Exotica Park · Tặng 1 đồ uống"><span aria-hidden="true">+2</span><span class="rt-sr">Gồm Aquatopia và Exotica Park; Tặng 1 đồ uống</span></span></p>
-            <p class="rt-perk">✓ Cáp treo 3 chuyến mỗi ngày, 15–30 phút mỗi chiều</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>850.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-      <li data-order="2" data-name="Vé VinWonders Phú Quốc công viên chủ đề" data-tags="bac" data-price="1050000">
-        <a class="rt-card" href="https://rootytrip.com/san-pham/ve-vinwonders-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:87692}}" alt="Toàn cảnh lâu đài và đường trượt nước ở VinWonders Phú Quốc" width="1000" height="655"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1 ngày</span><span class="rt-hot">Hợp gia đình</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Công viên chủ đề</p>
-            <h2>VinWonders Phú Quốc</h2>
-            <p class="rt-tags"><span class="rt-tag">Tặng vé Bảo Tàng Gấu</span><span class="rt-tag rt-tag-more" title="Có combo VinWonders + Safari 1 ngày"><span aria-hidden="true">+1</span><span class="rt-sr">Có combo VinWonders + Safari 1 ngày</span></span></p>
-            <p class="rt-perk">✓ Mở cửa 09:00–21:00, nhận khách đến 19:00</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>1.050.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-      <li data-order="3" data-name="Vé Vinpearl Safari Phú Quốc vườn thú" data-tags="bac" data-price="950000">
-        <a class="rt-card" href="https://rootytrip.com/san-pham/ve-vinpearl-safari-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:87698}}" alt="Cổng vào Vinpearl Safari Phú Quốc với tượng voi, hươu cao cổ và tê giác" width="1000" height="523" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Gia đình yêu thích</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Vườn thú bán hoang dã</p>
-            <h2>Vinpearl Safari Phú Quốc</h2>
-            <p class="rt-tags"><span class="rt-tag">Tặng vé Bảo Tàng Gấu</span></p>
-            <p class="rt-perk">✓ Hơn 150 loài động vật, đi xe bus vào khu thú</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>950.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-      <li data-order="4" data-name="Vé Symphony of the Sea show pháo hoa Sunset Town" data-tags="nam show" data-price="700000">
-        <a class="rt-card" href="https://rootytrip.com/san-pham/ve-symphony-of-the-sea/">
-          <div class="rt-card-img"><img src="{{IMG:87704}}" alt="Pháo hoa và ánh sáng trên biển trong show Symphony of the Sea ở Sunset Town" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · Buổi tối</span><span class="rt-hot">Show tối</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Show pháo hoa trên biển</p>
-            <h2>Show Symphony of the Sea</h2>
-            <p class="rt-tags"><span class="rt-tag">Tặng vé Cầu Hôn</span><span class="rt-tag rt-tag-more" title="Tặng đồ uống và bỏng ngô"><span aria-hidden="true">+1</span><span class="rt-sr">Tặng đồ uống và bỏng ngô</span></span></p>
-            <p class="rt-perk">✓ Show chính 19:30–20:05 tại Sunset Town</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>700.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-      <li data-order="5" data-name="Vé Grand World Phú Quốc Tinh Hoa Việt Nam Bảo Tàng Gấu Venice" data-tags="bac show" data-price="200000">
-        <a class="rt-card" href="https://rootytrip.com/san-pham/ve-grand-world-phu-quoc/">
-          <div class="rt-card-img"><img src="{{IMG:87710}}" alt="Nhạc nước và pháo hoa trên kênh Venice ở Grand World Phú Quốc buổi tối" width="1024" height="682" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Bắc đảo · 1/2 ngày</span><span class="rt-hot">Show tối</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Phố đêm &amp; show thực cảnh</p>
-            <h2>Grand World Phú Quốc</h2>
-            <p class="rt-tags"><span class="rt-tag">Chèo thuyền sông Venice</span><span class="rt-tag rt-tag-more" title="Bảo Tàng Gấu"><span aria-hidden="true">+1</span><span class="rt-sr">Bảo Tàng Gấu</span></span></p>
-            <p class="rt-perk">✓ Big show buổi tối 20:15–21:00</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>200.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-      <li data-order="6" data-name="Vé đi bộ dưới đáy biển Seawalker lặn san hô" data-tags="nam" data-price="1250000">
-        <a class="rt-card" href="https://rootytrip.com/san-pham/ve-di-bo-duoi-day-bien-seawalker/">
-          <div class="rt-card-img"><img src="{{IMG:87716}}" alt="San hô và cá vàng dưới biển Phú Quốc khi đi bộ dưới đáy biển Seawalker" width="1000" height="571" loading="lazy"><span class="rt-badge"><span aria-hidden="true">📍</span> Nam đảo · 1/2 ngày</span><span class="rt-hot">Trải nghiệm biển</span></div>
-          <div class="rt-card-body">
-            <p class="rt-cat">Đi bộ dưới đáy biển</p>
-            <h2>Đi bộ dưới đáy biển Seawalker</h2>
-            <p class="rt-tags"><span class="rt-tag">Không cần biết bơi</span><span class="rt-tag rt-tag-more" title="Khách từ 4 đến 65 tuổi"><span aria-hidden="true">+1</span><span class="rt-sr">Khách từ 4 đến 65 tuổi</span></span></p>
-            <p class="rt-perk">✓ Đi bộ dưới biển 10–20 phút tuỳ gói</p>
-          </div>
-          <div class="rt-card-foot"><p class="rt-from"><small>Chỉ từ</small><strong>1.250.000 đ</strong></p><span class="rt-card-cta">Xem chi tiết →</span></div>
-        </a>
-      </li>
-    </ul>
+    <p class="rt-count" aria-live="polite">Hiển thị <?php echo (int) $n; ?> / <?php echo (int) $n; ?> vé</p>
+    <ul class="rt-grid"><?php echo $the; ?></ul>
     <p class="rt-empty" hidden>Không có vé phù hợp. Thử bỏ bộ lọc hoặc gõ tên khác.</p>
-
-    <section class="rt-seo" aria-labelledby="rt-seo-h">
-      <h2 id="rt-seo-h">Giá vé tham quan Phú Quốc tháng 12/2026 là bao nhiêu?</h2>
-      <p>Giá vé người lớn ở Phú Quốc tháng 12/2026 dao động từ 200.000 đ (Bảo Tàng Gấu, chèo thuyền sông Venice ở Grand World) đến 1.250.000 đ (Seawalker, gói trải nghiệm). Trẻ em cao 1 m đến dưới 1,4 m mua vé trẻ em, trẻ dưới 1 m được miễn phí ở các điểm của Sun World và Vinpearl.</p>
-      <div class="rt-table-scroll">
-        <table>
-          <thead><tr><th scope="col">Vé</th><th scope="col">Khu vực</th><th scope="col">Người lớn</th><th scope="col">Trẻ em 1 m – dưới 1,4 m</th></tr></thead>
-          <tbody>
-            <tr><td>Cáp treo Hòn Thơm 2 chiều</td><td>Nam đảo</td><td>850.000 đ</td><td>700.000 đ</td></tr>
-            <tr><td>Symphony of the Sea (khán đài)</td><td>Nam đảo</td><td>700.000 đ</td><td>700.000 đ</td></tr>
-            <tr><td>Seawalker, gói trải nghiệm</td><td>Nam đảo</td><td>1.250.000 đ</td><td>1.250.000 đ (từ 4 tuổi)</td></tr>
-            <tr><td>VinWonders Phú Quốc</td><td>Bắc đảo</td><td>1.050.000 đ</td><td>800.000 đ</td></tr>
-            <tr><td>Vinpearl Safari</td><td>Bắc đảo</td><td>950.000 đ</td><td>710.000 đ</td></tr>
-            <tr><td>Grand World: Bảo Tàng Gấu</td><td>Bắc đảo</td><td>200.000 đ</td><td>150.000 đ</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="rt-src">Nguồn: bảng giá Rooty Trip (Sun World áp dụng từ 01/01/2026 và 08/11/2026; Vinpearl, Grand World từ 01/10/2026; Seawalker theo bảng giá nhà cung cấp), đối chiếu trang sản phẩm ngày 04/12/2026.</p>
-
-      <h3>Một ngày ở Nam đảo nên đi vé gì?</h3>
-      <p>Một ngày ở Nam đảo hợp nhất là đi cáp treo Hòn Thơm buổi sáng, về Ga Ánh Dương bằng chuyến chiều 15:30–17:30, rồi xem Symphony of the Sea lúc 19:30 ở Sunset Town. Vé cáp treo và vé Symphony đều tặng vé Cầu Hôn; vé thường vào Cầu Hôn từ 07:00 đến trước 17:30 hoặc sau 20:15, nên muốn ngắm hoàng hôn thì đứng ở bãi biển Sunset Town.</p>
-
-      <h3>Một ngày ở Bắc đảo nên đi vé gì?</h3>
-      <p>Ở Bắc đảo, gia đình có trẻ nhỏ thường đi Vinpearl Safari buổi sáng (mở cửa 09:00–16:00) rồi sang VinWonders buổi chiều bằng combo VinWonders + Safari 1 ngày, giá 1.500.000 đ người lớn. Buổi tối có thể ghé Grand World cùng khu Gành Dầu để xem Tinh Hoa Việt Nam hoặc chèo thuyền sông Venice.</p>
-    </section>
-
-    <section class="rt-faq" aria-labelledby="rt-faq-h">
-      <h2 id="rt-faq-h">Câu hỏi thường gặp về vé tham quan Phú Quốc</h2>
-      <details class="rt-acc">
-        <summary><h3>Đặt vé tham quan ở Rooty Trip nhận vé bằng cách nào?</h3></summary>
-        <div class="rt-acc-body"><p>Sau khi thanh toán, Rooty Trip gửi mã QR qua email; bạn đưa mã QR trên điện thoại để quét tại cổng, không cần in vé giấy. Nếu chưa nhận được mã, gọi hoặc nhắn Zalo 088.606.8886 (08:00–22:00 hằng ngày).</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Trẻ em bao nhiêu cm thì phải mua vé?</h3></summary>
-        <div class="rt-acc-body"><p>Ở các điểm của Sun World và Vinpearl, trẻ dưới 1 m được miễn phí, trẻ cao 1 m đến dưới 1,4 m mua vé trẻ em, từ 1,4 m mua vé người lớn. Seawalker tính một giá cho mọi khách và chỉ nhận trẻ từ 4 tuổi.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Vé đã mua có đổi ngày hoặc hoàn tiền được không?</h3></summary>
-        <div class="rt-acc-body"><p>Vé cáp treo Hòn Thơm không hoàn, huỷ hay đổi sau khi mua; nếu Sun World tạm ngưng vì thời tiết hoặc sự cố bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền. Điều kiện từng vé ghi trong mục «Thông tin vận hành & Quy định» trên trang vé đó.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Người cao tuổi có giá vé riêng không?</h3></summary>
-        <div class="rt-acc-body"><p>VinWonders, Vinpearl Safari và Grand World có giá vé người cao tuổi (từ 60 tuổi, xuất trình CCCD hoặc hộ chiếu tại cổng); với vé vào cổng, giá cao tuổi bằng giá trẻ em. Bảng giá Sun World hiện không có giá cao tuổi riêng cho cáp treo Hòn Thơm và Symphony of the Sea.</p></div>
-      </details>
-    </section>
-
-    <section class="rt-trust" aria-label="Cam kết của Rooty Trip">
-      <div class="rt-trust-card">
-        <span class="rt-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M7 11h4M7 14h7"/></svg></span>
-        <div><h3>Giá theo bảng giá nhà cung cấp</h3><p>Giá vé lấy từ bảng giá Sun World, Vinpearl và nhà cung cấp Seawalker, ghi rõ ngày áp dụng.</p></div>
-      </div>
-      <div class="rt-trust-card">
-        <span class="rt-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg></span>
-        <div><h3>Mã QR qua email</h3><p>Thanh toán online, nhận mã QR qua email và quét tại cổng, không cần in vé.</p></div>
-      </div>
-      <div class="rt-trust-card">
-        <span class="rt-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg></span>
-        <div><h3>Hỗ trợ 08:00–22:00 hằng ngày</h3><p>Hotline, Zalo, WhatsApp 088.606.8886 · email cskh@rootytrip.com · 191 Trần Hưng Đạo, Phú Quốc.</p></div>
-      </div>
-    </section>
+    <?php if ( '' !== trim( $seo ) ) : ?>
+    <section class="rt-seo"><?php echo wp_kses_post( wpautop( $seo ) ); ?></section>
+    <?php endif; ?>
+    <?php echo rooty_vtq_faq( $f( 'rt_vtq_faq' ), 'Câu hỏi thường gặp về vé tham quan Phú Quốc' ); ?>
+    <?php if ( $ck ) : ?><section class="rt-trust" aria-label="Cam kết của Rooty Trip"><?php echo $ck; ?></section><?php endif; ?>
   </div>
 </main>
-RTVTQ
-		);
-	} else {
-		echo rooty_vtq_anh( <<<'RTVTQ'
-<main class="rt-ticket-detail" data-product-id="558">
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------- Trang chi tiết vé ---------- */
+function rooty_vtq_chi_tiet( $pid, $goi ) {
+	$g     = function ( $n ) use ( $pid ) {
+		return get_field( $n, $pid );
+	};
+	$ten   = trim( (string) $g( 'rt_vtq_the_tieu_de' ) ) ?: get_the_title( $pid );
+	$anh   = array_values( array_filter( (array) $g( 'rt_vtq_gallery' ) ) );
+	if ( ! $anh && get_post_thumbnail_id( $pid ) ) {
+		$anh = array( get_post_thumbnail_id( $pid ) );
+	}
+	$thumb = '';
+	foreach ( $anh as $j => $id ) {
+		$src    = wp_get_attachment_image_src( $id, 'full' );
+		$thumb .= '<button type="button" class="rt-thumb" aria-current="' . ( 0 === $j ? 'true' : 'false' ) . '" data-full="' . esc_url( $src ? $src[0] : '' ) . '">' . rooty_vtq_anh( $id ) . '</button>';
+	}
+	$hl = '';
+	foreach ( rooty_vtq_dong( $g( 'rt_vtq_noi_bat' ) ) as $d ) {
+		$hl .= '<li>' . esc_html( $d ) . '</li>';
+	}
+	$ts = '';
+	foreach ( (array) $g( 'rt_vtq_thong_so' ) as $r ) {
+		$ts .= '<li><span class="rt-spec-ic" aria-hidden="true">' . esc_html( $r['icon'] ) . '</span><span><small>' . esc_html( $r['nhan'] ) . '</small><strong>' . esc_html( $r['gia_tri'] ) . '</strong></span></li>';
+	}
+	$gia_tu = rooty_vtq_gia_tu( $pid );
+	$ul     = function ( $s ) {
+		$h = '';
+		foreach ( rooty_vtq_dong( $s ) as $d ) {
+			$h .= '<li>' . rooty_vtq_dam( $d ) . '</li>';
+		}
+		return $h;
+	};
+	$buoc   = function ( $type, $nhan, $phu, $gia, $min, $so ) {
+		return '<div class="rt-qty" data-type="' . $type . '" data-price="' . (int) $gia . '" data-min="' . $min . '" data-max="12">'
+			. '<div class="rt-qty-info"><strong>' . esc_html( $nhan ) . '</strong><span>' . esc_html( $phu ) . '</span></div>'
+			. '<div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">−</button><output>' . $so . '</output><button type="button" data-step="1" aria-label="Thêm 1 ' . esc_attr( mb_strtolower( $nhan ) ) . '">+</button></div></div>';
+	};
+	$goi_h  = '';
+	foreach ( $goi as $j => $r ) {
+		$i      = $j + 1;
+		$td     = trim( (string) $r['tieu_de'] ) ?: $r['ten_goi'];
+		$gia_ct = $r['ct'] ? '<span>Cao tuổi: ' . rooty_vtq_tien( $r['ct'] ) . '</span>' : '';
+		$cot    = '';
+		foreach ( array( 'bao_gom' => 'Bao gồm', 'khong_bao_gom' => 'Không bao gồm', 'cach_dung' => 'Cách sử dụng vé' ) as $key => $nh ) {
+			if ( $ul( $r[ $key ] ) ) {
+				$cot .= '<div><h4>' . $nh . '</h4><ul>' . $ul( $r[ $key ] ) . '</ul></div>';
+			}
+		}
+		if ( $ul( $r['van_hanh'] ) ) {
+			$cot .= '<div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul>' . $ul( $r['van_hanh'] ) . '</ul></div>';
+		}
+		$goi_h .= '<article class="rt-pack" data-combo="' . esc_attr( $r['ten_goi'] ) . '" aria-labelledby="pk' . $i . '-h">'
+			. '<div class="rt-pack-row">'
+			. '<div class="rt-pack-img">' . rooty_vtq_anh( $r['anh'] ) . '<span class="rt-pack-brand">Rooty Trip</span></div>'
+			. '<div class="rt-pack-copy"><div class="rt-pack-title"><h3 id="pk' . $i . '-h">' . esc_html( $td ) . '</h3>' . ( $r['nhan'] ? '<span class="rt-pack-tag">' . esc_html( $r['nhan'] ) . '</span>' : '' ) . '</div>'
+			. ( $r['mo_ta'] ? '<p class="rt-pack-sum">' . esc_html( $r['mo_ta'] ) . '</p>' : '' )
+			. '<button type="button" class="rt-more" aria-expanded="false" aria-controls="pk' . $i . '-d">Chi tiết gói ▾</button></div>'
+			. '<div class="rt-pack-side"><p class="rt-pack-price"><strong>' . ( $r['nl'] ? rooty_vtq_tien( $r['nl'] ) : 'Liên hệ' ) . '</strong>'
+			. ( $r['te'] ? '<span>Trẻ em: ' . rooty_vtq_tien( $r['te'] ) . '</span>' : '' ) . $gia_ct . '<span class="rt-free">Dưới 1 m: miễn phí</span></p>'
+			. '<button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk' . $i . '-b">Chọn gói</button></div>'
+			. '</div>'
+			. '<div class="rt-pack-detail" id="pk' . $i . '-d" hidden>' . $cot . '</div>'
+			. '<form class="rt-book" id="pk' . $i . '-b" hidden novalidate><div class="rt-book-grid">'
+			. '<div class="rt-book-card"><fieldset class="rt-dates-box"><legend><span aria-hidden="true">📅</span> Ngày sử dụng vé</legend><div class="rt-dates">'
+			. '<input type="date" class="rt-date-input" aria-label="Chọn ngày sử dụng" required>'
+			. '<button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button><button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>'
+			. '</div><p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p></fieldset>'
+			. '<fieldset class="rt-qty-box"><legend class="rt-sr">Số lượng khách</legend>'
+			. $buoc( 'adult', 'Người lớn (từ 1,4 m)', rooty_vtq_tien( $r['nl'] ) . ' / vé', $r['nl'], 1, 1 )
+			. ( $r['te'] ? $buoc( 'child', 'Trẻ em (1 m – dưới 1,4 m)', rooty_vtq_tien( $r['te'] ) . ' / vé · dưới 1 m miễn phí', $r['te'], 0, 0 ) : '' )
+			. ( $r['ct'] ? $buoc( 'senior', 'Người cao tuổi', rooty_vtq_tien( $r['ct'] ) . ' / vé', $r['ct'], 0, 0 ) : '' )
+			. '</fieldset></div>'
+			. '<div class="rt-book-card rt-buyer"><div class="rt-field-2">'
+			. '<label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>'
+			. '<label><span class="rt-sr">Số điện thoại nhận vé</span><input type="tel" name="phone" placeholder="Số điện thoại nhận vé *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label></div>'
+			. '<label><span class="rt-sr">Email nhận vé điện tử QR</span><input type="email" name="email" placeholder="Email nhận vé điện tử QR *" autocomplete="email" required></label>'
+			. '<div class="rt-total"><span>Tổng tiền thanh toán:</span><output aria-live="polite">' . rooty_vtq_tien( $r['nl'] ) . '</output></div>'
+			. '<button type="submit" class="rt-btn rt-pay">Thanh toán ngay (Chuyển khoản / Thẻ)</button>'
+			. '<div class="rt-preview" hidden><strong>Dữ liệu sẽ gửi:</strong><br><code></code></div>'
+			. '</div></div></form></article>';
+	}
+	$diem  = trim( (string) $g( 'rt_vtq_diem' ) );
+	$main0 = $anh ? $anh[0] : 0;
+	ob_start();
+	?>
+<main class="rt-ticket-detail" data-product-id="<?php echo (int) $pid; ?>">
   <div class="rt-wrap">
-    <nav class="rt-crumb" aria-label="Breadcrumb"><a href="https://rootytrip.com/">Trang chủ</a> › <a href="/ve-tham-quan/?giao_dien=moi">Vé tham quan</a> › <span aria-current="page">Vé cáp treo Hòn Thơm</span></nav>
-
+    <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> › <a href="<?php echo esc_url( add_query_arg( 'giao_dien', 'moi', get_permalink( ROOTY_VTQ_TRANG ) ) ); ?>">Vé tham quan</a> › <span aria-current="page"><?php echo esc_html( $ten ); ?></span></nav>
     <div class="rt-top">
-      <!-- Cột trái: gallery -->
       <div class="rt-left">
-      <div class="rt-box rt-gallery">
-        <figure class="rt-gal-main">
-          <img id="rt-gal-img" src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" fetchpriority="high">
-          <figcaption id="rt-gal-cap">Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm</figcaption>
-          <span class="rt-gal-count">1 / 7</span>
-          <button type="button" class="rt-gal-nav rt-gal-prev" aria-label="Ảnh trước">‹</button>
-          <button type="button" class="rt-gal-nav rt-gal-next" aria-label="Ảnh sau">›</button>
-        </figure>
-        <div class="rt-thumbs" aria-label="Chọn ảnh">
-          <button type="button" class="rt-thumb" aria-current="true" data-full="{{IMG:87650}}"><img src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87656}}"><img src="{{IMG:87656}}" alt="Công viên nước Aquatopia trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87662}}"><img src="{{IMG:87662}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87668}}"><img src="{{IMG:87668}}" alt="Tàu lượn gỗ Mộc Xà Thịnh Nộ ở Exotica Park, Hòn Thơm" width="800" height="800" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87674}}"><img src="{{IMG:87674}}" alt="Bãi biển hàng dừa trên đảo Hòn Thơm nhìn từ trên cao" width="1024" height="576" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87680}}"><img src="{{IMG:87680}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"></button>
-          <button type="button" class="rt-thumb" aria-current="false" data-full="{{IMG:87686}}"><img src="{{IMG:87686}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"></button>
+        <div class="rt-box rt-gallery">
+          <figure class="rt-gal-main">
+            <?php echo rooty_vtq_anh( $main0, ' id="rt-gal-img" fetchpriority="high"', false ); ?>
+            <figcaption id="rt-gal-cap"><?php echo esc_html( rooty_vtq_alt( $main0 ) ); ?></figcaption>
+            <span class="rt-gal-count">1 / <?php echo count( $anh ); ?></span>
+            <button type="button" class="rt-gal-nav rt-gal-prev" aria-label="Ảnh trước">‹</button>
+            <button type="button" class="rt-gal-nav rt-gal-next" aria-label="Ảnh sau">›</button>
+          </figure>
+          <div class="rt-thumbs" aria-label="Chọn ảnh"><?php echo $thumb; ?></div>
         </div>
+        <?php if ( $hl ) : ?>
+        <section class="rt-box rt-highlights" aria-labelledby="rt-hl-h">
+          <h2 id="rt-hl-h"><span aria-hidden="true">✨</span> Điểm nổi bật trải nghiệm</h2>
+          <ul class="rt-hl"><?php echo $hl; ?></ul>
+        </section>
+        <?php endif; ?>
       </div>
-      <section class="rt-box rt-highlights" aria-labelledby="rt-hl-h">
-        <h2 id="rt-hl-h"><span aria-hidden="true">✨</span> Điểm nổi bật trải nghiệm</h2>
-        <ul class="rt-hl">
-          <li>Ngắm biển An Thới từ cabin cáp treo chạy giữa Ga Ánh Dương và đảo Hòn Thơm, mỗi chiều khoảng 15–30 phút.</li>
-          <li>Vui chơi công viên nước Aquatopia và Exotica Park trên đảo Hòn Thơm, đã gồm trong vé.</li>
-          <li>Tặng vé Cầu Hôn ở Sunset Town và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác.</li>
-          <li>Nhận mã QR qua email sau khi thanh toán, quét mã tại cổng Ga Ánh Dương, không cần in vé.</li>
-        </ul>
-      </section>
-      </div>
-
-      <!-- Cột phải: H1, đánh giá, điểm nhấn, giá -->
       <aside class="rt-box rt-summary">
         <div class="rt-meta">
-          <span class="rt-rating" title="Đánh giá Rooty Trip trên Tripadvisor, 610 lượt (11/2026)">★ 4,9/5</span>
-          <span class="rt-muted">610 đánh giá Tripadvisor</span>
-          <span class="rt-dot" aria-hidden="true">•</span>
-          <span class="rt-place">Ga Ánh Dương, An Thới, Phú Quốc</span>
+          <?php if ( $diem ) : ?><span class="rt-rating">★ <?php echo esc_html( $diem ); ?></span><?php endif; ?>
+          <?php if ( $g( 'rt_vtq_diem_chu' ) ) : ?><span class="rt-muted"><?php echo esc_html( $g( 'rt_vtq_diem_chu' ) ); ?></span><span class="rt-dot" aria-hidden="true">•</span><?php endif; ?>
+          <?php if ( $g( 'rt_vtq_dia_diem' ) ) : ?><span class="rt-place"><?php echo esc_html( $g( 'rt_vtq_dia_diem' ) ); ?></span><?php endif; ?>
         </div>
-        <h1>Vé Cáp Treo Hòn Thơm – Trải Nghiệm Đẹp Nhất Phú Quốc</h1>
-        <p class="rt-answer">Vé cáp treo Hòn Thơm 2 chiều giá 850.000 đ người lớn và 700.000 đ trẻ em (cao 1 m đến dưới 1,4 m), trẻ dưới 1 m miễn phí. Vé gồm cáp treo từ Ga Ánh Dương (An Thới) ra đảo Hòn Thơm và về, vé vào công viên nước Aquatopia, Exotica Park, tặng vé Cầu Hôn và 1 đồ uống.</p>
-        <ul class="rt-specs">
-          <li><span class="rt-spec-ic" aria-hidden="true">⏱️</span><span><small>Thời gian</small><strong>1/2 ngày</strong></span></li>
-          <li><span class="rt-spec-ic" aria-hidden="true">🎫</span><span><small>Vé QR</small><strong>Nhận qua email, quét tại cổng</strong></span></li>
-          <li><span class="rt-spec-ic" aria-hidden="true">📏</span><span><small>Quy định trẻ em</small><strong>Dưới 1 m miễn phí · 1 m – dưới 1,4 m vé trẻ em</strong></span></li>
-          <li><span class="rt-spec-ic" aria-hidden="true">🚡</span><span><small>Lịch cáp treo</small><strong>3 chuyến/ngày, 15–30 phút mỗi chiều</strong></span></li>
-        </ul>
+        <h1><?php echo esc_html( get_the_title( $pid ) ); ?></h1>
+        <?php if ( $g( 'rt_vtq_tra_loi' ) ) : ?><p class="rt-answer"><?php echo esc_html( $g( 'rt_vtq_tra_loi' ) ); ?></p><?php endif; ?>
+        <?php if ( $ts ) : ?><ul class="rt-specs"><?php echo $ts; ?></ul><?php endif; ?>
         <div class="rt-price-cta">
-          <p style="margin:0"><small>Giá từ</small><strong>850.000 đ</strong></p>
+          <p style="margin:0"><small>Giá từ</small><strong><?php echo $gia_tu ? rooty_vtq_tien( $gia_tu ) : 'Liên hệ'; ?></strong></p>
           <a class="rt-btn" href="#chon-goi">Chọn gói vé &amp; Đặt ngay ▾</a>
         </div>
       </aside>
     </div>
-
-    <!-- Bảng gói vé -->
     <section id="chon-goi" class="rt-packs" aria-labelledby="rt-packs-h">
-      <h2 id="rt-packs-h">Chọn gói vé cáp treo Hòn Thơm</h2>
+      <h2 id="rt-packs-h">Chọn gói <?php echo esc_html( mb_strtolower( mb_substr( $ten, 0, 1 ) ) . mb_substr( $ten, 1 ) ); ?></h2>
       <p>Bấm «Chi tiết gói» để xem gói gồm gì, bấm «Chọn gói» để chọn ngày và số khách.</p>
-
-      <article class="rt-pack" data-combo="Vé cáp treo 2 chiều" aria-labelledby="pk1-h">
-        <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:87650}}" alt="Cầu Hôn ở Sunset Town, phía sau là trụ cáp treo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
-          <div class="rt-pack-copy">
-            <div class="rt-pack-title"><h3 id="pk1-h">Vé cáp treo Hòn Thơm 2 chiều</h3><span class="rt-pack-tag">Chọn nhiều nhất</span></div>
-            <p class="rt-pack-sum">Cáp treo khứ hồi + Aquatopia + Exotica Park + tặng vé Cầu Hôn và 1 đồ uống.</p>
-            <button type="button" class="rt-more" aria-expanded="false" aria-controls="pk1-d">Chi tiết gói ▾</button>
-          </div>
-          <div class="rt-pack-side">
-            <p class="rt-pack-price"><strong>850.000 đ</strong><span>Trẻ em: 700.000 đ</span><span class="rt-free">Dưới 1 m: miễn phí</span></p>
-            <button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk1-b">Chọn gói</button>
-          </div>
-        </div>
-        <div class="rt-pack-detail" id="pk1-d" hidden>
-          <div><h4>Bao gồm</h4><ul><li>Cáp treo 2 chiều Ga Ánh Dương – Hòn Thơm</li><li>Vé vào công viên nước Aquatopia và Exotica Park</li><li>Tặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác</li></ul></div>
-          <div><h4>Không bao gồm</h4><ul><li>Buffet trưa nhà hàng Mango</li><li>Xe đến Ga Ánh Dương và di chuyển trên đảo</li><li>Ăn uống, chi phí cá nhân khác</li></ul></div>
-          <div><h4>Cách sử dụng vé</h4><ul><li>Nhận mã QR qua email sau khi thanh toán</li><li>Quét mã tại cổng Ga Ánh Dương, chọn chuyến 09:30–11:30 hoặc 13:30–14:00</li><li>Giữ mã để quét ở lượt về từ ga Hòn Thơm</li></ul></div>
-          <div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul><li><strong>Cáp treo</strong> 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.</li><li><strong>Trên đảo:</strong> Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.</li><li><strong>Vé Cầu Hôn</strong> (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.</li><li><strong>Trẻ em:</strong> dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.</li><li><strong>Hoàn, huỷ, đổi ngày:</strong> thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.</li><li><strong>Không mang lên cabin:</strong> hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ.</li></ul></div>
-        </div>
-        <form class="rt-book" id="pk1-b" hidden novalidate>
-          <div class="rt-book-grid">
-            <div class="rt-book-card">
-              <fieldset class="rt-dates-box">
-                <legend><span aria-hidden="true">📅</span> Ngày sử dụng vé</legend>
-                <div class="rt-dates">
-                  <input type="date" class="rt-date-input" aria-label="Chọn ngày sử dụng" required>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>
-                </div>
-                <p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p>
-              </fieldset>
-              <fieldset class="rt-qty-box">
-                <legend class="rt-sr">Số lượng khách</legend>
-                <div class="rt-qty" data-type="adult" data-price="850000" data-min="1" data-max="12">
-                  <div class="rt-qty-info"><strong>Người lớn (từ 1,4 m)</strong><span>850.000 đ / vé</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 người lớn">−</button><output>1</output><button type="button" data-step="1" aria-label="Thêm 1 người lớn">+</button></div>
-                </div>
-                <div class="rt-qty" data-type="child" data-price="700000" data-min="0" data-max="12">
-                  <div class="rt-qty-info"><strong>Trẻ em (1 m – dưới 1,4 m)</strong><span>700.000 đ / vé · dưới 1 m miễn phí</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 trẻ em">−</button><output>0</output><button type="button" data-step="1" aria-label="Thêm 1 trẻ em">+</button></div>
-                </div>
-              </fieldset>
-            </div>
-            <div class="rt-book-card rt-buyer">
-              <div class="rt-field-2">
-                <label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>
-                <label><span class="rt-sr">Số điện thoại nhận vé</span><input type="tel" name="phone" placeholder="Số điện thoại nhận vé *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
-              </div>
-              <label><span class="rt-sr">Email nhận vé điện tử QR</span><input type="email" name="email" placeholder="Email nhận vé điện tử QR *" autocomplete="email" required></label>
-              <div class="rt-total"><span>Tổng tiền thanh toán:</span><output aria-live="polite">850.000 đ</output></div>
-              <button type="submit" class="rt-btn rt-pay">Thanh toán ngay (Chuyển khoản / Thẻ)</button>
-              <div class="rt-preview" hidden><strong>Bản local · dữ liệu sẽ gửi sang checkout thật:</strong><br><code></code></div>
-            </div>
-          </div>
-        </form>
-      </article>
-
-      <article class="rt-pack" data-combo="Vé cáp treo 2 chiều và Buffet trưa" aria-labelledby="pk2-h">
-        <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:87686}}" alt="Quầy buffet món nướng ở nhà hàng Mango, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
-          <div class="rt-pack-copy">
-            <div class="rt-pack-title"><h3 id="pk2-h">Combo cáp treo Hòn Thơm 2 chiều + buffet Mango</h3><span class="rt-pack-tag">Rẻ hơn mua lẻ 90.000 đ</span></div>
-            <p class="rt-pack-sum">Cáp treo khứ hồi + Aquatopia + Exotica Park + buffet trưa Mango 11:00–14:30 + tặng vé Cầu Hôn.</p>
-            <button type="button" class="rt-more" aria-expanded="false" aria-controls="pk2-d">Chi tiết gói ▾</button>
-          </div>
-          <div class="rt-pack-side">
-            <p class="rt-pack-price"><strong>1.150.000 đ</strong><span>Trẻ em: 900.000 đ</span><span class="rt-free">Dưới 1 m: miễn phí</span></p>
-            <button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk2-b">Chọn gói</button>
-          </div>
-        </div>
-        <div class="rt-pack-detail" id="pk2-d" hidden>
-          <div><h4>Bao gồm</h4><ul><li>Cáp treo 2 chiều Ga Ánh Dương – Hòn Thơm</li><li>Vé vào Aquatopia và Exotica Park</li><li>Buffet trưa nhà hàng Mango (11:00–14:30)</li><li>Tặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác</li></ul></div>
-          <div><h4>Không bao gồm</h4><ul><li>Xe đến Ga Ánh Dương và di chuyển trên đảo</li><li>Đồ uống gọi thêm, chi phí cá nhân khác</li></ul></div>
-          <div><h4>Cách sử dụng vé</h4><ul><li>Nhận mã QR qua email sau khi thanh toán</li><li>Quét mã tại cổng Ga Ánh Dương; nên đi chuyến sáng 09:30–11:30 để kịp buffet</li><li>Đưa mã tại nhà hàng Mango, giữ mã để quét lượt về</li></ul></div>
-          <div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul><li><strong>Cáp treo</strong> 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.</li><li><strong>Trên đảo:</strong> Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.</li><li><strong>Vé Cầu Hôn</strong> (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.</li><li><strong>Trẻ em:</strong> dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.</li><li><strong>Hoàn, huỷ, đổi ngày:</strong> thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.</li><li><strong>Không mang lên cabin:</strong> hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ.</li></ul></div>
-        </div>
-        <form class="rt-book" id="pk2-b" hidden novalidate>
-          <div class="rt-book-grid">
-            <div class="rt-book-card">
-              <fieldset class="rt-dates-box">
-                <legend><span aria-hidden="true">📅</span> Ngày sử dụng vé</legend>
-                <div class="rt-dates">
-                  <input type="date" class="rt-date-input" aria-label="Chọn ngày sử dụng" required>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>
-                </div>
-                <p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p>
-              </fieldset>
-              <fieldset class="rt-qty-box">
-                <legend class="rt-sr">Số lượng khách</legend>
-                <div class="rt-qty" data-type="adult" data-price="1150000" data-min="1" data-max="12">
-                  <div class="rt-qty-info"><strong>Người lớn (từ 1,4 m)</strong><span>1.150.000 đ / vé</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 người lớn">−</button><output>1</output><button type="button" data-step="1" aria-label="Thêm 1 người lớn">+</button></div>
-                </div>
-                <div class="rt-qty" data-type="child" data-price="900000" data-min="0" data-max="12">
-                  <div class="rt-qty-info"><strong>Trẻ em (1 m – dưới 1,4 m)</strong><span>900.000 đ / vé · dưới 1 m miễn phí</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 trẻ em">−</button><output>0</output><button type="button" data-step="1" aria-label="Thêm 1 trẻ em">+</button></div>
-                </div>
-              </fieldset>
-            </div>
-            <div class="rt-book-card rt-buyer">
-              <div class="rt-field-2">
-                <label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>
-                <label><span class="rt-sr">Số điện thoại nhận vé</span><input type="tel" name="phone" placeholder="Số điện thoại nhận vé *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
-              </div>
-              <label><span class="rt-sr">Email nhận vé điện tử QR</span><input type="email" name="email" placeholder="Email nhận vé điện tử QR *" autocomplete="email" required></label>
-              <div class="rt-total"><span>Tổng tiền thanh toán:</span><output aria-live="polite">1.150.000 đ</output></div>
-              <button type="submit" class="rt-btn rt-pay">Thanh toán ngay (Chuyển khoản / Thẻ)</button>
-              <div class="rt-preview" hidden><strong>Bản local · dữ liệu sẽ gửi sang checkout thật:</strong><br><code></code></div>
-            </div>
-          </div>
-        </form>
-      </article>
-
-      <article class="rt-pack" data-combo="Combo vé Hòn Thơm 1 chiều + Buffet Mango" aria-labelledby="pk3-h">
-        <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:87680}}" alt="Bãi biển cát trắng có ô dù trên đảo Hòn Thơm" width="800" height="599" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
-          <div class="rt-pack-copy">
-            <div class="rt-pack-title"><h3 id="pk3-h">Combo cáp treo Hòn Thơm 1 chiều + buffet Mango</h3><span class="rt-pack-tag">Cho khách đi tour cano</span></div>
-            <p class="rt-pack-sum">Cáp treo 1 chiều + Aquatopia + Exotica Park + buffet trưa Mango + tặng vé Cầu Hôn.</p>
-            <button type="button" class="rt-more" aria-expanded="false" aria-controls="pk3-d">Chi tiết gói ▾</button>
-          </div>
-          <div class="rt-pack-side">
-            <p class="rt-pack-price"><strong>1.070.000 đ</strong><span>Trẻ em: 800.000 đ</span><span class="rt-free">Dưới 1 m: miễn phí</span></p>
-            <button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk3-b">Chọn gói</button>
-          </div>
-        </div>
-        <div class="rt-pack-detail" id="pk3-d" hidden>
-          <div><h4>Bao gồm</h4><ul><li>Cáp treo 1 chiều từ đảo Hòn Thơm về Ga Ánh Dương <span class="rt-check">[CẦN KIỂM CHỨNG]</span></li><li>Vé vào Aquatopia và Exotica Park</li><li>Buffet trưa nhà hàng Mango (11:00–14:30)</li><li>Tặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác</li></ul></div>
-          <div><h4>Không bao gồm</h4><ul><li>Cano hoặc phương tiện ra đảo Hòn Thơm</li><li>Đồ uống gọi thêm, chi phí cá nhân khác</li></ul></div>
-          <div><h4>Cách sử dụng vé</h4><ul><li>Nhận mã QR qua email sau khi thanh toán</li><li>Đưa mã tại nhà hàng Mango trên đảo (11:00–14:30)</li><li>Quét mã tại ga Hòn Thơm, về đất liền chuyến 15:30–17:30</li></ul></div>
-          <div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul><li><strong>Cáp treo</strong> 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.</li><li><strong>Trên đảo:</strong> Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.</li><li><strong>Vé Cầu Hôn</strong> (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.</li><li><strong>Trẻ em:</strong> dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.</li><li><strong>Hoàn, huỷ, đổi ngày:</strong> thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.</li><li><strong>Không mang lên cabin:</strong> hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ.</li></ul></div>
-        </div>
-        <form class="rt-book" id="pk3-b" hidden novalidate>
-          <div class="rt-book-grid">
-            <div class="rt-book-card">
-              <fieldset class="rt-dates-box">
-                <legend><span aria-hidden="true">📅</span> Ngày sử dụng vé</legend>
-                <div class="rt-dates">
-                  <input type="date" class="rt-date-input" aria-label="Chọn ngày sử dụng" required>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>
-                </div>
-                <p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p>
-              </fieldset>
-              <fieldset class="rt-qty-box">
-                <legend class="rt-sr">Số lượng khách</legend>
-                <div class="rt-qty" data-type="adult" data-price="1070000" data-min="1" data-max="12">
-                  <div class="rt-qty-info"><strong>Người lớn (từ 1,4 m)</strong><span>1.070.000 đ / vé</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 người lớn">−</button><output>1</output><button type="button" data-step="1" aria-label="Thêm 1 người lớn">+</button></div>
-                </div>
-                <div class="rt-qty" data-type="child" data-price="800000" data-min="0" data-max="12">
-                  <div class="rt-qty-info"><strong>Trẻ em (1 m – dưới 1,4 m)</strong><span>800.000 đ / vé · dưới 1 m miễn phí</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 trẻ em">−</button><output>0</output><button type="button" data-step="1" aria-label="Thêm 1 trẻ em">+</button></div>
-                </div>
-              </fieldset>
-            </div>
-            <div class="rt-book-card rt-buyer">
-              <div class="rt-field-2">
-                <label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>
-                <label><span class="rt-sr">Số điện thoại nhận vé</span><input type="tel" name="phone" placeholder="Số điện thoại nhận vé *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
-              </div>
-              <label><span class="rt-sr">Email nhận vé điện tử QR</span><input type="email" name="email" placeholder="Email nhận vé điện tử QR *" autocomplete="email" required></label>
-              <div class="rt-total"><span>Tổng tiền thanh toán:</span><output aria-live="polite">1.070.000 đ</output></div>
-              <button type="submit" class="rt-btn rt-pay">Thanh toán ngay (Chuyển khoản / Thẻ)</button>
-              <div class="rt-preview" hidden><strong>Bản local · dữ liệu sẽ gửi sang checkout thật:</strong><br><code></code></div>
-            </div>
-          </div>
-        </form>
-      </article>
-
-      <article class="rt-pack" data-combo="Vé Buffet trưa nhà hàng Mango (Hòn Thơm, 11:00–14:30)" aria-labelledby="pk4-h">
-        <div class="rt-pack-row">
-          <div class="rt-pack-img"><img src="{{IMG:87662}}" alt="Đường trượt nước nhiều làn ở công viên nước Aquatopia, Hòn Thơm" width="800" height="533" loading="lazy"><span class="rt-pack-brand">Rooty Trip</span></div>
-          <div class="rt-pack-copy">
-            <div class="rt-pack-title"><h3 id="pk4-h">Vé buffet trưa nhà hàng Mango (Hòn Thơm)</h3><span class="rt-pack-tag">Chỉ buffet</span></div>
-            <p class="rt-pack-sum">Buffet trưa trên đảo Hòn Thơm, phục vụ 11:00–14:30. Không gồm cáp treo và vé vui chơi.</p>
-            <button type="button" class="rt-more" aria-expanded="false" aria-controls="pk4-d">Chi tiết gói ▾</button>
-          </div>
-          <div class="rt-pack-side">
-            <p class="rt-pack-price"><strong>390.000 đ</strong><span>Trẻ em: 290.000 đ</span><span class="rt-free">Dưới 1 m: miễn phí</span></p>
-            <button type="button" class="rt-choose" aria-expanded="false" aria-controls="pk4-b">Chọn gói</button>
-          </div>
-        </div>
-        <div class="rt-pack-detail" id="pk4-d" hidden>
-          <div><h4>Bao gồm</h4><ul><li>1 suất buffet trưa nhà hàng Mango (11:00–14:30)</li></ul></div>
-          <div><h4>Không bao gồm</h4><ul><li>Cáp treo Hòn Thơm</li><li>Vé vào Aquatopia và Exotica Park</li><li>Đồ uống gọi thêm</li></ul></div>
-          <div><h4>Cách sử dụng vé</h4><ul><li>Dành cho khách đã có vé cáp treo hoặc đã ra đảo bằng cano</li><li>Đưa mã QR tại nhà hàng Mango trong giờ 11:00–14:30</li></ul></div>
-          <div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul><li><strong>Buffet Mango</strong> phục vụ 11:00–14:30 trên đảo Hòn Thơm.</li><li><strong>Trẻ em:</strong> dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.</li><li><strong>Hoàn, huỷ, đổi ngày:</strong> thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.</li></ul></div>
-        </div>
-        <form class="rt-book" id="pk4-b" hidden novalidate>
-          <div class="rt-book-grid">
-            <div class="rt-book-card">
-              <fieldset class="rt-dates-box">
-                <legend><span aria-hidden="true">📅</span> Ngày sử dụng vé</legend>
-                <div class="rt-dates">
-                  <input type="date" class="rt-date-input" aria-label="Chọn ngày sử dụng" required>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Hôm nay</button>
-                  <button type="button" class="rt-date-pill" aria-pressed="false">Ngày mai</button>
-                </div>
-                <p class="rt-date-note" aria-live="polite">Chưa chọn ngày sử dụng.</p>
-              </fieldset>
-              <fieldset class="rt-qty-box">
-                <legend class="rt-sr">Số lượng khách</legend>
-                <div class="rt-qty" data-type="adult" data-price="390000" data-min="1" data-max="12">
-                  <div class="rt-qty-info"><strong>Người lớn (từ 1,4 m)</strong><span>390.000 đ / vé</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 người lớn">−</button><output>1</output><button type="button" data-step="1" aria-label="Thêm 1 người lớn">+</button></div>
-                </div>
-                <div class="rt-qty" data-type="child" data-price="290000" data-min="0" data-max="12">
-                  <div class="rt-qty-info"><strong>Trẻ em (1 m – dưới 1,4 m)</strong><span>290.000 đ / vé · dưới 1 m miễn phí</span></div>
-                  <div class="rt-step"><button type="button" data-step="-1" aria-label="Bớt 1 trẻ em">−</button><output>0</output><button type="button" data-step="1" aria-label="Thêm 1 trẻ em">+</button></div>
-                </div>
-              </fieldset>
-            </div>
-            <div class="rt-book-card rt-buyer">
-              <div class="rt-field-2">
-                <label><span class="rt-sr">Họ và tên khách đặt</span><input type="text" name="name" placeholder="Họ và tên khách đặt *" autocomplete="name" required></label>
-                <label><span class="rt-sr">Số điện thoại nhận vé</span><input type="tel" name="phone" placeholder="Số điện thoại nhận vé *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
-              </div>
-              <label><span class="rt-sr">Email nhận vé điện tử QR</span><input type="email" name="email" placeholder="Email nhận vé điện tử QR *" autocomplete="email" required></label>
-              <div class="rt-total"><span>Tổng tiền thanh toán:</span><output aria-live="polite">390.000 đ</output></div>
-              <button type="submit" class="rt-btn rt-pay">Thanh toán ngay (Chuyển khoản / Thẻ)</button>
-              <div class="rt-preview" hidden><strong>Bản local · dữ liệu sẽ gửi sang checkout thật:</strong><br><code></code></div>
-            </div>
-          </div>
-        </form>
-      </article>
-      <p class="rt-src">Giá niêm yết theo bảng giá Sun World: cáp treo áp dụng từ 01/01/2026, buffet Mango lẻ từ 13/11/2026. Giờ vận hành và quy định theo trang sản phẩm rootytrip.com, đối chiếu 04/12/2026.</p>
+      <?php echo $goi_h; ?>
+      <?php if ( $g( 'rt_vtq_goi_nguon' ) ) : ?><p class="rt-src"><?php echo esc_html( $g( 'rt_vtq_goi_nguon' ) ); ?></p><?php endif; ?>
     </section>
-
-    <section class="rt-faq" aria-labelledby="rt-faq-h">
-      <h2 id="rt-faq-h">Câu hỏi thường gặp về vé cáp treo Hòn Thơm</h2>
-      <details class="rt-acc">
-        <summary><h3>Vé cáp treo Hòn Thơm bao nhiêu tiền?</h3></summary>
-        <div class="rt-acc-body"><p>Vé cáp treo Hòn Thơm 2 chiều giá 850.000 đ người lớn và 700.000 đ trẻ em cao 1 m đến dưới 1,4 m (bảng giá Sun World áp dụng từ 01/01/2026). Combo 2 chiều kèm buffet trưa Mango giá 1.150.000 đ người lớn, 900.000 đ trẻ em.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Vé cáp treo Hòn Thơm có gồm công viên nước Aquatopia không?</h3></summary>
-        <div class="rt-acc-body"><p>Có. Cả 3 gói có cáp treo đều gồm vé vào công viên nước Aquatopia và Exotica Park trên đảo Hòn Thơm. Riêng vé buffet Mango lẻ chỉ có bữa trưa, không gồm cáp treo hay vé vui chơi.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Cáp treo Hòn Thơm chạy mấy chuyến mỗi ngày?</h3></summary>
-        <div class="rt-acc-body"><p>Cáp treo Hòn Thơm chạy 3 chuyến mỗi ngày giữa Ga Ánh Dương (An Thới) và đảo Hòn Thơm: chuyến sáng 09:30–11:30, chuyến trưa 13:30–14:00 và chuyến chiều 15:30–17:30. Mỗi chiều đi khoảng 15–30 phút.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Vé cáp treo Hòn Thơm có hoàn, huỷ hoặc đổi ngày được không?</h3></summary>
-        <div class="rt-acc-body"><p>Không. Sau khi thanh toán, vé cáp treo Hòn Thơm không đổi loại vé hay ngày sử dụng và huỷ tính phí 100%. Nếu Sun World huỷ vì bất khả kháng như thời tiết hoặc sự cố, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Nên đi chuyến cáp treo Hòn Thơm nào?</h3></summary>
-        <div class="rt-acc-body"><p>Đi chuyến sáng (09:30–11:30) để có đủ thời gian chơi Aquatopia, Exotica Park và ăn trưa, rồi về chuyến chiều (15:30–17:30). Vé Cầu Hôn tặng kèm dùng được trước 17:30 hoặc sau 20:15, nên muốn lên cầu trong ngày thì về chuyến chiều sớm.</p></div>
-      </details>
-      <details class="rt-acc">
-        <summary><h3>Ga cáp treo Hòn Thơm ở đâu?</h3></summary>
-        <div class="rt-acc-body"><p>Ga đi của cáp treo Hòn Thơm là Ga Ánh Dương ở An Thới, Nam đảo Phú Quốc, thuộc khu Sunset Town. Vé không gồm xe đưa đón đến ga.</p></div>
-      </details>
-    </section>
+    <?php echo rooty_vtq_faq( $g( 'rt_vtq_faq' ), 'Câu hỏi thường gặp về ' . mb_strtolower( mb_substr( $ten, 0, 1 ) ) . mb_substr( $ten, 1 ) ); ?>
   </div>
 </main>
-RTVTQ
-		);
-		// Khối ẩn cho JS đặt vé của theme (default.js) + popup xác nhận đơn
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------- Hiển thị ---------- */
+add_action( 'template_redirect', function () {
+	if ( ! rooty_vtq_bat() || ! function_exists( 'get_field' ) || ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) ) {
+		return;
+	}
+	$id  = get_queried_object_id();
+	$goi = array();
+	if ( is_page( ROOTY_VTQ_TRANG ) && get_field( 'rt_vtq_dm_ve', $id ) ) {
+		$trang = 'catalog';
+	} elseif ( is_singular( 'product' ) && ( $goi = rooty_vtq_goi( $id ) ) ) {
+		$trang = 'detail';
+	} else {
+		return;
+	}
+	add_filter( 'rank_math/frontend/robots', function ( $r ) {
+		$r['index'] = 'noindex';
+		return $r;
+	} );
+	$lech = array();
+	foreach ( $goi as $r ) {
+		if ( ! $r['khop'] ) {
+			$lech[] = 'Gói «' . $r['ten_goi'] . '» không khớp tên gói nào trong «Loại gói dịch vụ» của sản phẩm';
+		}
+	}
+	get_header();
+	if ( $lech && current_user_can( 'edit_products' ) ) {
+		echo '<div style="background:#fff4c2;border:1px solid #e0b400;padding:10px 16px;font-size:14px">Chỉ quản trị thấy · ' . esc_html( implode( ' · ', $lech ) ) . '</div>';
+	}
+	if ( 'catalog' === $trang ) {
+		echo rooty_vtq_danh_muc( $id );
+	} else {
+		echo rooty_vtq_chi_tiet( $id, $goi );
 		?>
 <div class="rt-theme-bridge" hidden>
 	<input type="hidden" class="m-product-id-default" value="<?php echo (int) $id; ?>">
@@ -699,9 +594,6 @@ RTVTQ
         </div>
     </div>
 </div>
-
-
-
 RTVTQ;
 		echo strtr( $popup, array(
 			'{{CF7}}'   => do_shortcode( '[contact-form-7 id="66867"]' ),
@@ -1338,7 +1230,6 @@ RTVTQ;
 @media (prefers-reduced-motion: reduce) {
   .rt-ticket-catalog .rt-card { transition: none; }
 }
-
 RTVTQ;
 ?>
 </style>
@@ -1627,22 +1518,24 @@ RTVTQ;
     update();
   });
 })();
-
 RTVTQ;
 ?>
 </script>
 <?php if ( 'detail' === $trang ) : ?>
 <script id="rt-ticket-checkout">
-/* Nối nút «Thanh toán ngay» vào luồng đặt vé của theme (default.js · .m-contact-product) */
+/* Nối «Thanh toán ngay» vào luồng đặt vé của theme (default.js · .m-contact-product).
+   Theme chỉ nhận người lớn / trẻ em → khách cao tuổi ghi vào tên gói, tiền cộng vào tổng. */
 document.addEventListener('rt:checkout', function (e) {
 	var $ = window.jQuery, d = e.detail, box = $ && $('.rt-theme-bridge');
 	if (!box || !box.find('.m-contact-product').length) return;
 	e.preventDefault();
+	var money = function (n) { return Number(n).toLocaleString('vi-VN') + ' đ'; };
+	var combo = d.typeCombo + (d.qtySenior ? ' · Người cao tuổi: ' + d.qtySenior + ' × ' + money(d.priceSenior) : '');
 	box.find('.m-date-start').val(d.dateStart.split('/').reverse().join('/')); // dd/mm/yyyy → yyyy/mm/dd như datepicker theme
 	box.find('.m-quantity-people').val(d.qtyAdult);
 	box.find('.m-quantity-child').val(d.qtyChild);
-	box.find('p.m-tour').text(d.typeCombo)
-		.data('price', Number(d.priceAdult)).data('price-child', Number(d.priceChild)).data('price-surcharge', '');
+	box.find('p.m-tour').text(combo)
+		.data('price', Number(d.priceAdult)).data('price-child', Number(d.priceChild || 0)).data('price-surcharge', '');
 	box.find('.price-main-combo').attr('data-price_total', d.total);
 	$("[data-name='your-name'] input").val(d.name);
 	$("[data-name='your-tel'] input").val(d.phone);
@@ -1655,3 +1548,300 @@ document.addEventListener('rt:checkout', function (e) {
 	get_footer();
 	exit;
 }, 99 );
+
+/* ---------- Nạp nội dung mẫu vào ô nhập (1 lần) ---------- */
+add_action( 'admin_init', function () {
+	if ( empty( $_GET['rooty_vtq_nap'] ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$ghi_de = ! empty( $_GET['ghi_de'] );
+	$data   = json_decode( <<<'RTVTQ'
+[
+ {
+  "id": 558,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Cáp treo Hòn Thơm khứ hồi",
+   "field_rtvtq_the_anh": 87656,
+   "field_rtvtq_khu_vuc": [
+    "nam"
+   ],
+   "field_rtvtq_thoi_gian": "1/2 ngày",
+   "field_rtvtq_the_loai": "Cáp treo & công viên nước",
+   "field_rtvtq_the_goc": "Bán chạy",
+   "field_rtvtq_the_nhan": "Tặng vé Cầu Hôn\nGồm Aquatopia và Exotica Park\nTặng 1 đồ uống",
+   "field_rtvtq_the_tick": "Cáp treo 3 chuyến mỗi ngày, 15–30 phút mỗi chiều",
+   "field_rtvtq_gia_tu": 850000,
+   "field_rtvtq_tim": "Vé cáp treo Hòn Thơm Sun World Aquatopia Exotica",
+   "field_rtvtq_gallery": [
+    87650,
+    87656,
+    87662,
+    87668,
+    87674,
+    87680,
+    87686
+   ],
+   "field_rtvtq_noi_bat": "Ngắm biển An Thới từ cabin cáp treo chạy giữa Ga Ánh Dương và đảo Hòn Thơm, mỗi chiều khoảng 15–30 phút.\nVui chơi công viên nước Aquatopia và Exotica Park trên đảo Hòn Thơm, đã gồm trong vé.\nTặng vé Cầu Hôn ở Sunset Town và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác.\nNhận mã QR qua email sau khi thanh toán, quét mã tại cổng Ga Ánh Dương, không cần in vé.",
+   "field_rtvtq_diem": "4,9/5",
+   "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
+   "field_rtvtq_dia_diem": "Ga Ánh Dương, An Thới, Phú Quốc",
+   "field_rtvtq_tra_loi": "Vé cáp treo Hòn Thơm 2 chiều giá 850.000 đ người lớn và 700.000 đ trẻ em (cao 1 m đến dưới 1,4 m), trẻ dưới 1 m miễn phí. Vé gồm cáp treo từ Ga Ánh Dương (An Thới) ra đảo Hòn Thơm và về, vé vào công viên nước Aquatopia, Exotica Park, tặng vé Cầu Hôn và 1 đồ uống.",
+   "field_rtvtq_thong_so": [
+    {
+     "icon": "⏱️",
+     "nhan": "Thời gian",
+     "gia_tri": "1/2 ngày"
+    },
+    {
+     "icon": "🎫",
+     "nhan": "Vé QR",
+     "gia_tri": "Nhận qua email, quét tại cổng"
+    },
+    {
+     "icon": "📏",
+     "nhan": "Quy định trẻ em",
+     "gia_tri": "Dưới 1 m miễn phí · 1 m – dưới 1,4 m vé trẻ em"
+    },
+    {
+     "icon": "🚡",
+     "nhan": "Lịch cáp treo",
+     "gia_tri": "3 chuyến/ngày, 15–30 phút mỗi chiều"
+    }
+   ],
+   "field_rtvtq_goi": [
+    {
+     "ten_goi": "Vé cáp treo 2 chiều",
+     "tieu_de": "Vé cáp treo Hòn Thơm 2 chiều",
+     "nhan": "Chọn nhiều nhất",
+     "mo_ta": "Cáp treo khứ hồi + Aquatopia + Exotica Park + tặng vé Cầu Hôn và 1 đồ uống.",
+     "anh": 87650,
+     "gia_cao_tuoi": "",
+     "bao_gom": "Cáp treo 2 chiều Ga Ánh Dương – Hòn Thơm\nVé vào công viên nước Aquatopia và Exotica Park\nTặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác",
+     "khong_bao_gom": "Buffet trưa nhà hàng Mango\nXe đến Ga Ánh Dương và di chuyển trên đảo\nĂn uống, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nQuét mã tại cổng Ga Ánh Dương, chọn chuyến 09:30–11:30 hoặc 13:30–14:00\nGiữ mã để quét ở lượt về từ ga Hòn Thơm",
+     "van_hanh": "**Cáp treo** 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.\n**Trên đảo:** Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.\n**Vé Cầu Hôn** (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Hoàn, huỷ, đổi ngày:** thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.\n**Không mang lên cabin:** hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ."
+    },
+    {
+     "ten_goi": "Vé cáp treo 2 chiều và Buffet trưa",
+     "tieu_de": "Combo cáp treo Hòn Thơm 2 chiều + buffet Mango",
+     "nhan": "Rẻ hơn mua lẻ 90.000 đ",
+     "mo_ta": "Cáp treo khứ hồi + Aquatopia + Exotica Park + buffet trưa Mango 11:00–14:30 + tặng vé Cầu Hôn.",
+     "anh": 87686,
+     "gia_cao_tuoi": "",
+     "bao_gom": "Cáp treo 2 chiều Ga Ánh Dương – Hòn Thơm\nVé vào Aquatopia và Exotica Park\nBuffet trưa nhà hàng Mango (11:00–14:30)\nTặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác",
+     "khong_bao_gom": "Xe đến Ga Ánh Dương và di chuyển trên đảo\nĐồ uống gọi thêm, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nQuét mã tại cổng Ga Ánh Dương; nên đi chuyến sáng 09:30–11:30 để kịp buffet\nĐưa mã tại nhà hàng Mango, giữ mã để quét lượt về",
+     "van_hanh": "**Cáp treo** 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.\n**Trên đảo:** Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.\n**Vé Cầu Hôn** (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Hoàn, huỷ, đổi ngày:** thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.\n**Không mang lên cabin:** hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ."
+    },
+    {
+     "ten_goi": "Combo vé Hòn Thơm 1 chiều + Buffet Mango",
+     "tieu_de": "Combo cáp treo Hòn Thơm 1 chiều + buffet Mango",
+     "nhan": "Cho khách đi tour cano",
+     "mo_ta": "Cáp treo 1 chiều + Aquatopia + Exotica Park + buffet trưa Mango + tặng vé Cầu Hôn.",
+     "anh": 87680,
+     "gia_cao_tuoi": "",
+     "bao_gom": "Cáp treo 1 chiều từ đảo Hòn Thơm về Ga Ánh Dương\nVé vào Aquatopia và Exotica Park\nBuffet trưa nhà hàng Mango (11:00–14:30)\nTặng vé Cầu Hôn và 1 phần bia Sun KraftBeer hoặc 1 đồ uống khác",
+     "khong_bao_gom": "Cano hoặc phương tiện ra đảo Hòn Thơm\nĐồ uống gọi thêm, chi phí cá nhân khác",
+     "cach_dung": "Nhận mã QR qua email sau khi thanh toán\nĐưa mã tại nhà hàng Mango trên đảo (11:00–14:30)\nQuét mã tại ga Hòn Thơm, về đất liền chuyến 15:30–17:30",
+     "van_hanh": "**Cáp treo** 3 chuyến mỗi ngày: sáng 09:30–11:30, trưa 13:30–14:00, chiều 15:30–17:30; mỗi chiều khoảng 15–30 phút.\n**Trên đảo:** Aquatopia 10:00–16:45, Exotica Park 09:30–16:45, bãi biển 09:30–16:00, buffet Mango 11:00–14:30.\n**Vé Cầu Hôn** (Sunset Town) vào từ 07:00 đến trước 17:30 hoặc sau 20:15.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Hoàn, huỷ, đổi ngày:** thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền.\n**Không mang lên cabin:** hành lý dài hơn 80 cm hoặc nặng hơn 30 kg, động vật, hàng cấm, vũ khí, thực phẩm nặng mùi hoặc đông lạnh, hoá chất, chất dễ cháy nổ."
+    },
+    {
+     "ten_goi": "Vé Buffet trưa nhà hàng Mango (Hòn Thơm, 11:00–14:30)",
+     "tieu_de": "Vé buffet trưa nhà hàng Mango (Hòn Thơm)",
+     "nhan": "Chỉ buffet",
+     "mo_ta": "Buffet trưa trên đảo Hòn Thơm, phục vụ 11:00–14:30. Không gồm cáp treo và vé vui chơi.",
+     "anh": 87662,
+     "gia_cao_tuoi": "",
+     "bao_gom": "1 suất buffet trưa nhà hàng Mango (11:00–14:30)",
+     "khong_bao_gom": "Cáp treo Hòn Thơm\nVé vào Aquatopia và Exotica Park\nĐồ uống gọi thêm",
+     "cach_dung": "Dành cho khách đã có vé cáp treo hoặc đã ra đảo bằng cano\nĐưa mã QR tại nhà hàng Mango trong giờ 11:00–14:30",
+     "van_hanh": "**Buffet Mango** phục vụ 11:00–14:30 trên đảo Hòn Thơm.\n**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; từ 1,4 m vé người lớn.\n**Hoàn, huỷ, đổi ngày:** thanh toán 100% khi đặt; sau khi thanh toán không đổi loại vé hay ngày; huỷ tính phí 100%; thanh toán lỗi hoàn 100%. Nếu Sun World huỷ vì bất khả kháng (thời tiết, sự cố), bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    }
+   ],
+   "field_rtvtq_goi_nguon": "Giá niêm yết theo bảng giá Sun World: cáp treo áp dụng từ 01/01/2026, buffet Mango lẻ từ 13/11/2026. Giờ vận hành và quy định theo trang sản phẩm rootytrip.com, đối chiếu 04/12/2026.",
+   "field_rtvtq_faq": [
+    {
+     "hoi": "Vé cáp treo Hòn Thơm bao nhiêu tiền?",
+     "dap": "Vé cáp treo Hòn Thơm 2 chiều giá 850.000 đ người lớn và 700.000 đ trẻ em cao 1 m đến dưới 1,4 m (bảng giá Sun World áp dụng từ 01/01/2026). Combo 2 chiều kèm buffet trưa Mango giá 1.150.000 đ người lớn, 900.000 đ trẻ em."
+    },
+    {
+     "hoi": "Vé cáp treo Hòn Thơm có gồm công viên nước Aquatopia không?",
+     "dap": "Có. Cả 3 gói có cáp treo đều gồm vé vào công viên nước Aquatopia và Exotica Park trên đảo Hòn Thơm. Riêng vé buffet Mango lẻ chỉ có bữa trưa, không gồm cáp treo hay vé vui chơi."
+    },
+    {
+     "hoi": "Cáp treo Hòn Thơm chạy mấy chuyến mỗi ngày?",
+     "dap": "Cáp treo Hòn Thơm chạy 3 chuyến mỗi ngày giữa Ga Ánh Dương (An Thới) và đảo Hòn Thơm: chuyến sáng 09:30–11:30, chuyến trưa 13:30–14:00 và chuyến chiều 15:30–17:30. Mỗi chiều đi khoảng 15–30 phút."
+    },
+    {
+     "hoi": "Vé cáp treo Hòn Thơm có hoàn, huỷ hoặc đổi ngày được không?",
+     "dap": "Không. Sau khi thanh toán, vé cáp treo Hòn Thơm không đổi loại vé hay ngày sử dụng và huỷ tính phí 100%. Nếu Sun World huỷ vì bất khả kháng như thời tiết hoặc sự cố, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền."
+    },
+    {
+     "hoi": "Nên đi chuyến cáp treo Hòn Thơm nào?",
+     "dap": "Đi chuyến sáng (09:30–11:30) để có đủ thời gian chơi Aquatopia, Exotica Park và ăn trưa, rồi về chuyến chiều (15:30–17:30). Vé Cầu Hôn tặng kèm dùng được trước 17:30 hoặc sau 20:15, nên muốn lên cầu trong ngày thì về chuyến chiều sớm."
+    },
+    {
+     "hoi": "Ga cáp treo Hòn Thơm ở đâu?",
+     "dap": "Ga đi của cáp treo Hòn Thơm là Ga Ánh Dương ở An Thới, Nam đảo Phú Quốc, thuộc khu Sunset Town. Vé không gồm xe đưa đón đến ga."
+    }
+   ]
+  }
+ },
+ {
+  "id": 1524,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "VinWonders Phú Quốc",
+   "field_rtvtq_the_anh": 87692,
+   "field_rtvtq_khu_vuc": [
+    "bac"
+   ],
+   "field_rtvtq_thoi_gian": "1 ngày",
+   "field_rtvtq_the_loai": "Công viên chủ đề",
+   "field_rtvtq_the_goc": "Hợp gia đình",
+   "field_rtvtq_the_nhan": "Tặng vé Bảo Tàng Gấu\nCó combo VinWonders + Safari 1 ngày",
+   "field_rtvtq_the_tick": "Mở cửa 09:00–21:00, nhận khách đến 19:00",
+   "field_rtvtq_gia_tu": 1050000,
+   "field_rtvtq_tim": "Vé VinWonders Phú Quốc công viên chủ đề"
+  }
+ },
+ {
+  "id": 1525,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Vinpearl Safari Phú Quốc",
+   "field_rtvtq_the_anh": 87698,
+   "field_rtvtq_khu_vuc": [
+    "bac"
+   ],
+   "field_rtvtq_thoi_gian": "1/2 ngày",
+   "field_rtvtq_the_loai": "Vườn thú bán hoang dã",
+   "field_rtvtq_the_goc": "Gia đình yêu thích",
+   "field_rtvtq_the_nhan": "Tặng vé Bảo Tàng Gấu",
+   "field_rtvtq_the_tick": "Hơn 150 loài động vật, đi xe bus vào khu thú",
+   "field_rtvtq_gia_tu": 950000,
+   "field_rtvtq_tim": "Vé Vinpearl Safari Phú Quốc vườn thú"
+  }
+ },
+ {
+  "id": 64149,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Show Symphony of the Sea",
+   "field_rtvtq_the_anh": 87704,
+   "field_rtvtq_khu_vuc": [
+    "nam",
+    "show"
+   ],
+   "field_rtvtq_thoi_gian": "Buổi tối",
+   "field_rtvtq_the_loai": "Show pháo hoa trên biển",
+   "field_rtvtq_the_goc": "Show tối",
+   "field_rtvtq_the_nhan": "Tặng vé Cầu Hôn\nTặng đồ uống và bỏng ngô",
+   "field_rtvtq_the_tick": "Show chính 19:30–20:05 tại Sunset Town",
+   "field_rtvtq_gia_tu": 700000,
+   "field_rtvtq_tim": "Vé Symphony of the Sea show pháo hoa Sunset Town"
+  }
+ },
+ {
+  "id": 58845,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Grand World Phú Quốc",
+   "field_rtvtq_the_anh": 87710,
+   "field_rtvtq_khu_vuc": [
+    "bac",
+    "show"
+   ],
+   "field_rtvtq_thoi_gian": "1/2 ngày",
+   "field_rtvtq_the_loai": "Phố đêm & show thực cảnh",
+   "field_rtvtq_the_goc": "Show tối",
+   "field_rtvtq_the_nhan": "Chèo thuyền sông Venice\nBảo Tàng Gấu",
+   "field_rtvtq_the_tick": "Big show buổi tối 20:15–21:00",
+   "field_rtvtq_gia_tu": 300000,
+   "field_rtvtq_tim": "Vé Grand World Phú Quốc Tinh Hoa Việt Nam Bảo Tàng Gấu Venice"
+  }
+ },
+ {
+  "id": 18337,
+  "fields": {
+   "field_rtvtq_the_tieu_de": "Đi bộ dưới đáy biển Seawalker",
+   "field_rtvtq_the_anh": 87716,
+   "field_rtvtq_khu_vuc": [
+    "nam"
+   ],
+   "field_rtvtq_thoi_gian": "1/2 ngày",
+   "field_rtvtq_the_loai": "Đi bộ dưới đáy biển",
+   "field_rtvtq_the_goc": "Trải nghiệm biển",
+   "field_rtvtq_the_nhan": "Không cần biết bơi\nKhách từ 4 đến 65 tuổi",
+   "field_rtvtq_the_tick": "Đi bộ dưới biển 10–20 phút tuỳ gói",
+   "field_rtvtq_gia_tu": 1250000,
+   "field_rtvtq_tim": "Vé đi bộ dưới đáy biển Seawalker lặn san hô"
+  }
+ },
+ {
+  "id": 286,
+  "fields": {
+   "field_rtvtq_dm_h1": "Vé tham quan Phú Quốc",
+   "field_rtvtq_dm_banner": 87650,
+   "field_rtvtq_dm_mo_dau": "Rooty Trip bán 6 vé tham quan chính ở Phú Quốc: cáp treo Hòn Thơm (từ 850.000 đ), Symphony of the Sea (từ 700.000 đ) và Seawalker (từ 1.250.000 đ) ở Nam đảo; VinWonders (từ 1.050.000 đ), Vinpearl Safari (từ 950.000 đ) và Grand World (từ 300.000 đ) ở Bắc đảo. Giá trên là giá người lớn theo bảng giá Sun World và Vinpearl, cập nhật 12/2026. Bạn chọn ngày, chọn gói và số khách ngay trên trang vé, thanh toán online và nhận mã QR qua email để quét tại cổng.",
+   "field_rtvtq_dm_ve": [
+    558,
+    1524,
+    1525,
+    64149,
+    58845,
+    18337
+   ],
+   "field_rtvtq_dm_seo": "<h2>Giá vé tham quan Phú Quốc tháng 12/2026 là bao nhiêu?</h2>\n<p>Giá vé người lớn ở Phú Quốc tháng 12/2026 dao động từ 300.000 đ (show Tinh Hoa Việt Nam ở Grand World) đến 1.250.000 đ (Seawalker, gói trải nghiệm). Trẻ em cao 1 m đến dưới 1,4 m mua vé trẻ em, trẻ dưới 1 m được miễn phí ở các điểm của Sun World và Vinpearl.</p>\n<div class=\"rt-table-scroll\">\n<table>\n<thead><tr><th scope=\"col\">Vé</th><th scope=\"col\">Khu vực</th><th scope=\"col\">Người lớn</th><th scope=\"col\">Trẻ em 1 m – dưới 1,4 m</th></tr></thead>\n<tbody>\n<tr><td>Cáp treo Hòn Thơm 2 chiều</td><td>Nam đảo</td><td>850.000 đ</td><td>700.000 đ</td></tr>\n<tr><td>Symphony of the Sea (khán đài)</td><td>Nam đảo</td><td>700.000 đ</td><td>700.000 đ</td></tr>\n<tr><td>Seawalker, gói trải nghiệm</td><td>Nam đảo</td><td>1.250.000 đ</td><td>1.250.000 đ (từ 4 tuổi)</td></tr>\n<tr><td>VinWonders Phú Quốc</td><td>Bắc đảo</td><td>1.050.000 đ</td><td>800.000 đ</td></tr>\n<tr><td>Vinpearl Safari</td><td>Bắc đảo</td><td>950.000 đ</td><td>710.000 đ</td></tr>\n<tr><td>Grand World: show Tinh Hoa Việt Nam</td><td>Bắc đảo</td><td>300.000 đ</td><td>230.000 đ</td></tr>\n</tbody>\n</table>\n</div>\n<p class=\"rt-src\">Nguồn: bảng giá Rooty Trip (Sun World áp dụng từ 01/01/2026 và 08/11/2026; Vinpearl, Grand World từ 01/10/2026; Seawalker theo bảng giá nhà cung cấp), đối chiếu trang sản phẩm ngày 04/12/2026.</p>\n<h3>Một ngày ở Nam đảo nên đi vé gì?</h3>\n<p>Một ngày ở Nam đảo hợp nhất là đi cáp treo Hòn Thơm buổi sáng, về Ga Ánh Dương bằng chuyến chiều 15:30–17:30, rồi xem Symphony of the Sea lúc 19:30 ở Sunset Town. Vé cáp treo và vé Symphony đều tặng vé Cầu Hôn; vé thường vào Cầu Hôn từ 07:00 đến trước 17:30 hoặc sau 20:15, nên muốn ngắm hoàng hôn thì đứng ở bãi biển Sunset Town.</p>\n<h3>Một ngày ở Bắc đảo nên đi vé gì?</h3>\n<p>Ở Bắc đảo, gia đình có trẻ nhỏ thường đi Vinpearl Safari buổi sáng (mở cửa 09:00–16:00) rồi sang VinWonders buổi chiều bằng combo VinWonders + Safari 1 ngày, giá 1.500.000 đ người lớn. Buổi tối có thể ghé Grand World cùng khu Gành Dầu để xem Tinh Hoa Việt Nam hoặc chèo thuyền sông Venice.</p>",
+   "field_rtvtq_dm_faq": [
+    {
+     "hoi": "Đặt vé tham quan ở Rooty Trip nhận vé bằng cách nào?",
+     "dap": "Sau khi thanh toán, Rooty Trip gửi mã QR qua email; bạn đưa mã QR trên điện thoại để quét tại cổng, không cần in vé giấy. Nếu chưa nhận được mã, gọi hoặc nhắn Zalo 088.606.8886 (08:00–22:00 hằng ngày)."
+    },
+    {
+     "hoi": "Trẻ em bao nhiêu cm thì phải mua vé?",
+     "dap": "Ở các điểm của Sun World và Vinpearl, trẻ dưới 1 m được miễn phí, trẻ cao 1 m đến dưới 1,4 m mua vé trẻ em, từ 1,4 m mua vé người lớn. Seawalker tính một giá cho mọi khách và chỉ nhận trẻ từ 4 tuổi."
+    },
+    {
+     "hoi": "Vé đã mua có đổi ngày hoặc hoàn tiền được không?",
+     "dap": "Vé cáp treo Hòn Thơm không hoàn, huỷ hay đổi sau khi mua; nếu Sun World tạm ngưng vì thời tiết hoặc sự cố bất khả kháng, bạn được chọn ngày khác hoặc yêu cầu hoàn tiền. Điều kiện từng vé ghi trong mục «Thông tin vận hành & Quy định» trên trang vé đó."
+    },
+    {
+     "hoi": "Người cao tuổi có giá vé riêng không?",
+     "dap": "VinWonders, Vinpearl Safari và Grand World có giá vé người cao tuổi (từ 60 tuổi, xuất trình CCCD hoặc hộ chiếu tại cổng); với vé vào cổng, giá cao tuổi bằng giá trẻ em. Bảng giá Sun World hiện không có giá cao tuổi riêng cho cáp treo Hòn Thơm và Symphony of the Sea."
+    }
+   ],
+   "field_rtvtq_dm_ck": [
+    {
+     "tieu_de": "Giá theo bảng giá nhà cung cấp",
+     "mo_ta": "Giá vé lấy từ bảng giá Sun World, Vinpearl và nhà cung cấp Seawalker, ghi rõ ngày áp dụng."
+    },
+    {
+     "tieu_de": "Mã QR qua email",
+     "mo_ta": "Thanh toán online, nhận mã QR qua email và quét tại cổng, không cần in vé."
+    },
+    {
+     "tieu_de": "Hỗ trợ 08:00–22:00 hằng ngày",
+     "mo_ta": "Hotline, Zalo, WhatsApp 088.606.8886 · email cskh@rootytrip.com · 191 Trần Hưng Đạo, Phú Quốc."
+    }
+   ]
+  }
+ }
+]
+RTVTQ
+	, true );
+	$log    = array();
+	foreach ( $data as $muc ) {
+		$pid = (int) $muc['id'];
+		if ( ! get_post( $pid ) ) {
+			$log[] = 'KHÔNG THẤY bài ' . $pid;
+			continue;
+		}
+		foreach ( $muc['fields'] as $key => $val ) {
+			$cu = get_field( $key, $pid, false );
+			if ( ! $ghi_de && ! empty( $cu ) ) {
+				$log[] = $pid . ' · ' . $key . ': giữ nguyên (đã có)';
+				continue;
+			}
+			update_field( $key, $val, $pid );
+			$log[] = $pid . ' · ' . $key . ': đã ghi';
+		}
+	}
+	wp_die( '<h1>Nạp nội dung vé tham quan</h1><pre>' . esc_html( implode( "\n", $log ) ) . '</pre>', 'Rooty · Nạp nội dung vé', array( 'response' => 200 ) );
+} );

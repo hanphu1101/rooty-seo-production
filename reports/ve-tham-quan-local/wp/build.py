@@ -1,207 +1,145 @@
-"""Dựng snippet WPCode «Vé tham quan · giao diện mới (chế độ thử)» từ bản local.
+"""Dựng snippet WPCode «Vé tham quan · giao diện mới (chế độ thử)».
 
 Chạy: python -X utf8 reports/ve-tham-quan-local/wp/build.py
-Ra:   reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php  (dán vào WPCode · PHP Snippet · Run Everywhere)
+Ra:   reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php  (dán vào WPCode #87722 · PHP Snippet · Run Everywhere)
 
-Bản local là nguồn duy nhất: HTML lấy trong <main>, CSS/JS lấy từ assets/, popup đặt vé lấy từ wp/popup-theme.html
-(khung popup của theme monatheme, chỗ form CF7 thay bằng shortcode).
+- wp/snippet-template.php: phần PHP (ô nhập ACF, dựng trang từ ô nhập, nối thanh toán, nạp nội dung mẫu).
+- assets/ticket.css, assets/ticket.js: dùng chung với bản local.
+- wp/popup-theme.html: khung popup đặt vé của theme monatheme (form CF7 in bằng shortcode).
+- Nội dung mẫu để nạp vào ô nhập (/wp-admin/?rooty_vtq_nap=1) lấy thẳng từ HTML bản local.
 """
+import html as H
+import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'wp' / 'wpcode-ve-tham-quan-thu.php'
 
+TRANG = 286
 # Ảnh local → ID ảnh trên Media Library (tải lên 05/12/2026, alt đã điền).
-# Tìm theo ID, không theo tên file: tên «toan-canh-vinwonders-phu-quoc» trùng một ảnh cũ (ID 81160).
+# Dùng ID, không dùng tên file: «toan-canh-vinwonders-phu-quoc» trùng một ảnh cũ (ID 81160).
 IMG = {
-    'hon-thom/cau-hon': 87650,
-    'hon-thom/aquatopia': 87656,
-    'hon-thom/truot-nuoc': 87662,
-    'hon-thom/exotica': 87668,
-    'hon-thom/cap-treo': 87674,
-    'hon-thom/bai-bien': 87680,
-    'hon-thom/buffet': 87686,
-    'the/vinwonders': 87692,
-    'the/safari': 87698,
-    'the/symphony': 87704,
-    'the/grand-world': 87710,
-    'the/seawalker': 87716,
+    'hon-thom/cau-hon': 87650, 'hon-thom/aquatopia': 87656, 'hon-thom/truot-nuoc': 87662,
+    'hon-thom/exotica': 87668, 'hon-thom/cap-treo': 87674, 'hon-thom/bai-bien': 87680,
+    'hon-thom/buffet': 87686, 'the/vinwonders': 87692, 'the/safari': 87698,
+    'the/symphony': 87704, 'the/grand-world': 87710, 'the/seawalker': 87716,
 }
+# Thẻ danh mục (thứ tự trong index.html) → ID sản phẩm
+SAN_PHAM = [558, 1524, 1525, 64149, 58845, 18337]
+K = lambda n: 'field_rtvtq_' + n  # noqa: E731
 
 
-def main_block(path):
-    html = path.read_text(encoding='utf-8')
-    m = re.search(r'<main class="rt-ticket-[a-z]+".*?</main>', html, flags=re.S)
-    return m.group(0)
+def txt(s):
+    """HTML ngắn → chữ thường, giữ <strong> thành **…**."""
+    s = re.sub(r'<strong>(.*?)</strong>', r'**\1**', s)
+    s = re.sub(r'<[^>]+>', '', s)
+    return H.unescape(re.sub(r'\s+', ' ', s)).strip()
 
 
-def wp_links(html):
-    for local, slug in IMG.items():
-        html = re.sub(r'(?:\.\./\.\./)?photos/' + re.escape(local) + r'\.webp', '{{IMG:' + str(slug) + '}}', html)
-    assert 'photos/' not in html, 'còn ảnh chưa có trên Media Library'
-    html = html.replace('href="san-pham/ve-cap-treo-hon-thom/"', 'href="/san-pham/ve-cap-treo-hon-thom/?giao_dien=moi"')
-    html = html.replace('href="../../"', 'href="/ve-tham-quan/?giao_dien=moi"')
-    return html
+def img_id(src):
+    m = re.search(r'photos/(.+?)\.webp', src)
+    return IMG[m.group(1)]
 
 
-catalog = wp_links(main_block(ROOT / 'index.html'))
-detail = wp_links(main_block(ROOT / 'san-pham' / 've-cap-treo-hon-thom' / 'index.html'))
-css = (ROOT / 'assets' / 'ticket.css').read_text(encoding='utf-8')
-js = (ROOT / 'assets' / 'ticket.js').read_text(encoding='utf-8')
-popup = (ROOT / 'wp' / 'popup-theme.html').read_text(encoding='utf-8')
+def lis(block):
+    return '\n'.join(txt(x) for x in re.findall(r'<li>(.*?)</li>', block, flags=re.S))
 
-# Giá trong bản local, để so với trường ACF của sản phẩm (báo cho admin nếu web đã đổi giá)
-gia = {}
-for combo, body in re.findall(r'<article class="rt-pack" data-combo="([^"]+)"(.*?)</article>', detail, flags=re.S):
-    a = re.search(r'data-type="adult" data-price="(\d+)"', body).group(1)
-    c = re.search(r'data-type="child" data-price="(\d+)"', body).group(1)
-    gia[combo] = (int(a), int(c))
-gia_php = ',\n\t\t'.join("'%s' => array( %d, %d )" % (k.replace("'", "\\'"), a, c) for k, (a, c) in gia.items())
 
-for name, block in (('catalog', catalog), ('detail', detail), ('css', css), ('js', js), ('popup', popup)):
-    assert '\nRTVTQ;' not in block, name
+cat = (ROOT / 'index.html').read_text(encoding='utf-8')
+det = (ROOT / 'san-pham' / 've-cap-treo-hon-thom' / 'index.html').read_text(encoding='utf-8')
 
-php = f"""<?php
-/**
- * Rooty · Vé tham quan giao diện mới — CHẾ ĐỘ THỬ (chỉ hiện khi link có ?giao_dien=moi).
- *
- * Trang: /ve-tham-quan/ (trang 286) và /san-pham/ve-cap-treo-hon-thom/ (sản phẩm 558), chỉ bản tiếng Việt.
- * Khách vào link thường vẫn thấy giao diện cũ. Link ?giao_dien=moi gắn noindex, canonical giữ link thật.
- * Giữ header, menu, chân trang, wp_head/wp_footer của theme (Rank Math schema, GTM, WPML, WP Rocket…).
- * Nút «Thanh toán ngay» gọi đúng luồng đặt vé của theme: created_order_fake → popup CF7 66867 → trang thanh toán.
- * CSS/JS chỉ in trên 2 trang này.
- *
- * Nguồn: reports/ve-tham-quan-local/ (bản local) · dựng lại bằng wp/build.py, KHÔNG sửa tay file này.
- * WPCode: PHP Snippet · Run Everywhere.
- */
-function rooty_vtq_bat() {{
-	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
-}}
+# ---- Thẻ danh mục: mỗi sản phẩm ----
+seed = []
+cards = re.findall(r'<li data-order="\d+" data-name="([^"]*)" data-tags="([^"]*)" data-price="(\d+)">(.*?)</a>\n      </li>', cat, flags=re.S)
+assert len(cards) == 6
+for pid, (name, tags, price, body) in zip(SAN_PHAM, cards):
+    badge = txt(re.search(r'<span class="rt-badge"><span aria-hidden="true">📍</span>(.*?)</span>', body).group(1))
+    nhan = [txt(re.search(r'<span class="rt-tag">(.*?)</span>', body).group(1))]
+    more = re.search(r'rt-tag-more" title="([^"]*)"', body)
+    if more:
+        nhan += [x.strip() for x in H.unescape(more.group(1)).split(' · ')]
+    seed.append({'id': pid, 'fields': {
+        K('the_tieu_de'): txt(re.search(r'<h2>(.*?)</h2>', body).group(1)),
+        K('the_anh'): img_id(re.search(r'<img src="([^"]+)"', body).group(1)),
+        K('khu_vuc'): tags.split(),
+        K('thoi_gian'): badge.split('·')[-1].strip(),
+        K('the_loai'): txt(re.search(r'<p class="rt-cat">(.*?)</p>', body).group(1)),
+        K('the_goc'): txt(re.search(r'<span class="rt-hot">(.*?)</span>', body).group(1)),
+        K('the_nhan'): '\n'.join(nhan),
+        K('the_tick'): txt(re.search(r'<p class="rt-perk">✓ (.*?)</p>', body).group(1)),
+        K('gia_tu'): int(price),
+        K('tim'): H.unescape(name),
+    }})
 
-function rooty_vtq_anh( $html ) {{
-	return preg_replace_callback( '/\\{{\\{{IMG:(\\d+)\\}}\\}}/', function ( $m ) {{
-		return esc_url( (string) wp_get_attachment_url( (int) $m[1] ) );
-	}}, $html );
-}}
+# ---- Trang vé Hòn Thơm (558) ----
+hon = seed[0]['fields']
+hon[K('gallery')] = [img_id(x) for x in re.findall(r'class="rt-thumb"[^>]*data-full="([^"]+)"', det)]
+hon[K('noi_bat')] = lis(re.search(r'<ul class="rt-hl">(.*?)</ul>', det, flags=re.S).group(1))
+meta = re.search(r'<div class="rt-meta">(.*?)</div>', det, flags=re.S).group(1)
+hon[K('diem')] = txt(re.search(r'rt-rating"[^>]*>★ (.*?)</span>', meta).group(1))
+hon[K('diem_chu')] = txt(re.search(r'rt-muted">(.*?)</span>', meta).group(1))
+hon[K('dia_diem')] = txt(re.search(r'rt-place">(.*?)</span>', meta).group(1))
+hon[K('tra_loi')] = txt(re.search(r'<p class="rt-answer">(.*?)</p>', det, flags=re.S).group(1))
+hon[K('thong_so')] = [{'icon': a, 'nhan': txt(b), 'gia_tri': txt(c)} for a, b, c in re.findall(
+    r'<li><span class="rt-spec-ic" aria-hidden="true">(.*?)</span><span><small>(.*?)</small><strong>(.*?)</strong></span></li>', det)]
+goi = []
+for combo, body in re.findall(r'<article class="rt-pack" data-combo="([^"]+)"(.*?)</article>', det, flags=re.S):
+    cols = dict((h4, ul) for h4, ul in re.findall(r'<h4>(.*?)</h4><ul>(.*?)</ul>', body, flags=re.S))
+    senior = re.search(r'data-type="senior" data-price="(\d+)"', body)
+    goi.append({
+        'ten_goi': H.unescape(combo),
+        'tieu_de': txt(re.search(r'<h3 id="pk\d-h">(.*?)</h3>', body).group(1)),
+        'nhan': txt(re.search(r'<span class="rt-pack-tag">(.*?)</span>', body).group(1)),
+        'mo_ta': txt(re.search(r'<p class="rt-pack-sum">(.*?)</p>', body, flags=re.S).group(1)),
+        'anh': img_id(re.search(r'<div class="rt-pack-img"><img src="([^"]+)"', body).group(1)),
+        'gia_cao_tuoi': int(senior.group(1)) if senior else '',
+        'bao_gom': lis(cols.get('Bao gồm', '')),
+        'khong_bao_gom': lis(cols.get('Không bao gồm', '')),
+        'cach_dung': lis(cols.get('Cách sử dụng vé', '')),
+        'van_hanh': lis(cols.get('Thông tin vận hành &amp; quy định', '')),
+    })
+assert len(goi) == 4 and all(g['van_hanh'] for g in goi)
+hon[K('goi')] = goi
+hon[K('goi_nguon')] = txt(re.search(r'<p class="rt-src">(Giá niêm yết.*?)</p>', det, flags=re.S).group(1))
 
-add_action( 'template_redirect', function () {{
-	if ( ! rooty_vtq_bat() || ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) ) {{
-		return;
-	}}
-	$id = get_queried_object_id();
-	if ( is_page( 286 ) ) {{
-		$trang = 'catalog';
-	}} elseif ( is_singular( 'product' ) && 558 === $id ) {{
-		$trang = 'detail';
-	}} else {{
-		return;
-	}}
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {{
-		$r['index'] = 'noindex';
-		return $r;
-	}} );
 
-	// So giá bản mới với giá gói trong sản phẩm (ACF). Lệch thì chỉ người quản trị thấy cảnh báo.
-	$lech = array();
-	if ( 'detail' === $trang && function_exists( 'get_field' ) ) {{
-		$gia = array(
-		{gia_php}
-		);
-		foreach ( array( 'type_product_ticket', 'type_product_tour', 'type_product_combo' ) as $f ) {{
-			$rows = get_field( $f, $id );
-			if ( ! is_array( $rows ) || ! $rows ) {{
-				continue;
-			}}
-			foreach ( $rows as $r ) {{
-				$ten = trim( (string) ( $r[ 'title_' . $f ] ?? '' ) );
-				$nl  = (int) ( $r[ 'price_' . $f ] ?? $r[ 'price_by_' . $f ] ?? 0 );
-				$te  = (int) ( $r[ 'price_child_' . $f ] ?? 0 );
-				if ( ! isset( $gia[ $ten ] ) ) {{
-					$lech[] = 'Gói «' . $ten . '» có trong sản phẩm nhưng chưa có trong giao diện mới';
-				}} elseif ( $gia[ $ten ] !== array( $nl, $te ) ) {{
-					$lech[] = 'Gói «' . $ten . '»: sản phẩm ' . $nl . ' / ' . $te . ', giao diện mới ' . $gia[ $ten ][0] . ' / ' . $gia[ $ten ][1];
-				}}
-			}}
-			break;
-		}}
-	}}
+def faq(src):
+    return [{'hoi': txt(q), 'dap': txt(a)} for q, a in re.findall(
+        r'<summary><h3>(.*?)</h3></summary>\s*<div class="rt-acc-body"><p>(.*?)</p></div>', src, flags=re.S)]
 
-	get_header();
-	if ( $lech && current_user_can( 'edit_products' ) ) {{
-		echo '<div style="background:#fff4c2;border:1px solid #e0b400;padding:10px 16px;font-size:14px">Chỉ quản trị thấy · giá lệch, cần dựng lại snippet: ' . esc_html( implode( ' · ', $lech ) ) . '</div>';
-	}}
-	if ( 'catalog' === $trang ) {{
-		echo rooty_vtq_anh( <<<'RTVTQ'
-{catalog}
-RTVTQ
-		);
-	}} else {{
-		echo rooty_vtq_anh( <<<'RTVTQ'
-{detail}
-RTVTQ
-		);
-		// Khối ẩn cho JS đặt vé của theme (default.js) + popup xác nhận đơn
-		?>
-<div class="rt-theme-bridge" hidden>
-	<input type="hidden" class="m-product-id-default" value="<?php echo (int) $id; ?>">
-	<div class="m-tour-class" data-no-price="Liên hệ" data-currency="đ" data-purchased="">
-		<input type="text" class="m-date-start" value="">
-		<input type="number" class="m-quantity-people" value="1">
-		<input type="number" class="m-quantity-child" value="0">
-		<span class="price-main-combo" data-price_total=""></span>
-		<div class="spc-item active"><p class="text m-tour" data-price="" data-price-child="" data-price-surcharge="" data-note-type="" data-price-old=""></p></div>
-		<a href="javascript:;" class="m-contact-product" data-action="checkout" data-submit-button="Xác nhận thông tin"></a>
-	</div>
-</div>
-		<?php
-		$popup = <<<'RTVTQ'
-{popup}
-RTVTQ;
-		echo strtr( $popup, array(
-			'{{{{CF7}}}}'   => do_shortcode( '[contact-form-7 id="66867"]' ),
-			'{{{{TITLE}}}}' => esc_html( get_the_title( $id ) ),
-			'{{{{THUMB}}}}' => get_the_post_thumbnail( $id, 'medium', array( 'class' => 'thumbnail-type-hotel-form', 'alt' => '' ) ),
-		) );
-	}}
-	?>
-<style id="rt-ticket-css">
-<?php echo <<<'RTVTQ'
-{css}
-RTVTQ;
-?>
-</style>
-<script id="rt-ticket-js">
-<?php echo <<<'RTVTQ'
-{js}
-RTVTQ;
-?>
-</script>
-<?php if ( 'detail' === $trang ) : ?>
-<script id="rt-ticket-checkout">
-/* Nối nút «Thanh toán ngay» vào luồng đặt vé của theme (default.js · .m-contact-product) */
-document.addEventListener('rt:checkout', function (e) {{
-	var $ = window.jQuery, d = e.detail, box = $ && $('.rt-theme-bridge');
-	if (!box || !box.find('.m-contact-product').length) return;
-	e.preventDefault();
-	box.find('.m-date-start').val(d.dateStart.split('/').reverse().join('/')); // dd/mm/yyyy → yyyy/mm/dd như datepicker theme
-	box.find('.m-quantity-people').val(d.qtyAdult);
-	box.find('.m-quantity-child').val(d.qtyChild);
-	box.find('p.m-tour').text(d.typeCombo)
-		.data('price', Number(d.priceAdult)).data('price-child', Number(d.priceChild)).data('price-surcharge', '');
-	box.find('.price-main-combo').attr('data-price_total', d.total);
-	$("[data-name='your-name'] input").val(d.name);
-	$("[data-name='your-tel'] input").val(d.phone);
-	$("[data-name='your-email'] input").val(d.email);
-	box.find('.m-contact-product').trigger('click');
-}});
-</script>
-<?php endif; ?>
-	<?php
-	get_footer();
-	exit;
-}}, 99 );
-"""
 
-OUT.write_text(php, encoding='utf-8', newline='\n')
-print(OUT, len(php), 'ký tự ·', len(gia), 'gói:', ', '.join(gia))
+hon[K('faq')] = faq(re.search(r'<section class="rt-faq".*?</section>', det, flags=re.S).group(0))
+
+# ---- Trang danh mục (286) ----
+seo = re.search(r'<section class="rt-seo" aria-labelledby="rt-seo-h">(.*?)</section>', cat, flags=re.S).group(1)
+seo = re.sub(r' id="rt-seo-h"', '', seo)
+seo = re.sub(r'\n\s*', '\n', seo).strip()
+seed.append({'id': TRANG, 'fields': {
+    K('dm_h1'): txt(re.search(r'<h1>(.*?)</h1>', cat).group(1)),
+    K('dm_banner'): img_id(re.search(r'<img class="rt-hero-bg" src="([^"]+)"', cat).group(1)),
+    K('dm_mo_dau'): txt(re.search(r'<p class="rt-lead">(.*?)</p>', cat, flags=re.S).group(1)),
+    K('dm_ve'): SAN_PHAM,
+    K('dm_seo'): seo,
+    K('dm_faq'): faq(re.search(r'<section class="rt-faq".*?</section>', cat, flags=re.S).group(0)),
+    K('dm_ck'): [{'tieu_de': txt(a), 'mo_ta': txt(b)} for a, b in re.findall(
+        r'<div class="rt-trust-card">.*?<h3>(.*?)</h3><p>(.*?)</p>', cat, flags=re.S)],
+}})
+
+seed_json = json.dumps(seed, ensure_ascii=False, indent=1)
+(ROOT / 'wp' / 'noi-dung-nap.json').write_text(seed_json + '\n', encoding='utf-8')
+
+tpl = (ROOT / 'wp' / 'snippet-template.php').read_text(encoding='utf-8')
+parts = {
+    '/*POPUP*/': (ROOT / 'wp' / 'popup-theme.html').read_text(encoding='utf-8').rstrip('\n'),
+    '/*CSS*/': (ROOT / 'assets' / 'ticket.css').read_text(encoding='utf-8').rstrip('\n'),
+    '/*JS*/': (ROOT / 'assets' / 'ticket.js').read_text(encoding='utf-8').rstrip('\n'),
+    '/*SEED*/': seed_json,
+}
+for key, val in parts.items():
+    assert '\nRTVTQ' not in val, key
+    assert tpl.count('\n' + key + '\n') == 1, key
+    tpl = tpl.replace('\n' + key + '\n', '\n' + val + '\n')
+
+OUT.write_text(tpl, encoding='utf-8', newline='\n')
+print(OUT.name, len(tpl), 'ký tự ·', len(goi), 'gói Hòn Thơm ·', len(seed), 'bài nạp nội dung')

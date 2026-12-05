@@ -136,3 +136,25 @@ Snippet: `reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php`, dựng b�
 - Nhật ký thay đổi (app · changelog): 2 dòng, phép kiểm chạy tay đạt cả 10.
 
 Chị cần làm: đặt 1 đơn thử trên link `?giao_dien=moi` (bấm «Thanh toán ngay» → điền popup → xác nhận) để xem đơn trong WooCommerce có đúng ngày, gói, số lượng, tổng tiền.
+
+## 9. Nhập nội dung trong CMS (05/12/2026, chị Hân yêu cầu)
+
+Snippet #87722 không còn viết cứng nội dung: trang dựng từ ô nhập ACF, sửa trong WordPress là trang đổi theo.
+
+**Sản phẩm vé → khung «Rooty · Giao diện vé mới»** (4 tab):
+- *Thẻ ngoài danh mục*: tên vé ngắn, ảnh thẻ, bộ lọc (Nam đảo / Bắc đảo / Show tối), thời gian, loại vé, nhãn cam góc, nhãn xanh (mỗi dòng một nhãn, dòng 2 trở đi gộp vào «+N»), dòng ✓, giá từ (trống = giá NL thấp nhất), từ khoá tìm.
+- *Đầu trang vé*: ảnh lớn + thumbnail (gallery), điểm nổi bật, điểm đánh giá, địa điểm, đoạn trả lời dưới H1, 4 ô thông số. H1 = tên sản phẩm.
+- *Gói vé*: mỗi gói — tên gói trong theme (phải y hệt ô «Loại gói dịch vụ»), tiêu đề H3, nhãn cam, mô tả, ảnh, **giá người cao tuổi**, Bao gồm / Không bao gồm / Cách sử dụng / Vận hành & quy định (mỗi dòng một ý, chữ đậm `**…**`). Giá NL/TE lấy từ ô «Loại gói dịch vụ» của theme (cùng nguồn với đặt vé); tên không khớp → quản trị thấy cảnh báo vàng.
+- *Câu hỏi thường gặp*.
+- Sản phẩm hiện giao diện mới (với `?giao_dien=moi`) khi đã có ít nhất 1 gói ở tab «Gói vé».
+
+**Trang Vé tham quan (286) → khung «Rooty · Trang danh mục vé mới»**: H1, ảnh banner, đoạn mở đầu, danh sách vé (chọn và kéo thứ tự), nội dung SEO (soạn thảo thường), câu hỏi thường gặp, 3 thẻ cam kết.
+
+**Người cao tuổi**: gói có «Giá người cao tuổi» → thẻ gói hiện «Cao tuổi: … đ», ô đặt vé có thêm bộ tăng giảm Người cao tuổi. Luồng đặt vé của theme chỉ nhận NL/TE nên số khách cao tuổi được ghi vào tên gói («… · Người cao tuổi: 2 × 800.000 đ») và cộng vào tổng tiền. Chưa thử trên web vì Hòn Thơm không có giá cao tuổi — kiểm khi dựng VinWonders/Safari/Grand World.
+
+**Đã nạp** nội dung đang có vào ô nhập (`/wp-admin/?rooty_vtq_nap=1`, chỉ ghi ô trống): sản phẩm 558 đủ 4 tab; thẻ danh mục cho 1524, 1525, 64149, 58845, 18337; trang 286. Nội dung nạp: `wp/noi-dung-nap.json` (lấy từ bản local).
+
+Chị Hân chốt 05/12/2026: combo 1 chiều là **chiều về** (Hòn Thơm → Ga Ánh Dương); nút thanh toán không ghi VietQR; Grand World «giá từ» **300.000 đ**.
+
+Kiểm 05/12/2026: 2 link thử dựng từ ô nhập (6 thẻ, 4 gói, 7 ảnh, 21 dòng vận hành, FAQ 4 + 6), không lỗi PHP, mọi ảnh có alt; link thường và schema không đổi; thử đặt vé chế độ khô đúng gói/ngày/số lượng/tổng.
+
