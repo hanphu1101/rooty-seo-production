@@ -118,7 +118,7 @@ seo = re.sub(r' id="rt-seo-h"', '', seo)
 seo = re.sub(r'\n\s*', '\n', seo).strip()
 seed.append({'id': TRANG, 'fields': {
     K('dm_h1'): txt(re.search(r'<h1>(.*?)</h1>', cat).group(1)),
-    K('dm_banner'): img_id(re.search(r'<img class="rt-hero-bg" src="([^"]+)"', cat).group(1)),
+    K('dm_banner'): img_id(re.search(r'<img class="rt-hero-bg[^"]*" src="([^"]+)"', cat).group(1)),
     K('dm_mo_dau'): txt(re.search(r'<p class="rt-lead">(.*?)</p>', cat, flags=re.S).group(1)),
     K('dm_ve'): SAN_PHAM,
     K('dm_seo'): seo,

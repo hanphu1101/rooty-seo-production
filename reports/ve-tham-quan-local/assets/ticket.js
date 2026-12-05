@@ -9,6 +9,25 @@
   /* ---------- Trang danh mục: tìm, lọc, sắp xếp ---------- */
   var catalog = document.querySelector('.rt-ticket-catalog');
   if (catalog) {
+    // Banner nhiều ảnh: tự chuyển 5 giây/ảnh, bấm chấm để chọn; dừng khi rê chuột hoặc tab ẩn
+    var slides = catalog.querySelectorAll('.rt-hero-bg');
+    var dots = catalog.querySelectorAll('.rt-hero-dot');
+    if (slides.length > 1) {
+      var cur = 0;
+      var show = function (n) {
+        cur = (n + slides.length) % slides.length;
+        Array.prototype.forEach.call(slides, function (s, j) { s.classList.toggle('is-on', j === cur); if (j === cur) s.loading = 'eager'; });
+        Array.prototype.forEach.call(dots, function (d, j) { if (j === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      };
+      Array.prototype.forEach.call(dots, function (d, j) { d.addEventListener('click', function () { show(j); }); });
+      var hero = catalog.querySelector('.rt-hero');
+      var hover = false;
+      hero.addEventListener('mouseenter', function () { hover = true; });
+      hero.addEventListener('mouseleave', function () { hover = false; });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(function () { if (!hover && !document.hidden) show(cur + 1); }, 5000);
+      }
+    }
     var grid = catalog.querySelector('.rt-grid');
     var items = Array.prototype.slice.call(grid.children);
     var search = catalog.querySelector('#rt-search');

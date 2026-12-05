@@ -225,3 +225,8 @@ Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo
 - Nhiều khoảng (tháng 1, tháng 2, 1–25/1, từ 26/1…) = nhiều dòng; dòng ở trên thắng khi trùng ngày → đặt khoảng ngắn / cụ thể lên trên, khoảng mở («trở đi») xuống cuối.
 - Đã giả lập trên Symphony (không lưu): Tháng 2 = 900.000 (trên cùng) · 01–25/1 = 800.000 · từ 26/1 trở đi = 850.000 → 30/12: 700.000 · 10/01: 800.000 · 26/01: 850.000 · 14/02: 900.000 · 05/03: 850.000.
 - Ảnh hướng dẫn chỗ sửa: `reports/ve-tham-quan-local/huong-dan/` (1: chữ nút / khung đặt vé ở trang 286; 2: form thanh toán CF7 #66867 «Form Complete Combo_VN» — các dòng `[text* your-… class:btn-hidden]` là ô ẩn nhận dữ liệu đơn, không được xoá / đổi tên).
+
+## 16. Banner nhiều ảnh (05/12/2026)
+
+- Trang «Vé tham quan» (286) › ô mới «Ảnh banner thêm (trình chiếu)» (tối đa 8 ảnh, kéo đổi thứ tự). Có ảnh thêm → banner tự chuyển 5 giây/ảnh, chấm chọn ảnh ở góc dưới phải, dừng khi rê chuột / tab ẩn / máy bật giảm chuyển động. Ảnh đầu tải ngay, ảnh sau tải chậm (lazy). Để trống = 1 ảnh như cũ.
+- Đã thêm 2 ảnh có sẵn để thử: 87692 (VinWonders), 87704 (Symphony). Đã kiểm: chuyển ảnh sau 5 giây, bấm chấm 3 → ảnh 3.

@@ -150,6 +150,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => $k( 'dm_h1' ), 'label' => 'Tiêu đề H1', 'name' => 'rt_vtq_dm_h1', 'type' => 'text' ),
 			array( 'key' => $k( 'dm_banner' ), 'label' => 'Ảnh banner', 'name' => 'rt_vtq_dm_banner', 'type' => 'image', 'return_format' => 'id' ),
+			array( 'key' => $k( 'dm_banner_them' ), 'label' => 'Ảnh banner thêm (trình chiếu)', 'name' => 'rt_vtq_dm_banner_them', 'type' => 'gallery', 'return_format' => 'id', 'max' => 8, 'preview_size' => 'medium',
+				'instructions' => 'Thêm ảnh ở đây thì banner tự chuyển ảnh mỗi 5 giây (ảnh trên là ảnh đầu tiên). Kéo để đổi thứ tự. Nhớ điền chữ thay thế (alt) cho từng ảnh. Để trống = banner 1 ảnh như cũ.' ),
 			array( 'key' => $k( 'dm_mo_dau' ), 'label' => 'Đoạn mở đầu (trả lời thẳng)', 'name' => 'rt_vtq_dm_mo_dau', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '' ),
 			array( 'key' => $k( 'dm_ve' ), 'label' => 'Vé hiện trên lưới (kéo để sắp thứ tự)', 'name' => 'rt_vtq_dm_ve', 'type' => 'relationship', 'post_type' => array( 'product' ), 'return_format' => 'id', 'filters' => array( 'search' ) ),
 			array( 'key' => $k( 'dm_seo' ), 'label' => 'Nội dung SEO cuối trang', 'name' => 'rt_vtq_dm_seo', 'type' => 'wysiwyg', 'tabs' => 'all', 'media_upload' => 0, 'instructions' => 'Bắt đầu bằng một H2 là câu hỏi thật; các ý con dùng H3.' ),
@@ -480,7 +482,17 @@ function rooty_vtq_danh_muc( $page_id ) {
 			. '</a></li>';
 	}
 	$n   = count( $ve );
-	$ban = rooty_vtq_anh( $f( 'rt_vtq_dm_banner' ), ' class="rt-hero-bg" fetchpriority="high"', false );
+	// Banner: ảnh chính + ảnh thêm → trình chiếu (chuyển ảnh trong ticket.js)
+	$ds_ban = array_values( array_unique( array_filter( array_merge( array( (int) $f( 'rt_vtq_dm_banner' ) ), array_map( 'intval', (array) $f( 'rt_vtq_dm_banner_them' ) ) ) ) ) );
+	$ban    = '';
+	$cham   = '';
+	foreach ( $ds_ban as $j => $id_ban ) {
+		$ban  .= rooty_vtq_anh( $id_ban, ' class="rt-hero-bg' . ( $j ? '' : ' is-on' ) . '"' . ( $j ? '' : ' fetchpriority="high"' ), $j > 0 );
+		$cham .= '<button type="button" class="rt-hero-dot" aria-label="Ảnh banner ' . ( $j + 1 ) . '"' . ( $j ? '' : ' aria-current="true"' ) . '></button>';
+	}
+	if ( count( $ds_ban ) > 1 ) {
+		$ban .= '<div class="rt-hero-dots">' . $cham . '</div>';
+	}
 	$ck  = '';
 	$ic  = array(
 		'<path d="M3 7h18v10H3z"/><path d="M7 11h4M7 14h7"/>',
