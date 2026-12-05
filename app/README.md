@@ -86,6 +86,11 @@ Biến môi trường khai trên Render (service `mkt-hub` → Environment):
 | `GOOGLE_SA_JSON` | Dán nguyên nội dung file khoá service account (ổ đĩa Render là tạm, không để file) |
 | `GSC_SITE`, `GA4_PROPERTY` | Như trên máy |
 | `PROJECT_START` | Tháng bắt đầu dự án, VD `2026-11` |
+| `NHAC_BAT` | `1` = bật **bản tin sáng qua Lark** (chỉ khai trên Render, không khai ở máy để khỏi gửi trùng) |
+| `NHAC_EMAIL`, `NHAC_GIO` | Người nhận (mặc định `hanpm@rootytrip.com`) và giờ gửi theo giờ VN (mặc định `8`) |
+| `APP_URL` | Link mở app SEO trên Hub — thêm nút «Mở app SEO» vào tin nhắn (để trống thì không có nút) |
+
+**Bản tin sáng** (Tổng quan → 🔔 Bản tin sáng qua Lark): mỗi sáng bot Lark của Hub nhắn cho `NHAC_EMAIL` một thẻ cho từng web đang bật — 📈 GSC 7 ngày gần nhất so tuần trước + trang tăng/giảm nhấp · ⏰ công đoạn Kế hoạch 10 tháng trễ, lỗi B5 quá hạn, Audit 🔴 · 📏 thay đổi/trang đã sửa đủ 28 ngày cần đo, crawl cũ hơn 30 ngày · 🔎 trang có thay đổi trong 14 ngày mà Google chưa index (URL Inspection, bỏ trang 301/404/noindex). App Lark của Hub cần quyền `im:message:send_as_bot`, đã bật tính năng Bot, và người nhận nằm trong phạm vi dùng app. Gửi xong ghi «Bản tin sáng: đã gửi…» vào Nhật ký — khởi động lại trong giờ gửi không gửi trùng.
 
 Ổ đĩa Render bị xoá mỗi lần deploy: báo cáo crawl, số GSC theo ngày sinh ra sau khi deploy sẽ mất (dữ liệu trên Lark vẫn còn). Cập nhật code app SEO lên GitHub xong thì vào Render bấm **Manual Deploy** — Render chỉ tự deploy khi repo Hub đổi.
 

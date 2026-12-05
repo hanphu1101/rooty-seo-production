@@ -786,8 +786,16 @@ VIEWS.tongquan = async v => {
       ${card('danhgia','B10 · Đánh giá', last[0]?`${Number(last[0]['Lượt nhấp']||0).toLocaleString('vi-VN')} lượt nhấp`:'Chưa có số', last[0]?`Tháng ${esc(last[0]['Tháng'])}${last[1]&&last[1]['Lượt nhấp']?` · ${Math.round((last[0]['Lượt nhấp']/last[1]['Lượt nhấp']-1)*100)}% so tháng trước`:''}`:'Nhập số tháng đầu tiên')}
       ${card('kehoach','Kế hoạch 10 tháng', `${vDone}/${viec.length||37}`, `công đoạn xong · đang ở tháng T${CFG.currentMonth}`, pct(vDone, viec.length||37))}
     </div>
+    <div class="ph">🔔 Bản tin sáng qua Lark</div>
+    <div class="vhead"><button class="btn" id="nhXem">Xem trước bản tin</button><button class="btn primary" id="nhGui">Gửi thử ngay</button>
+      <span class="meta" id="nhMeta">Báo cáo SEO tuần · việc đến hạn/trễ · nhắc đo hiệu quả · trang mới sửa chưa index — gửi mọi web đang bật.</span></div>
+    <pre id="nhOut" style="white-space:pre-wrap;display:none"></pre>
     <section class="logs"><h2>Nhật ký</h2><div class="loglist" id="logs"></div></section>`;
   api('GET','/api/log').then(renderLogs).catch(()=>{});  drawKPI($('#wk0'), $('#kpi0'), $('#kpiH0'));
+  $('#nhXem').onclick = async ()=>{ try{ toast('Đang soạn bản tin (đọc GSC, mất ~1 phút)…'); const r = await api('GET','/api/nhac/preview');
+    $('#nhMeta').textContent = `Gửi cho ${r.email} lúc ${r.gio}:00 mỗi sáng · hẹn giờ ${r.bat?'đang bật':'đang tắt (bật bằng NHAC_BAT=1 trên Render)'}`;
+    const o=$('#nhOut'); o.style.display='block'; o.textContent = r.text.replace(/\*\*/g,''); }catch(e){ toast(e.message, true); } };
+  $('#nhGui').onclick = async ()=>{ try{ toast('Đang soạn và gửi…'); const r = await api('POST','/api/nhac/send'); toast(r.message); }catch(e){ toast(e.message, true); } };
 };
 function renderLogs(logs){
   const el = $('#logs'); if(!el) return;

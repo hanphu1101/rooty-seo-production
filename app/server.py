@@ -4321,6 +4321,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(ctr_thap)
         if path == "/api/index/summary":
             return self._guard(index_summary)
+        if path == "/api/nhac/preview":
+            return self._guard(nhac_preview)
         if path == "/api/loi/summary":
             return self._guard(loi_summary)
         if path == "/api/audit/export":
@@ -4456,6 +4458,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: multi_check(body))
         if path == "/api/algo/refresh":
             return self._guard(algo_refresh)
+        if path == "/api/nhac/send":
+            return self._guard(nhac_send)
         if path == "/api/policy/check":
             return self._guard(policy_check)
         if path == "/api/loi/measure":
@@ -4521,6 +4525,218 @@ class Handler(BaseHTTPRequestHandler):
         self._guard(lambda: STORE.delete(_tname(m.group(1)), m.group(2)))
 
 
+# ------------------------------------------------------------------ Bản tin sáng: báo cáo + nhắc việc qua Lark
+# Bot của app Lark đang chạy (trên Render là bot Marketing Hub) nhắn cho NHAC_EMAIL lúc NHAC_GIO giờ sáng (giờ VN).
+# Hẹn giờ chỉ chạy khi NHAC_BAT=1 — khai trên Render, không khai ở máy để khỏi gửi trùng. «Gửi thử» chạy ở đâu cũng được.
+import datetime as _dt  # noqa: E402
+
+VN = _dt.timezone(_dt.timedelta(hours=7))
+NHAC_LOG = "Bản tin sáng: đã gửi"
+
+
+def _nhac_cfg():
+    g = lambda k: os.environ.get(k) or ENV.get(k) or ""
+    return {"email": g("NHAC_EMAIL") or "hanpm@rootytrip.com", "gio": int(g("NHAC_GIO") or 8),
+            "bat": g("NHAC_BAT") == "1", "url": g("APP_URL")}
+
+
+def _so(x):
+    return f"{x:,.0f}".replace(",", ".")
+
+
+def _url_of(f):
+    u = f.get("URL") or ""
+    return (u.get("link") or u.get("text") or "") if isinstance(u, dict) else u
+
+
+def _nhac_gsc(token, site):
+    """7 ngày gần nhất có số (GSC trễ ~3 ngày) so với 7 ngày trước đó + trang tăng/giảm nhấp nhiều nhất."""
+    end = _dt.date.today() - _dt.timedelta(days=3)
+    a1, b0 = end - _dt.timedelta(days=6), end - _dt.timedelta(days=7)
+    a0 = b0 - _dt.timedelta(days=6)
+    rows = GAPI._gsc(token, site["gsc"], a0.isoformat(), end.isoformat(), ["date"])
+
+    def week(lo, hi):
+        rs = [r for r in rows if lo.isoformat() <= r["keys"][0] <= hi.isoformat()]
+        c, i = sum(r["clicks"] for r in rs), sum(r["impressions"] for r in rs)
+        return c, i, (sum(r["position"] * r["impressions"] for r in rs) / i if i else None)
+    (c1, i1, p1), (c0, i0, p0) = week(a1, end), week(a0, b0)
+    pct = lambda a, b: f" ({(a - b) / b * 100:+.0f}%)" if b else ""
+    out = [f"{a1:%d/%m}–{end:%d/%m}: **{_so(c1)} nhấp**{pct(c1, c0)} · {_so(i1)} hiển thị{pct(i1, i0)}"
+           + (f" · vị trí TB {p1:.1f}".replace(".", ",") + (f" (tuần trước {p0:.1f})".replace(".", ",") if p0 else "") if p1 else "")]
+    pg = lambda lo, hi: {r["keys"][0]: r["clicks"] for r in GAPI._gsc(token, site["gsc"], lo.isoformat(), hi.isoformat(), ["page"])}
+    n1, n0 = pg(a1, end), pg(a0, b0)
+    diff = sorted((n1.get(u, 0) - n0.get(u, 0), u) for u in set(n1) | set(n0))
+    path = lambda u: urllib.parse.urlparse(u).path or "/"
+    down = [f"{path(u)} {d:+.0f}" for d, u in diff[:3] if d <= -3]
+    up = [f"{path(u)} {d:+.0f}" for d, u in diff[::-1][:3] if d >= 3]
+    if up:
+        out.append("Tăng nhấp: " + " · ".join(up))
+    if down:
+        out.append("**Giảm nhấp:** " + " · ".join(down))
+    return out
+
+
+def _nhac_viec():
+    """Công đoạn Kế hoạch 10 tháng trễ / đang trong tháng, lỗi B5 quá hạn, vấn đề Audit 🔴 chưa sửa."""
+    out, today, cur = [], now_ms(), current_month_index()
+    late, due = [], 0
+    for r in STORE.list(T_VIEC):
+        f = r["fields"]
+        if f.get("Trạng thái") in ("Xong", "Không áp dụng"):
+            continue
+        tu, den = int(f.get("Từ tháng") or 0), int(f.get("Đến tháng") or 0)
+        if (den and den < cur) or (f.get("Hạn") and f["Hạn"] < today):
+            late.append(f"{f.get('Mã')} {f.get('Công đoạn') or ''}".strip())
+        elif tu <= cur <= den:
+            due += 1
+    if late:
+        out.append(f"Kế hoạch 10 tháng: **{len(late)} công đoạn trễ** — " + "; ".join(late[:5]) + (" …" if len(late) > 5 else ""))
+    if due:
+        out.append(f"{due} công đoạn đang trong tháng T{cur}")
+    loi = [r["fields"] for r in STORE.list(_tname("sualoi"))]
+    mo = [f for f in loi if f.get("Trạng thái") in FX.OPEN]
+    qua = [f for f in mo if f.get("Hạn") and f["Hạn"] < today]
+    if mo:
+        out.append(f"Sửa lỗi từng trang: {len(mo)} dòng còn mở" + (f", **{len(qua)} quá hạn**" if qua else ""))
+    red = [f.get("Vấn đề") for f in (r["fields"] for r in STORE.list(_tname("audit")))
+           if "Cao" in str(f.get("Mức độ") or "") and f.get("Trạng thái") not in ("Đã sửa", "Bỏ qua")]
+    if red:
+        out.append("Audit 🔴 chưa sửa: " + "; ".join(red[:4]) + (" …" if len(red) > 4 else ""))
+    return out
+
+
+def _nhac_do():
+    """Thay đổi / trang đã sửa đủ 28 ngày cần đo trước–sau, crawl đã cũ."""
+    out, lim = [], now_ms() - 28 * 864e5
+    cho = [f for f in (r["fields"] for r in STORE.list(_tname("changelog")))
+           if f.get("Kết quả") == "Chờ đo" and (f.get("Ngày") or now_ms()) <= lim]
+    if cho:
+        out.append(f"Nhật ký thay đổi: **{len(cho)} thay đổi đã ≥ 28 ngày** chờ đo — nhập GSC mới ở B10 rồi ghi kết quả")
+    n = sum(1 for r in STORE.list(_tname("sualoi")) if (f := r["fields"]).get("Trạng thái") in FX.FIXED
+            and f.get("Hiệu quả") in (None, "", "Chờ đo") and (f.get("Ngày sửa") or now_ms()) <= lim)
+    if n:
+        out.append(f"Sửa lỗi: {n} trang đã sửa ≥ 28 ngày — bấm «Đo hiệu quả» ở B5")
+    f = TB.latest(str(site_dir() / "crawl-*.csv"))
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(f)) if f else None
+    if m and (_dt.date.today() - _dt.date.fromisoformat(m.group(1))).days > 30:
+        out.append(f"Crawl gần nhất {_dt.date.fromisoformat(m.group(1)):%d/%m/%Y} — chạy crawl lại ở B5 để xác nhận lỗi đã hết")
+    return out
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _http_status(u):
+    """Mã HTTP của trang, không đi theo chuyển hướng (trang đã 301/404 thì không nhắc gửi index)."""
+    try:
+        return urllib.request.build_opener(_NoRedirect).open(
+            urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+def _nhac_index(token, site):
+    """Trang có thay đổi trong 14 ngày mà Google chưa index → nhắc bấm Request Indexing (URL Inspection, tối đa 15 trang)."""
+    lim, base, urls = now_ms() - 14 * 864e5, site["url"].rstrip("/"), []
+    for f in sorted((r["fields"] for r in STORE.list(_tname("changelog"))), key=lambda f: -(f.get("Ngày") or 0)):
+        u = _url_of(f)
+        if (f.get("Ngày") or 0) >= lim and u.startswith(base) and not re.search(r"\.(xml|txt)$|\?", u) and u not in urls:
+            urls.append(u)
+    out = []
+    for u in urls[:15]:
+        try:
+            i = GAPI.inspect_url(token, site["gsc"], u)
+        except Exception:
+            continue
+        if i["verdict"] != "PASS" and not re.search(r"chuyển hướng|redirect|noindex", i["coverage"], re.I) and _http_status(u) == 200:
+            out.append(f"{urllib.parse.urlparse(u).path} — {i['coverage'] or 'chưa index'}")
+    return ([f"**{len(out)} trang mới sửa chưa được index** — vào GSC bấm Request Indexing:"] + out) if out else []
+
+
+def nhac_build():
+    """Bản tin cho mọi web đang bật: [(tên web, [(mục, [dòng])])]. Mục không có gì thì bỏ."""
+    prev = cur_site()
+    try:
+        token = GAPI.access_token(_sa_key())[0] if _sa_key() else None
+    except Exception as e:
+        print("Bản tin sáng: không lấy được quyền Google —", e)
+        token = None
+    out = []
+    try:
+        for s in [MAIN_SITE] + other_sites():
+            _SITE.s = s
+            secs = []
+            parts = [("📈 Báo cáo SEO tuần", lambda: _nhac_gsc(token, s) if token and s["gsc"] else []),
+                     ("⏰ Việc đến hạn / trễ", _nhac_viec), ("📏 Đo hiệu quả", _nhac_do),
+                     ("🔎 Việc tay trên GSC", lambda: _nhac_index(token, s) if token and s["gsc"] else [])]
+            for title, fn in parts:
+                try:
+                    lines = fn()
+                except Exception as e:
+                    lines = [f"(chưa đọc được: {str(e)[:150]})"]
+                if lines:
+                    secs.append((title, lines))
+            out.append((s["name"], secs))
+    finally:
+        _SITE.s = prev
+    return out
+
+
+def _nhac_md(data):
+    return "\n\n".join(f"🌐 **{name}**\n" + ("\n".join(f"**{t}**\n" + "\n".join("• " + x for x in ls) for t, ls in secs) or "Không có việc gì cần nhắc.")
+                       for name, secs in data)
+
+
+def nhac_preview():
+    cfg = _nhac_cfg()
+    return {"text": _nhac_md(nhac_build()), **cfg}
+
+
+def nhac_send():
+    if MAIN_STORE.mode != "lark":
+        raise StoreError("Chế độ demo — cần Lark trong .env mới gửi được tin nhắn.")
+    cfg = _nhac_cfg()
+    data = nhac_build()
+    els = []
+    for name, secs in data:
+        if els:
+            els.append({"tag": "hr"})
+        body = "\n\n".join(f"**{t}**\n" + "\n".join("• " + x for x in ls) for t, ls in secs) or "Không có việc gì cần nhắc."
+        els.append({"tag": "div", "text": {"tag": "lark_md", "content": f"🌐 **{name}**\n{body}"[:9000]}})
+    if cfg["url"]:
+        els.append({"tag": "action", "actions": [{"tag": "button", "type": "primary", "url": cfg["url"],
+                                                   "text": {"tag": "plain_text", "content": "Mở app SEO"}}]})
+    card = {"config": {"wide_screen_mode": True},
+            "header": {"template": "turquoise", "title": {"tag": "plain_text", "content": f"Bản tin SEO sáng {_dt.datetime.now(VN):%d/%m/%Y}"}},
+            "elements": els}
+    MAIN_STORE._req("POST", "/open-apis/im/v1/messages?receive_id_type=email",
+                    {"receive_id": cfg["email"], "msg_type": "interactive", "content": json.dumps(card, ensure_ascii=False)})
+    _SITE.s = MAIN_SITE
+    log(f"{NHAC_LOG} cho {cfg['email']}")
+    return {"ok": True, "message": f"Đã gửi bản tin cho {cfg['email']}"}
+
+
+def nhac_loop():
+    """Mỗi sáng gửi một lần lúc NHAC_GIO giờ (giờ VN). Nhật ký app ghi lần gửi, khởi động lại trong giờ đó không gửi trùng."""
+    while True:
+        cfg, now = _nhac_cfg(), _dt.datetime.now(VN)
+        if now.hour == cfg["gio"]:
+            try:
+                start = int(_dt.datetime(now.year, now.month, now.day, tzinfo=VN).timestamp() * 1000)
+                sent = any(str(r["fields"].get("Nội dung") or "").startswith(NHAC_LOG) and (r["fields"].get("Thời gian") or 0) >= start
+                           for r in MAIN_STORE.list(T_LOG))
+                if not sent:
+                    nhac_send()
+            except Exception as e:
+                print("Bản tin sáng lỗi:", e)
+        time.sleep(300)
+
+
 def main():
     try:
         n = sync_hoso()
@@ -4549,6 +4765,8 @@ def main():
     except StoreError as e:
         print("Bỏ qua điền «Cần sửa gì»:", e)
     threading.Thread(target=algo_auto_refresh, daemon=True).start()   # tin thuật toán Google: tự lấy lại mỗi 24 giờ
+    if _nhac_cfg()["bat"]:
+        threading.Thread(target=nhac_loop, daemon=True).start()       # bản tin sáng qua Lark (chỉ bật trên Render)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"Rooty SEO Production · chế độ: {STORE.mode.upper()} · http://localhost:{PORT}")
     srv.serve_forever()
