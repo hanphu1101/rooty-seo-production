@@ -243,3 +243,19 @@ Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo
 - **Sửa lỗi thanh toán (cả bản VN):** (1) lúc tải trang theme đặt `data-purchased="false"` cho khung ẩn chưa có giá nên nút thanh toán của theme bỏ qua lượt bấm → đoạn nối đặt lại `true`; (2) WP Rocket tải jQuery / script theme trễ tới khi khách chạm trang → đoạn nối chờ tối đa 10 giây.
 - **Đã kiểm (05/12, chặn `created_order_fake` nên không tạo đơn):** EN — 2 NL Round-trip ngày 24/12 → popup tiếng Anh, form 31318, tổng 1.700.000; gói buffet 1 NL + 1 TE → 2.050.000. VN — popup 66867, «Vé cáp treo 2 chiều», 850.000. Danh mục và trang vé VN vẫn chạy.
 - **Còn thiếu:** alt ảnh vẫn tiếng Việt trên trang EN; 5 vé EN còn lại chưa có trang vé mới; KO / ZH / RU / JA chưa làm.
+
+## 18. Theo lệnh kỹ thuật «Vé tham quan: giữ link + 6 ngôn ngữ» (05/12/2026)
+
+| Yêu cầu | Cách làm | Đã kiểm |
+|---|---|---|
+| Không đổi URL | Giao diện mới dựng lại trên link cũ (template_redirect), không đổi slug, không post type mới | Link thường vẫn ra trang cũ khi chưa bật |
+| Bật từng trang, thử trước | Nút **«Dùng giao diện vé mới (khách thấy)»** ở đầu khung CMS của từng vé và trang danh mục, **mỗi ngôn ngữ bật riêng**. Chưa bật: chỉ xem thử bằng `?giao_dien=moi` (noindex). Bật: khách thấy ở link cũ, robots / schema Rank Math giữ nguyên | Chưa bật trang nào |
+| Cô lập CSS / JS | Bọc `.rt-ticket-v2` (+ `.rt-ticket-catalog` / `.rt-ticket-detail`); 282 / 282 quy tắc CSS nằm trong 2 khung đó; CSS/JS chỉ in ra trên trang vé đang hiện giao diện mới | Tour trọn gói, Combo, Tour trong ngày không có `.rt-ticket-v2` |
+| 6 ngôn ngữ — chữ giao diện | 105 chữ đăng ký ở **WPML › String Translation**, nhóm «Rooty · Vé tham quan» (cách WPML dùng thay cho `__()` với chữ ghi trong code). Thứ tự: bản dịch WPML → bản EN có sẵn → tiếng Việt. KO / 简体中文 / Русский / 日本語 chưa dịch thì hiện tiếng Anh | Trang thử KO, RU hiện tiếng Anh + tên vé theo ngôn ngữ |
+| 6 ngôn ngữ — form thanh toán | `ROOTY_VTQ_CF7`: vi 66867, en 31318, ko 52161, zh-hans 66871, ru 66868, ja 66867 (đúng form theme đang dùng ở trang vé từng ngôn ngữ) | EN, VN mở đúng form |
+| Dữ liệu gói theo từng ngôn ngữ | Chữ của gói lưu theo từng Post ID; giá NL / TE / CT, lịch, ngày bán, ảnh chỉ nhập ở bản VN (bản dịch đọc từ đó, ô ẩn ở bản dịch) → sửa bản dịch không thể ghi đè bản VN. Khớp gói: «Tên gói trong theme» (gói của bản dịch) + «Gói tiếng Việt tương ứng» | Lưu bản EN 30620 (đổi nhãn gói) → bản VN 558 giống hệt trước (mã băm trang + giá theme không đổi) |
+| Nút đổi ngôn ngữ | WPML giữ nguyên; trang vé VN trỏ đúng trang vé EN / KO / JA / RU / ZH tương ứng | Đã xem link trong header |
+| Luồng đặt vé | Theme không dùng giỏ WooCommerce: `created_order_fake` → popup CF7 → trang thanh toán. Đoạn nối truyền đúng gói, ngày, số khách, đơn giá, tổng | EN và VN (mục 17) |
+| Điện thoại | 375 px: 1 cột, không tràn ngang, ô nhập không cắt chữ, nút thanh toán 1 dòng | EN Hòn Thơm |
+
+Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản phẩm Symphony bản KO có chữ «Sao chép» ở cuối.

@@ -1,6 +1,7 @@
 <?php
 /**
- * Rooty · Vé tham quan giao diện mới — CHẾ ĐỘ THỬ (chỉ hiện khi link có ?giao_dien=moi).
+ * Rooty · Vé tham quan giao diện mới. Không đổi URL: trang / vé nào bật «Sử dụng giao diện mới» (CMS, từng ngôn ngữ)
+ * thì khách thấy giao diện mới; chưa bật thì chỉ xem thử bằng ?giao_dien=moi (noindex).
  *
  * Nội dung nhập trong WordPress (CMS), không viết cứng trong snippet:
  *  - Sản phẩm vé → khung «Rooty · Giao diện vé mới»: thẻ ngoài danh mục, ảnh, điểm nổi bật, thông số, gói vé
@@ -18,10 +19,11 @@
  * WPCode: PHP Snippet · Run Everywhere.
  */
 const ROOTY_VTQ_TRANG = 286;
-// Ngôn ngữ đã bật giao diện mới (WPML). Thêm mã ngôn ngữ ở đây khi bản dịch nội dung đã nhập xong.
-const ROOTY_VTQ_NGU = array( 'vi', 'en' );
-// Form thanh toán (popup CF7 của theme) theo ngôn ngữ
-const ROOTY_VTQ_CF7 = array( 'vi' => 66867, 'en' => 31318 );
+// Form thanh toán (popup CF7 của theme) theo ngôn ngữ. Ngôn ngữ chưa có ở đây → giữ giao diện cũ.
+// Thêm ngôn ngữ: ghi ID form «Form Complete Combo» của ngôn ngữ đó, nhập chữ bản dịch trong CMS, dịch chữ giao diện ở WPML › String Translation.
+const ROOTY_VTQ_CF7 = array( 'vi' => 66867, 'en' => 31318, 'ko' => 52161, 'zh-hans' => 66871, 'ru' => 66868, 'ja' => 66867 ); // theo form theme đang dùng ở trang vé từng ngôn ngữ (05/12/2026)
+// Nhóm chữ giao diện trong WPML › String Translation
+const ROOTY_VTQ_WPML = 'Rooty · Vé tham quan';
 // Ô dùng chung: bản dịch không nhập lại, lấy từ bản tiếng Việt (ảnh, giá, lịch, ngày bán, hạn đặt, danh sách vé)
 const ROOTY_VTQ_CHUNG = array( 'rt_vtq_gallery', 'rt_vtq_the_anh', 'rt_vtq_khu_vuc', 'rt_vtq_gia_tu', 'rt_vtq_mot_gia', 'rt_vtq_pt_lich',
 	'rt_vtq_dat_bat', 'rt_vtq_dat_truoc', 'rt_vtq_dat_gio', 'rt_vtq_diem', 'rt_vtq_dm_banner', 'rt_vtq_dm_banner_them', 'rt_vtq_dm_ve', 'rt_vtq_bai_cd' );
@@ -107,16 +109,72 @@ function rooty_vtq_bang( $ngu ) {
 }
 
 function rooty_vtq_t( $s, $v = array() ) {
-	$bang = rooty_vtq_bang( rooty_vtq_ngu() );
-	$out  = $bang[ $s ] ?? $s;
+	$ngu = rooty_vtq_ngu();
+	$out = $s;
+	if ( 'vi' !== $ngu ) {
+		// Chưa có bản dịch riêng của ngôn ngữ → dùng chữ tiếng Anh
+		$out = rooty_vtq_bang( $ngu )[ $s ] ?? ( rooty_vtq_bang( 'en' )[ $s ] ?? $s );
+		// Bản dịch nhập ở WPML › String Translation (nhóm «Rooty · Vé tham quan») được ưu tiên
+		if ( '_' !== substr( $s, 0, 1 ) ) {
+			$wpml = apply_filters( 'wpml_translate_single_string', $s, ROOTY_VTQ_WPML, rooty_vtq_ten_chuoi( $s ), $ngu );
+			if ( is_string( $wpml ) && '' !== $wpml && $wpml !== $s ) {
+				$out = $wpml;
+			}
+		}
+	}
 	foreach ( $v as $k => $x ) {
 		$out = str_replace( '{' . $k . '}', $x, $out );
 	}
 	return $out;
 }
 
+/** Tên chuỗi trong WPML (tối đa 160 ký tự). */
+function rooty_vtq_ten_chuoi( $s ) {
+	return mb_substr( $s, 0, 120 ) . ( mb_strlen( $s ) > 120 ? ' #' . substr( md5( $s ), 0, 6 ) : '' );
+}
+
+/** Bảng chữ gửi cho ticket.js theo ngôn ngữ đang xem (đã qua WPML). */
+function rooty_vtq_bang_js() {
+	$ngu  = rooty_vtq_ngu();
+	$khoa = array_keys( rooty_vtq_bang( 'en' ) );
+	$out  = array_combine( $khoa, array_map( 'rooty_vtq_t', $khoa ) );
+	$out['_locale'] = array( 'en' => 'en-US', 'ko' => 'ko-KR', 'ja' => 'ja-JP', 'zh-hans' => 'zh-CN', 'ru' => 'ru-RU' )[ $ngu ] ?? 'en-US';
+	$out['_donvi']  = ' VND';
+	return $out;
+}
+
+// Đăng ký chữ giao diện vào WPML › String Translation (chạy lại khi danh sách chữ đổi)
+add_action( 'admin_init', function () {
+	if ( ! has_action( 'wpml_register_single_string' ) ) {
+		return;
+	}
+	$khoa = array_filter( array_keys( rooty_vtq_bang( 'en' ) ), function ( $x ) {
+		return '_' !== substr( $x, 0, 1 );
+	} );
+	$ban = md5( implode( '|', $khoa ) );
+	if ( get_option( 'rooty_vtq_wpml_ban' ) === $ban ) {
+		return;
+	}
+	foreach ( $khoa as $x ) {
+		do_action( 'wpml_register_single_string', ROOTY_VTQ_WPML, rooty_vtq_ten_chuoi( $x ), $x );
+	}
+	update_option( 'rooty_vtq_wpml_ban', $ban, false );
+} );
+
+/** Link xem thử: ?giao_dien=moi (chỉ để duyệt, gắn noindex). */
 function rooty_vtq_bat() {
 	return isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+}
+
+/** Khách thấy giao diện mới khi nút «Dùng giao diện vé mới» của trang / vé (ở ngôn ngữ đó) đang bật. */
+function rooty_vtq_mo( $id ) {
+	return function_exists( 'get_field' ) && (bool) get_field( 'product' === get_post_type( $id ) ? 'rt_vtq_bat_moi' : 'rt_vtq_dm_bat_moi', $id );
+}
+
+/** Link tới trang vé / danh mục: đang xem thử thì giữ chế độ thử cho trang chưa bật. */
+function rooty_vtq_link( $id ) {
+	$link = get_permalink( $id );
+	return rooty_vtq_bat() && ! rooty_vtq_mo( $id ) ? add_query_arg( 'giao_dien', 'moi', $link ) : $link;
 }
 
 /* ---------- Ô nhập ACF ---------- */
@@ -159,12 +217,15 @@ add_action( 'acf/init', function () {
 	};
 	acf_add_local_field_group( array(
 		'key'        => 'group_rtvtq_sanpham',
-		'title'      => 'Rooty · Trang vé tham quan (xem thử: thêm ?giao_dien=moi vào link)',
+		'title'      => 'Rooty · Trang vé tham quan (giao diện mới)',
 		'location'   => $vi_tri_sp,
 		'menu_order' => 1,
 		'position'   => 'acf_after_title',
 		'fields'     => array(
 			/* ---- Tab 1 ---- */
+			array( 'key' => $k( 'bat_moi' ), 'label' => 'Dùng giao diện vé mới (khách thấy)', 'name' => 'rt_vtq_bat_moi', 'type' => 'true_false', 'ui' => 1,
+				'ui_on_text' => 'Đang bật', 'ui_off_text' => 'Tắt',
+				'instructions' => 'Tắt: khách vẫn thấy trang cũ, chị xem thử bằng link có ?giao_dien=moi (nút ở tab ④). Bật: khách thấy giao diện mới ngay ở link hiện tại (không đổi URL). Mỗi ngôn ngữ bật riêng. Trang cần có ít nhất 1 gói vé.' ),
 			array( 'key' => $k( 'ban_dich' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => '<strong>Bản dịch:</strong> ở đây chỉ nhập <strong>chữ</strong> (tên, mô tả, gói, câu hỏi…). Ảnh, giá, giá theo lịch, % tăng giảm, ngày bán, hạn đặt trước và danh sách vé <strong>lấy từ bản tiếng Việt</strong> — sửa ở bản tiếng Việt. Mỗi gói: «Tên gói trong theme» gõ y hệt tên gói ở «Loại gói dịch vụ» của bản dịch này, «Gói tiếng Việt tương ứng» gõ tên gói của bản tiếng Việt.' ),
 			array( 'key' => $k( 'tab_1' ), 'label' => '① Thông tin chung & Ảnh', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			array( 'key' => $k( 'the_tieu_de' ), 'label' => 'Tên vé ngắn', 'name' => 'rt_vtq_the_tieu_de', 'type' => 'text', 'wrapper' => $w( 40 ), 'instructions' => 'Hiện trên thẻ danh mục, breadcrumb. Trống = tên sản phẩm. H1 = tên sản phẩm.' ),
@@ -263,9 +324,12 @@ add_action( 'acf/init', function () {
 
 	acf_add_local_field_group( array(
 		'key'      => 'group_rtvtq_danhmuc',
-		'title'    => 'Rooty · Trang danh mục vé mới (xem thử: thêm ?giao_dien=moi vào link)',
+		'title'    => 'Rooty · Trang danh mục vé (giao diện mới)',
 		'location' => $vi_tri_dm,
 		'fields'   => array(
+			array( 'key' => $k( 'dm_bat_moi' ), 'label' => 'Dùng giao diện vé mới (khách thấy)', 'name' => 'rt_vtq_dm_bat_moi', 'type' => 'true_false', 'ui' => 1,
+				'ui_on_text' => 'Đang bật', 'ui_off_text' => 'Tắt',
+				'instructions' => 'Tắt: khách vẫn thấy trang danh mục cũ (xem thử: thêm ?giao_dien=moi). Bật: khách thấy trang mới ngay ở link hiện tại. Mỗi ngôn ngữ bật riêng.' ),
 			array( 'key' => $k( 'dm_ban_dich' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => '<strong>Bản dịch:</strong> ảnh banner và danh sách vé lấy từ trang tiếng Việt (vé tự đổi sang bản dịch tương ứng). Ở đây nhập chữ: tiêu đề, mở đầu, nội dung SEO, câu hỏi, thẻ cam kết, chữ trên trang vé.' ),
 			array( 'key' => $k( 'dm_h1' ), 'label' => 'Tiêu đề H1', 'name' => 'rt_vtq_dm_h1', 'type' => 'text' ),
 			array( 'key' => $k( 'dm_banner' ), 'label' => 'Ảnh banner', 'name' => 'rt_vtq_dm_banner', 'type' => 'image', 'return_format' => 'id' ),
@@ -663,10 +727,7 @@ function rooty_vtq_danh_muc( $page_id ) {
 			}
 		}
 		$gia   = rooty_vtq_gia_tu( $pid );
-		$link  = get_permalink( $pid );
-		if ( rooty_vtq_goi( $pid ) ) {
-			$link = add_query_arg( 'giao_dien', 'moi', $link );
-		}
+		$link  = rooty_vtq_goi( $pid ) ? rooty_vtq_link( $pid ) : get_permalink( $pid );
 		$anh   = rooty_vtq_anh( $g( 'rt_vtq_the_anh' ), '', $i > 2 );
 		$goc   = trim( (string) $g( 'rt_vtq_the_goc' ) );
 		$tick  = trim( (string) $g( 'rt_vtq_the_tick' ) );
@@ -706,7 +767,7 @@ function rooty_vtq_danh_muc( $page_id ) {
 	$seo = (string) $f( 'rt_vtq_dm_seo' );
 	ob_start();
 	?>
-<main class="rt-ticket-catalog">
+<main class="rt-ticket-v2 rt-ticket-catalog">
   <header class="rt-hero">
     <?php echo $ban; ?>
     <div class="rt-wrap rt-hero-in">
@@ -886,9 +947,9 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 	$main0 = $anh ? $anh[0] : 0;
 	ob_start();
 	?>
-<main class="rt-ticket-detail" data-product-id="<?php echo (int) $pid; ?>"<?php if ( $g( 'rt_vtq_dat_bat' ) ) : ?> data-dat-truoc="<?php echo (int) $dat_truoc; ?>" data-dat-gio="<?php echo esc_attr( $dat_gio ); ?>"<?php endif; ?> data-t-chon="<?php echo esc_attr( rooty_vtq_chu( 'chon', 'Chọn gói' ) ); ?>" data-t-dang="<?php echo esc_attr( rooty_vtq_chu( 'dang', 'Đang chọn ✓' ) ); ?>">
+<main class="rt-ticket-v2 rt-ticket-detail" data-product-id="<?php echo (int) $pid; ?>"<?php if ( $g( 'rt_vtq_dat_bat' ) ) : ?> data-dat-truoc="<?php echo (int) $dat_truoc; ?>" data-dat-gio="<?php echo esc_attr( $dat_gio ); ?>"<?php endif; ?> data-t-chon="<?php echo esc_attr( rooty_vtq_chu( 'chon', 'Chọn gói' ) ); ?>" data-t-dang="<?php echo esc_attr( rooty_vtq_chu( 'dang', 'Đang chọn ✓' ) ); ?>">
   <div class="rt-wrap">
-    <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>"><?php echo esc_html( rooty_vtq_t( 'Trang chủ' ) ); ?></a> › <a href="<?php echo esc_url( add_query_arg( 'giao_dien', 'moi', get_permalink( rooty_vtq_dich( ROOTY_VTQ_TRANG ) ?: ROOTY_VTQ_TRANG ) ) ); ?>"><?php echo esc_html( rooty_vtq_t( 'Vé tham quan' ) ); ?></a> › <span aria-current="page"><?php echo esc_html( $ten ); ?></span></nav>
+    <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>"><?php echo esc_html( rooty_vtq_t( 'Trang chủ' ) ); ?></a> › <a href="<?php echo esc_url( rooty_vtq_link( rooty_vtq_dich( ROOTY_VTQ_TRANG ) ?: ROOTY_VTQ_TRANG ) ); ?>"><?php echo esc_html( rooty_vtq_t( 'Vé tham quan' ) ); ?></a> › <span aria-current="page"><?php echo esc_html( $ten ); ?></span></nav>
     <div class="rt-top">
       <div class="rt-left">
         <div class="rt-box rt-gallery">
@@ -939,10 +1000,14 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 
 /* ---------- Hiển thị ---------- */
 add_action( 'template_redirect', function () {
-	if ( ! rooty_vtq_bat() || ! function_exists( 'get_field' ) || ! in_array( rooty_vtq_ngu(), ROOTY_VTQ_NGU, true ) ) {
+	if ( ! function_exists( 'get_field' ) || ! isset( ROOTY_VTQ_CF7[ rooty_vtq_ngu() ] ) || is_admin() ) {
 		return;
 	}
 	$id  = get_queried_object_id();
+	$thu = rooty_vtq_bat();
+	if ( ! $id || ( ! $thu && ! rooty_vtq_mo( $id ) ) ) {
+		return;
+	}
 	$goi = array();
 	if ( is_page() && ROOTY_VTQ_TRANG === rooty_vtq_goc( $id ) && rooty_vtq_f( 'rt_vtq_dm_ve', $id ) ) {
 		$trang = 'catalog';
@@ -951,10 +1016,13 @@ add_action( 'template_redirect', function () {
 	} else {
 		return;
 	}
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {
-		$r['index'] = 'noindex';
-		return $r;
-	} );
+	// Link xem thử của trang chưa bật: noindex. Trang đã bật: giữ nguyên robots / schema của Rank Math.
+	if ( ! rooty_vtq_mo( $id ) ) {
+		add_filter( 'rank_math/frontend/robots', function ( $r ) {
+			$r['index'] = 'noindex';
+			return $r;
+		} );
+	}
 	$lech = array();
 	foreach ( $goi as $r ) {
 		if ( ! $r['khop'] ) {
@@ -1810,7 +1878,7 @@ RTVTQ;
 RTVTQ;
 ?>
 </style>
-<?php if ( 'vi' !== rooty_vtq_ngu() ) : ?><script>window.RT_VTQ_T = <?php echo wp_json_encode( rooty_vtq_bang( rooty_vtq_ngu() ) ); ?>;</script><?php endif; ?>
+<?php if ( 'vi' !== rooty_vtq_ngu() ) : ?><script>window.RT_VTQ_T = <?php echo wp_json_encode( rooty_vtq_bang_js() ); ?>;</script><?php endif; ?>
 <script id="rt-ticket-js">
 <?php echo <<<'RTVTQ'
 /* Rooty Trip · Vé tham quan (bản local 12/2026)
