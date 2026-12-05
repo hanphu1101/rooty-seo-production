@@ -1425,6 +1425,17 @@ RTVTQ;
 
 .rt-ticket-detail .rt-preview code { word-break: break-all; }
 
+/* Theme monatheme đặt h1–h6 và strong về độ đậm 400 → ép lại trong khung vé */
+.rt-ticket-catalog h1, .rt-ticket-catalog h2, .rt-ticket-catalog h3, .rt-ticket-catalog h4, .rt-ticket-catalog h5,
+.rt-ticket-detail h1, .rt-ticket-detail h2, .rt-ticket-detail h3, .rt-ticket-detail h4, .rt-ticket-detail h5 { font-weight: 800 !important; }
+
+.rt-ticket-catalog strong, .rt-ticket-catalog b,
+.rt-ticket-detail strong, .rt-ticket-detail b { font-weight: 700 !important; }
+
+.rt-ticket-detail .rt-price-cta strong,
+.rt-ticket-detail .rt-pack-price strong,
+.rt-ticket-catalog .rt-from strong { font-weight: 800 !important; }
+
 /* ============ MÀN HÌNH NHỎ ============ */
 
 @media (max-width: 1024px) {
