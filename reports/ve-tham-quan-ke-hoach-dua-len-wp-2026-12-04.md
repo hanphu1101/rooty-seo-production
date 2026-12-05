@@ -275,3 +275,22 @@ Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản 
 - Cloudflare: dùng mã sẵn có của form; trống / hết hạn → hiện ô xác minh ngay dưới nút thanh toán, xác minh xong tự gửi. Form báo lỗi (invalid / spam / mail failed) → mở lại popup cũ để khách tự sửa (đường dự phòng).
 - Các ô popup khách không còn chọn: danh xưng lấy mặc định của form («Anh» / bản EN tương ứng), cách liên hệ «Gọi điện», thời điểm «Càng sớm càng tốt», lời nhắn trống.
 - Đã kiểm trên link thật (chặn tạo đơn và chặn gửi form, không có đơn): VN 2 NL «Vé cáp treo 2 chiều» 20/12 → form gửi đủ 23 ô, tổng 1.700.000, popup không mở; EN gói buffet, xoá mã Cloudflare → ô xác minh tự tạo, Cloudflare cho qua, gửi tổng 1.150.000. Chưa kiểm bước chuyển sang trang thanh toán thật (cần đơn thật).
+
+## 21. Bật toàn bộ Vé tham quan cho 6 ngôn ngữ, tinh giản 13 → 9 vé (05/12/2026, chị Hân)
+
+**Phương án tinh giản (chị Hân chọn):** lưới danh mục 9 vé = 6 vé chính + Kiss of the Sea (68718) + Cầu Hôn (34829) + Sunset Sanato (2448). Teddy Bear (2542), Tinh Hoa Việt Nam (2487), Thuyền Venice (2478) — đã là gói trong vé Grand World — và Giao Lộ Thế Giới (34879, giá 0) không lên lưới, giữ nguyên trang + URL cũ, không chuyển hướng.
+
+**Nội dung:**
+- 3 vé mới bản Việt: `wp/ve_khac2.py` (nguồn: trang sản phẩm + wiki 04.1 Sunset Town từ 08/11/2026 + dữ kiện chị Hân đã xác nhận). Bỏ vì thiếu nguồn: giờ mở cửa Sanato, hoàn huỷ Cầu Hôn, vé Kiss lẻ có tặng Cầu Hôn không. Trang Sanato tự mâu thuẫn (hộp giá ghi «huỷ miễn phí trước 1 ngày» trái chính sách «không hoàn huỷ») → dùng chính sách.
+- Bản dịch (AI dịch từ bản Việt, chờ đội Rooty duyệt): `ve_en.py` + `ve_en2.py` + `ve_en3.py`, `ve_ko.py/ve_ko2.py`, `ve_zh.py/ve_zh2.py`, `ve_ru.py/ve_ru2.py`, `ve_ja.py/ve_ja2.py`. Gói của mỗi bản dịch = gói đang bán ở theme của ngôn ngữ đó (khớp `goc` với gói VN). Brief và dữ liệu: thư mục ghi chú `dich-ve/`.
+- Chữ giao diện KO / ZH / RU / JA: bảng có sẵn trong snippet (từ `UI` của ve_<mã>.py), WPML String Translation vẫn ưu tiên nếu đội sửa.
+- Dòng còn «[CẦN KIỂM CHỨNG]» tự ẩn với khách (`rooty_vtq_an_kc`, `rooty_vtq_dong`), trong CMS vẫn còn: giờ Night Safari, lịch Sun Paradise 2 ngày, lịch trình + giờ đón 2 Daily Tour Grand World, giờ lặn Seawalker.
+
+**Kỹ thuật:**
+- Phần nạp nội dung (dữ liệu lớn) tách khỏi snippet chính sang WPCode **#87837 «Rooty · Nạp nội dung vé tham quan» (Admin Only)** → snippet chính #87722 còn 146 KB. #87837 có thêm lệnh bật / tắt hàng loạt: `/wp-admin/?rooty_vtq_bat=<ID,…>` (thêm `&tat=1` để tắt) — đặt nút «Dùng giao diện vé mới» + xoá cache WP Rocket từng trang.
+
+**Đã bật cho khách 55 trang** (vé + danh mục): VN 9 vé + /ve-tham-quan/; EN 9 + /en/service-ticket/; KO 9 + /ko/ticket/; ZH 8 (chưa có bản ZH Sanato) + /zh-hans/tickets/; RU 8 (chưa có bản RU Sanato) + /ru/tickets/; JA 6 (chưa có bản JA Seawalker, Cầu Hôn, Sanato) + /ja/tickets/.
+
+**Đã kiểm link thật 55/55:** giao diện mới, robots index giữ nguyên, 1 H1, không lộ [CẦN KIỂM CHỨNG]. Trang chủ, Tour trọn gói, Combo, tour 54234, Teddy Bear, Tinh Hoa, /en/ không đổi.
+
+**Theme lệch giữa các ngôn ngữ (không tự sửa):** Symphony bản RU / JA chỉ bán 4/8 gói; Hòn Thơm bản EN / KO / ZH / RU / JA chỉ bán 2/4 gói; Sun Paradise 2 ngày giá trẻ em = người lớn (2.850.000) trong khi nội dung VN ghi có giá trẻ em riêng; tên Symphony bản KO có chữ «Sao chép» ở cuối; tiêu đề trang ZH Hòn Thơm còn «2025».

@@ -131,6 +131,13 @@ seed.append({'id': TRANG, 'fields': {
 import sys  # noqa: E402
 sys.path.insert(0, str(ROOT / 'wp'))
 from ve_khac import VE_KHAC  # noqa: E402
+# 3 vé thêm theo phương án tinh giản (chị Hân 05/12/2026): Kiss of the Sea, Cầu Hôn, Sunset Sanato (wp/ve_khac2.py)
+if (ROOT / 'wp' / 've_khac2.py').exists():
+    from ve_khac2 import VE_KHAC2  # noqa: E402
+    VE_KHAC.update(VE_KHAC2)
+    for pid in VE_KHAC2:
+        seed.append({'id': pid, 'fields': {}})
+    seed[[m['id'] for m in seed].index(TRANG)]['fields'][K('dm_ve')] = SAN_PHAM + list(VE_KHAC2)
 for muc in seed:
     if muc['id'] in VE_KHAC:
         muc['fields'].update({K(k): v for k, v in VE_KHAC[muc['id']].items()})
@@ -171,9 +178,21 @@ for muc in seed:
         f[K(key)] = html_ds(NL.join(dong))
     f[K('tra_loi')] = '<p>' + H.escape(f[K('tra_loi')], quote=False) + '</p>'
 
-# ---- Bản tiếng Anh (thử): chỉ chữ, đã ở dạng HTML (wp/ve_en.py) ----
+# ---- Bản dịch: chỉ chữ, đã ở dạng HTML (wp/ve_en.py, ve_en2.py, ve_ko.py, ve_zh.py, ve_ru.py, ve_ja.py) ----
+import importlib  # noqa: E402
 from ve_en import VE_EN  # noqa: E402
-for eid, fields in VE_EN.items():
+BAN_DICH = dict(VE_EN)
+UI = {}
+for ma, mod in (('en', 've_en2'), ('ko', 've_ko'), ('zh-hans', 've_zh'), ('ru', 've_ru'), ('ja', 've_ja'), ('en', 've_en3'),
+                ('ko', 've_ko2'), ('zh-hans', 've_zh2'), ('ru', 've_ru2'), ('ja', 've_ja2')):
+    if not (ROOT / 'wp' / (mod + '.py')).exists():
+        continue
+    m = importlib.import_module(mod)
+    for eid, fields in m.VE.items():
+        BAN_DICH.setdefault(eid, {}).update(fields)
+    if getattr(m, 'UI', None):
+        UI.setdefault(ma, {}).update({k: v for k, v in m.UI.items() if not k.startswith('_')})
+for eid, fields in BAN_DICH.items():
     seed.append({'id': eid, 'fields': {K(k): v for k, v in fields.items()}})
 
 seed_json = json.dumps(seed, ensure_ascii=False, indent=1)
@@ -185,12 +204,21 @@ parts = {
     '/*CSS*/': (ROOT / 'assets' / 'ticket.css').read_text(encoding='utf-8').rstrip('\n'),
     '/*JS*/': (ROOT / 'assets' / 'ticket.js').read_text(encoding='utf-8').rstrip('\n'),
     '/*SEED*/': seed_json,
+    '/*UI*/': json.dumps(UI, ensure_ascii=False),
 }
 for key, val in parts.items():
     assert '\nRTVTQ' not in val, key
     assert tpl.count('\n' + key + '\n') == 1, key
     tpl = tpl.replace('\n' + key + '\n', '\n' + val + '\n')
 
+# Phần nạp nội dung (dữ liệu lớn) tách sang snippet riêng «Admin Only» để trang khách không phải đọc
+MOC = '/* ---------- Nạp nội dung mẫu vào ô nhập (1 lần) ---------- */'
+assert tpl.count(MOC) == 1
+tpl, nap = tpl.split(MOC)
+OUT2 = ROOT / 'wp' / 'wpcode-ve-tham-quan-nap.php'
+OUT2.write_text('<?php\n/**\n * Rooty · Nạp nội dung vé tham quan (WPCode PHP · Admin Only). Dựng bằng wp/build.py.\n */\n' + MOC + nap,
+                encoding='utf-8', newline='\n')
+print(OUT2.name, len(nap), 'ký tự')
 OUT.write_text(tpl, encoding='utf-8', newline='\n')
 print(OUT.name, len(tpl), 'ký tự ·', len(goi), 'gói Hòn Thơm ·', len(seed), 'bài nạp nội dung')
 

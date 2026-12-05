@@ -108,7 +108,14 @@ function rooty_vtq_bang( $ngu ) {
 			'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' => 'Your booking details could not be sent. Please check the fields in the form that just opened.', 'Gói không bán vào ngày đã chọn' => 'Not available on the selected date',
 		),
 	);
-	return $bang[ $ngu ] ?? array();
+	static $them = null;
+	if ( null === $them ) {
+		$them = (array) json_decode( <<<'RTVTQ'
+/*UI*/
+RTVTQ
+		, true );
+	}
+	return ( $bang[ $ngu ] ?? array() ) + ( $them[ $ngu ] ?? array() );
 }
 
 function rooty_vtq_t( $s, $v = array() ) {
@@ -379,7 +386,19 @@ add_action( 'acf/init', function () {
 
 /* ---------- Hàm nhỏ ---------- */
 function rooty_vtq_dong( $s ) {
-	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $s ) ), 'strlen' ) );
+	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $s ) ), function ( $d ) {
+		return '' !== $d && false === mb_stripos( $d, 'CẦN KIỂM CHỨNG' );
+	} ) );
+}
+
+/** Bỏ mục / đoạn còn ghi «[CẦN KIỂM CHỨNG]» trước khi hiện cho khách (ghi chú nội bộ, chỉ thấy trong CMS). */
+function rooty_vtq_an_kc( $html ) {
+	if ( false === mb_stripos( $html, 'CẦN KIỂM CHỨNG' ) ) {
+		return $html;
+	}
+	$html = preg_replace( '#<(li|p)\b[^>]*>(?:(?!</\1>).)*CẦN KIỂM CHỨNG(?:(?!</\1>).)*</\1>\s*#isu', '', $html );
+	$html = preg_replace( '#<(ul|ol)\b[^>]*>\s*</\1>#iu', '', $html );
+	return trim( $html );
 }
 
 function rooty_vtq_dam( $s ) {
@@ -393,7 +412,7 @@ function rooty_vtq_rich( $s, $ds = true ) {
 		return '';
 	}
 	if ( false !== strpos( $s, '<' ) ) {
-		return wp_kses_post( wpautop( $s ) );
+		return rooty_vtq_an_kc( wp_kses_post( wpautop( $s ) ) );
 	}
 	$dong = rooty_vtq_dong( $s );
 	if ( ! $ds ) {
@@ -1217,4 +1236,27 @@ RTVTQ
 		}
 	}
 	wp_die( '<h1>Nạp nội dung vé tham quan</h1><pre>' . esc_html( implode( "\n", $log ) ) . '</pre>', 'Rooty · Nạp nội dung vé', array( 'response' => 200 ) );
+} );
+
+/* ---------- Bật / tắt giao diện mới hàng loạt (quản trị viên) ----------
+ * /wp-admin/?rooty_vtq_bat=558,30620,286 → bật «Dùng giao diện vé mới» + xoá cache WP Rocket từng trang; thêm &tat=1 để tắt. */
+add_action( 'admin_init', function () {
+	if ( empty( $_GET['rooty_vtq_bat'] ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$bat = empty( $_GET['tat'] ) ? 1 : 0;
+	$log = array();
+	foreach ( array_filter( array_map( 'intval', explode( ',', sanitize_text_field( wp_unslash( $_GET['rooty_vtq_bat'] ) ) ) ) ) as $id ) {
+		$loai = get_post_type( $id );
+		if ( ! in_array( $loai, array( 'product', 'page' ), true ) ) {
+			$log[] = $id . ': không phải sản phẩm / trang';
+			continue;
+		}
+		update_field( 'product' === $loai ? 'field_rtvtq_bat_moi' : 'field_rtvtq_dm_bat_moi', $bat, $id );
+		if ( function_exists( 'rocket_clean_post' ) ) {
+			rocket_clean_post( $id );
+		}
+		$log[] = $id . ' · ' . get_the_title( $id ) . ': ' . ( $bat ? 'đã BẬT' : 'đã TẮT' ) . ' + xoá cache';
+	}
+	wp_die( '<h1>Giao diện vé mới</h1><pre>' . esc_html( implode( "\n", $log ) ) . '</pre>', 'Rooty · Bật giao diện vé', array( 'response' => 200 ) );
 } );
