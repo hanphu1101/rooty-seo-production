@@ -136,6 +136,9 @@
 
   var packs = Array.prototype.slice.call(detail.querySelectorAll('.rt-pack'));
   var productId = detail.dataset.productId;
+  // Chữ nút sửa được trong CMS (trang Vé tham quan › «Chữ trên trang vé»)
+  var tChon = detail.dataset.tChon || 'Chọn gói';
+  var tDang = detail.dataset.tDang || 'Đang chọn ✓';
 
   packs.forEach(function (pack) {
     var more = pack.querySelector('.rt-more');
@@ -164,13 +167,13 @@
         }
         p.querySelector('.rt-book').hidden = true;
         p.querySelector('.rt-choose').setAttribute('aria-expanded', 'false');
-        p.querySelector('.rt-choose').textContent = 'Chọn gói';
+        p.querySelector('.rt-choose').textContent = tChon;
       });
       if (opening) {
         pack.classList.add('is-active');
         book.hidden = false;
         choose.setAttribute('aria-expanded', 'true');
-        choose.textContent = 'Đang chọn ✓';
+        choose.textContent = tDang;
         if (!date) setDate(today, false);
         book.querySelector('.rt-date-pill').focus({ preventScroll: true });
         book.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -186,12 +189,39 @@
     input.max = addDays(today, 180);
     pills[0].dataset.date = today;
     pills[1].dataset.date = addDays(today, 1);
+    // Giá theo lịch + ngày bán trong tuần (nhập trong CMS, từng gói)
+    var lich = pack.dataset.lich ? JSON.parse(pack.dataset.lich) : [];
+    var thu = pack.dataset.thu ? pack.dataset.thu.split(',').map(Number) : null;
+    var blocked = false;
+    var applyPrices = function (iso) {
+      var ky = null;
+      if (iso) {
+        for (var i = 0; i < lich.length; i++) {
+          if (lich[i].tu <= iso && iso <= lich[i].den) { ky = lich[i]; break; }
+        }
+      }
+      var khoa = { adult: 'nl', child: 'te', senior: 'ct' };
+      rows.forEach(function (row) {
+        if (row.dataset.price === '') return;
+        var gia = (ky && ky[khoa[row.dataset.type]]) || Number(row.dataset.base);
+        row.dataset.price = gia;
+        var span = row.querySelector('.rt-qty-info span');
+        var cu = span.dataset.goc;
+        span.textContent = dong(gia) + cu.slice(cu.indexOf(' / vé'));
+      });
+      return ky;
+    };
     var setDate = function (iso, fromInput) {
       date = iso;
       Array.prototype.forEach.call(pills, function (p) { p.setAttribute('aria-pressed', !fromInput && p.dataset.date === iso ? 'true' : 'false'); });
       input.classList.toggle('is-on', !!iso);
       input.value = iso || '';
-      dateNote.textContent = iso ? 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) : 'Chưa chọn ngày sử dụng.';
+      blocked = !!(iso && thu && thu.indexOf(new Date(iso + 'T00:00:00Z').getUTCDay()) < 0);
+      var ky = applyPrices(iso);
+      dateNote.classList.toggle('is-err', blocked);
+      dateNote.textContent = !iso ? 'Chưa chọn ngày sử dụng.'
+        : blocked ? weekday(iso) + ' gói này không bán (chỉ bán ' + pack.dataset.thuChu + '). Vui lòng chọn ngày khác.'
+        : 'Ngày sử dụng: ' + weekday(iso) + ', ' + vnDate(iso) + (ky ? ' · giá áp dụng ' + vnDate(ky.tu) + '–' + vnDate(ky.den) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
       update();
     };
     Array.prototype.forEach.call(pills, function (p) {
@@ -213,6 +243,9 @@
       var minus = row.querySelector('[data-step="-1"]');
       var plus = row.querySelector('[data-step="1"]');
       var enabled = row.dataset.price !== '';
+      if (!row.dataset.base) row.dataset.base = row.dataset.price;
+      var span = row.querySelector('.rt-qty-info span');
+      span.dataset.goc = span.textContent;
       qty[key] = enabled ? min : 0;
       var paint = function () {
         out.textContent = qty[key];
@@ -240,8 +273,8 @@
     function update() {
       var people = rows.reduce(function (s, row) { return s + qty[row.dataset.type]; }, 0);
       total.textContent = dong(sum());
-      pay.disabled = !date || people < 1;
-      pay.title = !date ? 'Chọn ngày sử dụng trước' : '';
+      pay.disabled = !date || blocked || people < 1;
+      pay.title = !date ? 'Chọn ngày sử dụng trước' : blocked ? 'Gói không bán vào ngày đã chọn' : '';
       preview.hidden = true;
     }
 

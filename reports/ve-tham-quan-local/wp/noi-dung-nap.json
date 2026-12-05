@@ -417,6 +417,14 @@
     },
     {
      "ten_goi": "Combo Kiss of The Sea (2 vé)",
+     "thu": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "6",
+      "0"
+     ],
      "tieu_de": "Combo Kiss of the Sea (2 vé)",
      "nhan": "800.000 đ/khách, mua theo cặp",
      "mo_ta": "Giá combo 1.600.000 đ cho 2 khách, tặng vé Cầu Hôn.",
@@ -428,6 +436,14 @@
     },
     {
      "ten_goi": "Combo 2 Show",
+     "thu": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "6",
+      "0"
+     ],
      "tieu_de": "Combo 2 show: Symphony of the Sea + Kiss of the Sea",
      "nhan": "2 show trong 1 tối",
      "mo_ta": "Xem Symphony of the Sea lúc 19:30 và Kiss of the Sea lúc 21:00, tặng vé Cầu Hôn.",
@@ -450,6 +466,13 @@
     },
     {
      "ten_goi": "Dinner Show – CN đến T5",
+     "thu": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
      "tieu_de": "Dinner Show (Chủ nhật – thứ 5)",
      "nhan": "Buffet tối",
      "mo_ta": "Symphony of the Sea + buffet tối + đồ uống không giới hạn tại Sun Bavaria.",
@@ -461,6 +484,10 @@
     },
     {
      "ten_goi": "Dinner Show – T6 & T7",
+     "thu": [
+      "5",
+      "6"
+     ],
      "tieu_de": "Dinner Show (thứ 6, thứ 7)",
      "nhan": "Buffet tối cuối tuần",
      "mo_ta": "Symphony of the Sea + buffet tối + đồ uống không giới hạn tại Sun Bavaria.",
@@ -472,6 +499,14 @@
     },
     {
      "ten_goi": "Night Paradise",
+     "thu": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "6",
+      "0"
+     ],
      "tieu_de": "Night Paradise: Kiss of the Sea + buffet tối + Symphony of the Sea",
      "nhan": "Trọn buổi tối",
      "mo_ta": "Buffet tối, đồ uống không giới hạn, xem cả Symphony of the Sea và Kiss of the Sea.",

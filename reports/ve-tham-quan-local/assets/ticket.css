@@ -551,7 +551,7 @@
 
 .rt-ticket-detail .rt-book[hidden] { display: none; }
 
-.rt-ticket-detail .rt-book-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.rt-ticket-detail .rt-book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px; align-items: start; }
 
 .rt-ticket-detail .rt-book-card { background: #fff; border: 1px solid #dce7e3; border-radius: 12px; padding: 16px; min-width: 0; }
 
@@ -570,12 +570,16 @@
 .rt-ticket-detail .rt-date-input.is-on { border-color: var(--rt-dk-2); }
 
 .rt-ticket-detail .rt-date-pill {
-  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rt-line); background: #eef2f6; font-weight: 700; font-size: 14px;
+  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rt-line); background: #eef2f6; font-weight: 700; font-size: 14px; white-space: nowrap;
 }
 
 .rt-ticket-detail .rt-date-pill[aria-pressed="true"] { background: var(--rt-dk-2); border-color: var(--rt-dk-2); color: #fff; }
 
 .rt-ticket-detail .rt-date-note { font-size: 13px; color: var(--rt-muted); margin: 8px 0 0; }
+
+.rt-ticket-detail .rt-date-note.is-err { color: #b42318; font-weight: 700; }
+
+.rt-ticket-detail .rt-pack-price .rt-lich { color: var(--rt-dk-2); font-weight: 700; font-size: 12.5px; }
 
 .rt-ticket-detail .rt-qty { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #eef2f0; }
 
@@ -599,7 +603,7 @@
 
 .rt-ticket-detail .rt-buyer { display: grid; gap: 12px; }
 
-.rt-ticket-detail .rt-field-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.rt-ticket-detail .rt-field-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
 
 .rt-ticket-detail .rt-buyer input {
   width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rt-line); border-radius: 10px; background: #fff;
@@ -613,7 +617,7 @@
 
 .rt-ticket-detail .rt-total output { font-size: 24px; font-weight: 800; color: var(--rt-o); }
 
-.rt-ticket-detail .rt-pay { width: 100%; min-height: 52px; font-size: 15px; box-shadow: 0 4px 14px rgba(255, 102, 0, .28); }
+.rt-ticket-detail .rt-pay { width: 100%; min-height: 52px; font-size: 15px; white-space: normal; line-height: 1.3; box-shadow: 0 4px 14px rgba(255, 102, 0, .28); }
 
 .rt-ticket-detail .rt-preview { margin-top: 10px; background: #fff; border: 1px dashed var(--rt-dk); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 

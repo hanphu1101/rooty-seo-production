@@ -199,3 +199,15 @@ Bật cho mọi người viết bài: sửa `ROOTY_CMS_NGUOI` trong #87825 (ho�
 - **Khung cũ thu gọn + ghi chú** «Dữ liệu giao diện cũ · bấm để mở»: trang vé — Single Product (theme), Có thể bạn sẽ thích, Tiêu đề banner, Product gallery; bài viết — Related posts, Related Post Single, Sticky News (giao diện bài mới dùng «Bố cục bài viết» → «Tour & bài liên quan»). Hộp ít dùng (WP Rocket, Cookiebanner, Brands, Hạng Sao…) thu gọn.
 - **Bố cục bài viết (giao diện mới):** radio → thẻ chọn bo góc (chọn: nền `#ECFDF5`, viền `#1B4D3E`, chữ đậm, cách 10 px), padding 20 px, nhãn nhóm dạng huy hiệu, tab dạng viên, ô Sapo vàng viền cam `#F59E0B`. Chỉ áp dụng cho tài khoản đang thử (ID 7) như phần soạn bài.
 
+
+## 13. Giá theo lịch, ngày bán trong tuần, chữ nút sửa trong CMS (05/12/2026, lệnh chị Hân)
+
+Wiki 04 (bảng giá vé tham quan) kiểm ngày 05/12/2026: chưa có giá theo ngày; có gói bán theo thứ (Dinner Show CN–T5 / T6 & T7) và Kiss of the Sea nghỉ thứ 3.
+
+- **Giá theo lịch (tab ② › từng gói › «Giá theo lịch»):** bấm «+ Thêm khoảng ngày», nhập Từ ngày – Đến ngày (tính cả hai đầu), giá NL / TE / CT, ghi chú (vd «Giáng sinh»). Ô giá để trống = dùng giá thường. Hai khoảng chồng nhau → khoảng ở trên thắng. Ví dụ: 23/12–25/12 NL 900.000; 01/01–31/01 NL 750.000, TE 600.000.
+  Trên trang: khách chọn ngày → giá từng dòng, tổng tiền, dòng «giá áp dụng … (ghi chú)» đổi theo; thẻ gói có nhãn «Giá thay đổi theo ngày»; giá gửi sang thanh toán là giá của ngày đã chọn. Giá thường (ô NL/TE) vẫn là giá hiện ở đầu thẻ gói và ô theme.
+- **Ngày bán trong tuần (tab ② › từng gói):** tích T2…CN; bỏ trống = bán mọi ngày. Chọn ngày không bán → báo đỏ «Thứ 2 gói này không bán (chỉ bán T6, T7)…», nút thanh toán khoá. Đã đặt cho Symphony (64149): Dinner Show CN–T5 = CN, T2–T5; Dinner Show T6 & T7 = T6, T7; Combo Kiss of the Sea, Combo 2 Show, Night Paradise = trừ T3. Sun Paradise 2 ngày chưa đặt (chưa rõ ngày nào xem Kiss — [CẦN KIỂM CHỨNG]).
+- **Chữ nút / khung đặt vé (trang «Vé tham quan» ID 286 › khối gập «Chữ trên trang vé»):** nút cạnh «Giá từ», nút «Chọn gói» / «Đang chọn ✓», tiêu đề chọn ngày, chữ tổng tiền, nút thanh toán, gợi ý 3 ô họ tên / SĐT / email. Để trống = chữ mặc định; dùng chung cho mọi vé.
+- **Khung đặt vé hết chật:** 2 thẻ (ngày + số khách | thông tin khách) tự xuống hàng khi hẹp hơn 360 px mỗi thẻ; nút «Hôm nay / Ngày mai» không gãy dòng; nút thanh toán rút thành «Thanh toán ngay»; gợi ý ô nhập rút ngắn để không bị cắt.
+- **Đã kiểm trên trang thử Symphony (05/12):** T2 07/12 với Dinner T6 & T7 → báo không bán, khoá nút; T6 11/12 → 1.300.000 đ. Giả lập lịch (không lưu) cho gói Symphony: 20/12 → 700.000; 24/12 → 900.000 (Giáng sinh); 10/01/2027 → 750.000 / 600.000.
+- **Lưu ý:** trang sản phẩm giao diện cũ (theme) không biết giá theo lịch / ngày bán. Server `created_order_fake` có lấy giá gửi lên hay tính lại theo ô theme — vẫn chờ chị đặt thử 1 đơn để xác nhận trước khi nhập giá lịch thật.

@@ -218,6 +218,9 @@ body.rt-cms-ve [data-key="field_rtvtq_g_mota"] { grid-column: span 9 !important;
 body.rt-cms-ve .acf-row.-collapsed [data-key="field_rtvtq_g_td"] { grid-column: span 12 !important; }
 
 body.rt-cms-ve [data-key="field_rtvtq_g_mota"] textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+body.rt-cms-ve [data-key="field_rtvtq_g_thu"],
+body.rt-cms-ve [data-key="field_rtvtq_g_lich"] { background: #FFFBEB; border-top: 1px dashed var(--rc-o) !important; }
+body.rt-cms-ve [data-key="field_rtvtq_g_lich"] .acf-input input { min-width: 0; }
 
 @media (max-width: 1280px) {
   body.rt-cms-ve [data-key="field_rtvtq_g_ten"] { grid-column: span 12 !important; }
