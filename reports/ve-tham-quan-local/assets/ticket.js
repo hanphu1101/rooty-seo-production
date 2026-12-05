@@ -270,6 +270,10 @@
         data.qtySenior = qty.senior;
         data.priceSenior = price('senior');
       }
+      // Trên web: đoạn nối checkout (WPCode) bắt sự kiện này và gọi luồng thanh toán của theme.
+      // Bản local: không ai bắt → hiện dữ liệu sẽ gửi đi.
+      var handled = !book.dispatchEvent(new CustomEvent('rt:checkout', { detail: data, bubbles: true, cancelable: true }));
+      if (handled) return;
       preview.querySelector('code').textContent = Object.keys(data).map(function (k) { return k + '=' + data[k]; }).join(' · ');
       preview.hidden = false;
     });

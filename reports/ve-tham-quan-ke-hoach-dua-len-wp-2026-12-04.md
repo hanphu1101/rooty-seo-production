@@ -113,3 +113,18 @@ CÓ: 850.000
 KHÔNG: 01/04/2025
 KHÔNG: Tư vấn qua Zalo
 ```
+
+## 8. Bản thử trên WP (05/12/2026) — chuẩn bị xong, chờ chị cho phép thao tác trên web
+
+Snippet: `reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php`, dựng bằng `wp/build.py` từ đúng bản local (không sửa tay).
+
+- **Cổng xem thử:** chỉ hiện khi link có `?giao_dien=moi`, chỉ bản tiếng Việt:
+  - `https://rootytrip.com/ve-tham-quan/?giao_dien=moi` (trang 286)
+  - `https://rootytrip.com/san-pham/ve-cap-treo-hon-thom/?giao_dien=moi` (sản phẩm 558)
+  Link thường giữ nguyên giao diện cũ; link thử gắn noindex; schema Rank Math vẫn in qua `wp_head` như cũ.
+- **Gói và giá:** gói vé của sản phẩm 558 nằm ở trường ACF (`type_product_ticket`: `title_…`, `price_…`, `price_child_…`). Snippet so giá bản mới với ACF; lệch thì người quản trị thấy dải cảnh báo vàng.
+- **Thanh toán:** «Thanh toán ngay» điền vào khối ẩn mà JS đặt vé của theme đọc (`.m-date-start` dạng `YYYY/MM/DD` như datepicker theme, `.m-quantity-people/child`, `.active .m-tour` data-price, `.price-main-combo[data-price_total]`, `.m-product-id-default`), điền sẵn họ tên / SĐT / email vào CF7, rồi bấm `.m-contact-product[data-action=checkout]` của theme → `created_order_fake` → popup CF7 66867 → trang thanh toán. Popup lấy khung của theme (`wp/popup-theme.html`), form CF7 in bằng shortcode.
+- **Ảnh:** 12 ảnh WebP (7 Hòn Thơm + 5 ảnh thẻ danh mục) đặt tên chuẩn SEO, đưa lên Media Library kèm alt; snippet tìm ảnh theo tên file.
+- **Em không tự đặt đơn:** bấm «Thanh toán ngay» trên web sẽ tạo đơn chờ trong WooCommerce, nên đặt đơn thử là của chị.
+
+Việc cần chị cho phép trong phiên này (thao tác ghi lên rootytrip.com): (1) tải 12 ảnh WebP lên Media Library và điền alt; (2) tạo snippet WPCode mới, bật chạy (chỉ hiện với `?giao_dien=moi`).
