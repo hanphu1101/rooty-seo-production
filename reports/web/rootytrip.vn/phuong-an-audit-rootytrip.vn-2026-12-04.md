@@ -410,3 +410,23 @@ Lệch còn lại: bài `/sunset-town-phu-quoc/` vẫn ghi show Kiss of the Sea 
 ## I. Cập nhật app SEO Automation (05/12/2026)
 
 Bảng «Sửa lỗi từng trang» (Base rootytrip.vn): 117 dòng → Đã sửa (Tác giả 96, Đổi năm giả 10, Lạc chủ đề 4, Đa ngôn ngữ 4, Thương mại 2, Trùng từ khoá 1), 1 dòng → Đang sửa (`/can-starfish-be-eaten/` — mới làm bước 1, chờ đổi title/H1). Mỗi dòng có «Đã sửa gì», «Ngày sửa», mốc GSC «trước» để đo hiệu quả sau ≥ 28 ngày. Bảng Audit: 7 vấn đề crawl → Đã sửa, 4 → Bỏ qua (canonical tham số, noindex tài khoản, trang sâu, ≤1 link); dòng có dòng con tự đồng bộ (audit_sync). **Lưu ý:** đừng bấm «Nạp lỗi từ báo cáo» khi chưa có crawl mới — crawl 17/11 sẽ mở lại các vấn đề đã sửa.
+
+---
+
+## J. 11 trang chưa index trên GSC (05/12/2026)
+
+**8 thay đổi, phép kiểm 8/8 đạt**, đã ghi Nhật ký, cache đã xoá.
+
+| Nhóm | Xử lý |
+|---|---|
+| 5 trang hệ thống (`/account/`, `/account/lost-password/`, 2 trang `/author/`, file `.bmp`) | Không index là đúng — không làm gì thêm. |
+| `/best-hotels-phu-quoc-near-night-market/` | Bài viết như chợ đêm còn mở (~17 câu) → thêm khối «Update (December 2026)» đầu bài, đổi các câu sang trung tâm Dương Đông / khu chợ đêm cũ. Link vào mới: how-many-days, best-resorts. |
+| `/mong-tay-island/` | Không còn năm cũ. Link vào mới: how-many-days (lịch trình 4 ngày), best-snorkeling (mục tour 3 đảo); sẵn có từ may-rut-island, snorkeling-in-phu-quoc. |
+| `/phu-quoc-pepper/` | Nội dung ổn. Link vào mới: how-many-days, sim-wine, fish-sauce. |
+| `/snorkeling-tips-for-non-swimmers/` | Đã bản địa hoá 04/12. Link vào mới: best-snorkeling (FAQ biết bơi), snorkeling-in-phu-quoc; sẵn có từ gear checklist. |
+| `/phu-quoc-map/` | Chị Hân đã gửi index. Ảnh `.bmp` 2,5 MB trong `/phu-quoc-travel-guide/` đã thay bằng ảnh bản đồ JPG mới (attachment 2900). Trang map vẫn chỉ có ảnh + 3 chữ — có thể viết thêm mô tả sau. |
+| `/snorkeling-tour/sightseeing-tour/` | Mô tả 176 từ đã có từ 04/12, đang hiện trên trang thật. |
+
+Bài how-many-days (traffic cao nhất blog) cũng đã bỏ 2 lời khuyên «tối đi chợ đêm Dương Đông».
+
+**Bấm Request Indexing:** 4 bài trên + `/snorkeling-tour/sightseeing-tour/`.
