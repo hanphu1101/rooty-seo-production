@@ -294,3 +294,8 @@ Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản 
 **Đã kiểm link thật 55/55:** giao diện mới, robots index giữ nguyên, 1 H1, không lộ [CẦN KIỂM CHỨNG]. Trang chủ, Tour trọn gói, Combo, tour 54234, Teddy Bear, Tinh Hoa, /en/ không đổi.
 
 **Theme lệch giữa các ngôn ngữ (không tự sửa):** Symphony bản RU / JA chỉ bán 4/8 gói; Hòn Thơm bản EN / KO / ZH / RU / JA chỉ bán 2/4 gói; Sun Paradise 2 ngày giá trẻ em = người lớn (2.850.000) trong khi nội dung VN ghi có giá trẻ em riêng; tên Symphony bản KO có chữ «Sao chép» ở cuối; tiêu đề trang ZH Hòn Thơm còn «2025».
+
+## 22. Tắt lại để sếp duyệt (05/12/2026, chị Hân)
+
+- Tắt «Dùng giao diện vé mới» cả 55 trang + xoá cache (`?tat=1&rooty_vtq_bat=…`). Kiểm 55/55: link thường về giao diện cũ; link `?giao_dien=moi` vẫn ra giao diện mới, noindex. Trong chế độ xem thử, link giữa danh mục và trang vé giữ `?giao_dien=moi` nên sếp bấm qua lại được.
+- Danh sách link duyệt: `reports/ve-tham-quan-link-duyet.md`. Duyệt xong bật lại bằng cùng lệnh (bỏ `&tat=1`).
