@@ -2,6 +2,7 @@
 
 Chạy: python -X utf8 reports/ve-tham-quan-local/wp/build.py
 Ra:   reports/ve-tham-quan-local/wp/wpcode-ve-tham-quan-thu.php  (dán vào WPCode #87722 · PHP Snippet · Run Everywhere)
+      reports/ve-tham-quan-local/wp/wpcode-cms-gon.php        (dán vào WPCode #87825 · PHP Snippet · Admin Only)
 
 - wp/snippet-template.php: phần PHP (ô nhập ACF, dựng trang từ ô nhập, nối thanh toán, nạp nội dung mẫu).
 - assets/ticket.css, assets/ticket.js: dùng chung với bản local.
@@ -134,6 +135,42 @@ for muc in seed:
     if muc['id'] in VE_KHAC:
         muc['fields'].update({K(k): v for k, v in VE_KHAC[muc['id']].items()})
 
+# ---- Ô soạn thảo: danh sách → HTML; vận hành của các gói → 3 ô chung của vé (tab ③) ----
+NL = '\n'
+
+
+def html_ds(text):
+    dong = [d.strip() for d in str(text).split(NL) if d.strip()]
+    if not dong:
+        return ''
+    li = [re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', H.escape(d, quote=False)) for d in dong]
+    return '<ul>' + NL + NL.join('<li>' + d + '</li>' for d in li) + NL + '</ul>'
+
+
+def nhom(dong):
+    if re.match(r'\*\*(Trẻ em|Người cao tuổi|Cao tuổi|Độ tuổi|Sức khoẻ)', dong):
+        return 'vh_tre_em'
+    if re.match(r'\*\*(Hoàn|Huỷ|Thời tiết)', dong):
+        return 'vh_hoan_huy'
+    return 'vh_gio'
+
+
+for muc in seed:
+    f = muc['fields']
+    if K('goi') not in f:
+        continue
+    gom = {'vh_gio': [], 'vh_tre_em': [], 'vh_hoan_huy': []}
+    for g in f[K('goi')]:
+        for d in [x.strip() for x in g['van_hanh'].split(NL) if x.strip()]:
+            if d not in gom[nhom(d)]:
+                gom[nhom(d)].append(d)
+        g['van_hanh'] = ''
+        for key in ('bao_gom', 'khong_bao_gom', 'cach_dung'):
+            g[key] = html_ds(g[key])
+    for key, dong in gom.items():
+        f[K(key)] = html_ds(NL.join(dong))
+    f[K('tra_loi')] = '<p>' + H.escape(f[K('tra_loi')], quote=False) + '</p>'
+
 seed_json = json.dumps(seed, ensure_ascii=False, indent=1)
 (ROOT / 'wp' / 'noi-dung-nap.json').write_text(seed_json + '\n', encoding='utf-8')
 
@@ -151,3 +188,11 @@ for key, val in parts.items():
 
 OUT.write_text(tpl, encoding='utf-8', newline='\n')
 print(OUT.name, len(tpl), 'ký tự ·', len(goi), 'gói Hòn Thơm ·', len(seed), 'bài nạp nội dung')
+
+# ---- Snippet 2: CMS gọn (admin) ----
+cms = (ROOT / 'wp' / 'cms-template.php').read_text(encoding='utf-8')
+css_admin = (ROOT / 'wp' / 'admin-cms-clean.css').read_text(encoding='utf-8').rstrip('\n')
+assert '\nRTCMS' not in css_admin and cms.count('\n/*CSS*/\n') == 1
+cms = cms.replace('\n/*CSS*/\n', '\n' + css_admin + '\n')
+(ROOT / 'wp' / 'wpcode-cms-gon.php').write_text(cms, encoding='utf-8', newline='\n')
+print('wpcode-cms-gon.php', len(cms), 'ký tự')

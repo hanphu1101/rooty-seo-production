@@ -32,58 +32,80 @@ add_action( 'acf/init', function () {
 		return 'field_rtvtq_' . $n;
 	};
 	$hd = 'Mỗi dòng một ý.';
+	$w  = function ( $n ) {
+		return array( 'width' => (string) $n );
+	};
+	// Ô soạn thảo gọn: thanh công cụ «Rooty» (đậm, nghiêng, danh sách, link, tô nền), không nút thêm ảnh
+	$rt = function ( $key, $label, $name, $ins = '' ) use ( $k ) {
+		return array( 'key' => $k( $key ), 'label' => $label, 'name' => $name, 'type' => 'wysiwyg', 'tabs' => 'all', 'toolbar' => 'rooty', 'media_upload' => 0, 'delay' => 0, 'instructions' => $ins );
+	};
 	acf_add_local_field_group( array(
-		'key'      => 'group_rtvtq_sanpham',
-		'title'    => 'Rooty · Giao diện vé mới (xem thử: thêm ?giao_dien=moi vào link)',
-		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
-		'menu_order' => 90,
-		'fields'   => array(
-			array( 'key' => $k( 'tab_the' ), 'label' => 'Thẻ ngoài danh mục', 'name' => '', 'type' => 'tab' ),
-			array( 'key' => $k( 'the_tieu_de' ), 'label' => 'Tên vé ngắn', 'name' => 'rt_vtq_the_tieu_de', 'type' => 'text', 'instructions' => 'Hiện trên thẻ và breadcrumb. Để trống = tên sản phẩm.' ),
-			array( 'key' => $k( 'the_anh' ), 'label' => 'Ảnh thẻ', 'name' => 'rt_vtq_the_anh', 'type' => 'image', 'return_format' => 'id', 'instructions' => 'WebP, nhớ điền alt trong Thư viện ảnh.' ),
-			array( 'key' => $k( 'khu_vuc' ), 'label' => 'Bộ lọc', 'name' => 'rt_vtq_khu_vuc', 'type' => 'checkbox', 'choices' => array( 'nam' => 'Nam đảo', 'bac' => 'Bắc đảo', 'show' => 'Show tối' ) ),
-			array( 'key' => $k( 'thoi_gian' ), 'label' => 'Thời gian', 'name' => 'rt_vtq_thoi_gian', 'type' => 'text', 'placeholder' => '1/2 ngày' ),
-			array( 'key' => $k( 'the_loai' ), 'label' => 'Loại vé (dòng nhỏ trên tên)', 'name' => 'rt_vtq_the_loai', 'type' => 'text' ),
-			array( 'key' => $k( 'the_goc' ), 'label' => 'Nhãn cam góc ảnh', 'name' => 'rt_vtq_the_goc', 'type' => 'text' ),
-			array( 'key' => $k( 'the_nhan' ), 'label' => 'Nhãn xanh', 'name' => 'rt_vtq_the_nhan', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd . ' Dòng đầu hiện ra, các dòng sau gộp vào ô «+N».' ),
-			array( 'key' => $k( 'the_tick' ), 'label' => 'Dòng ✓', 'name' => 'rt_vtq_the_tick', 'type' => 'text' ),
-			array( 'key' => $k( 'gia_tu' ), 'label' => 'Giá từ (đ)', 'name' => 'rt_vtq_gia_tu', 'type' => 'number', 'instructions' => 'Để trống = giá người lớn thấp nhất trong các gói.' ),
-			array( 'key' => $k( 'tim' ), 'label' => 'Từ khoá tìm', 'name' => 'rt_vtq_tim', 'type' => 'text', 'instructions' => 'Từ khách hay gõ ở ô tìm của danh mục.' ),
-			array( 'key' => $k( 'tab_dau' ), 'label' => 'Đầu trang vé', 'name' => '', 'type' => 'tab' ),
-			array( 'key' => $k( 'gallery' ), 'label' => 'Ảnh lớn + thumbnail', 'name' => 'rt_vtq_gallery', 'type' => 'gallery', 'return_format' => 'id' ),
-			array( 'key' => $k( 'noi_bat' ), 'label' => 'Điểm nổi bật trải nghiệm', 'name' => 'rt_vtq_noi_bat', 'type' => 'textarea', 'rows' => 5, 'new_lines' => '', 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
-			array( 'key' => $k( 'diem' ), 'label' => 'Điểm đánh giá', 'name' => 'rt_vtq_diem', 'type' => 'text', 'placeholder' => '4,9/5' ),
-			array( 'key' => $k( 'diem_chu' ), 'label' => 'Chữ cạnh điểm', 'name' => 'rt_vtq_diem_chu', 'type' => 'text', 'placeholder' => '610 đánh giá Tripadvisor' ),
-			array( 'key' => $k( 'dia_diem' ), 'label' => 'Địa điểm', 'name' => 'rt_vtq_dia_diem', 'type' => 'text' ),
-			array( 'key' => $k( 'tra_loi' ), 'label' => 'Đoạn trả lời dưới H1', 'name' => 'rt_vtq_tra_loi', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '', 'instructions' => '40–60 từ: giá, vé gồm gì. H1 = tên sản phẩm.' ),
-			array( 'key' => $k( 'thong_so' ), 'label' => '4 ô thông số', 'name' => 'rt_vtq_thong_so', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm ô', 'sub_fields' => array(
-				array( 'key' => $k( 'ts_icon' ), 'label' => 'Biểu tượng', 'name' => 'icon', 'type' => 'text', 'placeholder' => '⏱️' ),
-				array( 'key' => $k( 'ts_nhan' ), 'label' => 'Nhãn', 'name' => 'nhan', 'type' => 'text' ),
+		'key'        => 'group_rtvtq_sanpham',
+		'title'      => 'Rooty · Trang vé tham quan (xem thử: thêm ?giao_dien=moi vào link)',
+		'location'   => array( array(
+			array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ),
+			array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:ve-tham-quan' ),
+		) ),
+		'menu_order' => 1,
+		'position'   => 'acf_after_title',
+		'fields'     => array(
+			/* ---- Tab 1 ---- */
+			array( 'key' => $k( 'tab_1' ), 'label' => '① Thông tin chung & Ảnh', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			array( 'key' => $k( 'the_tieu_de' ), 'label' => 'Tên vé ngắn', 'name' => 'rt_vtq_the_tieu_de', 'type' => 'text', 'wrapper' => $w( 40 ), 'instructions' => 'Hiện trên thẻ danh mục, breadcrumb. Trống = tên sản phẩm. H1 = tên sản phẩm.' ),
+			array( 'key' => $k( 'khu_vuc' ), 'label' => 'Khu vực / bộ lọc', 'name' => 'rt_vtq_khu_vuc', 'type' => 'checkbox', 'layout' => 'horizontal', 'wrapper' => $w( 35 ), 'choices' => array( 'nam' => 'Nam đảo', 'bac' => 'Bắc đảo', 'show' => 'Show tối' ) ),
+			array( 'key' => $k( 'thoi_gian' ), 'label' => 'Thời gian', 'name' => 'rt_vtq_thoi_gian', 'type' => 'text', 'placeholder' => '1/2 ngày', 'wrapper' => $w( 25 ) ),
+			array( 'key' => $k( 'gia_tu' ), 'label' => 'Giá khởi điểm (đ)', 'name' => 'rt_vtq_gia_tu', 'type' => 'number', 'wrapper' => $w( 25 ), 'instructions' => 'Trống = giá NL thấp nhất.' ),
+			array( 'key' => $k( 'diem' ), 'label' => 'Điểm đánh giá', 'name' => 'rt_vtq_diem', 'type' => 'text', 'placeholder' => '4,9/5', 'wrapper' => $w( 15 ) ),
+			array( 'key' => $k( 'diem_chu' ), 'label' => 'Chữ cạnh điểm', 'name' => 'rt_vtq_diem_chu', 'type' => 'text', 'placeholder' => '610 đánh giá Tripadvisor', 'wrapper' => $w( 30 ) ),
+			array( 'key' => $k( 'dia_diem' ), 'label' => 'Địa điểm', 'name' => 'rt_vtq_dia_diem', 'type' => 'text', 'wrapper' => $w( 30 ) ),
+			array( 'key' => $k( 'gallery' ), 'label' => 'Thư viện ảnh (kéo thả để đổi vị trí, ảnh đầu là ảnh lớn)', 'name' => 'rt_vtq_gallery', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'insert' => 'append' ),
+			array( 'key' => $k( 'noi_bat' ), 'label' => 'Điểm nhấn nổi bật', 'name' => 'rt_vtq_noi_bat', 'type' => 'textarea', 'rows' => 6, 'new_lines' => '', 'wrapper' => $w( 50 ), 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
+			$rt( 'tra_loi', 'Mô tả giới thiệu vé (đoạn dưới H1)', 'rt_vtq_tra_loi', '40–60 từ trả lời thẳng: giá, vé gồm gì, giờ.' ) + array( 'wrapper' => $w( 50 ) ),
+			array( 'key' => $k( 'thong_so' ), 'label' => '4 ô thông số', 'name' => 'rt_vtq_thong_so', 'type' => 'repeater', 'layout' => 'table', 'max' => 4, 'button_label' => 'Thêm ô', 'sub_fields' => array(
+				array( 'key' => $k( 'ts_icon' ), 'label' => 'Biểu tượng', 'name' => 'icon', 'type' => 'text', 'placeholder' => '⏱️', 'wrapper' => $w( 15 ) ),
+				array( 'key' => $k( 'ts_nhan' ), 'label' => 'Nhãn', 'name' => 'nhan', 'type' => 'text', 'wrapper' => $w( 30 ) ),
 				array( 'key' => $k( 'ts_gt' ), 'label' => 'Nội dung', 'name' => 'gia_tri', 'type' => 'text' ),
 			) ),
-			array( 'key' => $k( 'tab_goi' ), 'label' => 'Gói vé', 'name' => '', 'type' => 'tab' ),
-			array( 'key' => $k( 'goi' ), 'label' => 'Gói vé', 'name' => 'rt_vtq_goi', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm gói',
-				'instructions' => 'Giá người lớn / trẻ em lấy từ ô «Loại gói dịch vụ» của sản phẩm, khớp theo «Tên gói trong theme». Đổi giá thì sửa ở ô đó.',
-				'sub_fields' => array(
-				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1 ),
-				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text' ),
-				array( 'key' => $k( 'g_nhan' ), 'label' => 'Nhãn cam', 'name' => 'nhan', 'type' => 'text' ),
-				array( 'key' => $k( 'g_mota' ), 'label' => 'Mô tả ngắn', 'name' => 'mo_ta', 'type' => 'text' ),
-				array( 'key' => $k( 'g_anh' ), 'label' => 'Ảnh gói', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id' ),
-				array( 'key' => $k( 'g_ct' ), 'label' => 'Giá người cao tuổi (đ)', 'name' => 'gia_cao_tuoi', 'type' => 'number', 'instructions' => 'Để trống nếu vé không có giá cao tuổi.' ),
-				array( 'key' => $k( 'g_bg' ), 'label' => 'Bao gồm', 'name' => 'bao_gom', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '', 'instructions' => $hd ),
-				array( 'key' => $k( 'g_kbg' ), 'label' => 'Không bao gồm', 'name' => 'khong_bao_gom', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd ),
-				array( 'key' => $k( 'g_cd' ), 'label' => 'Cách sử dụng vé', 'name' => 'cach_dung', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'instructions' => $hd ),
-				array( 'key' => $k( 'g_vh' ), 'label' => 'Thông tin vận hành & quy định', 'name' => 'van_hanh', 'type' => 'textarea', 'rows' => 6, 'new_lines' => '', 'instructions' => $hd . ' Chữ đậm: **Nhãn**.' ),
+			array( 'key' => $k( 'acc_the' ), 'label' => 'Thẻ ngoài trang danh mục', 'name' => '', 'type' => 'accordion', 'open' => 0 ),
+			array( 'key' => $k( 'the_anh' ), 'label' => 'Ảnh thẻ', 'name' => 'rt_vtq_the_anh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'wrapper' => $w( 20 ) ),
+			array( 'key' => $k( 'the_loai' ), 'label' => 'Loại vé (dòng nhỏ trên tên)', 'name' => 'rt_vtq_the_loai', 'type' => 'text', 'wrapper' => $w( 40 ) ),
+			array( 'key' => $k( 'the_goc' ), 'label' => 'Nhãn cam góc ảnh', 'name' => 'rt_vtq_the_goc', 'type' => 'text', 'wrapper' => $w( 40 ) ),
+			array( 'key' => $k( 'the_nhan' ), 'label' => 'Nhãn xanh', 'name' => 'rt_vtq_the_nhan', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '', 'wrapper' => $w( 40 ), 'instructions' => $hd . ' Dòng 2 trở đi gộp vào «+N».' ),
+			array( 'key' => $k( 'the_tick' ), 'label' => 'Dòng ✓', 'name' => 'rt_vtq_the_tick', 'type' => 'text', 'wrapper' => $w( 30 ) ),
+			array( 'key' => $k( 'tim' ), 'label' => 'Từ khoá tìm', 'name' => 'rt_vtq_tim', 'type' => 'text', 'wrapper' => $w( 30 ) ),
+			array( 'key' => $k( 'acc_the_end' ), 'label' => '', 'name' => '', 'type' => 'accordion', 'endpoint' => 1 ),
+			/* ---- Tab 2 ---- */
+			array( 'key' => $k( 'tab_2' ), 'label' => '② Bảng giá & Gói vé', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'gia_note' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => 'Giá <strong>Người lớn / Trẻ em</strong> của từng gói sửa ở ô «Loại gói dịch vụ» của sản phẩm (ô thanh toán đang đọc) và hiện trên đầu mỗi thẻ gói bên dưới. Giá <strong>Người cao tuổi</strong> nhập trong thẻ gói.' ),
+			array( 'key' => $k( 'nhan_nl' ), 'label' => 'Nhãn người lớn', 'name' => 'rt_vtq_nhan_nl', 'type' => 'text', 'placeholder' => 'Người lớn (từ 1,4 m)', 'wrapper' => $w( 25 ) ),
+			array( 'key' => $k( 'nhan_te' ), 'label' => 'Nhãn trẻ em', 'name' => 'rt_vtq_nhan_te', 'type' => 'text', 'placeholder' => 'Trẻ em (1 m – dưới 1,4 m)', 'wrapper' => $w( 25 ) ),
+			array( 'key' => $k( 'nhan_ct' ), 'label' => 'Nhãn người cao tuổi', 'name' => 'rt_vtq_nhan_ct', 'type' => 'text', 'placeholder' => 'Người cao tuổi', 'wrapper' => $w( 25 ) ),
+			array( 'key' => $k( 'mot_gia' ), 'label' => 'Một giá cho mọi khách', 'name' => 'rt_vtq_mot_gia', 'type' => 'true_false', 'ui' => 1, 'wrapper' => $w( 25 ), 'instructions' => 'Ẩn dòng trẻ em (vd Seawalker).' ),
+			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí', 'wrapper' => $w( 50 ) ),
+			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text', 'wrapper' => $w( 50 ) ),
+			array( 'key' => $k( 'goi' ), 'label' => 'Danh sách gói vé (bấm thanh gói để mở / thu)', 'name' => 'rt_vtq_goi', 'type' => 'repeater', 'layout' => 'block', 'collapsed' => $k( 'g_td' ), 'button_label' => '+ Thêm gói', 'sub_fields' => array(
+				array( 'key' => $k( 'g_ten' ), 'label' => 'Tên gói trong theme (y hệt ô «Loại gói dịch vụ»)', 'name' => 'ten_goi', 'type' => 'text', 'required' => 1, 'wrapper' => $w( 50 ) ),
+				array( 'key' => $k( 'g_td' ), 'label' => 'Tiêu đề hiển thị (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => $w( 50 ) ),
+				array( 'key' => $k( 'g_anh' ), 'label' => 'Ảnh gói', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'wrapper' => $w( 20 ) ),
+				array( 'key' => $k( 'g_nhan' ), 'label' => 'Nhãn cam', 'name' => 'nhan', 'type' => 'text', 'wrapper' => $w( 25 ) ),
+				array( 'key' => $k( 'g_ct' ), 'label' => 'Giá người cao tuổi (đ)', 'name' => 'gia_cao_tuoi', 'type' => 'number', 'wrapper' => $w( 25 ), 'instructions' => 'Trống = không có giá cao tuổi.' ),
+				array( 'key' => $k( 'g_mota' ), 'label' => 'Mô tả ngắn', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'wrapper' => $w( 30 ) ),
+				$rt( 'g_bg', 'Bao gồm', 'bao_gom' ),
+				$rt( 'g_kbg', 'Không bao gồm', 'khong_bao_gom' ),
+				$rt( 'g_cd', 'Cách sử dụng vé & giờ áp dụng', 'cach_dung' ),
+				$rt( 'g_vh', 'Ghi chú vận hành riêng gói (tuỳ chọn)', 'van_hanh', 'Thông tin chung của vé nhập ở tab ③; ô này chỉ cho điều riêng của gói.' ),
 			) ),
-			array( 'key' => $k( 'nhan_nl' ), 'label' => 'Nhãn người lớn', 'name' => 'rt_vtq_nhan_nl', 'type' => 'text', 'placeholder' => 'Người lớn (từ 1,4 m)' ),
-			array( 'key' => $k( 'nhan_te' ), 'label' => 'Nhãn trẻ em', 'name' => 'rt_vtq_nhan_te', 'type' => 'text', 'placeholder' => 'Trẻ em (1 m – dưới 1,4 m)' ),
-			array( 'key' => $k( 'nhan_ct' ), 'label' => 'Nhãn người cao tuổi', 'name' => 'rt_vtq_nhan_ct', 'type' => 'text', 'placeholder' => 'Người cao tuổi' ),
-			array( 'key' => $k( 'mot_gia' ), 'label' => 'Một giá cho mọi khách', 'name' => 'rt_vtq_mot_gia', 'type' => 'true_false', 'ui' => 1, 'instructions' => 'Bật khi trẻ em cùng giá người lớn và không cần tách (ví dụ Seawalker): ẩn dòng trẻ em.' ),
-			array( 'key' => $k( 'ghi_chu_gia' ), 'label' => 'Dòng ghi chú dưới giá', 'name' => 'rt_vtq_ghi_chu_gia', 'type' => 'text', 'placeholder' => 'Dưới 1 m: miễn phí' ),
-			array( 'key' => $k( 'goi_nguon' ), 'label' => 'Ghi chú nguồn giá (dưới bảng gói)', 'name' => 'rt_vtq_goi_nguon', 'type' => 'text' ),
-			array( 'key' => $k( 'tab_faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => '', 'type' => 'tab' ),
-			array( 'key' => $k( 'faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => 'rt_vtq_faq', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm câu', 'sub_fields' => array(
+			/* ---- Tab 3 ---- */
+			array( 'key' => $k( 'tab_3' ), 'label' => '③ Vận hành & Quy định', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'vh_note' ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => 'Nhập 1 lần cho cả vé. Trên trang, 3 khối này hiện trong «Chi tiết gói ▾» của mọi gói.' ),
+			$rt( 'vh_gio', 'Giờ hoạt động / Lịch chạy', 'rt_vtq_vh_gio' ),
+			$rt( 'vh_tre_em', 'Quy định chiều cao trẻ em / đối tượng', 'rt_vtq_vh_tre_em' ),
+			$rt( 'vh_hoan_huy', 'Chính sách hoàn / huỷ & đổi vé', 'rt_vtq_vh_hoan_huy' ),
+			/* ---- Tab 4 ---- */
+			array( 'key' => $k( 'tab_4' ), 'label' => '④ SEO & Cùng đọc', 'name' => '', 'type' => 'tab' ),
+			array( 'key' => $k( 'seo_check' ), 'label' => 'Kiểm tra nhanh', 'name' => '', 'type' => 'message', 'message' => '', 'esc_html' => 0, 'new_lines' => '' ),
+			array( 'key' => $k( 'bai_cd' ), 'label' => 'Bài «Cùng đọc» hiện dưới trang vé (tối đa 6, kéo để sắp thứ tự)', 'name' => 'rt_vtq_bai_cd', 'type' => 'relationship', 'post_type' => array( 'post' ), 'filters' => array( 'search', 'taxonomy' ), 'max' => 6, 'return_format' => 'id' ),
+			array( 'key' => $k( 'faq' ), 'label' => 'Câu hỏi thường gặp', 'name' => 'rt_vtq_faq', 'type' => 'repeater', 'layout' => 'block', 'collapsed' => $k( 'f_hoi' ), 'button_label' => '+ Thêm câu', 'sub_fields' => array(
 				array( 'key' => $k( 'f_hoi' ), 'label' => 'Câu hỏi (H3)', 'name' => 'hoi', 'type' => 'text' ),
 				array( 'key' => $k( 'f_dap' ), 'label' => 'Trả lời', 'name' => 'dap', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
 			) ),
@@ -120,6 +142,70 @@ function rooty_vtq_dong( $s ) {
 function rooty_vtq_dam( $s ) {
 	return preg_replace( '/\*\*(.+?)\*\*/u', '<strong>$1</strong>', esc_html( $s ) );
 }
+
+/** Ô soạn thảo (HTML) hoặc chữ thường (mỗi dòng một ý, **đậm**) → HTML an toàn. */
+function rooty_vtq_rich( $s, $ds = true ) {
+	$s = trim( (string) $s );
+	if ( '' === $s ) {
+		return '';
+	}
+	if ( false !== strpos( $s, '<' ) ) {
+		return wp_kses_post( wpautop( $s ) );
+	}
+	$dong = rooty_vtq_dong( $s );
+	if ( ! $ds ) {
+		return '<p>' . implode( '<br>', array_map( 'rooty_vtq_dam', $dong ) ) . '</p>';
+	}
+	return '<ul><li>' . implode( '</li><li>', array_map( 'rooty_vtq_dam', $dong ) ) . '</li></ul>';
+}
+
+/* Thanh công cụ gọn cho ô soạn thảo trong trang vé */
+add_filter( 'acf/fields/wysiwyg/toolbars', function ( $t ) {
+	$t['rooty'] = array( 1 => array( 'formatselect', 'bold', 'italic', 'underline', 'bullist', 'numlist', 'link', 'unlink', 'backcolor', 'removeformat', 'undo', 'redo' ) );
+	return $t;
+} );
+
+/* Tab ④: kiểm tra nhanh H1, mô tả SEO, schema, ảnh, gói */
+add_filter( 'acf/load_field/key=field_rtvtq_seo_check', function ( $field ) {
+	$pid = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
+	if ( ! $pid || ! is_admin() ) {
+		return $field;
+	}
+	$dong = function ( $ok, $nhan, $chi_tiet ) {
+		return '<li class="' . ( $ok ? 'ok' : 'warn' ) . '"><b>' . ( $ok ? '✓' : '!' ) . '</b> <strong>' . esc_html( $nhan ) . ':</strong> ' . esc_html( $chi_tiet ) . '</li>';
+	};
+	$h1    = get_the_title( $pid );
+	$mo_ta = trim( (string) get_post_meta( $pid, 'rank_math_description', true ) );
+	$tt    = trim( (string) get_post_meta( $pid, 'rank_math_title', true ) );
+	$tk    = trim( (string) get_post_meta( $pid, 'rank_math_focus_keyword', true ) );
+	$sch   = array();
+	foreach ( get_post_meta( $pid ) as $mk => $mv ) {
+		if ( 0 === strpos( $mk, 'rank_math_schema_' ) ) {
+			$sch[] = substr( $mk, 17 );
+		}
+	}
+	$rich  = (string) get_post_meta( $pid, 'rank_math_rich_snippet', true );
+	$anh   = array_filter( (array) get_field( 'rt_vtq_gallery', $pid ) );
+	$thieu = count( array_filter( $anh, function ( $a ) {
+		return '' === trim( (string) get_post_meta( $a, '_wp_attachment_image_alt', true ) );
+	} ) );
+	$goi   = rooty_vtq_goi( $pid );
+	$lech  = count( array_filter( $goi, function ( $r ) {
+		return ! $r['khop'];
+	} ) );
+	$ml    = mb_strlen( $mo_ta );
+	$out   = '<ul class="rtvtq-check">'
+		. $dong( '' !== $h1 && mb_strlen( $h1 ) <= 70, 'H1 (tên sản phẩm)', $h1 . ' · ' . mb_strlen( $h1 ) . ' ký tự' )
+		. $dong( '' !== $tt, 'Tiêu đề SEO', $tt ?: 'đang dùng mẫu mặc định của Rank Math' )
+		. $dong( $ml >= 120 && $ml <= 160, 'Mô tả SEO', $mo_ta ? $ml . ' ký tự (nên 120–160)' : 'chưa nhập' )
+		. $dong( '' !== $tk, 'Từ khoá chính', $tk ?: 'chưa nhập' )
+		. $dong( true, 'Schema Rank Math', ( $sch ? implode( ', ', $sch ) : ( $rich ?: 'mặc định Product (WooCommerce)' ) ) . ' · không chèn tay thêm' )
+		. $dong( $anh && ! $thieu, 'Ảnh', count( $anh ) . ' ảnh, ' . ( $thieu ? $thieu . ' ảnh thiếu alt' : 'đủ alt' ) )
+		. $dong( $goi && ! $lech, 'Gói vé', count( $goi ) . ' gói' . ( $lech ? ', ' . $lech . ' gói không khớp tên trong «Loại gói dịch vụ»' : ', khớp giá theme' ) )
+		. '</ul><p><a class="button" target="_blank" href="' . esc_url( add_query_arg( 'giao_dien', 'moi', get_permalink( $pid ) ) ) . '">Xem trang thử ↗</a></p>';
+	$field['message'] = $out;
+	return $field;
+} );
 
 /** Tên vé đặt giữa câu: viết thường chữ đầu nếu là từ thường (Vé, Cáp treo…), giữ nguyên tên riêng (VinWonders, Grand World). */
 function rooty_vtq_giua_cau( $s ) {
@@ -313,6 +399,20 @@ function rooty_vtq_danh_muc( $page_id ) {
 	return ob_get_clean();
 }
 
+/* ---------- Bài «Cùng đọc» liên quan (tab ④) ---------- */
+function rooty_vtq_bai_lien_quan( $ids ) {
+	$the = '';
+	foreach ( $ids as $id ) {
+		if ( 'publish' !== get_post_status( $id ) ) {
+			continue;
+		}
+		$the .= '<li><a class="rt-rel-card" href="' . esc_url( get_permalink( $id ) ) . '">'
+			. '<span class="rt-rel-img">' . get_the_post_thumbnail( $id, 'medium', array( 'loading' => 'lazy' ) ) . '</span>'
+			. '<span class="rt-rel-title">' . esc_html( get_the_title( $id ) ) . '</span></a></li>';
+	}
+	return $the ? '<section class="rt-related" aria-labelledby="rt-rel-h"><h2 id="rt-rel-h">Cẩm nang Phú Quốc nên đọc trước khi đi</h2><ul>' . $the . '</ul></section>' : '';
+}
+
 /* ---------- Trang chi tiết vé ---------- */
 function rooty_vtq_chi_tiet( $pid, $goi ) {
 	$g     = function ( $n ) use ( $pid ) {
@@ -337,13 +437,14 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 		$ts .= '<li><span class="rt-spec-ic" aria-hidden="true">' . esc_html( $r['icon'] ) . '</span><span><small>' . esc_html( $r['nhan'] ) . '</small><strong>' . esc_html( $r['gia_tri'] ) . '</strong></span></li>';
 	}
 	$gia_tu = rooty_vtq_gia_tu( $pid );
-	$ul     = function ( $s ) {
-		$h = '';
-		foreach ( rooty_vtq_dong( $s ) as $d ) {
-			$h .= '<li>' . rooty_vtq_dam( $d ) . '</li>';
+	// Vận hành & quy định chung (tab ③) — hiện trong «Chi tiết gói» của mọi gói
+	$vh_chung = '';
+	foreach ( array( 'rt_vtq_vh_gio' => 'Giờ hoạt động / lịch chạy', 'rt_vtq_vh_tre_em' => 'Trẻ em và đối tượng', 'rt_vtq_vh_hoan_huy' => 'Hoàn, huỷ và đổi vé' ) as $f => $nh ) {
+		$noi = rooty_vtq_rich( $g( $f ) );
+		if ( $noi ) {
+			$vh_chung .= '<div class="rt-ops-part"><h5>' . $nh . '</h5>' . $noi . '</div>';
 		}
-		return $h;
-	};
+	}
 	$buoc   = function ( $type, $nhan, $phu, $gia, $min, $so ) {
 		return '<div class="rt-qty" data-type="' . $type . '" data-price="' . (int) $gia . '" data-min="' . $min . '" data-max="12">'
 			. '<div class="rt-qty-info"><strong>' . esc_html( $nhan ) . '</strong><span>' . esc_html( $phu ) . '</span></div>'
@@ -364,12 +465,14 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 		$gia_ct = $r['ct'] ? '<span>Cao tuổi: ' . rooty_vtq_tien( $r['ct'] ) . '</span>' : '';
 		$cot    = '';
 		foreach ( array( 'bao_gom' => 'Bao gồm', 'khong_bao_gom' => 'Không bao gồm', 'cach_dung' => 'Cách sử dụng vé' ) as $key => $nh ) {
-			if ( $ul( $r[ $key ] ) ) {
-				$cot .= '<div><h4>' . $nh . '</h4><ul>' . $ul( $r[ $key ] ) . '</ul></div>';
+			$noi = rooty_vtq_rich( $r[ $key ] );
+			if ( $noi ) {
+				$cot .= '<div class="rt-rich"><h4>' . $nh . '</h4>' . $noi . '</div>';
 			}
 		}
-		if ( $ul( $r['van_hanh'] ) ) {
-			$cot .= '<div class="rt-pack-ops"><h4>Thông tin vận hành &amp; quy định</h4><ul>' . $ul( $r['van_hanh'] ) . '</ul></div>';
+		$rieng = rooty_vtq_rich( $r['van_hanh'] );
+		if ( $vh_chung || $rieng ) {
+			$cot .= '<div class="rt-pack-ops rt-rich"><h4>Thông tin vận hành &amp; quy định</h4>' . $rieng . $vh_chung . '</div>';
 		}
 		$goi_h .= '<article class="rt-pack" data-combo="' . esc_attr( $r['ten_goi'] ) . '" aria-labelledby="pk' . $i . '-h">'
 			. '<div class="rt-pack-row">'
@@ -434,7 +537,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
           <?php if ( $g( 'rt_vtq_dia_diem' ) ) : ?><span class="rt-place"><?php echo esc_html( $g( 'rt_vtq_dia_diem' ) ); ?></span><?php endif; ?>
         </div>
         <h1><?php echo esc_html( get_the_title( $pid ) ); ?></h1>
-        <?php if ( $g( 'rt_vtq_tra_loi' ) ) : ?><p class="rt-answer"><?php echo esc_html( $g( 'rt_vtq_tra_loi' ) ); ?></p><?php endif; ?>
+        <?php if ( $g( 'rt_vtq_tra_loi' ) ) : ?><div class="rt-answer"><?php echo rooty_vtq_rich( $g( 'rt_vtq_tra_loi' ), false ); ?></div><?php endif; ?>
         <?php if ( $ts ) : ?><ul class="rt-specs"><?php echo $ts; ?></ul><?php endif; ?>
         <div class="rt-price-cta">
           <p style="margin:0"><small>Giá từ</small><strong><?php echo $gia_tu ? rooty_vtq_tien( $gia_tu ) : 'Liên hệ'; ?></strong></p>
@@ -449,6 +552,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
       <?php if ( $g( 'rt_vtq_goi_nguon' ) ) : ?><p class="rt-src"><?php echo esc_html( $g( 'rt_vtq_goi_nguon' ) ); ?></p><?php endif; ?>
     </section>
     <?php echo rooty_vtq_faq( $g( 'rt_vtq_faq' ), 'Câu hỏi thường gặp về ' . rooty_vtq_giua_cau( $ten ) ); ?>
+    <?php echo rooty_vtq_bai_lien_quan( array_filter( (array) $g( 'rt_vtq_bai_cd' ) ) ); ?>
   </div>
 </main>
 	<?php

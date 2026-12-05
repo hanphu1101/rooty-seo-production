@@ -171,3 +171,24 @@ Kiểm 05/12/2026: 2 link thử dựng từ ô nhập (6 thẻ, 4 gói, 7 ảnh,
 - Nạp riêng: `/wp-admin/?rooty_vtq_nap=1&chi=1524,558:noi_bat` (chỉ bài / ô được chọn).
 - Kiểm: 6 link thử không lỗi, ảnh đều có alt, link thường giữ nguyên; thử đặt vé VinWonders chế độ khô 1 NL + 1 TE + 2 cao tuổi → tổng 3.450.000 đ, tên gói «Vé VinWonders Phú Quốc · Người cao tuổi: 2 × 800.000 đ»; điện thoại 375 px không tràn ngang.
 
+## 11. CMS gọn cho «Vé tham quan» và «Cùng đọc» (05/12/2026, chị Hân yêu cầu)
+
+Chị chốt: vận hành nhập 1 lần, hiện trong mọi gói; giá NL/TE vẫn sửa ở ô «Loại gói dịch vụ» của theme; giao diện soạn bài mới bật thử cho tài khoản chị (ID 7) trước.
+
+**Trang sửa sản phẩm «Vé tham quan»** (khung «Rooty · Trang vé tham quan», WPCode #87722; chỉ hiện ở sản phẩm thuộc danh mục `ve-tham-quan`, ngay dưới tiêu đề):
+- ① Thông tin chung & Ảnh: tên ngắn, khu vực, thời gian, giá khởi điểm, đánh giá, địa điểm, thư viện ảnh kéo thả, điểm nhấn, **mô tả giới thiệu (ô soạn thảo)**, 4 ô thông số; khối gập «Thẻ ngoài trang danh mục».
+- ② Bảng giá & Gói vé: nhãn đối tượng, «Một giá cho mọi khách»; **thẻ gói đóng/mở** có ảnh + giá NL/TE (đọc từ ô theme) + giá cao tuổi; trong gói có ô soạn thảo cho Bao gồm, Không bao gồm, Cách sử dụng & giờ áp dụng (đậm, nghiêng, gạch chân, danh sách, link, tô nền), ô ghi chú vận hành riêng gói (tuỳ chọn).
+- ③ Vận hành & Quy định: 3 ô soạn thảo (Giờ / lịch chạy · Trẻ em & đối tượng · Hoàn huỷ & đổi vé). Trên trang, 3 khối này hiện trong «Chi tiết gói» của mọi gói. Đã gom phần vận hành cũ của từng gói vào 3 ô này cho 6 vé.
+- ④ SEO & Cùng đọc: «Kiểm tra nhanh» (H1, tiêu đề / mô tả / từ khoá Rank Math, schema, alt ảnh, gói khớp giá) + nút xem trang thử; chọn tối đa 6 bài «Cùng đọc» → khối «Cẩm nang Phú Quốc nên đọc trước khi đi» dưới FAQ; câu hỏi thường gặp.
+
+**Soạn bài «Cùng đọc»** (WPCode #87825 «Rooty · CMS gọn», Admin Only; chỉ tài khoản ID 7):
+- 2 cột 70/30, cột phải dính; thứ tự: Xuất bản (điểm SEO Rank Math) → Ảnh đại diện → Chuyên mục → Thẻ → Mục lục (TOC). Hộp ít dùng (WP Rocket, Cookiebanner, Insert Script, Content AI, Link Suggestions…) thu gọn sẵn.
+- Khung soạn rộng tối đa 780 px ở giữa, cỡ chữ 17 px, dòng 1,7; định dạng Đoạn văn / H2 / H3 / H4 / Trích dẫn; bảng, chú thích ảnh dùng sẵn của TinyMCE Advanced.
+- Nút **«+ Vé / Tour»** trên thanh công cụ (và tab «Văn bản»): tìm sản phẩm, chèn hộp `productBox` đúng mẫu đang dùng trong bài (ảnh, tên, giá từ, thời gian, nút «Xem thêm!»).
+- Danh sách bài: Ảnh · Tiêu đề · Chuyên mục · Vé/Tour đang gắn (đọc từ hộp `productBox` trong bài) · SEO (Rank Math) · Ngày cập nhật. Cột «Chuyên mục» đang tắt trong «Screen Options» của tài khoản chị.
+- CSS quản trị: `wp/admin-cms-clean.css`, chỉ nạp ở 3 màn hình trên (body `rt-cms-ve` / `rt-cms-bai` / `rt-cms-ds`), màu `#1B4D3E` / `#F59E0B`.
+
+**Sự cố đã sửa trong lúc làm:** CSS khung soạn có dấu ngoặc kép (`"Segoe UI"`) làm hỏng cấu hình TinyMCE (WordPress không thoát dấu `"` trong `tiny_mce_before_init`) → trình soạn bài của tài khoản chị không chạy khoảng vài phút; đã bỏ dấu ngoặc kép, kiểm lại chạy bình thường. Tài khoản khác không bị ảnh hưởng.
+
+Bật cho mọi người viết bài: sửa `ROOTY_CMS_NGUOI` trong #87825 (hoặc bỏ điều kiện) sau khi chị dùng thử ưng.
+
