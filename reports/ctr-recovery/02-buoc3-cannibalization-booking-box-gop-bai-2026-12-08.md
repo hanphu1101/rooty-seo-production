@@ -81,6 +81,17 @@ Loại: **TH** thương hiệu · **NN** khác ngôn ngữ cùng thực thể (h
 
 Tổng: TH 4 · NN 6 · KI 20 · TT 3 (+1 kỹ thuật PDF) · RỘNG 3 · còn NGHI VẤN 1. **Cạnh tranh thật chỉ 3 nhóm**; phần lớn là khác ngôn ngữ hoặc khác ý định → giữ cả hai URL, xử lý bằng title + link nội bộ + Booking Box.
 
+### C2. Kết quả kiểm các mục còn treo (08/12/2026, đọc trang thật)
+
+| # | Truy vấn | Đã kiểm | Kết luận | Việc tiếp |
+|---|---|---|---|---|
+| 31 | bamboo legend phú quốc (364) | Bài EN `/en/bamboo-cottage-phu-quoc/` có H1 «Bamboo Legend at Grand World…», 30 lần nhắc Bamboo Legend; hreflang vi↔en đúng với `/huyen-thoai-tre-kiet-tac-kien-truc-viet/` | **NN** (ĐÃ KIỂM) — cùng chủ đề, là cặp bản dịch, không phải cannibalization | Giữ. Slug «bamboo-cottage» lệch tên nhưng không đổi (phải 301). App: dòng chuyển «Không phải lỗi» |
+| 32 | tour phú quốc 3 ngày 2 đêm (359) | `/san-pham/du-lich-phu-quoc-3-ngay-2-dem-tu-tuc-2025/` trả 200, index, InStock, giá 2.800.000đ, title/H1 «…Tự Túc 2026» (chỉ slug còn 2025) | **KI** (ĐÃ KIỂM) — sản phẩm tự túc còn bán, khác trang hub tour trọn gói 3N2Đ | Giữ cả hai, không đổi slug |
+| 33 | what to do in phu quoc for 3 days (342) | `/en/phu-quoc-travel-itinerary/` có nguyên H2 «Phu Quoc 3 days 2 nights travel itinerary» trùng bài `/en/phu-quoc-3-days-2-nights-itinerary/`; hai bài **không link nhau** | **TT** (ĐÃ KIỂM) — trùng một mục, không trùng cả bài | Đề xuất phân vai (chờ duyệt): bài 3N2Đ primary; bài tổng rút mục 3N2Đ còn tóm tắt + link sang bài 3N2Đ; link ngược lại. Không gộp, không 301. App: thêm dòng «Cạnh tranh thật» EN |
+| 19 | vinpearl safari (536) | Bài EN `/en/vinpearl-safari/` index, ~4.300 từ, H2 đúng câu hỏi (giá vé, chơi gì, ăn ở đâu); không có trang EN thứ hai cùng chủ đề nhận hiển thị | **NN** — không phải cannibalization; vt 17,8 là vấn đề xếp hạng của bài (NGHI VẤN: SERP thương hiệu do trang chính thức chiếm) | Chuyển sang nhóm tối ưu nội dung/CTR, không xử lý trong mục cannibalization |
+
+Tổng sau kiểm: TH 4 · NN 7 · KI 21 · TT 4 (+1 kỹ thuật PDF) · RỘNG 3 · NGHI VẤN 0 (riêng #19 còn nghi vấn về xếp hạng, ngoài phạm vi cannibalization). Chỉ 2 hướng xử lý cần duyệt: gộp cặp biển Phú Quốc (#7, #10, mục E) và phân vai cặp lịch trình EN (#33).
+
 ## D. Booking Box 5 cụm — nháp chờ duyệt
 
 Nguyên tắc: 1 hộp chính / bài, đúng ngôn ngữ bài + trang đích, đặt ngay sau đoạn người đọc cần mua (giá / lịch trình), **không ghi giá cụ thể trong hộp** trừ Cầu Hôn (một giá, quy định đã chốt). Bài nào cũng đã có 1–4 link chữ tới sản phẩm → hộp thay vai trò CTA chính, không thêm CTA khác.
