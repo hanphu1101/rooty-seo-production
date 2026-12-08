@@ -205,3 +205,17 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 - Sau 30/12/2026 giờ mở rộng hết hiệu lực → cần giờ chạy từ 31/12 để cập nhật tiếp.
 
 **Đồng bộ giờ thuyền trên trang vé Grand World (08/12/2026):** VI (58845), RU (66516), KO (58847), ZH (66498) — mỗi trang 7 trường (mô tả + ACF/`rt_vtq_*`: điểm nổi bật, thông số, cách dùng vé gói 1 & 5, FAQ, giờ vận hành) đổi 07:30–10:30 & 15:30–18:30 → 09:00–12:30 & 14:00–22:00; bản VI ghi thêm «khung giờ mở rộng 16/08–30/12/2026» ở mục giờ vận hành. Phép kiểm 4/4, đã ghi Nhật ký. Đã báo phiên «trang vé tham quan» để không ghi đè từ dữ liệu local.
+
+## K. Gỡ cam kết chưa xác minh + đổi địa chỉ hành chính trên 10 URL (08/12/2026, chị Hân duyệt) — phép kiểm 17/17, đã ghi Nhật ký
+
+Quét lại 10 URL trên trang thật: 31 chỗ khớp «best price / instant / 24/7 / Kiên Giang / лучш». Phân loại từng chỗ:
+
+| Trang | Đã sửa (thân trang) | Giữ / chờ |
+|---|---|---|
+| Vé Grand World EN (58846) | «best prices» → «transparent prices»; «Best Price Guarantee» → «Transparent Pricing» (mô tả + trường ACF); «Instant confirmation» → «Confirmation»; «24/7 Local Support» → «Local Support» | Title «…2026: Best Price & Fast Booking» chờ bảng Title/Meta (mục F). «Official Agent – Direct partner of Sun Group & Vin Group» + mục «Official agent of SunGroup, VinGroup» **chờ chị xác nhận** có hợp đồng đại lý không |
+| Vé VinWonders EN (24348) | «instant e-vouchers» → «e-vouchers» | Title «Instant Booking» chờ mục F |
+| Tour Grand World EN (26166) | «Policy: Best price with nice service» → «Free cancellation up to 3 days before the tour»; «Contact us for the best price» → «Contact us for current prices» | — |
+| Vé Cầu Hôn EN (58896) | «…Phu Quoc Island, Kien Giang Province» → «Phu Quoc Special Zone, An Giang Province» | Meta còn «Sunset Show / Kiss of the Sea» chờ mục F. Mục «Official agent» chờ xác nhận. **Bảng giá show 200.000/250.000/350.000đ («Local residents (Kiên Giang ID)») chưa có nguồn — `[CẦN KIỂM CHỨNG]`, chưa sửa** |
+| Vé Safari RU (66436) | «коммуна Гань Дау, город Фукуок, провинция Кьензянг» → «Гань Дау, особая зона Фукуок, провинция Анзянг» | — |
+| Làng chài Hàm Ninh (14260, URL hiện tại `/lang-chai-ham-ninh-phu-quoc/`) | 5 địa chỉ → «đặc khu Phú Quốc, tỉnh An Giang», bỏ mã bưu chính 920000 | Giữ câu lịch sử «công nhận là một phần thuộc tỉnh Kiên Giang». Còn lỗi gõ «1.00.000 VNĐ» (Lotus Home) — chưa sửa vì không rõ giá đúng |
+| Mọi trang | — | Chân trang «GP do Sở KH&ĐT Kiên Giang cấp 09/11/2018» là **sự thật lịch sử**, giữ. «лучшие места» trên vé VinWonders RU là tên hộp tour, không phải cam kết |
