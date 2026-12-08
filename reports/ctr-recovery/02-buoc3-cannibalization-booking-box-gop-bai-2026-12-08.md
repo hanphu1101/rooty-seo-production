@@ -1,0 +1,159 @@
+# CTR Recovery rootytrip.com — Bước 3: audit toàn site, chuyển đổi GA4, trùng từ khoá, Booking Box, gộp bài (08/12/2026)
+
+Chị Hân duyệt 08/12/2026. **Chưa xuất bản thay đổi nội dung nào.** Việc duy nhất được phép làm ngay (sửa nhóm bản dịch WPML chợ đêm RU) đang chờ đăng nhập WordPress rootytrip.com.
+
+---
+
+## A. Audit kỹ thuật toàn site theo XML Sitemap — ĐÃ KIỂM
+
+Nguồn: `sitemap_index.xml` (post, page, product, category) → **709 URL**: vi 318 · en 206 · ko 65 · ru 51 · zh-hans 44 · ja 25. Mỗi URL: HTTP (không theo redirect), canonical, meta robots, hreflang tự trỏ + đối ứng, `html lang`. Danh sách lỗi đầy đủ: `bang-chung/siteaudit-issues-2026-12-08.csv`.
+
+| Hạng mục | Kết quả |
+|---|---|
+| URL trong sitemap không trả 200 | **0** |
+| Canonical thiếu / trỏ URL khác | **0** |
+| URL trong sitemap nhưng noindex | **0** |
+| `html lang` lệch thư mục ngôn ngữ | **0** |
+| Hreflang không tự trỏ | **0** |
+| Hreflang không đối ứng | **3** — cùng một nguyên nhân (T2) |
+| Hreflang trỏ tới URL ngoài sitemap | **51** dòng → 23 URL đích: 18 trang **noindex có chủ đích** (trang tiện ích, tin cũ, bản dịch ja/ko chưa hoàn thiện) + 5 **trang chủ ngôn ngữ** (`/en/`, `/ru/`, `/ko/`, `/ja/`, `/zh-hans/`) index bình thường nhưng không có trong sitemap |
+
+→ Cấu hình toàn site **không có lỗi hệ thống**. Không đề xuất sửa hàng loạt.
+
+Phát hiện cần xử lý riêng (chờ duyệt, chưa sửa):
+- **T1 · Nhóm bản dịch chợ đêm RU ghép nhầm** (đã nêu ở bước 1, đã được duyệt sửa) — chờ đăng nhập.
+- **T2 · Nhóm bản dịch «Đặc sản Phú Quốc» khai nhầm bản Hàn.** `/kham-pha-dac-san-phu-quoc-noi-tieng/`, `/en/phu-quoc-specialties/`, `/zh-hans/phu-quoc-food-2026/` đều khai `hreflang="ko"` → `/ko/phu-quoc-food-guide/`, nhưng bài Hàn đó thuộc nhóm «Ăn uống Phú Quốc» (khai vi `/an-uong-phu-quoc/`, en `/en/what-to-eat-in-phu-quoc/`…). Cách sửa: gỡ liên kết ko khỏi nhóm Đặc sản (nhóm Đặc sản chưa có bản Hàn). Mức thấp.
+- **T3 · 5 trang chủ ngôn ngữ thiếu trong sitemap** — Rank Math + WPML không đưa trang chủ bản dịch vào `page-sitemap.xml`. Ảnh hưởng nhỏ (các trang này có link từ menu chọn ngôn ngữ). Mức thấp, NGHI VẤN về cấu hình Rank Math, chưa sửa.
+- 18 trang noindex được hreflang trỏ tới: Google bỏ qua hreflang tới trang noindex, không gây hại; giữ nguyên.
+
+## B. Baseline chuyển đổi GA4 (Organic Search, 08/11–05/12/2026) — ĐÃ KIỂM
+
+| Nhóm | Sự kiện | Số |
+|---|---|---|
+| **Chuyển đổi thực tế** | `purchase` | **8** đơn · doanh thu **14.752.500đ** |
+| | `generate_lead` (gửi form) | **23** (landing chính: `/en/` 6, `/en/product/phu-quoc-4-islands-tour/` 6, `/` 4) |
+| **Tương tác (không phải chuyển đổi)** | `click` ra ngoài | 218: WhatsApp 89 (wa.me 81 + web 8), Zalo 60, Facebook 21, Lark (form) 14, Google 11, online.gov.vn 5, TikTok 4, DMCA 3, Google Maps 3… |
+| Bối cảnh | Phiên organic | 11.342 |
+
+⚠ GA4 đang đánh dấu **toàn bộ** sự kiện `click` (kể cả bấm sang Facebook, Wikipedia, DMCA) là *key event* → con số «key events» 249 bị thổi phồng. Đề xuất (chờ duyệt, chưa sửa GA4): tách sự kiện riêng `contact_whatsapp`, `contact_zalo`, `contact_hotline` làm tương tác; chỉ `purchase` + `generate_lead` là chuyển đổi khi báo cáo.
+
+Đo theo từng trang (để so trước/sau Booking Box): lấy `purchase`/`generate_lead`/`click` theo landing page — bảng chi tiết sẽ xuất cùng lần đo 7/14/28 ngày.
+
+## C. Phân loại truy vấn chia hiển thị — 37 truy vấn
+
+Ghi chú: bản trước đếm 39 vì tính URL có `#mục` là URL riêng; gộp lại còn **37 truy vấn** (≥ 2 URL cùng nhận ≥ 50 hiển thị, tổng ≥ 300; GSC 08/11–05/12).
+
+Loại: **TH** thương hiệu · **NN** khác ngôn ngữ cùng thực thể (hreflang đúng, Google chọn theo truy vấn) · **KI** khác ý định (bài hướng dẫn vs trang bán — giữ cả hai) · **TT** cạnh tranh thật (cùng ngôn ngữ, cùng ý định) · **RỘNG** truy vấn quá chung.
+
+| # | Truy vấn (hiển thị) | Primary URL · Secondary | Loại | Hướng xử lý |
+|---|---|---|---|---|
+| 1 | rooty trip phú quốc (4.880) | `/` · tour trọn gói, trong ngày | TH | Giữ |
+| 2 | rooty trip (3.273) | `/` (vi), `/en/` (en) | TH | Giữ |
+| 21 | rooty trip phu quoc (504) | `/en/`, `/` | TH | Giữ |
+| 23 | rooty (486) | `/` | TH | Giữ |
+| 3 | grand world (1.712) | `/en/product/grand-world-phu-quoc-tour/` (vt 2,9) · tickets, guide | KI | Sửa title/meta tour (nháp #8); guide link về vé/tour |
+| 16 | grand world phu quoc (595) | `/en/grand-world-phu-quoc/` (thông tin) · tour, ru, vi | KI + NN | Guide là primary cho truy vấn thông tin; Booking Box (mục D) |
+| 20, 30, 34, 35 | венеция на фукуоке / гранд ворлд (на) фукуок(е) / grand world фукуок (1.567) | `/ru/grand-world-phu-quoc/` · `/ru/product/grand-world-phu-quoc-tickets/` | KI | Giữ cả hai; Booking Box RU |
+| 5, 6 | vinwonders / vin wonders (2.838) | `/san-pham/ve-vinwonders-phu-quoc/` (người Việt) · EN, RU product | NN | Không sửa hreflang; tối ưu title trang VI cho «vinwonders/vin wonders», thêm link nội bộ VI |
+| 9 | vinwonders phu quoc (1.085) | `/en/product/vinwonders-phu-quoc-ticket/` · `/en/vinwonders-phu-quoc/` (vt 29,9), VI | KI + NN | Title EN (nháp #1); guide EN link về vé |
+| 18 | vinwonders phú quốc (567) | `/san-pham/ve-vinwonders-phu-quoc/` · `/kinh-nghiem-du-lich-vinwonders-phu-quoc/` | KI | Bài kinh nghiệm link về vé, tránh title trùng cụm |
+| 28 | bản đồ vinwonder phú quốc (425) | `/ban-do-cac-khu-vinwonders-phu-quoc/` (vt 2,7, 12 nhấp) · file PDF | TT (kỹ thuật) | Đề xuất `X-Robots-Tag: noindex` cho file PDF (bài đã nhúng bản đồ) — chờ duyệt |
+| 11 | сафари парк фукуок (1.021) | `/ru/product/phu-quoc-safari-tickets/` · `/ru/vinpearl-safari/` | KI | Giữ; title RU (nháp #2) |
+| 19 | vinpearl safari (536) | `/en/vinpearl-safari/` (vt 17,8) · RU product | NN + KI | Kiểm vì sao guide EN đứng vt 17,8 (nội dung) |
+| 13 | gondola ride phu quoc (647) | `/en/product/gondola-boat-ticket/` · VI product | NN | Không sửa hreflang; title EN (nháp #3) |
+| 24 | hon thom cable car (463) | `/en/hon-thom-cable-car/` (thông tin) · tour cáp treo 1 ngày | KI | Booking Box EN về **vé** cáp treo |
+| 17 | kiss bridge phu quoc (593) | `/en/phu-quoc-kiss-bridge/` · vé | KI | Booking Box EN; title vé (nháp #7) |
+| 8 | 4 island tour phu quoc (1.156) | `/en/product/phu-quoc-4-islands-tour/` (ý định mua) · bài review (vt 6,2, 1.065) | KI (lệch: bài review ăn truy vấn mua) | Booking Box ngay sau lịch trình; title review nghiêng «review & tips» |
+| 29 | tour 4 đảo phú quốc (410) | `/san-pham/tour-cano-4-dao-cap-treo-1-ngay/` (vt 3,2, 12 nhấp) · bài kinh nghiệm | KI | Giữ; Booking Box VI |
+| 36 | tour đảo phú quốc (317) | `/tour-phu-quoc-trong-ngay/` · bài kinh nghiệm 4 đảo | KI | Giữ |
+| 12, 14 | rạch vẹm / rạch vẹm phú quốc (1.652) | `/rach-vem-phu-quoc/` (thông tin) · tour Rạch Vẹm (vt 4,0–6,6, 1 nhấp) | KI (lệch: trang tour ăn truy vấn thông tin) | Title tour nêu rõ «tour 1 ngày»; Booking Box trong bài Rạch Vẹm |
+| 7 | biển phú quốc (1.318) | `/bien-phu-quoc/` · tin 2024 «đảo đẹp thứ 2 thế giới» (vt 1,2) | **TT** | **Đề xuất gộp + 301** (mục E) |
+| 10 | du lịch phú quốc (1.036) | tin 2024 (vt 8,6) · lịch trình, địa điểm | RỘNG + TT | Xử lý cùng #7 |
+| 22 | hình ảnh phú quốc (503) | `/canh-dep-o-phu-quoc/` · `/bien-phu-quoc/` | KI | Giữ |
+| 27 | cảnh đẹp phú quốc (438) | `/canh-dep-o-phu-quoc/` · `/nhung-danh-lam-thang-canh-phu-quoc/` | KI (trùng nhẹ) | **Không gộp** (mục E) |
+| 25 | bún quậy (462) | `/bun-quay-phu-quoc/` (tổng hợp) · `/review-bun-quay-kien-xay/` (một quán) | KI | **Không gộp** (mục E) |
+| 26 | ocsen beach bar & club (453) | bài VI · bài EN | NN | Giữ |
+| 31 | bamboo legend phú quốc (364) | `/huyen-thoai-tre-kiet-tac-kien-truc-viet/` · `/en/bamboo-cottage-phu-quoc/` | NN + **lệch chủ đề?** | NGHI VẤN: bài EN «bamboo cottage» có cùng chủ đề Huyền Thoại Tre không — kiểm nội dung |
+| 32 | tour phú quốc 3 ngày 2 đêm (359) | `/tour-phu-quoc-tron-goi/3n2d/` · sản phẩm «tự túc 2025», bài chi phí | KI | Sản phẩm slug «-2025» → kiểm còn bán không |
+| 33 | what to do in phu quoc for 3 days (342) | `/en/phu-quoc-3-days-2-nights-itinerary/` · `/en/phu-quoc-travel-itinerary/` | **TT** (2 bài lịch trình EN) | Phân vai: 3N2Đ vs lịch trình tổng — kiểm nội dung trước khi đề xuất gộp |
+| 37 | phu quoc attractions (314) | `/en/things-to-do-in-phu-quoc/` · bản đồ | KI | Giữ |
+| 4, 15 | phú quốc / phu quoc (2.048) | nhiều bài | RỘNG | Không xử lý |
+
+Tổng: TH 4 · NN 6 · KI 20 · TT 3 (+1 kỹ thuật PDF) · RỘNG 3 · còn NGHI VẤN 1. **Cạnh tranh thật chỉ 3 nhóm**; phần lớn là khác ngôn ngữ hoặc khác ý định → giữ cả hai URL, xử lý bằng title + link nội bộ + Booking Box.
+
+## D. Booking Box 5 cụm — nháp chờ duyệt
+
+Nguyên tắc: 1 hộp chính / bài, đúng ngôn ngữ bài + trang đích, đặt ngay sau đoạn người đọc cần mua (giá / lịch trình), **không ghi giá cụ thể trong hộp** trừ Cầu Hôn (một giá, quy định đã chốt). Bài nào cũng đã có 1–4 link chữ tới sản phẩm → hộp thay vai trò CTA chính, không thêm CTA khác.
+
+Mã HTML đề xuất (đo được GA4):
+```html
+<div class="rooty-booking-box" data-box="{mã}">
+  <p class="rbb-title">{Tên sản phẩm đúng trang đích}</p>
+  <p class="rbb-desc">{1 câu}</p>
+  <a class="rbb-cta" href="{URL đích}">{Nút}</a>
+</div>
+```
+Sự kiện GA4 `booking_box_click` (tham số `box_id`, `link_url`) bằng 1 đoạn JS bắt click `.rooty-booking-box a` — đếm là **tương tác**, chuyển đổi vẫn tính bằng `purchase`/`generate_lead` trên trang đích.
+
+| Mã | Bài nguồn → trang đích | Vị trí chèn | Nội dung hộp |
+|---|---|---|---|
+| gw-en | `/en/grand-world-phu-quoc/` → `/en/product/grand-world-phu-quoc-tickets/` | cuối mục «Grand World Phu Quoc Tickets & Prices» | **Grand World Phu Quoc Tickets** — Gondola rides on the Venice canal, Teddy Bear Museum, the Tinh Hoa Viet Nam show and combos. · Nút: *See ticket options* |
+| gw-ru | `/ru/grand-world-phu-quoc/` → `/ru/product/grand-world-phu-quoc-tickets/` | cuối mục «Шоу в Гранд Ворлд» | **Билеты Grand World Фукуок** — гондолы по каналу «Венеция», музей плюшевых мишек, шоу «Тинь Хоа Вьетнам» и комбо. · Nút: *Посмотреть билеты* |
+| gw-vi | `/grand-world-phu-quoc-co-gi-ma-dinh-dam-nhu-vay/` → `/san-pham/ve-grand-world-phu-quoc/` | cuối mục «Giá vé Grand World Phú Quốc…» | **Vé Grand World Phú Quốc** — Chèo thuyền Venice, Bảo tàng Gấu, show Tinh Hoa Việt Nam và các combo. · Nút: *Xem các gói vé* |
+| 4i-en | `/en/4-islands-phu-quoc-tour-reviews-and-tips/` → `/en/product/phu-quoc-4-islands-tour/` | ngay sau «Full Itinerary» | **{tên theo trang sản phẩm}** — {1 câu theo lịch trình trang sản phẩm} · Nút: *See itinerary & book* · ⚠ bài viết «4 đảo đã thành 3 đảo + cáp treo», sản phẩm tên «4 Islands Tour…» → **kiểm lịch trình sản phẩm trước** |
+| 4i-vi | `/kinh-nghiem-di-tour-4-dao-phu-quoc/` → `/san-pham/tour-cano-4-dao-cap-treo-1-ngay/` | sau «Tour 4 đảo gồm có những điểm đến nào?» | **Tour 4 đảo Phú Quốc và cáp treo Hòn Thơm 1 ngày** — {1 câu theo lịch trình trang sản phẩm} · Nút: *Xem lịch trình & đặt tour* |
+| ht-en | `/en/hon-thom-cable-car/` → `/en/product/phu-quoc-cable-car-ticket-price/` | cuối mục «Hon Thom Cable Car ticket price» | **Phu Quoc Cable Car Tickets (Hon Thom)** — Round-trip tickets plus combos with the water park and Mango lunch buffet. · Nút: *See ticket options* |
+| ht-vi | `/review-cap-treo-hon-thom-phu-quoc/` → `/san-pham/ve-cap-treo-hon-thom/` | sau «Lịch trình đi cáp treo Hòn Thơm 1 ngày tối ưu» | **Vé cáp treo Hòn Thơm** — Vé khứ hồi và combo kèm công viên nước, buffet Mango. · Nút: *Xem các gói vé* |
+| kb-en | `/en/phu-quoc-kiss-bridge/` → `/en/product/phu-quoc-kiss-bridge-ticket/` | sau «What to do at Phu Quoc Kiss Bridge?» | **Kiss Bridge Phu Quoc Tickets** — 100,000 VND, free under 1 m. Open 07:00–17:30 and after 20:15. · Nút: *Book Kiss Bridge tickets* |
+| kb-vi | `/cau-hoang-hon-phu-quoc/` → `/san-pham/ve-cau-hon-phu-quoc/` | sau «Đến Cầu Hôn Phú Quốc có gì chơi?» | **Vé Cầu Hôn Phú Quốc** — 100.000đ, trẻ dưới 1 m miễn phí. Mở cửa 07:00–17:30 và sau 20:15. · Nút: *Đặt vé Cầu Hôn* |
+| rv-vi | `/rach-vem-phu-quoc/` → `/san-pham/tour-rach-vem-kham-pha-bac-dao-phu-quoc/` | sau «Đi Rạch Vẹm thế nào, kết hợp điểm nào ở Bắc đảo?» | **Tour Rạch Vẹm khám phá Bắc đảo Phú Quốc 1 ngày** — {1 câu theo lịch trình trang sản phẩm} · Nút: *Xem lịch trình tour* |
+
+Trước khi xuất bản: mở từng trang sản phẩm kiểm lịch trình + còn bán (luật 23/11), điền câu mô tả 4i-en, 4i-vi, rv-vi theo lịch trình thật.
+
+## E. Gộp bài — hồ sơ 3 nhóm (chưa redirect)
+
+Backlink: chưa có nguồn số liệu backlink cho rootytrip.com (GSC → Liên kết cần xuất tay) — `[CẦN KIỂM CHỨNG]` trước khi 301.
+
+| Nhóm | URL | GSC 28 ngày | Từ | Link nội bộ vào | Truy vấn chính |
+|---|---|---|---|---|---|
+| Bún quậy | `/review-bun-quay-kien-xay/` (đăng 04/2024) | 71 nhấp · 9.253 hiển thị · vt 5,6 | ~2.700 | 4 | bún quậy kiến xây (3.222) |
+| | `/bun-quay-phu-quoc/` (đăng 03/2020) | 39 nhấp · 2.836 · vt 7,5 | ~5.100 | 6 | bún quậy phú quốc, bún quậy gần đây |
+| Biển Phú Quốc | `/phu-quoc-la-diem-du-lich-bien-dao-dep-thu-2-the-gioi/` (tin 07/2024, không cập nhật) | 8 nhấp · 2.843 · vt 5,0 | ~1.760 | **0** | biển phú quốc (879, vt 1,2), du lịch phú quốc (715) |
+| | `/bien-phu-quoc/` (cập nhật 30/11/2026) | 32 nhấp · 1.904 · vt 6,2 | ~5.400 | 12 | biển phú quốc (415, vt 2,4) |
+| Cảnh đẹp | `/canh-dep-o-phu-quoc/` | 67 nhấp · 5.121 · vt 4,0 | ~4.000 | 6 | hình ảnh / ảnh / cảnh đẹp phú quốc |
+| | `/nhung-danh-lam-thang-canh-phu-quoc/` | 35 nhấp · 1.074 · vt 5,8 | ~4.000 | 3 | danh lam thắng cảnh phú quốc |
+
+Đề xuất:
+1. **Bún quậy — KHÔNG gộp.** Hai ý định khác: một quán cụ thể (Kiến Xây, 3.222 hiển thị cho tên quán) vs tổng hợp «bún quậy Phú Quốc». Chỉ chồng nhau ở truy vấn «bún quậy» (462). Sửa: bài Kiến Xây bỏ nhắm «bún quậy» chung trong title/H1, link «bún quậy Phú Quốc» về bài tổng hợp.
+2. **Biển Phú Quốc — NÊN gộp + 301** `/phu-quoc-la-diem-du-lich-bien-dao-dep-thu-2-the-gioi/` → `/bien-phu-quoc/`. Tin 2024 không cập nhật, 0 link nội bộ, nội dung không trùng địa danh với bài chính nhưng đang chiếm vị trí 1,2 cho «biển phú quốc». Hợp nhất: đưa đoạn «Phú Quốc được bình chọn đảo đẹp thứ 2 thế giới» (kèm nguồn bình chọn, năm) thành một mục ngắn trong `/bien-phu-quoc/`. Rủi ro: truy vấn «du lịch phú quốc» (715 hiển thị) có thể rơi — theo dõi 28 ngày. **Chờ chị duyệt lần cuối.**
+3. **Cảnh đẹp — KHÔNG gộp.** Địa danh chung chỉ 4/26; một bài nhắm «hình ảnh/ảnh Phú Quốc», một bài «danh lam thắng cảnh». Sửa: bài danh lam bỏ cụm «cảnh đẹp» trong title, hai bài link chéo đúng anchor.
+
+## F. Bảng Before/After Title & Meta 10 URL — chờ duyệt
+
+Số GSC 08/11–05/12/2026. Title/Meta «After» giữ nguyên nháp ở báo cáo bước 1 (mục 4); bảng này bổ sung truy vấn chính, ý định, số liệu.
+
+| # | URL | Truy vấn chính · Ý định | Hiển thị | Nhấp | CTR | Vị trí | Before → After (title) |
+|---|---|---|---|---|---|---|---|
+| 1 | `/en/product/vinwonders-phu-quoc-ticket/` | vin wonders, vinwonders · Giao dịch (mua vé) | 7.460 | 18 | 0,24% | 7,2 | VinWonders Phu Quoc Tickets 2026: Price & Instant Booking → VinWonders Phu Quoc Tickets: Prices, Opening Hours & Shows |
+| 2 | `/ru/product/phu-quoc-safari-tickets/` | сафари парк фукуок (+цена) · Giao dịch | 7.369 | 101 | 1,37% | 5,7 | Билеты в Vinpearl Safari Фукуок - Цены и комбо → Сафари парк Фукуок (Vinpearl Safari): цены и шоу |
+| 3 | `/en/product/gondola-boat-ticket/` | gondola ride phu quoc · Giao dịch | 5.813 | 51 | 0,88% | 4,0 | Grand World Gondola Boat Tickets 2026: Book Online → Gondola Ride Phu Quoc: Grand World Venice Boat Tickets |
+| 4 | `/ru/product/vinwonders-phu-quoc-tickets/` | океанариум фукуок, vinwonders · Giao dịch + thông tin | 5.390 | 61 | 1,13% | 6,3 | Цены на билеты VinWonders Фукуок → VinWonders и океанариум Фукуок: цены на билеты |
+| 5 | `/en/product/grand-world-phu-quoc-tickets/` | grand world show timings · Thông tin → giao dịch | 4.814 | 65 | 1,35% | 6,1 | Grand World Phu Quoc Tickets 2026: Best Price & Fast Booking → Grand World Phu Quoc Tickets & Show Timings **(chờ xác minh lịch diễn)** |
+| 6 | `/en/product/phu-quoc-cable-car-ticket-price/` | phu quoc cable car ticket price · Giao dịch | 4.588 | 24 | 0,52% | 8,1 | Hon Thom Cable Car Tickets 2026: Book Online & Save → Phu Quoc Cable Car Ticket Price: Hon Thom Tickets & Combos |
+| 7 | `/en/product/phu-quoc-kiss-bridge-ticket/` | kiss bridge timings, ticket · Thông tin + giao dịch | 4.472 | 28 | 0,63% | 6,1 | Kiss Bridge Phu Quoc Tickets 2026: Sunset Show & Booking → Kiss Bridge Phu Quoc: Ticket Price & Opening Hours |
+| 8 | `/en/product/grand-world-phu-quoc-tour/` | grand world · Điều hướng/thông tin rộng | 4.029 | 15 | 0,37% | 4,7 | Grand World Phu Quoc Tour: Night Shows & Venice Canal → Grand World Phu Quoc Tour: Evening Trip with Hotel Pickup |
+| 9 | `/symphony-of-the-sea-phu-quoc/` | show symphony of the sea phú quốc mấy giờ · Thông tin | 1.933 | 11 | 0,57% | 7,5 | Vị Trí Xem Symphony of the Sea Phú Quốc Đẹp Nhất → Symphony of the Sea Phú Quốc: Giờ Diễn, Giá Vé, Chỗ Ngồi **(chờ xác minh lịch diễn)** |
+| 10 | `/lang-chai-ham-ninh-co-gi-an/` | làng chài hàm ninh, ghẹ hàm ninh · Thông tin | 150 | 1 | 0,67% | 19,3 | Làng chài Hàm Ninh: Khám phá "thiên đường" hải sản tươi sống → Làng Chài Hàm Ninh Phú Quốc: Ăn Gì, Mua Ghẹ Ở Đâu |
+
+Meta Before/After từng URL: báo cáo bước 1, mục 4.
+
+## G. Đính chính rootytrip.vn (chỉ sửa thông tin sai)
+
+Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhận tình trạng chợ đêm**: `/phu-quoc-night-market/`, `/best-hotels-phu-quoc-near-night-market/`, `/how-many-days-to-spend-in-phu-quoc/`, tin `/notice-phu-quoc-night-market-officially-closed/` (đã 301 + noindex) — mốc «closed on 31 December 2025» sai: chợ được gia hạn đến 28/02/2026.
+
+## H. Việc chờ chị
+
+1. Đăng nhập WordPress rootytrip.com để em sửa nhóm bản dịch chợ đêm RU (T1) — có Before đã lưu `bang-chung/wpml-cho-dem-BEFORE-2026-12-08.txt`.
+2. Duyệt: T2 (nhóm Đặc sản – bản Hàn), noindex file PDF bản đồ VinWonders, tách sự kiện click trong GA4.
+3. Duyệt title/meta 10 URL (trừ #5, #9 chờ lịch diễn), Booking Box 10 vị trí, gộp nhóm Biển Phú Quốc.
+4. Đội điều hành xác nhận: tình trạng chợ đêm 12/2026; lịch diễn Grand World và Symphony mùa 3; giờ chạy gondola.
