@@ -190,3 +190,5 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 - Gondola EN (24352): Time → 09:00–12:30 and 14:00–22:00 daily (extended schedule 16 Aug – 30 Dec 2026); golden hour «boats run until 22:00».
 - Còn ghi giờ thuyền cũ «07:30 – 10:30» trên **trang vé Grand World** VI `/san-pham/ve-grand-world-phu-quoc/`, RU, KO, ZH (khối ACF) — chưa sửa, chờ chị cho đồng bộ. Danh sách quét: `bang-chung/gondola-hours-scan-2026-12-08.json`.
 - Sau 30/12/2026 giờ mở rộng hết hiệu lực → cần giờ chạy từ 31/12 để cập nhật tiếp.
+
+**Đồng bộ giờ thuyền trên trang vé Grand World (08/12/2026):** VI (58845), RU (66516), KO (58847), ZH (66498) — mỗi trang 7 trường (mô tả + ACF/`rt_vtq_*`: điểm nổi bật, thông số, cách dùng vé gói 1 & 5, FAQ, giờ vận hành) đổi 07:30–10:30 & 15:30–18:30 → 09:00–12:30 & 14:00–22:00; bản VI ghi thêm «khung giờ mở rộng 16/08–30/12/2026» ở mục giờ vận hành. Phép kiểm 4/4, đã ghi Nhật ký. Đã báo phiên «trang vé tham quan» để không ghi đè từ dữ liệu local.
