@@ -157,3 +157,22 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 2. Duyệt: T2 (nhóm Đặc sản – bản Hàn), noindex file PDF bản đồ VinWonders, tách sự kiện click trong GA4.
 3. Duyệt title/meta 10 URL (trừ #5, #9 chờ lịch diễn), Booking Box 10 vị trí, gộp nhóm Biển Phú Quốc.
 4. Đội điều hành xác nhận: tình trạng chợ đêm 12/2026; lịch diễn Grand World và Symphony mùa 3; giờ chạy gondola.
+
+---
+
+## I. Đã triển khai trên rootytrip.com (08/12/2026, chị Hân duyệt) — phép kiểm 9/9 đạt, đã ghi Nhật ký
+
+| Việc | Kết quả |
+|---|---|
+| T1 · WPML chợ đêm RU | Bài RU (78813) tách khỏi nhóm Chợ Dương Đông, nối vào nhóm Review chợ đêm (14296). Before/After: `bang-chung/wpml-cho-dem-BEFORE/AFTER-2026-12-08.txt`. Kiểm lại cả 5 URL hai nhóm: nhóm chợ đêm vi+en+ru đối ứng đủ; nhóm Chợ Dương Đông còn vi+en. |
+| T3 · Sitemap | WPCode #87862 (filter `rank_math/sitemap/page_content`) → `page-sitemap.xml` có `/en/ /ru/ /ko/ /ja/ /zh-hans/`, lastmod theo bản dịch trang chủ — tự xuất mỗi lần dựng sitemap. |
+| Chợ đêm | Chị xác nhận vẫn hoạt động 12/2026. VI review + VI tin + EN bài + RU bài đã ghi «vẫn hoạt động» từ 11/2026 → giữ; tin EN `/en/notice-phu-quoc-night-market-officially-closed/` bỏ 3 câu «ceased/closed/no longer operate» trong thân bài. **Không sửa rootytrip.vn** (chị chốt chỉ .com). |
+| Symphony | Giá khán đài 700.000đ → 600.000–900.000đ tùy ngày (mùa 3) ở bảng giá + mục khán đài + meta. Title giữ, chờ duyệt nháp #9. |
+| Show ONCE | `/lich-dien-show-once-vinwonders-phu-quoc/` 18h45–19h05 → 19h00–19h20 (05/12/2026–01/01/2027); `/en/vinwonders-phu-quoc/` ghi 7:00 PM; `/kinh-nghiem-du-lich-vinwonders-phu-quoc/` đã đúng 19:00–19:20, đổi địa chỉ sang «đặc khu Phú Quốc, tỉnh An Giang». |
+
+## J. Còn lại / cần chị quyết
+
+1. **T2 · Đặc sản ↔ bài Hàn — chẩn đoán đã sửa lại:** «Ăn uống Phú Quốc» là **chuyên mục** (term 805), không phải bài. Bản Hàn của chuyên mục có slug `phu-quoc-food-guide` **trùng** slug bài Hàn 75983 → cùng URL `/ko/phu-quoc-food-guide/`, hreflang chuyên mục và bài lẫn vào nhau. WPML vẫn ghi đúng bài Hàn là bản dịch của bài Đặc sản (5512). Cách sửa đúng: **đổi slug chuyên mục Hàn** (VD `phu-quoc-food-category`), không chuyển bài sang nhóm khác. Chờ duyệt.
+2. **Show ONCE trên trang vé VinWonders VI & EN:** lịch show nằm trong khung dữ liệu sản phẩm (ACF), phải sửa qua trang chỉnh sản phẩm — làm đợt sau. Còn 37 trang khác nhắc ONCE (tour trọn gói, bài show diễn, trang ja/ko…) với giờ 18h45/19h30/7 PM… — danh sách `bang-chung/once-pages-2026-12-08.json`, chờ duyệt phạm vi.
+3. **Gondola giờ vàng 16:30–19:30:** chưa chèn (trang sản phẩm, sửa qua trang chỉnh sản phẩm).
+4. Nhóm Review chợ đêm còn một bản ZH nói về VuiFest/Sunset Bazaar (không xuất hreflang) — NGHI VẤN ghép lệch, kiểm sau.
