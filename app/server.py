@@ -4721,17 +4721,22 @@ def nhac_send():
     return {"ok": True, "message": f"Đã gửi bản tin cho {cfg['email']}"}
 
 
+def nhac_daily():
+    """Gửi bản tin nếu hôm nay (giờ VN) chưa gửi — Nhật ký app ghi lần gửi nên Render và GitHub Actions không gửi trùng."""
+    now = _dt.datetime.now(VN)
+    start = int(_dt.datetime(now.year, now.month, now.day, tzinfo=VN).timestamp() * 1000)
+    if any(str(r["fields"].get("Nội dung") or "").startswith(NHAC_LOG) and (r["fields"].get("Thời gian") or 0) >= start
+           for r in MAIN_STORE.list(T_LOG)):
+        return {"ok": True, "message": "Hôm nay đã gửi bản tin rồi"}
+    return nhac_send()
+
+
 def nhac_loop():
-    """Mỗi sáng gửi một lần lúc NHAC_GIO giờ (giờ VN). Nhật ký app ghi lần gửi, khởi động lại trong giờ đó không gửi trùng."""
+    """Mỗi sáng gửi một lần lúc NHAC_GIO giờ (giờ VN), khi app đang chạy liên tục (NHAC_BAT=1)."""
     while True:
-        cfg, now = _nhac_cfg(), _dt.datetime.now(VN)
-        if now.hour == cfg["gio"]:
+        if _dt.datetime.now(VN).hour == _nhac_cfg()["gio"]:
             try:
-                start = int(_dt.datetime(now.year, now.month, now.day, tzinfo=VN).timestamp() * 1000)
-                sent = any(str(r["fields"].get("Nội dung") or "").startswith(NHAC_LOG) and (r["fields"].get("Thời gian") or 0) >= start
-                           for r in MAIN_STORE.list(T_LOG))
-                if not sent:
-                    nhac_send()
+                nhac_daily()
             except Exception as e:
                 print("Bản tin sáng lỗi:", e)
         time.sleep(300)

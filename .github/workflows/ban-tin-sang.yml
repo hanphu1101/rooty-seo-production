@@ -1,0 +1,32 @@
+# Bản tin SEO sáng: 8:00 giờ VN (01:00 UTC) chạy app/server.py → nhac_daily() gửi tin Lark bằng bot của app
+# Marketing Hub. Chạy ở GitHub nên không phụ thuộc Render đang chạy hay ngủ. Hôm nay đã gửi (Nhật ký app) thì bỏ qua.
+# Secret lấy đúng giá trị đang khai trên Render (service mkt-hub → Environment) — xem app/README.md.
+name: Bản tin SEO sáng
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  ban-tin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Soạn và gửi bản tin
+        env:
+          LARK_APP_ID: ${{ secrets.LARK_APP_ID }}
+          LARK_APP_SECRET: ${{ secrets.LARK_APP_SECRET }}
+          SEO_LARK_BASE_TOKEN: ${{ secrets.SEO_LARK_BASE_TOKEN }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GSC_SITE: ${{ secrets.GSC_SITE }}
+          GA4_PROPERTY: ${{ secrets.GA4_PROPERTY }}
+          PROJECT_START: ${{ secrets.PROJECT_START }}
+          NHAC_EMAIL: ${{ secrets.NHAC_EMAIL }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$LARK_APP_ID" ]; then echo "Chưa có secret LARK_APP_ID (app Lark của Marketing Hub)"; exit 1; fi
+          python -X utf8 -c "import sys; sys.path.insert(0, 'app'); import server as S; print(S.nhac_daily()['message'])"
