@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
+    inputs:
+      gui_lai:
+        description: 'Gửi lại dù hôm nay đã gửi'
+        type: boolean
+        default: true
 
 jobs:
   ban-tin:
@@ -28,6 +33,10 @@ jobs:
           NHAC_EMAIL: ${{ secrets.NHAC_EMAIL }}
           APP_URL: ${{ secrets.APP_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GUI_LAI: ${{ github.event.inputs.gui_lai }}
         run: |
-          if [ -z "$LARK_APP_ID" ]; then echo "Chưa có secret LARK_APP_ID (app Lark của Marketing Hub)"; exit 1; fi
-          python -X utf8 -c "import sys; sys.path.insert(0, 'app'); import server as S; print(S.nhac_daily()['message'])"
+          if [ -z "$LARK_APP_ID" ]; then echo "Chưa có secret LARK_APP_ID"; exit 1; fi
+          python -X utf8 -c "
+          import os; k = os.environ.get('GOOGLE_SA_JSON', '').strip().lstrip('﻿').strip()
+          print('GOOGLE_SA_JSON:', 'đúng dạng JSON' if k.startswith('{') and 'private_key' in k else 'SAI — phải dán nguyên nội dung file .json, bắt đầu bằng {' if k else 'trống')"
+          python -X utf8 -c "import os, sys; sys.path.insert(0, 'app'); import server as S; print(S.nhac_daily(os.environ.get('GUI_LAI') == 'true')['message'])"

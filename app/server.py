@@ -1418,8 +1418,8 @@ def _guess_mang(t):
 
 
 def _sa_key():
-    key = ENV.get("GOOGLE_SA_JSON") or ENV.get("GOOGLE_SA_KEY") or ""
-    return key if not key or key.lstrip().startswith("{") or os.path.isabs(key) else str(ROOT / key)
+    key = (ENV.get("GOOGLE_SA_JSON") or ENV.get("GOOGLE_SA_KEY") or "").strip().lstrip("﻿").strip()  # chép từ Notepad hay dính BOM
+    return key if not key or key.startswith("{") or os.path.isabs(key) else str(ROOT / key)
 
 
 def _metric_values(names):
@@ -4692,12 +4692,28 @@ def _nhac_md(data):
                        for name, secs in data)
 
 
+def _gemini_model(key):
+    """Model Gemini «flash» mới nhất mà khoá dùng được (tên model đổi theo thời gian nên không ghi cứng)."""
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers={"x-goog-api-key": key})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            ms = [m["name"].split("/")[-1] for m in json.loads(r.read()).get("models", [])
+                  if "generateContent" in m.get("supportedGenerationMethods", [])]
+    except Exception as e:
+        print("Bản tin sáng: không đọc được danh sách model Gemini —", e)
+        return "gemini-flash-latest"
+    if "gemini-flash-latest" in ms:
+        return "gemini-flash-latest"
+    flash = sorted((m for m in ms if "flash" in m and not re.search(r"lite|image|tts|live|preview|exp", m)), reverse=True)
+    return flash[0] if flash else (ms[0] if ms else "gemini-flash-latest")
+
+
 def _nhac_gemini(text):
     """Gemini đọc bản tin → 3–5 gạch đầu dòng: điều đáng chú ý + việc nên làm trước hôm nay. Không có GEMINI_API_KEY hoặc lỗi → bỏ qua."""
     key = os.environ.get("GEMINI_API_KEY") or ENV.get("GEMINI_API_KEY")
     if not key:
         return ""
-    model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or _gemini_model(key)
     prompt = ("Bạn là trợ lý SEO của Rooty Trip (tour Phú Quốc). Dưới đây là bản tin SEO sáng nay của các website. "
               "Viết 3–5 gạch đầu dòng tiếng Việt, mỗi dòng một câu ngắn: điều đáng chú ý nhất và việc nên làm trước hôm nay, xếp theo mức quan trọng. "
               "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
@@ -4747,11 +4763,12 @@ def nhac_send():
     return {"ok": True, "message": f"Đã gửi bản tin cho {cfg['email']}"}
 
 
-def nhac_daily():
-    """Gửi bản tin nếu hôm nay (giờ VN) chưa gửi — Nhật ký app ghi lần gửi nên Render và GitHub Actions không gửi trùng."""
+def nhac_daily(force=False):
+    """Gửi bản tin nếu hôm nay (giờ VN) chưa gửi — Nhật ký app ghi lần gửi nên Render và GitHub Actions không gửi trùng.
+    force=True (chạy tay, chọn «Gửi lại») thì gửi luôn."""
     now = _dt.datetime.now(VN)
     start = int(_dt.datetime(now.year, now.month, now.day, tzinfo=VN).timestamp() * 1000)
-    if any(str(r["fields"].get("Nội dung") or "").startswith(NHAC_LOG) and (r["fields"].get("Thời gian") or 0) >= start
+    if not force and any(str(r["fields"].get("Nội dung") or "").startswith(NHAC_LOG) and (r["fields"].get("Thời gian") or 0) >= start
            for r in MAIN_STORE.list(T_LOG)):
         return {"ok": True, "message": "Hôm nay đã gửi bản tin rồi"}
     return nhac_send()
