@@ -184,3 +184,9 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 - Gondola EN (24352): thêm dòng «Golden hour: 16:30 – 19:30» dưới giờ chạy; địa chỉ → An Giang. Gondola VI (2478): thêm lưu ý «Khung giờ vàng: 16:30 – 19:30» vào mục lưu ý ACF; **không đụng** khung giá/giờ của giao diện vé mới (phiên «trang vé tham quan» đang quản lý).
 - ⚠ Giờ chạy thuyền **lệch giữa hai bản**: EN «06:00 – 11:30 và 15:30 – 18:45», VI «07:30 – 10:30 và 15:30 – 18:45». Chị dặn giữ nguyên → chưa sửa; cần chốt giờ sáng đúng để đồng bộ.
 - Còn 37 trang khác nhắc show ONCE (tour trọn gói, bài show diễn, trang ja/ko) — chờ chốt phạm vi.
+
+**Giờ chạy thuyền gondola (chị Hân xác nhận 08/12/2026: 09:00–12:30 & 14:00–22:00, khung mở rộng 16/08–30/12/2026) — phép kiểm 7/7, đã ghi Nhật ký:**
+- Vé thuyền Venice VI (2478): «Sáng 07:30–10:30 · Chiều 15:30–18:45» → «Sáng 09:00–12:30 · Chiều 14:00–22:00 (16:30–19:30 đẹp nhất)» + dòng mốc áp dụng; lưu ý giờ vàng «thuyền chạy đến 22:00».
+- Gondola EN (24352): Time → 09:00–12:30 and 14:00–22:00 daily (extended schedule 16 Aug – 30 Dec 2026); golden hour «boats run until 22:00».
+- Còn ghi giờ thuyền cũ «07:30 – 10:30» trên **trang vé Grand World** VI `/san-pham/ve-grand-world-phu-quoc/`, RU, KO, ZH (khối ACF) — chưa sửa, chờ chị cho đồng bộ. Danh sách quét: `bang-chung/gondola-hours-scan-2026-12-08.json`.
+- Sau 30/12/2026 giờ mở rộng hết hiệu lực → cần giờ chạy từ 31/12 để cập nhật tiếp.
