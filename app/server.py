@@ -4692,9 +4692,32 @@ def _nhac_md(data):
                        for name, secs in data)
 
 
+def _nhac_gemini(text):
+    """Gemini đọc bản tin → 3–5 gạch đầu dòng: điều đáng chú ý + việc nên làm trước hôm nay. Không có GEMINI_API_KEY hoặc lỗi → bỏ qua."""
+    key = os.environ.get("GEMINI_API_KEY") or ENV.get("GEMINI_API_KEY")
+    if not key:
+        return ""
+    model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    prompt = ("Bạn là trợ lý SEO của Rooty Trip (tour Phú Quốc). Dưới đây là bản tin SEO sáng nay của các website. "
+              "Viết 3–5 gạch đầu dòng tiếng Việt, mỗi dòng một câu ngắn: điều đáng chú ý nhất và việc nên làm trước hôm nay, xếp theo mức quan trọng. "
+              "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
+    try:
+        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                     data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode(),
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.loads(r.read())
+        return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()
+    except Exception as e:
+        print("Bản tin sáng: Gemini lỗi —", e)
+        return ""
+
+
 def nhac_preview():
     cfg = _nhac_cfg()
-    return {"text": _nhac_md(nhac_build()), **cfg}
+    text = _nhac_md(nhac_build())
+    ai = _nhac_gemini(text)
+    return {"text": (f"🤖 Gemini nhận xét\n{ai}\n\n" if ai else "") + text, **cfg}
 
 
 def nhac_send():
@@ -4703,6 +4726,9 @@ def nhac_send():
     cfg = _nhac_cfg()
     data = nhac_build()
     els = []
+    ai = _nhac_gemini(_nhac_md(data))
+    if ai:
+        els.append({"tag": "div", "text": {"tag": "lark_md", "content": f"🤖 **Gemini nhận xét**\n{ai}"[:4000]}})
     for name, secs in data:
         if els:
             els.append({"tag": "hr"})

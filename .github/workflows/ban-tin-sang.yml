@@ -1,6 +1,6 @@
-# Bản tin SEO sáng: 8:00 giờ VN (01:00 UTC) chạy app/server.py → nhac_daily() gửi tin Lark bằng bot của app
-# Marketing Hub. Chạy ở GitHub nên không phụ thuộc Render đang chạy hay ngủ. Hôm nay đã gửi (Nhật ký app) thì bỏ qua.
-# Secret lấy đúng giá trị đang khai trên Render (service mkt-hub → Environment) — xem app/README.md.
+# Bản tin SEO sáng: 8:00 giờ VN (01:00 UTC) chạy app/server.py → nhac_daily() gửi tin Lark bằng bot của app Lark
+# trong secret LARK_APP_ID (đang dùng «Hân Phù MKT's Lark CLI»). Chạy ở GitHub nên không phụ thuộc Render.
+# Hôm nay đã gửi (Nhật ký app) thì bỏ qua. Có GEMINI_API_KEY thì thêm mục «Gemini nhận xét». Xem app/README.md.
 name: Bản tin SEO sáng
 
 on:
@@ -27,6 +27,7 @@ jobs:
           PROJECT_START: ${{ secrets.PROJECT_START }}
           NHAC_EMAIL: ${{ secrets.NHAC_EMAIL }}
           APP_URL: ${{ secrets.APP_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$LARK_APP_ID" ]; then echo "Chưa có secret LARK_APP_ID (app Lark của Marketing Hub)"; exit 1; fi
           python -X utf8 -c "import sys; sys.path.insert(0, 'app'); import server as S; print(S.nhac_daily()['message'])"
