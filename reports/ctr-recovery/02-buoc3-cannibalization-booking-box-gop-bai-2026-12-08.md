@@ -178,3 +178,9 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 4. Nhóm Review chợ đêm còn một bản ZH nói về VuiFest/Sunset Bazaar (không xuất hreflang) — NGHI VẤN ghép lệch, kiểm sau.
 
 **T2 đã sửa (08/12/2026):** slug chuyên mục Hàn 1888 «푸꾸옥 맛집» đổi `phu-quoc-food-guide` → `phu-quoc-food-kr` (theo quy ước `-kr` như `phu-quoc-travel-tips-kr`). Sau khi xoá cache: nhóm Đặc sản (vi/en/zh/ko bài 75983) và chuyên mục Ăn uống (vi/en/ja/ru/zh/ko `/ko/phu-quoc-food-kr/`) đối ứng đủ; phép kiểm 3/3, đã ghi Nhật ký. URL cũ `/ko/phu-quoc-food-guide/` vẫn là bài Hàn (trước đó URL này cũng hiển thị bài) nên không cần redirect. Before/After: `bang-chung/wpml-dac-san-ko-*.txt`.
+
+**Trang sản phẩm (08/12/2026) — phép kiểm 4/4, đã ghi Nhật ký:**
+- Vé VinWonders VI (1524) & EN (24348): lịch show ONCE vốn đã ghi 19:00–19:20 → thêm mốc áp dụng 05/12/2026–01/01/2027 (3 khối ACF bản VI + mô tả); địa chỉ Kiên Giang → đặc khu Phú Quốc, tỉnh An Giang.
+- Gondola EN (24352): thêm dòng «Golden hour: 16:30 – 19:30» dưới giờ chạy; địa chỉ → An Giang. Gondola VI (2478): thêm lưu ý «Khung giờ vàng: 16:30 – 19:30» vào mục lưu ý ACF; **không đụng** khung giá/giờ của giao diện vé mới (phiên «trang vé tham quan» đang quản lý).
+- ⚠ Giờ chạy thuyền **lệch giữa hai bản**: EN «06:00 – 11:30 và 15:30 – 18:45», VI «07:30 – 10:30 và 15:30 – 18:45». Chị dặn giữ nguyên → chưa sửa; cần chốt giờ sáng đúng để đồng bộ.
+- Còn 37 trang khác nhắc show ONCE (tour trọn gói, bài show diễn, trang ja/ko) — chờ chốt phạm vi.
