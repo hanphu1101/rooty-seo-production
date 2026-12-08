@@ -4722,8 +4722,8 @@ def _gemini(prompt):
         return ""
     model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or _gemini_model(key)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
-    # Gemini hay báo 503/429 lúc quá tải → thử lại, lần cuối đổi sang model flash-lite
-    for i, m in enumerate([model, model, "gemini-flash-lite-latest"]):
+    # Gemini flash hay báo 503/429 lúc quá tải → đổi sang flash-lite, thử lại thêm một lần
+    for i, m in enumerate([model, "gemini-flash-lite-latest", "gemini-flash-lite-latest"]):
         try:
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", data=body,
                                          headers={"Content-Type": "application/json", "x-goog-api-key": key})
@@ -4732,7 +4732,7 @@ def _gemini(prompt):
             return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()
         except Exception as e:
             print(f"Bản tin sáng: Gemini ({m}) lỗi lần {i + 1} —", e)
-            time.sleep(10 * (i + 1))
+            time.sleep(5 * i)
     return ""
 
 
