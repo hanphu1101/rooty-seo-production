@@ -219,3 +219,19 @@ Quét lại 10 URL trên trang thật: 31 chỗ khớp «best price / instant / 
 | Vé Safari RU (66436) | «коммуна Гань Дау, город Фукуок, провинция Кьензянг» → «Гань Дау, особая зона Фукуок, провинция Анзянг» | — |
 | Làng chài Hàm Ninh (14260, URL hiện tại `/lang-chai-ham-ninh-phu-quoc/`) | 5 địa chỉ → «đặc khu Phú Quốc, tỉnh An Giang», bỏ mã bưu chính 920000 | Giữ câu lịch sử «công nhận là một phần thuộc tỉnh Kiên Giang». Còn lỗi gõ «1.00.000 VNĐ» (Lotus Home) — chưa sửa vì không rõ giá đúng |
 | Mọi trang | — | Chân trang «GP do Sở KH&ĐT Kiên Giang cấp 09/11/2018» là **sự thật lịch sử**, giữ. «лучшие места» trên vé VinWonders RU là tên hộp tour, không phải cam kết |
+
+## L. «Chỉnh hết» (chị Hân duyệt 08/12/2026 chiều) — phép kiểm 28/28, đã ghi Nhật ký
+
+| Việc | Kết quả |
+|---|---|
+| Title/Meta 8 URL (mục F, trừ #5 Grand World, #9 Symphony chờ lịch diễn) | Áp đúng nháp mục 4 báo cáo bước 1 qua Rank Math. Dữ kiện trong meta đã đối chiếu trang thật. Vé Cầu Hôn EN: thân trang còn «50,000 VND/person» → 100,000 VND (giá một mức đã chốt) |
+| Bài Kiến Xây, bài danh lam thắng cảnh | Kiểm lại: title không còn tranh cụm chung, hai cặp bài đã link chéo → **không cần sửa** |
+| Mở đầu bài 3N2Đ EN | Viết lại thành câu trả lời lịch 3 ngày (luật GEO) |
+| Booking Box 10 vị trí | Chèn đúng 1 hộp/bài, cuối mục đã duyệt; giao diện + đẩy `booking_box_click` vào dataLayer bằng WPCode #87882 (chỉ bài viết) |
+| GA4 tracking | GTM phiên bản 19 (nhập hợp nhất, 10 mục mới, 0 sửa/xoá thẻ cũ): thẻ GA4 `booking_box_click` (box_id, link_url), `contact_hotline` (tel:), `contact_zalo` (zalo.me), `contact_whatsapp` (wa.me/whatsapp.com). Kiểm thật: request GA4 `en=booking_box_click&ep.box_id=kb-vi` trả 204 (2 lượt bấm thử 08/12 ~17:30). File nhập: `gtm/gtm-import-booking-box-contact-2026-12-08.json` |
+| GA4 «click» key event | **Chưa bỏ đánh dấu** «click» là key event: có thể đang được nhập sang Google Ads làm chuyển đổi — bỏ sẽ ảnh hưởng đặt giá thầu Ads. Báo cáo từ nay đọc `purchase`/`generate_lead` là chuyển đổi; `contact_*`, `booking_box_click` là tương tác. Chờ chị xác nhận phía Ads rồi mới đổi trong GA4 |
+| **Lỗi lớn phát hiện khi chèn hộp: bài Rạch Vẹm bị ẩn gần hết thân bài** | Khung Google Maps thiếu `</iframe></div>` (mã bookmark TinyMCE nằm thay chỗ) → trình duyệt coi ~10.700 ký tự sau đó là nội dung dự phòng của iframe, không hiển thị. Đã sửa; quét 366 bài 6 ngôn ngữ — không bài nào khác bị. 12+ bài còn mã bookmark rỗng nhưng iframe đóng đủ (vô hại) |
+| Noindex file PDF bản đồ VinWonders | **Chưa làm**: cần thêm header ở máy chủ (`.htaccess`); sửa sai có thể làm cả web lỗi 500 → nhờ hosting thêm: `<Files "ban-do-vinwonders-phu-quoc.pdf"> <IfModule mod_headers.c> Header set X-Robots-Tag "noindex" </IfModule> </Files>` |
+| Show ONCE 42 trang | Chỉ 2 trang ghi giờ sai: tour 3N2Đ VinWonders Safari (18h00 → 19h00–19h20, lịch 05/12/2026–01/01/2027), tour Vinpearl 3N2Đ (18h45 → 19h00–19h20). Còn lại chỉ nhắc tên show hoặc giờ khác (ăn tối, kết thúc tour). **NGHI VẤN**: trang vé Grand World VI/RU/KO/ZH và bài nhạc nước Grand World VI/EN liệt «Once Show» là show của Grand World — ONCE diễn ở VinWonders → chờ chị xác nhận |
+| Quét 8 nhóm lỗi toàn blog (app `rooty-chan-doan`, 366 bài) | Nạp 318 dòng vào B5 (đợt «Quét tự động 08/12/2026»). Đã sửa phần ĐÃ KIỂM: 4 bài KO bỏ «2026» khỏi title (thân bài không nhắc năm), 2 bài thông báo EN mỏng → noindex. Bài ZH `/zh-hans/phu-quoc-food-2026/` năm chỉ ở slug → chờ duyệt 301. Còn lại NGHI VẤN (Thiếu trải nghiệm 31, Lạc chủ đề 12, Trùng từ khoá 12, Thương mại 67) và Tác giả 189 (một tác giả 52% bài) — cần người đọc từng bài, chưa sửa |
+| Gộp + 301 biển Phú Quốc | **Hoãn**: Google đang chạy December 2026 core update (từ 24/11) và spam update (từ 08/12) — không 301/gộp bài trong lúc đợt chạy; cần backlink trước |

@@ -4578,6 +4578,35 @@ def _nhac_gsc(token, site):
     return out
 
 
+def _nhac_google(token, site, show_updates=True):
+    """Đợt cập nhật thuật toán đang chạy / vừa xong (Google Search Status) + biến động GSC 3 ngày gần nhất so với 14 ngày trước đó."""
+    out, today = [], _dt.date.today()
+    if show_updates:
+        ups = AL.fetch_updates()
+        live = [u for u in ups if not u.get("done") and u.get("begin")]
+        for u in live:
+            n = (today - _dt.date.fromisoformat(u["begin"])).days + 1
+            out.append(f"**Đang chạy: {u['name']}** ({u['kind']}) từ {_dt.date.fromisoformat(u['begin']):%d/%m} — ngày thứ {n}")
+        for u in ups:
+            if u.get("done") and u.get("end") and (today - _dt.date.fromisoformat(u["end"])).days <= 14:
+                out.append(f"Vừa xong: {u['name']} ({_dt.date.fromisoformat(u['begin']):%d/%m}–{_dt.date.fromisoformat(u['end']):%d/%m}) — đo trước/sau từ 2 tuần sau ngày kết thúc")
+        if live:
+            out.append("Trong lúc đợt chạy: vẫn sửa lỗi thật (sai dữ kiện, kỹ thuật, năm giả); hoãn 301/gộp bài, xoá bài, đổi title hàng loạt; chưa kết luận hiệu quả sửa")
+    if token and site.get("gsc"):
+        end = today - _dt.timedelta(days=3)
+        rows = GAPI._gsc(token, site["gsc"], (end - _dt.timedelta(days=16)).isoformat(), end.isoformat(), ["date"])
+        cut = (end - _dt.timedelta(days=2)).isoformat()
+        new, old = [r for r in rows if r["keys"][0] >= cut], [r for r in rows if r["keys"][0] < cut]
+        if new and old:
+            avg = lambda rs: sum(r["clicks"] for r in rs) / len(rs)
+            pos = lambda rs: sum(r["position"] * r["impressions"] for r in rs) / max(1, sum(r["impressions"] for r in rs))
+            dc = (avg(new) - avg(old)) / avg(old) * 100 if avg(old) else 0
+            dp = pos(new) - pos(old)
+            flag = "**Biến động mạnh** — " if abs(dc) >= 20 or abs(dp) >= 1 else ""
+            out.append(f"{flag}3 ngày đến {end:%d/%m}: {avg(new):.0f} nhấp/ngày ({dc:+.0f}% so 14 ngày trước) · vị trí TB {pos(new):.1f} ({dp:+.1f}; số nhỏ hơn = lên hạng)".replace(".", ","))
+    return out
+
+
 def _nhac_viec():
     """Công đoạn Kế hoạch 10 tháng trễ / đang trong tháng, lỗi B5 quá hạn, vấn đề Audit 🔴 chưa sửa."""
     out, today, cur = [], now_ms(), current_month_index()
@@ -4672,7 +4701,8 @@ def nhac_build():
         for s in [MAIN_SITE] + other_sites():
             _SITE.s = s
             secs = []
-            parts = [("📈 Báo cáo SEO tuần", lambda: _nhac_gsc(token, s) if token and s["gsc"] else []),
+            parts = [("🌀 Google update & biến động", lambda: _nhac_google(token, s, s is MAIN_SITE)),
+                     ("📈 Báo cáo SEO tuần", lambda: _nhac_gsc(token, s) if token and s["gsc"] else []),
                      ("⏰ Việc đến hạn / trễ", _nhac_viec), ("📏 Đo hiệu quả", _nhac_do),
                      ("🔎 Việc tay trên GSC", lambda: _nhac_index(token, s) if token and s["gsc"] else [])]
             for title, fn in parts:
