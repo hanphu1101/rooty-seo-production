@@ -176,3 +176,5 @@ Ghi vào danh sách cần đính chính, **chờ đội điều hành xác nhậ
 2. **Show ONCE trên trang vé VinWonders VI & EN:** lịch show nằm trong khung dữ liệu sản phẩm (ACF), phải sửa qua trang chỉnh sản phẩm — làm đợt sau. Còn 37 trang khác nhắc ONCE (tour trọn gói, bài show diễn, trang ja/ko…) với giờ 18h45/19h30/7 PM… — danh sách `bang-chung/once-pages-2026-12-08.json`, chờ duyệt phạm vi.
 3. **Gondola giờ vàng 16:30–19:30:** chưa chèn (trang sản phẩm, sửa qua trang chỉnh sản phẩm).
 4. Nhóm Review chợ đêm còn một bản ZH nói về VuiFest/Sunset Bazaar (không xuất hreflang) — NGHI VẤN ghép lệch, kiểm sau.
+
+**T2 đã sửa (08/12/2026):** slug chuyên mục Hàn 1888 «푸꾸옥 맛집» đổi `phu-quoc-food-guide` → `phu-quoc-food-kr` (theo quy ước `-kr` như `phu-quoc-travel-tips-kr`). Sau khi xoá cache: nhóm Đặc sản (vi/en/zh/ko bài 75983) và chuyên mục Ăn uống (vi/en/ja/ru/zh/ko `/ko/phu-quoc-food-kr/`) đối ứng đủ; phép kiểm 3/3, đã ghi Nhật ký. URL cũ `/ko/phu-quoc-food-guide/` vẫn là bài Hàn (trước đó URL này cũng hiển thị bài) nên không cần redirect. Before/After: `bang-chung/wpml-dac-san-ko-*.txt`.
