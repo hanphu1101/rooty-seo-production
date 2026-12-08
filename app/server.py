@@ -4717,16 +4717,19 @@ def _nhac_gemini(text):
     prompt = ("Bạn là trợ lý SEO của Rooty Trip (tour Phú Quốc). Dưới đây là bản tin SEO sáng nay của các website. "
               "Viết 3–5 gạch đầu dòng tiếng Việt, mỗi dòng một câu ngắn: điều đáng chú ý nhất và việc nên làm trước hôm nay, xếp theo mức quan trọng. "
               "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
-    try:
-        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                     data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode(),
-                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            res = json.loads(r.read())
-        return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()
-    except Exception as e:
-        print("Bản tin sáng: Gemini lỗi —", e)
-        return ""
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
+    # Gemini hay báo 503/429 lúc quá tải → thử lại, lần cuối đổi sang model flash-lite
+    for i, m in enumerate([model, model, "gemini-flash-lite-latest"]):
+        try:
+            req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", data=body,
+                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                res = json.loads(r.read())
+            return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()
+        except Exception as e:
+            print(f"Bản tin sáng: Gemini ({m}) lỗi lần {i + 1} —", e)
+            time.sleep(10 * (i + 1))
+    return ""
 
 
 def nhac_preview():
