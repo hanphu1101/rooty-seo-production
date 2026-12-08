@@ -90,7 +90,7 @@ Tổng: TH 4 · NN 6 · KI 20 · TT 3 (+1 kỹ thuật PDF) · RỘNG 3 · còn 
 | 33 | what to do in phu quoc for 3 days (342) | `/en/phu-quoc-travel-itinerary/` có nguyên H2 «Phu Quoc 3 days 2 nights travel itinerary» trùng bài `/en/phu-quoc-3-days-2-nights-itinerary/`; hai bài **không link nhau** | **TT** (ĐÃ KIỂM) — trùng một mục, không trùng cả bài | Đề xuất phân vai (chờ duyệt): bài 3N2Đ primary; bài tổng rút mục 3N2Đ còn tóm tắt + link sang bài 3N2Đ; link ngược lại. Không gộp, không 301. App: thêm dòng «Cạnh tranh thật» EN |
 | 19 | vinpearl safari (536) | Bài EN `/en/vinpearl-safari/` index, ~4.300 từ, H2 đúng câu hỏi (giá vé, chơi gì, ăn ở đâu); không có trang EN thứ hai cùng chủ đề nhận hiển thị | **NN** — không phải cannibalization; vt 17,8 là vấn đề xếp hạng của bài (NGHI VẤN: SERP thương hiệu do trang chính thức chiếm) | Chuyển sang nhóm tối ưu nội dung/CTR, không xử lý trong mục cannibalization |
 
-Tổng sau kiểm: TH 4 · NN 7 · KI 21 · TT 4 (+1 kỹ thuật PDF) · RỘNG 3 · NGHI VẤN 0 (riêng #19 còn nghi vấn về xếp hạng, ngoài phạm vi cannibalization). Chỉ 2 hướng xử lý cần duyệt: gộp cặp biển Phú Quốc (#7, #10, mục E) và phân vai cặp lịch trình EN (#33).
+Tổng sau kiểm (đếm theo truy vấn, xếp loại chính): TH 4 · KI 21 · NN 6 · TT 3 (#7, #10, #33) · kỹ thuật PDF 1 (#28) · RỘNG 2 = 37 · NGHI VẤN 0 (riêng #19 còn nghi vấn về xếp hạng, ngoài phạm vi cannibalization). Chỉ 2 hướng xử lý cần duyệt: gộp cặp biển Phú Quốc (#7, #10, mục E) và phân vai cặp lịch trình EN (#33).
 
 ## D. Booking Box 5 cụm — nháp chờ duyệt
 
