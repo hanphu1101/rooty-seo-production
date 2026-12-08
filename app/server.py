@@ -4563,7 +4563,8 @@ def _nhac_gsc(token, site):
     (c1, i1, p1), (c0, i0, p0) = week(a1, end), week(a0, b0)
     pct = lambda a, b: f" ({(a - b) / b * 100:+.0f}%)" if b else ""
     out = [f"{a1:%d/%m}–{end:%d/%m}: **{_so(c1)} nhấp**{pct(c1, c0)} · {_so(i1)} hiển thị{pct(i1, i0)}"
-           + (f" · vị trí TB {p1:.1f}".replace(".", ",") + (f" (tuần trước {p0:.1f})".replace(".", ",") if p0 else "") if p1 else "")]
+           + (f" · vị trí TB {p1:.1f}".replace(".", ",") + (f" (tuần trước {p0:.1f})".replace(".", ",") if p0 else "") if p1 else "")
+           + (f" · CTR {c1 / i1 * 100:.2f}%".replace(".", ",") + (f" (tuần trước {c0 / i0 * 100:.2f}%)".replace(".", ",") if i0 else "") if i1 else "")]
     pg = lambda lo, hi: {r["keys"][0]: r["clicks"] for r in GAPI._gsc(token, site["gsc"], lo.isoformat(), hi.isoformat(), ["page"])}
     n1, n0 = pg(a1, end), pg(a0, b0)
     diff = sorted((n1.get(u, 0) - n0.get(u, 0), u) for u in set(n1) | set(n0))
@@ -4710,13 +4711,16 @@ def _gemini_model(key):
 
 def _nhac_gemini(text):
     """Gemini đọc bản tin → 3–5 gạch đầu dòng: điều đáng chú ý + việc nên làm trước hôm nay. Không có GEMINI_API_KEY hoặc lỗi → bỏ qua."""
+    return _gemini("Bạn là trợ lý SEO của Rooty Trip (tour Phú Quốc). Dưới đây là bản tin SEO sáng nay của các website. "
+                   "Viết 3–5 gạch đầu dòng tiếng Việt, mỗi dòng một câu ngắn: điều đáng chú ý nhất và việc nên làm trước hôm nay, xếp theo mức quan trọng. "
+                   "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
+
+
+def _gemini(prompt):
     key = os.environ.get("GEMINI_API_KEY") or ENV.get("GEMINI_API_KEY")
     if not key:
         return ""
     model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or _gemini_model(key)
-    prompt = ("Bạn là trợ lý SEO của Rooty Trip (tour Phú Quốc). Dưới đây là bản tin SEO sáng nay của các website. "
-              "Viết 3–5 gạch đầu dòng tiếng Việt, mỗi dòng một câu ngắn: điều đáng chú ý nhất và việc nên làm trước hôm nay, xếp theo mức quan trọng. "
-              "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
     # Gemini hay báo 503/429 lúc quá tải → thử lại, lần cuối đổi sang model flash-lite
     for i, m in enumerate([model, model, "gemini-flash-lite-latest"]):
@@ -4759,10 +4763,11 @@ def nhac_send():
     card = {"config": {"wide_screen_mode": True},
             "header": {"template": "turquoise", "title": {"tag": "plain_text", "content": f"Bản tin SEO sáng {_dt.datetime.now(VN):%d/%m/%Y}"}},
             "elements": els}
-    MAIN_STORE._req("POST", "/open-apis/im/v1/messages?receive_id_type=email",
-                    {"receive_id": cfg["email"], "msg_type": "interactive", "content": json.dumps(card, ensure_ascii=False)})
+    r = MAIN_STORE._req("POST", "/open-apis/im/v1/messages?receive_id_type=email",
+                        {"receive_id": cfg["email"], "msg_type": "interactive", "content": json.dumps(card, ensure_ascii=False)})
+    chat = (r.get("data", r) or {}).get("chat_id") or ""
     _SITE.s = MAIN_SITE
-    log(f"{NHAC_LOG} cho {cfg['email']}")
+    log(f"{NHAC_LOG} cho {cfg['email']}" + (f" (chat {chat})" if chat else ""))
     return {"ok": True, "message": f"Đã gửi bản tin cho {cfg['email']}"}
 
 
@@ -4775,6 +4780,97 @@ def nhac_daily(force=False):
            for r in MAIN_STORE.list(T_LOG)):
         return {"ok": True, "message": "Hôm nay đã gửi bản tin rồi"}
     return nhac_send()
+
+
+# ------------------------------------------------------------------ Chat với bot: chị Hân nhắn hỏi → Gemini trả lời bằng dữ liệu app
+# GitHub Actions (.github/workflows/chat-bot.yml) gọi chat_poll() ~5 phút một lần. Khung chat lấy từ Nhật ký (lần gửi bản tin
+# ghi «chat oc_…») hoặc biến LARK_CHAT_ID; tin đã trả lời ghi mốc «Chat bot: đã trả lời đến <ms>» vào Nhật ký.
+CHAT_LOG = "Chat bot: đã trả lời đến "
+
+
+def _chat_text(m):
+    try:
+        t = json.loads(m.get("body", {}).get("content") or "{}")
+    except ValueError:
+        return ""
+    if m.get("msg_type") == "text":
+        return re.sub(r"@_user_\d+\s*", "", t.get("text") or "").strip()
+    if m.get("msg_type") == "post":  # tin có định dạng: gom chữ của mọi đoạn
+        p = t.get("content") or next((v.get("content") for v in t.values() if isinstance(v, dict)), []) or []
+        return " ".join(x.get("text", "") for line in p for x in line if isinstance(x, dict)).strip()
+    return ""
+
+
+def _chat_context():
+    """Dữ liệu app gọn cho Gemini: mỗi web — GSC tuần, việc trễ, trang nhiều hiển thị, thay đổi gần đây."""
+    prev, out = cur_site(), []
+    try:
+        token = GAPI.access_token(_sa_key())[0] if _sa_key() else None
+    except Exception:
+        token = None
+    try:
+        for s in [MAIN_SITE] + other_sites():
+            _SITE.s = s
+            part = [f"## Website {s['name']} ({s['url']})"]
+            for title, fn in (("GSC 7 ngày gần nhất", lambda: _nhac_gsc(token, s) if token and s["gsc"] else []),
+                              ("Việc đến hạn / trễ", _nhac_viec), ("Cần đo hiệu quả", _nhac_do)):
+                try:
+                    lines = fn()
+                except Exception as e:
+                    lines = [f"(chưa đọc được: {str(e)[:100]})"]
+                if lines:
+                    part.append(f"### {title}\n" + "\n".join("- " + x for x in lines))
+            tr = sorted((r["fields"] for r in STORE.list(_tname("trang"))), key=lambda f: -(f.get("GSC hiển thị") or 0))[:25]
+            if tr:
+                part.append(f"### Trang nhiều hiển thị nhất (GSC kỳ {tr[0].get('Kỳ số liệu') or '?'})\n" + "\n".join(
+                    f"- {_url_of(f)} · {f.get('GSC lượt nhấp') or 0} nhấp · {f.get('GSC hiển thị') or 0} hiển thị · vị trí {f.get('GSC vị trí') or '?'}"
+                    + (f" · từ khoá: {str(f.get('Từ khoá GSC'))[:160]}" if f.get("Từ khoá GSC") else "") for f in tr))
+            ch = sorted((r["fields"] for r in STORE.list(_tname("changelog"))), key=lambda f: -(f.get("Ngày") or 0))[:15]
+            if ch:
+                part.append("### Thay đổi gần đây trên web\n" + "\n".join(
+                    f"- {time.strftime('%d/%m/%Y', time.localtime((f.get('Ngày') or 0) / 1000))} · {_url_of(f)} · {str(f.get('Thay đổi') or '')[:180]}"
+                    for f in ch))
+            out.append("\n".join(part))
+    finally:
+        _SITE.s = prev
+    return "\n\n".join(out)[:60000]
+
+
+def chat_poll():
+    """Đọc tin chị nhắn cho bot sau mốc lần trước → trả lời từng tin (gom các tin liền nhau thành một câu hỏi)."""
+    if MAIN_STORE.mode != "lark":
+        raise StoreError("Chế độ demo — cần Lark trong .env.")
+    logs = sorted((r["fields"] for r in MAIN_STORE.list(T_LOG)), key=lambda f: -(f.get("Thời gian") or 0))
+    chat = os.environ.get("LARK_CHAT_ID") or ENV.get("LARK_CHAT_ID") or next(
+        (m.group(1) for f in logs if (m := re.search(r"\(chat (oc_\w+)\)", str(f.get("Nội dung") or "")))), "")
+    if not chat:
+        return {"ok": False, "message": "Chưa biết khung chat — gửi bản tin một lần (hoặc khai LARK_CHAT_ID) rồi chạy lại"}
+    mark = next((int(m.group(1)) for f in logs if (m := re.match(re.escape(CHAT_LOG) + r"(\d+)", str(f.get("Nội dung") or "")))),
+                now_ms() - 24 * 3600 * 1000)  # lần đầu: trả lời tin trong 24 giờ gần nhất
+    r = MAIN_STORE._req("GET", f"/open-apis/im/v1/messages?container_id_type=chat&container_id={chat}"
+                               f"&start_time={mark // 1000}&sort_type=ByCreateTimeAsc&page_size=50")
+    items = (r.get("data", r) or {}).get("items") or []
+    new = [m for m in items if m.get("sender", {}).get("sender_type") == "user" and int(m.get("create_time") or 0) > mark and _chat_text(m)]
+    if not new:
+        return {"ok": True, "message": "Không có tin mới"}
+    q = "\n".join(_chat_text(m) for m in new)
+    hist = MAIN_STORE._req("GET", f"/open-apis/im/v1/messages?container_id_type=chat&container_id={chat}&sort_type=ByCreateTimeDesc&page_size=12")
+    old = [m for m in reversed((hist.get("data", hist) or {}).get("items") or []) if int(m.get("create_time") or 0) < int(new[0]["create_time"])]
+    conv = "\n".join(("Chị Hân: " if m.get("sender", {}).get("sender_type") == "user" else "Bot: ") + _chat_text(m)[:600]
+                     for m in old if _chat_text(m))[-4000:]
+    ans = _gemini("Bạn là trợ lý SEO của Rooty Trip (tour, combo, vé tham quan Phú Quốc), trả lời chị Hân (trưởng marketing) qua tin nhắn Lark. "
+                  "Trả lời tiếng Việt, ngắn gọn, đi thẳng vào câu hỏi, dùng gạch đầu dòng khi liệt kê. Dựa trên DỮ LIỆU APP SEO bên dưới; "
+                  "câu hỏi cần số liệu mà dữ liệu không có thì nói rõ là chưa có số và gợi ý xem ở đâu (tab nào trong app SEO, GSC…). "
+                  "Không bịa số, không bịa URL.\n\n"
+                  f"# DỮ LIỆU APP SEO (hôm nay {_dt.datetime.now(VN):%d/%m/%Y})\n{_chat_context()}\n\n"
+                  + (f"# Hội thoại trước\n{conv}\n\n" if conv else "") + f"# Câu hỏi của chị Hân\n{q}")
+    ans = re.sub(r"\*\*(.+?)\*\*", r"\1", ans or "Xin lỗi chị, Gemini đang bận, chị nhắn lại sau ít phút nhé.")
+    ans = re.sub(r"(?m)^\s*[*-]\s+", "• ", ans)[:4000]
+    MAIN_STORE._req("POST", f"/open-apis/im/v1/messages/{new[-1]['message_id']}/reply",
+                    {"msg_type": "text", "content": json.dumps({"text": ans}, ensure_ascii=False)})
+    _SITE.s = MAIN_SITE
+    log(f"{CHAT_LOG}{max(int(m['create_time']) for m in new)} · {q[:80]}")
+    return {"ok": True, "message": f"Đã trả lời {len(new)} tin"}
 
 
 def nhac_loop():

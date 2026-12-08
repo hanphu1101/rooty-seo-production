@@ -1,0 +1,33 @@
+# Chat với bot Lark: ~5 phút một lần đọc tin chị Hân nhắn cho bot (app Lark trong LARK_APP_ID), hỏi Gemini bằng dữ liệu
+# app SEO rồi trả lời ngay dưới tin. Không có tin mới thì thoát sau vài giây. Secret dùng chung với «Bản tin SEO sáng».
+name: Chat bot SEO
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: chat-bot
+  cancel-in-progress: false
+
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Đọc tin mới và trả lời
+        env:
+          LARK_APP_ID: ${{ secrets.LARK_APP_ID }}
+          LARK_APP_SECRET: ${{ secrets.LARK_APP_SECRET }}
+          SEO_LARK_BASE_TOKEN: ${{ secrets.SEO_LARK_BASE_TOKEN }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GSC_SITE: ${{ secrets.GSC_SITE }}
+          GA4_PROPERTY: ${{ secrets.GA4_PROPERTY }}
+          PROJECT_START: ${{ secrets.PROJECT_START }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -X utf8 -c "import sys; sys.path.insert(0, 'app'); import server as S; print(S.chat_poll()['message'])"

@@ -94,6 +94,8 @@ Biến môi trường khai trên Render (service `mkt-hub` → Environment):
 
 **Hẹn giờ chắc chắn bằng GitHub Actions** (`.github/workflows/ban-tin-sang.yml`, 8:00 VN mỗi ngày + nút Run workflow): app SEO trên Hub không phải lúc nào cũng chạy nên hẹn giờ trong app có thể lỡ giờ. GitHub → repo → Settings → Secrets and variables → Actions → thêm secret, chép đúng giá trị trên Render: `LARK_APP_ID`, `LARK_APP_SECRET` (app Lark nào thì bot đó gửi — chị Hân chọn «Hân Phù MKT's Lark CLI», giá trị trong `.env` trên máy), `SEO_LARK_BASE_TOKEN`, `GOOGLE_SA_JSON`, `GSC_SITE`, `GA4_PROPERTY`, `PROJECT_START`; tuỳ chọn `NHAC_EMAIL`, `APP_URL`, `GEMINI_API_KEY` (thêm mục «🤖 Gemini nhận xét» đầu bản tin; đổi model bằng `GEMINI_MODEL`, mặc định `gemini-2.5-flash`). Hôm nào đã gửi (theo Nhật ký) thì lần chạy sau tự bỏ qua.
 
+**Chat với bot** (`.github/workflows/chat-bot.yml`, ~5 phút một lần, dùng chung secret trên): chị Hân nhắn câu hỏi cho bot trong Lark → `chat_poll()` gom dữ liệu app (GSC tuần + CTR, việc trễ, cần đo, 25 trang nhiều hiển thị, 15 thay đổi gần đây của mọi web) + vài tin trước đó → Gemini trả lời ngay dưới tin. Khung chat lấy từ Nhật ký («chat oc_…» ghi khi gửi bản tin) hoặc biến `LARK_CHAT_ID`; mốc đã trả lời ghi «Chat bot: đã trả lời đến …» trong Nhật ký. App Lark cần quyền đọc tin nhắn chat riêng với bot.
+
 Ổ đĩa Render bị xoá mỗi lần deploy: báo cáo crawl, số GSC theo ngày sinh ra sau khi deploy sẽ mất (dữ liệu trên Lark vẫn còn). Cập nhật code app SEO lên GitHub xong thì vào Render bấm **Manual Deploy** — Render chỉ tự deploy khi repo Hub đổi.
 
 ## Lỗi hay gặp
