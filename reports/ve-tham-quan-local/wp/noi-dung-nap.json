@@ -576,7 +576,7 @@
     87801,
     87807
    ],
-   "field_rtvtq_noi_bat": "**Show Tinh Hoa Việt Nam**: big show buổi tối 20:15–21:00.\n**Chèo thuyền gondola trên kênh Venice** 07:30–10:30 và 15:30–18:30.\n**Bảo tàng Gấu Teddy** mở 08:00–22:00.\n**Khuôn viên mở 06:00–23:59**, nhiều show đường phố từ 15:30.",
+   "field_rtvtq_noi_bat": "**Show Tinh Hoa Việt Nam**: big show buổi tối 20:15–21:00.\n**Chèo thuyền gondola trên kênh Venice** 09:00–12:30 và 14:00–22:00.\n**Bảo tàng Gấu Teddy** mở 08:00–22:00.\n**Khuôn viên mở 06:00–23:59**, nhiều show đường phố từ 15:30.",
    "field_rtvtq_diem": "4,9/5",
    "field_rtvtq_diem_chu": "610 đánh giá Tripadvisor",
    "field_rtvtq_dia_diem": "Bãi Dài, Gành Dầu, Bắc đảo Phú Quốc",
@@ -595,7 +595,7 @@
     {
      "icon": "🛶",
      "nhan": "Thuyền gondola",
-     "gia_tri": "07:30–10:30 · 15:30–18:30"
+     "gia_tri": "09:00–12:30 · 14:00–22:00"
     },
     {
      "icon": "🧸",
@@ -625,7 +625,7 @@
      "gia_cao_tuoi": 150000,
      "bao_gom": "<ul>\n<li>Chèo thuyền gondola trên kênh Venice</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Di chuyển đến Grand World</li>\n<li>Xe điện nội khu (100.000 đ/khách)</li>\n<li>Ăn uống, chi phí cá nhân khác</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Nhận mã QR qua email sau khi thanh toán</li>\n<li>Lên thuyền trong khung 07:30–10:30 hoặc 15:30–18:30</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Nhận mã QR qua email sau khi thanh toán</li>\n<li>Lên thuyền trong khung 09:00–12:30 hoặc 14:00–22:00</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -673,7 +673,7 @@
      "gia_cao_tuoi": 300000,
      "bao_gom": "<ul>\n<li>Chèo thuyền gondola trên kênh Venice</li>\n<li>Show Tinh Hoa Việt Nam (big show 20:15–21:00)</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Di chuyển đến Grand World</li>\n<li>Xe điện nội khu (100.000 đ/khách)</li>\n<li>Ăn uống, chi phí cá nhân khác</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Nhận mã QR qua email sau khi thanh toán</li>\n<li>Đi thuyền 15:30–18:30, xem show 20:15</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Nhận mã QR qua email sau khi thanh toán</li>\n<li>Đi thuyền 14:00–22:00, xem show 20:15</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -725,14 +725,14 @@
     },
     {
      "hoi": "Chèo thuyền gondola ở Grand World mấy giờ?",
-     "dap": "Thuyền gondola trên kênh Venice chạy 07:30–10:30 và 15:30–18:30. Đi chuyến chiều rồi ở lại xem Tinh Hoa Việt Nam lúc 20:15 là hợp lý."
+     "dap": "Thuyền gondola trên kênh Venice chạy 09:00–12:30 và 14:00–22:00. Đi chuyến chiều rồi ở lại xem Tinh Hoa Việt Nam lúc 20:15 là hợp lý."
     },
     {
      "hoi": "Vé Grand World có hoàn, huỷ được không?",
      "dap": "Vé đã mua không hoàn, huỷ hay đổi. Trường hợp bất khả kháng, bạn được đổi ngày hoặc yêu cầu hoàn tiền."
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Khuôn viên Grand World:</strong> 06:00–23:59 hằng ngày.</li>\n<li><strong>Show Tinh Hoa Việt Nam:</strong> big show 20:15–21:00, mini show buổi sáng 08:00–12:00.</li>\n<li><strong>Thuyền gondola kênh Venice:</strong> 07:30–10:30 và 15:30–18:30.</li>\n<li><strong>Bảo tàng Gấu Teddy:</strong> 08:00–22:00.</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Khuôn viên Grand World:</strong> 06:00–23:59 hằng ngày.</li>\n<li><strong>Show Tinh Hoa Việt Nam:</strong> big show 20:15–21:00, mini show buổi sáng 08:00–12:00.</li>\n<li><strong>Thuyền gondola kênh Venice:</strong> 09:00–12:30 và 14:00–22:00 (khung giờ mở rộng 16/08–30/12/2026).</li>\n<li><strong>Bảo tàng Gấu Teddy:</strong> 08:00–22:00.</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>Trẻ em:</strong> dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>Hoàn, huỷ, đổi ngày:</strong> vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền.</li>\n</ul>"
   }
@@ -1692,7 +1692,7 @@
    "field_rtvtq_the_nhan": "Venice river gondola\nTeddy Bear Museum",
    "field_rtvtq_the_tick": "Big evening show 20:15–21:00",
    "field_rtvtq_tim": "Grand World Phu Quoc Essence of Vietnam Teddy Bear Museum Venice ticket",
-   "field_rtvtq_noi_bat": "**Essence of Vietnam show**: the big evening show at 20:15–21:00.\n**Gondola ride on the Venice canal** 07:30–10:30 and 15:30–18:30.\n**Teddy Bear Museum** open 08:00–22:00.\n**Grounds open 06:00–23:59**, with many street shows from 15:30.",
+   "field_rtvtq_noi_bat": "**Essence of Vietnam show**: the big evening show at 20:15–21:00.\n**Gondola ride on the Venice canal** 09:00–12:30 and 14:00–22:00.\n**Teddy Bear Museum** open 08:00–22:00.\n**Grounds open 06:00–23:59**, with many street shows from 15:30.",
    "field_rtvtq_diem_chu": "610 Tripadvisor reviews",
    "field_rtvtq_dia_diem": "Bai Dai, Ganh Dau, north of Phu Quoc island",
    "field_rtvtq_tra_loi": "<p>The Essence of Vietnam show ticket at Grand World Phu Quoc costs 300,000 VND for adults and 230,000 VND for children 1 m to under 1.4 m tall and seniors; a Teddy Bear Museum or gondola ride ticket costs 200,000 VND, and combos of 2–3 services cost 300,000–500,000 VND. The Grand World grounds are open 06:00–23:59, and the big Essence of Vietnam show runs 20:15–21:00.</p>",
@@ -1710,7 +1710,7 @@
     {
      "icon": "🛶",
      "nhan": "Gondola ride",
-     "gia_tri": "07:30–10:30 · 15:30–18:30"
+     "gia_tri": "09:00–12:30 · 14:00–22:00"
     },
     {
      "icon": "🧸",
@@ -1749,7 +1749,7 @@
      "mo_ta": "Ride a gondola on the Venice canal.",
      "bao_gom": "<ul>\n<li>Gondola ride on the Venice canal</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Transfer to Grand World</li>\n<li>Electric buggy inside the grounds (100,000 VND per guest)</li>\n<li>Food, drinks and other personal expenses</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Board the boat between 07:30–10:30 or 15:30–18:30</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Board the boat between 09:00–12:30 or 14:00–22:00</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -1782,7 +1782,7 @@
      "mo_ta": "Take an afternoon gondola ride, then watch the big Essence of Vietnam show.",
      "bao_gom": "<ul>\n<li>Gondola ride on the Venice canal</li>\n<li>Essence of Vietnam show (big show 20:15–21:00)</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Transfer to Grand World</li>\n<li>Electric buggy inside the grounds (100,000 VND per guest)</li>\n<li>Food, drinks and other personal expenses</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Gondola ride 15:30–18:30, show at 20:15</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Get your QR code by email after payment</li>\n<li>Gondola ride 14:00–22:00, show at 20:15</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -1831,14 +1831,14 @@
     },
     {
      "hoi": "What time are the gondola rides at Grand World?",
-     "dap": "Gondolas on the Venice canal run 07:30–10:30 and 15:30–18:30. Taking an afternoon ride and staying for the Essence of Vietnam show at 20:15 works well."
+     "dap": "Gondolas on the Venice canal run 09:00–12:30 and 14:00–22:00. Taking an afternoon ride and staying for the Essence of Vietnam show at 20:15 works well."
     },
     {
      "hoi": "Can I cancel or get a refund on Grand World tickets?",
      "dap": "Tickets cannot be refunded, cancelled or changed after purchase. In case of force majeure, you can change the date or ask for a refund."
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World grounds:</strong> 06:00–23:59 daily.</li>\n<li><strong>Essence of Vietnam show:</strong> big show 20:15–21:00, morning mini show 08:00–12:00.</li>\n<li><strong>Venice canal gondolas:</strong> 07:30–10:30 and 15:30–18:30.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World grounds:</strong> 06:00–23:59 daily.</li>\n<li><strong>Essence of Vietnam show:</strong> big show 20:15–21:00, morning mini show 08:00–12:00.</li>\n<li><strong>Venice canal gondolas:</strong> 09:00–12:30 and 14:00–22:00.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>Children:</strong> under 1 m free; 1 m – under 1.4 m child ticket; children under 14 must be accompanied by an adult.</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>Refunds, cancellations, date changes:</strong> tickets cannot be refunded, cancelled or changed after purchase; in case of force majeure, you can change the date or ask for a refund.</li>\n</ul>"
   }
@@ -2379,7 +2379,7 @@
    "field_rtvtq_the_nhan": "Venice River 곤돌라 보트\nTeddy Bear Museum",
    "field_rtvtq_the_tick": "저녁 빅쇼 20:15–21:00",
    "field_rtvtq_tim": "그랜드월드 푸꾸옥 입장권 Grand World The Quintessence of Vietnam Teddy Bear Museum Venice",
-   "field_rtvtq_noi_bat": "**The Quintessence of Vietnam 쇼**: 저녁 빅쇼 20:15–21:00.\n**Venice 운하 곤돌라 보트** 07:30–10:30, 15:30–18:30.\n**Teddy Bear Museum** 운영 08:00–22:00.\n**단지 운영 06:00–23:59**, 15:30부터 다양한 거리 공연.",
+   "field_rtvtq_noi_bat": "**The Quintessence of Vietnam 쇼**: 저녁 빅쇼 20:15–21:00.\n**Venice 운하 곤돌라 보트** 09:00–12:30, 14:00–22:00.\n**Teddy Bear Museum** 운영 08:00–22:00.\n**단지 운영 06:00–23:59**, 15:30부터 다양한 거리 공연.",
    "field_rtvtq_diem_chu": "Tripadvisor 리뷰 610개",
    "field_rtvtq_dia_diem": "Bai Dai, Ganh Dau, 푸꾸옥 북부",
    "field_rtvtq_tra_loi": "<p>그랜드월드 푸꾸옥의 The Quintessence of Vietnam 쇼 티켓은 성인 300,000동, 키 1 m 이상 1.4 m 미만 어린이와 경로 230,000동입니다. Teddy Bear Museum 또는 곤돌라 보트 티켓은 200,000동, 2–3개 서비스 콤보는 300,000–500,000동입니다. 그랜드월드 단지는 06:00–23:59에 운영하며, The Quintessence of Vietnam 빅쇼는 20:15–21:00에 열립니다.</p>",
@@ -2397,7 +2397,7 @@
     {
      "icon": "🛶",
      "nhan": "곤돌라 보트",
-     "gia_tri": "07:30–10:30 · 15:30–18:30"
+     "gia_tri": "09:00–12:30 · 14:00–22:00"
     },
     {
      "icon": "🧸",
@@ -2436,7 +2436,7 @@
      "mo_ta": "Venice 운하에서 곤돌라 보트 타기.",
      "bao_gom": "<ul>\n<li>Venice 운하 곤돌라 보트</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>그랜드월드까지의 이동</li>\n<li>단지 내 전동카(1인 100,000동)</li>\n<li>식사, 기타 개인 비용</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>결제 후 이메일로 QR 코드 수령</li>\n<li>07:30–10:30 또는 15:30–18:30에 탑승</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>결제 후 이메일로 QR 코드 수령</li>\n<li>09:00–12:30 또는 14:00–22:00에 탑승</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -2469,7 +2469,7 @@
      "mo_ta": "오후에 곤돌라 보트를 타고 The Quintessence of Vietnam 빅쇼 관람.",
      "bao_gom": "<ul>\n<li>Venice 운하 곤돌라 보트</li>\n<li>The Quintessence of Vietnam 쇼(빅쇼 20:15–21:00)</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>그랜드월드까지의 이동</li>\n<li>단지 내 전동카(1인 100,000동)</li>\n<li>식사, 기타 개인 비용</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>결제 후 이메일로 QR 코드 수령</li>\n<li>15:30–18:30에 보트 탑승, 20:15 쇼 관람</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>결제 후 이메일로 QR 코드 수령</li>\n<li>14:00–22:00에 보트 탑승, 20:15 쇼 관람</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -2516,14 +2516,14 @@
     },
     {
      "hoi": "그랜드월드 곤돌라 보트는 몇 시에 타나요?",
-     "dap": "Venice 운하 곤돌라 보트는 07:30–10:30, 15:30–18:30에 운행합니다. 오후에 보트를 타고 20:15 The Quintessence of Vietnam 쇼까지 보는 일정이 좋습니다."
+     "dap": "Venice 운하 곤돌라 보트는 09:00–12:30, 14:00–22:00에 운행합니다. 오후에 보트를 타고 20:15 The Quintessence of Vietnam 쇼까지 보는 일정이 좋습니다."
     },
     {
      "hoi": "그랜드월드 티켓은 환불이나 취소가 되나요?",
      "dap": "구매한 티켓은 환불, 취소, 변경이 안 됩니다. 불가항력인 경우에는 날짜를 변경하거나 환불을 요청할 수 있습니다."
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>그랜드월드 단지:</strong> 매일 06:00–23:59.</li>\n<li><strong>The Quintessence of Vietnam 쇼:</strong> 빅쇼 20:15–21:00, 오전 미니 쇼 08:00–12:00.</li>\n<li><strong>Venice 운하 곤돌라 보트:</strong> 07:30–10:30, 15:30–18:30.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>그랜드월드 단지:</strong> 매일 06:00–23:59.</li>\n<li><strong>The Quintessence of Vietnam 쇼:</strong> 빅쇼 20:15–21:00, 오전 미니 쇼 08:00–12:00.</li>\n<li><strong>Venice 운하 곤돌라 보트:</strong> 09:00–12:30, 14:00–22:00.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>어린이:</strong> 1 m 미만 무료; 1 m – 1.4 m 미만 어린이 요금; 14세 미만은 성인 동반 필수.</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>환불, 취소, 날짜 변경:</strong> 구매한 티켓은 환불, 취소, 변경 불가; 불가항력인 경우 날짜 변경 또는 환불 요청 가능.</li>\n</ul>"
   }
@@ -3104,7 +3104,7 @@
    "field_rtvtq_the_nhan": "Venice River 威尼斯河游船\nTeddy Bear Museum 泰迪熊博物馆",
    "field_rtvtq_the_tick": "晚间大型演出 20:15–21:00",
    "field_rtvtq_tim": "富国岛 Grand World 门票 The Quintessence of Vietnam Teddy Bear Museum Venice",
-   "field_rtvtq_noi_bat": "**《The Quintessence of Vietnam》演出**：晚间大型演出 20:15–21:00。\n**威尼斯运河贡多拉游船** 07:30–10:30 和 15:30–18:30。\n**Teddy Bear Museum 泰迪熊博物馆**开放时间 08:00–22:00。\n**园区开放 06:00–23:59**，15:30 起有多场街头表演。",
+   "field_rtvtq_noi_bat": "**《The Quintessence of Vietnam》演出**：晚间大型演出 20:15–21:00。\n**威尼斯运河贡多拉游船** 09:00–12:30 和 14:00–22:00。\n**Teddy Bear Museum 泰迪熊博物馆**开放时间 08:00–22:00。\n**园区开放 06:00–23:59**，15:30 起有多场街头表演。",
    "field_rtvtq_diem_chu": "Tripadvisor 610 条评价",
    "field_rtvtq_dia_diem": "富国岛北部 Ganh Dau，Bai Dai",
    "field_rtvtq_tra_loi": "<p>Grand World 富国岛《The Quintessence of Vietnam》演出门票成人 300,000 越南盾，身高 1 米至 1.4 米以下儿童及老人 230,000 越南盾；Teddy Bear Museum 泰迪熊博物馆或贡多拉游船门票 200,000 越南盾，2–3 项服务套票 300,000–500,000 越南盾。Grand World 园区开放时间 06:00–23:59，《The Quintessence of Vietnam》大型演出 20:15–21:00。</p>",
@@ -3122,7 +3122,7 @@
     {
      "icon": "🛶",
      "nhan": "贡多拉游船",
-     "gia_tri": "07:30–10:30 · 15:30–18:30"
+     "gia_tri": "09:00–12:30 · 14:00–22:00"
     },
     {
      "icon": "🧸",
@@ -3161,7 +3161,7 @@
      "mo_ta": "乘贡多拉游览威尼斯运河。",
      "bao_gom": "<ul>\n<li>威尼斯运河贡多拉游船</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>前往 Grand World 的交通</li>\n<li>园区电瓶车（每人 100,000 越南盾）</li>\n<li>餐饮及其他个人消费</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>付款后通过电子邮件接收二维码</li>\n<li>在 07:30–10:30 或 15:30–18:30 时段上船</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>付款后通过电子邮件接收二维码</li>\n<li>在 09:00–12:30 或 14:00–22:00 时段上船</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -3194,7 +3194,7 @@
      "mo_ta": "下午乘贡多拉游船，晚上观看《The Quintessence of Vietnam》大型演出。",
      "bao_gom": "<ul>\n<li>威尼斯运河贡多拉游船</li>\n<li>《The Quintessence of Vietnam》演出（大型演出 20:15–21:00）</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>前往 Grand World 的交通</li>\n<li>园区电瓶车（每人 100,000 越南盾）</li>\n<li>餐饮及其他个人消费</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>付款后通过电子邮件接收二维码</li>\n<li>15:30–18:30 乘船，20:15 观看演出</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>付款后通过电子邮件接收二维码</li>\n<li>14:00–22:00 乘船，20:15 观看演出</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -3243,14 +3243,14 @@
     },
     {
      "hoi": "Grand World 贡多拉游船几点开放？",
-     "dap": "威尼斯运河贡多拉游船开放时间为 07:30–10:30 和 15:30–18:30。下午乘船后留下来观看 20:15 的《The Quintessence of Vietnam》比较合适。"
+     "dap": "威尼斯运河贡多拉游船开放时间为 09:00–12:30 和 14:00–22:00。下午乘船后留下来观看 20:15 的《The Quintessence of Vietnam》比较合适。"
     },
     {
      "hoi": "Grand World 门票可以退票或取消吗？",
      "dap": "已购门票不可退票、取消或改期。遇不可抗力时，可以改期或申请退款。"
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World 园区：</strong>每天 06:00–23:59。</li>\n<li><strong>《The Quintessence of Vietnam》演出：</strong>大型演出 20:15–21:00，上午小型演出 08:00–12:00。</li>\n<li><strong>威尼斯运河贡多拉游船：</strong>07:30–10:30 和 15:30–18:30。</li>\n<li><strong>Teddy Bear Museum 泰迪熊博物馆：</strong>08:00–22:00。</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World 园区：</strong>每天 06:00–23:59。</li>\n<li><strong>《The Quintessence of Vietnam》演出：</strong>大型演出 20:15–21:00，上午小型演出 08:00–12:00。</li>\n<li><strong>威尼斯运河贡多拉游船：</strong>09:00–12:30 和 14:00–22:00。</li>\n<li><strong>Teddy Bear Museum 泰迪熊博物馆：</strong>08:00–22:00。</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>儿童：</strong>身高 1 米以下免费；1 米至 1.4 米以下购买儿童票；14 岁以下儿童须由成人陪同。</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>退票、取消、改期：</strong>已购门票不可退票、取消或改期；遇不可抗力时可改期或申请退款。</li>\n</ul>"
   }
@@ -3787,7 +3787,7 @@
    "field_rtvtq_the_nhan": "Прогулка на гондоле по Venice River\nTeddy Bear Museum",
    "field_rtvtq_the_tick": "Большое вечернее шоу 20:15–21:00",
    "field_rtvtq_tim": "билет Grand World Фукуок Phu Quoc The Quintessence of Vietnam Teddy Bear Museum Venice River гондола",
-   "field_rtvtq_noi_bat": "**Шоу The Quintessence of Vietnam**: большое вечернее шоу 20:15–21:00.\n**Прогулка на гондоле по каналу Venice River** 07:30–10:30 и 15:30–18:30.\n**Teddy Bear Museum** открыт 08:00–22:00.\n**Территория открыта 06:00–23:59**, много уличных шоу с 15:30.",
+   "field_rtvtq_noi_bat": "**Шоу The Quintessence of Vietnam**: большое вечернее шоу 20:15–21:00.\n**Прогулка на гондоле по каналу Venice River** 09:00–12:30 и 14:00–22:00.\n**Teddy Bear Museum** открыт 08:00–22:00.\n**Территория открыта 06:00–23:59**, много уличных шоу с 15:30.",
    "field_rtvtq_diem_chu": "610 отзывов на Tripadvisor",
    "field_rtvtq_dia_diem": "Bai Dai, Ganh Dau, север Фукуока",
    "field_rtvtq_tra_loi": "<p>Билет на шоу The Quintessence of Vietnam в Grand World Фукуок стоит 300 000 VND для взрослых и 230 000 VND для детей ростом от 1 м, но ниже 1,4 м, и пожилых гостей; билет в Teddy Bear Museum или на прогулку на гондоле — 200 000 VND, комбо из 2–3 услуг — 300 000–500 000 VND. Территория Grand World открыта 06:00–23:59, большое шоу The Quintessence of Vietnam идёт 20:15–21:00.</p>",
@@ -3805,7 +3805,7 @@
     {
      "icon": "🛶",
      "nhan": "Гондолы",
-     "gia_tri": "07:30–10:30 · 15:30–18:30"
+     "gia_tri": "09:00–12:30 · 14:00–22:00"
     },
     {
      "icon": "🧸",
@@ -3844,7 +3844,7 @@
      "mo_ta": "Прогулка на гондоле по каналу Venice River.",
      "bao_gom": "<ul>\n<li>Прогулка на гондоле по каналу Venice River</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Дорога до Grand World</li>\n<li>Электрокар по территории (100 000 VND с человека)</li>\n<li>Еда, напитки и другие личные расходы</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Получите QR-код на e-mail после оплаты</li>\n<li>Посадка на гондолу в 07:30–10:30 или 15:30–18:30</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Получите QR-код на e-mail после оплаты</li>\n<li>Посадка на гондолу в 09:00–12:30 или 14:00–22:00</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -3877,7 +3877,7 @@
      "mo_ta": "Прогулка на гондоле после обеда, затем большое шоу The Quintessence of Vietnam.",
      "bao_gom": "<ul>\n<li>Прогулка на гондоле по каналу Venice River</li>\n<li>Шоу The Quintessence of Vietnam (большое шоу 20:15–21:00)</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Дорога до Grand World</li>\n<li>Электрокар по территории (100 000 VND с человека)</li>\n<li>Еда, напитки и другие личные расходы</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>Получите QR-код на e-mail после оплаты</li>\n<li>Гондола 15:30–18:30, шоу в 20:15</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>Получите QR-код на e-mail после оплаты</li>\n<li>Гондола 14:00–22:00, шоу в 20:15</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -3926,14 +3926,14 @@
     },
     {
      "hoi": "Во сколько можно покататься на гондоле в Grand World?",
-     "dap": "Гондолы по каналу Venice River ходят 07:30–10:30 и 15:30–18:30. Удобно покататься после обеда и остаться на шоу The Quintessence of Vietnam в 20:15."
+     "dap": "Гондолы по каналу Venice River ходят 09:00–12:30 и 14:00–22:00. Удобно покататься после обеда и остаться на шоу The Quintessence of Vietnam в 20:15."
     },
     {
      "hoi": "Можно ли вернуть или отменить билет в Grand World?",
      "dap": "Купленный билет не возвращается, не отменяется и не переносится. При форс-мажоре можно перенести дату или запросить возврат денег."
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Территория Grand World:</strong> ежедневно 06:00–23:59.</li>\n<li><strong>Шоу The Quintessence of Vietnam:</strong> большое шоу 20:15–21:00, утреннее мини-шоу 08:00–12:00.</li>\n<li><strong>Гондолы по каналу Venice River:</strong> 07:30–10:30 и 15:30–18:30.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Территория Grand World:</strong> ежедневно 06:00–23:59.</li>\n<li><strong>Шоу The Quintessence of Vietnam:</strong> большое шоу 20:15–21:00, утреннее мини-шоу 08:00–12:00.</li>\n<li><strong>Гондолы по каналу Venice River:</strong> 09:00–12:30 и 14:00–22:00.</li>\n<li><strong>Teddy Bear Museum:</strong> 08:00–22:00.</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>Дети:</strong> ниже 1 м — бесплатно; 1 м – ниже 1,4 м — детский билет; дети до 14 лет — только в сопровождении взрослых.</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>Возврат, отмена, перенос даты:</strong> купленный билет не возвращается, не отменяется и не переносится; при форс-мажоре можно перенести дату или запросить возврат денег.</li>\n</ul>"
   }
@@ -4470,7 +4470,7 @@
    "field_rtvtq_the_nhan": "Venice River ボート\nTeddy Bear Museum",
    "field_rtvtq_the_tick": "夜のビッグショー 20:15〜21:00",
    "field_rtvtq_tim": "グランドワールド フーコック チケット Grand World Phu Quoc The Quintessence of Vietnam Teddy Bear Museum Venice",
-   "field_rtvtq_noi_bat": "**ショー「The Quintessence of Vietnam」**：夜のビッグショー 20:15〜21:00。\n**Venice River でゴンドラ**：07:30〜10:30 と 15:30〜18:30。\n**Teddy Bear Museum**：営業 08:00〜22:00。\n**敷地は06:00〜23:59に開放**、15:30からストリートショーが多数あります。",
+   "field_rtvtq_noi_bat": "**ショー「The Quintessence of Vietnam」**：夜のビッグショー 20:15〜21:00。\n**Venice River でゴンドラ**：09:00〜12:30 と 14:00〜22:00。\n**Teddy Bear Museum**：営業 08:00〜22:00。\n**敷地は06:00〜23:59に開放**、15:30からストリートショーが多数あります。",
    "field_rtvtq_diem_chu": "Tripadvisor 口コミ610件",
    "field_rtvtq_dia_diem": "Bai Dai, Ganh Dau（フーコック島北部）",
    "field_rtvtq_tra_loi": "<p>グランドワールド・フーコックのショー「The Quintessence of Vietnam」のチケットは大人300,000ドン、身長1 m以上1.4 m未満の子どもとシニアは230,000ドンです。Teddy Bear Museum またはゴンドラのチケットは200,000ドン、2〜3種類のコンボは300,000〜500,000ドンです。Grand World の敷地は06:00〜23:59に開放され、ビッグショー「The Quintessence of Vietnam」は20:15〜21:00に上演されます。</p>",
@@ -4488,7 +4488,7 @@
     {
      "icon": "🛶",
      "nhan": "ゴンドラ",
-     "gia_tri": "07:30〜10:30 · 15:30〜18:30"
+     "gia_tri": "09:00〜12:30 · 14:00〜22:00"
     },
     {
      "icon": "🧸",
@@ -4527,7 +4527,7 @@
      "mo_ta": "Venice River でゴンドラに乗ります。",
      "bao_gom": "<ul>\n<li>Venice River のゴンドラ乗船</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Grand World までの移動</li>\n<li>園内電動カート（1人100,000ドン）</li>\n<li>飲食、その他の個人的な費用</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>お支払い後、QRコードをメールで受け取ります</li>\n<li>07:30〜10:30 または 15:30〜18:30 の時間帯に乗船します</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>お支払い後、QRコードをメールで受け取ります</li>\n<li>09:00〜12:30 または 14:00〜22:00 の時間帯に乗船します</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -4560,7 +4560,7 @@
      "mo_ta": "午後にゴンドラに乗り、その後ビッグショー「The Quintessence of Vietnam」を観覧します。",
      "bao_gom": "<ul>\n<li>Venice River のゴンドラ乗船</li>\n<li>ショー「The Quintessence of Vietnam」（ビッグショー 20:15〜21:00）</li>\n</ul>",
      "khong_bao_gom": "<ul>\n<li>Grand World までの移動</li>\n<li>園内電動カート（1人100,000ドン）</li>\n<li>飲食、その他の個人的な費用</li>\n</ul>",
-     "cach_dung": "<ul>\n<li>お支払い後、QRコードをメールで受け取ります</li>\n<li>ゴンドラは15:30〜18:30、ショーは20:15から</li>\n</ul>",
+     "cach_dung": "<ul>\n<li>お支払い後、QRコードをメールで受け取ります</li>\n<li>ゴンドラは14:00〜22:00、ショーは20:15から</li>\n</ul>",
      "van_hanh": ""
     },
     {
@@ -4609,14 +4609,14 @@
     },
     {
      "hoi": "Grand World のゴンドラは何時に乗れますか？",
-     "dap": "Venice River のゴンドラは07:30〜10:30 と 15:30〜18:30 に運航しています。午後に乗ってから、20:15の「The Quintessence of Vietnam」を観るのがおすすめです。"
+     "dap": "Venice River のゴンドラは09:00〜12:30 と 14:00〜22:00 に運航しています。午後に乗ってから、20:15の「The Quintessence of Vietnam」を観るのがおすすめです。"
     },
     {
      "hoi": "Grand World のチケットはキャンセル・返金できますか？",
      "dap": "購入後のチケットは返金・キャンセル・変更できません。不可抗力の場合は、日付変更または返金を申し込めます。"
     }
    ],
-   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World の敷地：</strong>毎日06:00〜23:59。</li>\n<li><strong>ショー「The Quintessence of Vietnam」：</strong>ビッグショー 20:15〜21:00、午前のミニショー 08:00〜12:00。</li>\n<li><strong>Venice River のゴンドラ：</strong>07:30〜10:30 と 15:30〜18:30。</li>\n<li><strong>Teddy Bear Museum：</strong>08:00〜22:00。</li>\n</ul>",
+   "field_rtvtq_vh_gio": "<ul>\n<li><strong>Grand World の敷地：</strong>毎日06:00〜23:59。</li>\n<li><strong>ショー「The Quintessence of Vietnam」：</strong>ビッグショー 20:15〜21:00、午前のミニショー 08:00〜12:00。</li>\n<li><strong>Venice River のゴンドラ：</strong>09:00〜12:30 と 14:00〜22:00。</li>\n<li><strong>Teddy Bear Museum：</strong>08:00〜22:00。</li>\n</ul>",
    "field_rtvtq_vh_tre_em": "<ul>\n<li><strong>子ども：</strong>身長1 m未満は無料、1 m以上1.4 m未満は子ども料金。14歳未満は大人の同伴が必要です。</li>\n</ul>",
    "field_rtvtq_vh_hoan_huy": "<ul>\n<li><strong>返金・キャンセル・日付変更：</strong>購入後のチケットは返金・キャンセル・変更不可。不可抗力の場合は日付変更または返金を申し込めます。</li>\n</ul>"
   }

@@ -353,7 +353,7 @@ GRAND_WORLD = {
     'the_tick': '晚间大型演出 20:15–21:00',
     'tim': '富国岛 Grand World 门票 The Quintessence of Vietnam Teddy Bear Museum Venice',
     'noi_bat': ('**《The Quintessence of Vietnam》演出**：晚间大型演出 20:15–21:00。\n'
-                '**威尼斯运河贡多拉游船** 07:30–10:30 和 15:30–18:30。\n'
+                '**威尼斯运河贡多拉游船** 09:00–12:30 和 14:00–22:00。\n'
                 '**Teddy Bear Museum 泰迪熊博物馆**开放时间 08:00–22:00。\n'
                 '**园区开放 06:00–23:59**，15:30 起有多场街头表演。'),
     'diem_chu': 'Tripadvisor 610 条评价',
@@ -364,7 +364,7 @@ GRAND_WORLD = {
     'thong_so': [
         {'icon': '🕕', 'nhan': '园区', 'gia_tri': '每天 06:00–23:59'},
         {'icon': '🎭', 'nhan': 'The Quintessence of Vietnam', 'gia_tri': '大型演出 20:15–21:00'},
-        {'icon': '🛶', 'nhan': '贡多拉游船', 'gia_tri': '07:30–10:30 · 15:30–18:30'},
+        {'icon': '🛶', 'nhan': '贡多拉游船', 'gia_tri': '09:00–12:30 · 14:00–22:00'},
         {'icon': '🧸', 'nhan': '泰迪熊博物馆', 'gia_tri': '08:00–22:00'},
     ],
     'goi': [
@@ -387,7 +387,7 @@ GRAND_WORLD = {
          'mo_ta': '乘贡多拉游览威尼斯运河。',
          'bao_gom': ul('威尼斯运河贡多拉游船'),
          'khong_bao_gom': GW_KHONG,
-         'cach_dung': ul(QR_EMAIL, '在 07:30–10:30 或 15:30–18:30 时段上船'),
+         'cach_dung': ul(QR_EMAIL, '在 09:00–12:30 或 14:00–22:00 时段上船'),
          'van_hanh': ''},
         {'ten_goi': 'The Quintessence of Vietnam + Teddy Bear Museum 套票', 'goc': 'Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'The Quintessence of Vietnam + 泰迪熊博物馆套票', 'nhan': '2 项服务套票',
@@ -408,7 +408,7 @@ GRAND_WORLD = {
          'mo_ta': '下午乘贡多拉游船，晚上观看《The Quintessence of Vietnam》大型演出。',
          'bao_gom': ul('威尼斯运河贡多拉游船', '《The Quintessence of Vietnam》演出（大型演出 20:15–21:00）'),
          'khong_bao_gom': GW_KHONG,
-         'cach_dung': ul(QR_EMAIL, '15:30–18:30 乘船，20:15 观看演出'),
+         'cach_dung': ul(QR_EMAIL, '14:00–22:00 乘船，20:15 观看演出'),
          'van_hanh': ''},
         {'ten_goi': 'Venice River + The Quintessence of Vietnam + Teddy Bear Museum 套票',
          'goc': 'Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu',
@@ -441,14 +441,14 @@ GRAND_WORLD = {
         {'hoi': '《The Quintessence of Vietnam》演出几点开始？',
          'dap': '《The Quintessence of Vietnam》大型演出在晚上 20:15–21:00 上演；上午 08:00–12:00 有小型演出。演出时间可能因天气调整。'},
         {'hoi': 'Grand World 贡多拉游船几点开放？',
-         'dap': '威尼斯运河贡多拉游船开放时间为 07:30–10:30 和 15:30–18:30。下午乘船后留下来观看 20:15 的《The Quintessence of Vietnam》比较合适。'},
+         'dap': '威尼斯运河贡多拉游船开放时间为 09:00–12:30 和 14:00–22:00。下午乘船后留下来观看 20:15 的《The Quintessence of Vietnam》比较合适。'},
         {'hoi': 'Grand World 门票可以退票或取消吗？',
          'dap': '已购门票不可退票、取消或改期。遇不可抗力时，可以改期或申请退款。'},
     ],
     'vh_gio': ul(
         '<strong>Grand World 园区：</strong>每天 06:00–23:59。',
         '<strong>《The Quintessence of Vietnam》演出：</strong>大型演出 20:15–21:00，上午小型演出 08:00–12:00。',
-        '<strong>威尼斯运河贡多拉游船：</strong>07:30–10:30 和 15:30–18:30。',
+        '<strong>威尼斯运河贡多拉游船：</strong>09:00–12:30 和 14:00–22:00。',
         '<strong>Teddy Bear Museum 泰迪熊博物馆：</strong>08:00–22:00。'),
     'vh_tre_em': ul('<strong>儿童：</strong>身高 1 米以下免费；1 米至 1.4 米以下购买儿童票；14 岁以下儿童须由成人陪同。'),
     'vh_hoan_huy': ul('<strong>退票、取消、改期：</strong>已购门票不可退票、取消或改期；遇不可抗力时可改期或申请退款。'),

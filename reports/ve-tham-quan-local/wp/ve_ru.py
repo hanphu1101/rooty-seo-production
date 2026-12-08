@@ -340,7 +340,7 @@ GRAND_WORLD = {
     'the_tick': 'Большое вечернее шоу 20:15–21:00',
     'tim': 'билет Grand World Фукуок Phu Quoc The Quintessence of Vietnam Teddy Bear Museum Venice River гондола',
     'noi_bat': ('**Шоу The Quintessence of Vietnam**: большое вечернее шоу 20:15–21:00.\n'
-                '**Прогулка на гондоле по каналу Venice River** 07:30–10:30 и 15:30–18:30.\n'
+                '**Прогулка на гондоле по каналу Venice River** 09:00–12:30 и 14:00–22:00.\n'
                 '**Teddy Bear Museum** открыт 08:00–22:00.\n'
                 '**Территория открыта 06:00–23:59**, много уличных шоу с 15:30.'),
     'diem_chu': '610 отзывов на Tripadvisor',
@@ -351,7 +351,7 @@ GRAND_WORLD = {
     'thong_so': [
         {'icon': '🕕', 'nhan': 'Территория', 'gia_tri': 'Ежедневно 06:00–23:59'},
         {'icon': '🎭', 'nhan': 'The Quintessence of Vietnam', 'gia_tri': 'Большое шоу 20:15–21:00'},
-        {'icon': '🛶', 'nhan': 'Гондолы', 'gia_tri': '07:30–10:30 · 15:30–18:30'},
+        {'icon': '🛶', 'nhan': 'Гондолы', 'gia_tri': '09:00–12:30 · 14:00–22:00'},
         {'icon': '🧸', 'nhan': 'Teddy Bear Museum', 'gia_tri': '08:00–22:00'},
     ],
     'goi': [
@@ -374,7 +374,7 @@ GRAND_WORLD = {
          'mo_ta': 'Прогулка на гондоле по каналу Venice River.',
          'bao_gom': ul('Прогулка на гондоле по каналу Venice River'),
          'khong_bao_gom': GW_KHONG,
-         'cach_dung': ul('Получите QR-код на e-mail после оплаты', 'Посадка на гондолу в 07:30–10:30 или 15:30–18:30'),
+         'cach_dung': ul('Получите QR-код на e-mail после оплаты', 'Посадка на гондолу в 09:00–12:30 или 14:00–22:00'),
          'van_hanh': ''},
         {'ten_goi': 'The Quintessence of Vietnam + Teddy Bear Museum', 'goc': 'Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'Комбо The Quintessence of Vietnam + Teddy Bear Museum', 'nhan': 'Комбо из 2 услуг',
@@ -395,7 +395,7 @@ GRAND_WORLD = {
          'mo_ta': 'Прогулка на гондоле после обеда, затем большое ' + QS + '.',
          'bao_gom': ul('Прогулка на гондоле по каналу Venice River', 'Шоу The Quintessence of Vietnam (большое шоу 20:15–21:00)'),
          'khong_bao_gom': GW_KHONG,
-         'cach_dung': ul('Получите QR-код на e-mail после оплаты', 'Гондола 15:30–18:30, шоу в 20:15'),
+         'cach_dung': ul('Получите QR-код на e-mail после оплаты', 'Гондола 14:00–22:00, шоу в 20:15'),
          'van_hanh': ''},
         {'ten_goi': 'Venice River + The Quintessence of Vietnam + Teddy Bear Museum', 'goc': 'Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'Комбо из 3 услуг: гондола Venice River + The Quintessence of Vietnam + Teddy Bear Museum', 'nhan': 'Весь Grand World',
@@ -427,7 +427,7 @@ GRAND_WORLD = {
         {'hoi': 'Во сколько идёт шоу The Quintessence of Vietnam?',
          'dap': 'Большое ' + QS + ' идёт вечером 20:15–21:00; утром проходит мини-шоу 08:00–12:00. Расписание может меняться из-за погоды.'},
         {'hoi': 'Во сколько можно покататься на гондоле в Grand World?',
-         'dap': ('Гондолы по каналу Venice River ходят 07:30–10:30 и 15:30–18:30. '
+         'dap': ('Гондолы по каналу Venice River ходят 09:00–12:30 и 14:00–22:00. '
                  'Удобно покататься после обеда и остаться на ' + QS + ' в 20:15.')},
         {'hoi': 'Можно ли вернуть или отменить билет в Grand World?',
          'dap': 'Купленный билет не возвращается, не отменяется и не переносится. При форс-мажоре можно перенести дату или запросить возврат денег.'},
@@ -435,7 +435,7 @@ GRAND_WORLD = {
     'vh_gio': ul(
         '<strong>Территория Grand World:</strong> ежедневно 06:00–23:59.',
         '<strong>Шоу The Quintessence of Vietnam:</strong> большое шоу 20:15–21:00, утреннее мини-шоу 08:00–12:00.',
-        '<strong>Гондолы по каналу Venice River:</strong> 07:30–10:30 и 15:30–18:30.',
+        '<strong>Гондолы по каналу Venice River:</strong> 09:00–12:30 и 14:00–22:00.',
         '<strong>Teddy Bear Museum:</strong> 08:00–22:00.'),
     'vh_tre_em': ul('<strong>Дети:</strong> ниже 1 м — бесплатно; 1 м – ниже 1,4 м — детский билет; дети до 14 лет — только в сопровождении взрослых.'),
     'vh_hoan_huy': ul('<strong>Возврат, отмена, перенос даты:</strong> купленный билет не возвращается, не отменяется и не переносится; '

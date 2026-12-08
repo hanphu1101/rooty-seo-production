@@ -352,7 +352,7 @@ GRAND_WORLD = {
     'the_tick': '저녁 빅쇼 20:15–21:00',
     'tim': '그랜드월드 푸꾸옥 입장권 Grand World The Quintessence of Vietnam Teddy Bear Museum Venice',
     'noi_bat': ('**The Quintessence of Vietnam 쇼**: 저녁 빅쇼 20:15–21:00.\n'
-                '**Venice 운하 곤돌라 보트** 07:30–10:30, 15:30–18:30.\n'
+                '**Venice 운하 곤돌라 보트** 09:00–12:30, 14:00–22:00.\n'
                 '**Teddy Bear Museum** 운영 08:00–22:00.\n'
                 '**단지 운영 06:00–23:59**, 15:30부터 다양한 거리 공연.'),
     'diem_chu': 'Tripadvisor 리뷰 610개',
@@ -363,7 +363,7 @@ GRAND_WORLD = {
     'thong_so': [
         {'icon': '🕕', 'nhan': '단지 운영', 'gia_tri': '매일 06:00–23:59'},
         {'icon': '🎭', 'nhan': 'The Quintessence of Vietnam', 'gia_tri': '빅쇼 20:15–21:00'},
-        {'icon': '🛶', 'nhan': '곤돌라 보트', 'gia_tri': '07:30–10:30 · 15:30–18:30'},
+        {'icon': '🛶', 'nhan': '곤돌라 보트', 'gia_tri': '09:00–12:30 · 14:00–22:00'},
         {'icon': '🧸', 'nhan': 'Teddy Bear Museum', 'gia_tri': '08:00–22:00'},
     ],
     'goi': [
@@ -386,7 +386,7 @@ GRAND_WORLD = {
          'mo_ta': 'Venice 운하에서 곤돌라 보트 타기.',
          'bao_gom': ul('Venice 운하 곤돌라 보트'),
          'khong_bao_gom': ul('그랜드월드까지의 이동', '단지 내 전동카(1인 100,000동)', '식사, 기타 개인 비용'),
-         'cach_dung': ul('결제 후 이메일로 QR 코드 수령', '07:30–10:30 또는 15:30–18:30에 탑승'),
+         'cach_dung': ul('결제 후 이메일로 QR 코드 수령', '09:00–12:30 또는 14:00–22:00에 탑승'),
          'van_hanh': ''},
         {'ten_goi': 'The Quintessence of Vietnam + Teddy Bear Museum 콤보', 'goc': 'Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'The Quintessence of Vietnam + Teddy Bear Museum 콤보', 'nhan': '2개 서비스 콤보',
@@ -407,7 +407,7 @@ GRAND_WORLD = {
          'mo_ta': '오후에 곤돌라 보트를 타고 The Quintessence of Vietnam 빅쇼 관람.',
          'bao_gom': ul('Venice 운하 곤돌라 보트', 'The Quintessence of Vietnam 쇼(빅쇼 20:15–21:00)'),
          'khong_bao_gom': ul('그랜드월드까지의 이동', '단지 내 전동카(1인 100,000동)', '식사, 기타 개인 비용'),
-         'cach_dung': ul('결제 후 이메일로 QR 코드 수령', '15:30–18:30에 보트 탑승, 20:15 쇼 관람'),
+         'cach_dung': ul('결제 후 이메일로 QR 코드 수령', '14:00–22:00에 보트 탑승, 20:15 쇼 관람'),
          'van_hanh': ''},
         {'ten_goi': 'Venice River 보트 + The Quintessence of Vietnam + Teddy Bear Museum 콤보',
          'goc': 'Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu',
@@ -438,13 +438,13 @@ GRAND_WORLD = {
         {'hoi': 'The Quintessence of Vietnam 쇼는 몇 시에 하나요?',
          'dap': 'The Quintessence of Vietnam 빅쇼는 저녁 20:15–21:00에 열리고, 오전에는 08:00–12:00에 미니 쇼가 있습니다. 일정은 날씨에 따라 바뀔 수 있습니다.'},
         {'hoi': '그랜드월드 곤돌라 보트는 몇 시에 타나요?',
-         'dap': 'Venice 운하 곤돌라 보트는 07:30–10:30, 15:30–18:30에 운행합니다. 오후에 보트를 타고 20:15 The Quintessence of Vietnam 쇼까지 보는 일정이 좋습니다.'},
+         'dap': 'Venice 운하 곤돌라 보트는 09:00–12:30, 14:00–22:00에 운행합니다. 오후에 보트를 타고 20:15 The Quintessence of Vietnam 쇼까지 보는 일정이 좋습니다.'},
         {'hoi': '그랜드월드 티켓은 환불이나 취소가 되나요?',
          'dap': '구매한 티켓은 환불, 취소, 변경이 안 됩니다. 불가항력인 경우에는 날짜를 변경하거나 환불을 요청할 수 있습니다.'},
     ],
     'vh_gio': ul('<strong>그랜드월드 단지:</strong> 매일 06:00–23:59.',
                  '<strong>The Quintessence of Vietnam 쇼:</strong> 빅쇼 20:15–21:00, 오전 미니 쇼 08:00–12:00.',
-                 '<strong>Venice 운하 곤돌라 보트:</strong> 07:30–10:30, 15:30–18:30.',
+                 '<strong>Venice 운하 곤돌라 보트:</strong> 09:00–12:30, 14:00–22:00.',
                  '<strong>Teddy Bear Museum:</strong> 08:00–22:00.'),
     'vh_tre_em': ul('<strong>어린이:</strong> 1 m 미만 무료; 1 m – 1.4 m 미만 어린이 요금; 14세 미만은 성인 동반 필수.'),
     'vh_hoan_huy': ul('<strong>환불, 취소, 날짜 변경:</strong> 구매한 티켓은 환불, 취소, 변경 불가; 불가항력인 경우 날짜 변경 또는 환불 요청 가능.'),

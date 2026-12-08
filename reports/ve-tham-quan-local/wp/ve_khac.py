@@ -229,7 +229,7 @@ SY = {
 # ---------------- Grand World (58845) ----------------
 VH_GW = L('**Khuôn viên Grand World:** 06:00–23:59 hằng ngày.',
           '**Show Tinh Hoa Việt Nam:** big show 20:15–21:00, mini show buổi sáng 08:00–12:00.',
-          '**Thuyền gondola kênh Venice:** 07:30–10:30 và 15:30–18:30.',
+          '**Thuyền gondola kênh Venice:** 09:00–12:30 và 14:00–22:00 (khung giờ mở rộng 16/08–30/12/2026).',
           '**Bảo tàng Gấu Teddy:** 08:00–22:00.',
           '**Trẻ em:** dưới 1 m miễn phí; 1 m – dưới 1,4 m vé trẻ em; trẻ dưới 14 tuổi đi cùng người lớn.',
           '**Hoàn, huỷ, đổi ngày:** vé đã mua không hoàn, huỷ, đổi; trường hợp bất khả kháng được đổi ngày hoặc yêu cầu hoàn tiền.')
@@ -247,7 +247,7 @@ VE = 'Chèo thuyền gondola trên kênh Venice'
 GW = {
     'gallery': [87710, 87783, 87789, 87795, 87801, 87807],
     'noi_bat': L('**Show Tinh Hoa Việt Nam**: big show buổi tối 20:15–21:00.',
-                 '**Chèo thuyền gondola trên kênh Venice** 07:30–10:30 và 15:30–18:30.',
+                 '**Chèo thuyền gondola trên kênh Venice** 09:00–12:30 và 14:00–22:00.',
                  '**Bảo tàng Gấu Teddy** mở 08:00–22:00.',
                  '**Khuôn viên mở 06:00–23:59**, nhiều show đường phố từ 15:30.'),
     **DANH_GIA,
@@ -258,14 +258,14 @@ GW = {
     'thong_so': [
         {'icon': '🕕', 'nhan': 'Khuôn viên', 'gia_tri': '06:00–23:59 hằng ngày'},
         {'icon': '🎭', 'nhan': 'Tinh Hoa Việt Nam', 'gia_tri': 'Big show 20:15–21:00'},
-        {'icon': '🛶', 'nhan': 'Thuyền gondola', 'gia_tri': '07:30–10:30 · 15:30–18:30'},
+        {'icon': '🛶', 'nhan': 'Thuyền gondola', 'gia_tri': '09:00–12:30 · 14:00–22:00'},
         {'icon': '🧸', 'nhan': 'Bảo tàng Gấu', 'gia_tri': '08:00–22:00'},
     ],
     'goi': [
         gw('Vé show Tinh Hoa Việt Nam', 'Vé show Tinh Hoa Việt Nam', 'Show tối', 'Big show thực cảnh 20:15–21:00 tại Grand World.', 87783, 230000,
            L(TH), 'Có mặt trước giờ diễn 20:15'),
         gw('Vé đi thuyền Gondola', 'Vé chèo thuyền gondola trên kênh Venice', '', 'Đi thuyền gondola trên kênh Venice.', 87807, 150000,
-           L(VE), 'Lên thuyền trong khung 07:30–10:30 hoặc 15:30–18:30'),
+           L(VE), 'Lên thuyền trong khung 09:00–12:30 hoặc 14:00–22:00'),
         gw('Vé bảo tàng Gấu Teddy', 'Vé Bảo tàng Gấu Teddy', '', 'Tham quan Bảo tàng Gấu Teddy, mở 08:00–22:00.', 87801, 150000,
            L(TB), 'Vào bảo tàng trong giờ 08:00–22:00'),
         gw('Tinh Hoa Việt Nam + Bảo Tàng Gấu', 'Combo Tinh Hoa Việt Nam + Bảo tàng Gấu', 'Combo 2 dịch vụ',
@@ -273,7 +273,7 @@ GW = {
         gw('Chèo thuyền Venice + Bảo Tàng Gấu', 'Combo chèo thuyền Venice + Bảo tàng Gấu', 'Combo 2 dịch vụ',
            'Đi thuyền gondola trên kênh Venice và tham quan Bảo tàng Gấu Teddy.', 87789, 225000, L(VE, TB), 'Dùng cả hai dịch vụ trong ngày đã chọn'),
         gw('Chèo thuyền Venice + Tinh Hoa Việt Nam', 'Combo chèo thuyền Venice + Tinh Hoa Việt Nam', 'Combo 2 dịch vụ',
-           'Đi thuyền gondola buổi chiều rồi xem big show Tinh Hoa Việt Nam.', 87807, 300000, L(VE, TH), 'Đi thuyền 15:30–18:30, xem show 20:15'),
+           'Đi thuyền gondola buổi chiều rồi xem big show Tinh Hoa Việt Nam.', 87807, 300000, L(VE, TH), 'Đi thuyền 14:00–22:00, xem show 20:15'),
         gw('Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu', 'Combo 3 dịch vụ: thuyền Venice + Tinh Hoa Việt Nam + Bảo tàng Gấu',
            'Trọn Grand World', 'Đi thuyền gondola, tham quan Bảo tàng Gấu và xem big show Tinh Hoa Việt Nam.', 87789, 380000,
            L(VE, TB, TH), 'Dùng cả ba dịch vụ trong ngày đã chọn'),
@@ -292,7 +292,7 @@ GW = {
         {'hoi': 'Show Tinh Hoa Việt Nam diễn mấy giờ?',
          'dap': 'Big show Tinh Hoa Việt Nam diễn buổi tối 20:15–21:00; buổi sáng có mini show 08:00–12:00. Lịch có thể đổi theo thời tiết.'},
         {'hoi': 'Chèo thuyền gondola ở Grand World mấy giờ?',
-         'dap': 'Thuyền gondola trên kênh Venice chạy 07:30–10:30 và 15:30–18:30. Đi chuyến chiều rồi ở lại xem Tinh Hoa Việt Nam lúc 20:15 là hợp lý.'},
+         'dap': 'Thuyền gondola trên kênh Venice chạy 09:00–12:30 và 14:00–22:00. Đi chuyến chiều rồi ở lại xem Tinh Hoa Việt Nam lúc 20:15 là hợp lý.'},
         {'hoi': 'Vé Grand World có hoàn, huỷ được không?',
          'dap': 'Vé đã mua không hoàn, huỷ hay đổi. Trường hợp bất khả kháng, bạn được đổi ngày hoặc yêu cầu hoàn tiền.'},
     ],

@@ -323,7 +323,7 @@ GRAND_WORLD = {
     'the_tick': '夜のビッグショー 20:15〜21:00',
     'tim': 'グランドワールド フーコック チケット Grand World Phu Quoc The Quintessence of Vietnam Teddy Bear Museum Venice',
     'noi_bat': ('**ショー「The Quintessence of Vietnam」**：夜のビッグショー 20:15〜21:00。\n'
-                '**Venice River でゴンドラ**：07:30〜10:30 と 15:30〜18:30。\n'
+                '**Venice River でゴンドラ**：09:00〜12:30 と 14:00〜22:00。\n'
                 '**Teddy Bear Museum**：営業 08:00〜22:00。\n'
                 '**敷地は06:00〜23:59に開放**、15:30からストリートショーが多数あります。'),
     'diem_chu': 'Tripadvisor 口コミ610件',
@@ -334,7 +334,7 @@ GRAND_WORLD = {
     'thong_so': [
         {'icon': '🕕', 'nhan': '敷地', 'gia_tri': '毎日06:00〜23:59'},
         {'icon': '🎭', 'nhan': 'The Quintessence of Vietnam', 'gia_tri': 'ビッグショー 20:15〜21:00'},
-        {'icon': '🛶', 'nhan': 'ゴンドラ', 'gia_tri': '07:30〜10:30 · 15:30〜18:30'},
+        {'icon': '🛶', 'nhan': 'ゴンドラ', 'gia_tri': '09:00〜12:30 · 14:00〜22:00'},
         {'icon': '🧸', 'nhan': 'Teddy Bear Museum', 'gia_tri': '08:00〜22:00'},
     ],
     'goi': [
@@ -357,7 +357,7 @@ GRAND_WORLD = {
          'mo_ta': 'Venice River でゴンドラに乗ります。',
          'bao_gom': ul('Venice River のゴンドラ乗船'),
          'khong_bao_gom': ul('Grand World までの移動', '園内電動カート（1人100,000ドン）', '飲食、その他の個人的な費用'),
-         'cach_dung': ul('お支払い後、QRコードをメールで受け取ります', '07:30〜10:30 または 15:30〜18:30 の時間帯に乗船します'),
+         'cach_dung': ul('お支払い後、QRコードをメールで受け取ります', '09:00〜12:30 または 14:00〜22:00 の時間帯に乗船します'),
          'van_hanh': ''},
         {'ten_goi': 'The Quintessence of Vietnam + Teddy Bear Museum コンボ', 'goc': 'Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'The Quintessence of Vietnam + Teddy Bear Museum コンボ', 'nhan': '2種類のコンボ',
@@ -378,7 +378,7 @@ GRAND_WORLD = {
          'mo_ta': '午後にゴンドラに乗り、その後ビッグショー「The Quintessence of Vietnam」を観覧します。',
          'bao_gom': ul('Venice River のゴンドラ乗船', 'ショー「The Quintessence of Vietnam」（ビッグショー 20:15〜21:00）'),
          'khong_bao_gom': ul('Grand World までの移動', '園内電動カート（1人100,000ドン）', '飲食、その他の個人的な費用'),
-         'cach_dung': ul('お支払い後、QRコードをメールで受け取ります', 'ゴンドラは15:30〜18:30、ショーは20:15から'),
+         'cach_dung': ul('お支払い後、QRコードをメールで受け取ります', 'ゴンドラは14:00〜22:00、ショーは20:15から'),
          'van_hanh': ''},
         {'ten_goi': 'Venice River + The Quintessence of Vietnam + Teddy Bear Museum コンボ', 'goc': 'Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': '3種類のコンボ：Venice River ボート + The Quintessence of Vietnam + Teddy Bear Museum', 'nhan': 'Grand World を満喫',
@@ -410,14 +410,14 @@ GRAND_WORLD = {
         {'hoi': 'ショー「The Quintessence of Vietnam」は何時に上演されますか？',
          'dap': 'ビッグショー「The Quintessence of Vietnam」は夜20:15〜21:00に上演され、午前は08:00〜12:00にミニショーがあります。スケジュールは天候により変わる場合があります。'},
         {'hoi': 'Grand World のゴンドラは何時に乗れますか？',
-         'dap': 'Venice River のゴンドラは07:30〜10:30 と 15:30〜18:30 に運航しています。午後に乗ってから、20:15の「The Quintessence of Vietnam」を観るのがおすすめです。'},
+         'dap': 'Venice River のゴンドラは09:00〜12:30 と 14:00〜22:00 に運航しています。午後に乗ってから、20:15の「The Quintessence of Vietnam」を観るのがおすすめです。'},
         {'hoi': 'Grand World のチケットはキャンセル・返金できますか？',
          'dap': '購入後のチケットは返金・キャンセル・変更できません。不可抗力の場合は、日付変更または返金を申し込めます。'},
     ],
     'vh_gio': ul(
         '<strong>Grand World の敷地：</strong>毎日06:00〜23:59。',
         '<strong>ショー「The Quintessence of Vietnam」：</strong>ビッグショー 20:15〜21:00、午前のミニショー 08:00〜12:00。',
-        '<strong>Venice River のゴンドラ：</strong>07:30〜10:30 と 15:30〜18:30。',
+        '<strong>Venice River のゴンドラ：</strong>09:00〜12:30 と 14:00〜22:00。',
         '<strong>Teddy Bear Museum：</strong>08:00〜22:00。'),
     'vh_tre_em': ul('<strong>子ども：</strong>身長1 m未満は無料、1 m以上1.4 m未満は子ども料金。14歳未満は大人の同伴が必要です。'),
     'vh_hoan_huy': ul('<strong>返金・キャンセル・日付変更：</strong>購入後のチケットは返金・キャンセル・変更不可。不可抗力の場合は日付変更または返金を申し込めます。'),

@@ -287,7 +287,7 @@ GRAND_WORLD = {
     'the_tick': 'Big evening show 20:15–21:00',
     'tim': 'Grand World Phu Quoc Essence of Vietnam Teddy Bear Museum Venice ticket',
     'noi_bat': ('**Essence of Vietnam show**: the big evening show at 20:15–21:00.\n'
-                '**Gondola ride on the Venice canal** 07:30–10:30 and 15:30–18:30.\n'
+                '**Gondola ride on the Venice canal** 09:00–12:30 and 14:00–22:00.\n'
                 '**Teddy Bear Museum** open 08:00–22:00.\n'
                 '**Grounds open 06:00–23:59**, with many street shows from 15:30.'),
     'diem_chu': '610 Tripadvisor reviews',
@@ -298,7 +298,7 @@ GRAND_WORLD = {
     'thong_so': [
         {'icon': '🕕', 'nhan': 'Grounds', 'gia_tri': '06:00–23:59 daily'},
         {'icon': '🎭', 'nhan': 'Essence of Vietnam', 'gia_tri': 'Big show 20:15–21:00'},
-        {'icon': '🛶', 'nhan': 'Gondola ride', 'gia_tri': '07:30–10:30 · 15:30–18:30'},
+        {'icon': '🛶', 'nhan': 'Gondola ride', 'gia_tri': '09:00–12:30 · 14:00–22:00'},
         {'icon': '🧸', 'nhan': 'Teddy Bear Museum', 'gia_tri': '08:00–22:00'},
     ],
     'goi': [
@@ -321,7 +321,7 @@ GRAND_WORLD = {
          'mo_ta': 'Ride a gondola on the Venice canal.',
          'bao_gom': ul('Gondola ride on the Venice canal'),
          'khong_bao_gom': ul('Transfer to Grand World', 'Electric buggy inside the grounds (100,000 VND per guest)', 'Food, drinks and other personal expenses'),
-         'cach_dung': ul('Get your QR code by email after payment', 'Board the boat between 07:30–10:30 or 15:30–18:30'),
+         'cach_dung': ul('Get your QR code by email after payment', 'Board the boat between 09:00–12:30 or 14:00–22:00'),
          'van_hanh': ''},
         {'ten_goi': 'The Quintessence of Vietnam + Teddy Bear Museum Combo', 'goc': 'Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': 'Essence of Vietnam + Teddy Bear Museum combo', 'nhan': '2-service combo',
@@ -342,7 +342,7 @@ GRAND_WORLD = {
          'mo_ta': 'Take an afternoon gondola ride, then watch the big Essence of Vietnam show.',
          'bao_gom': ul('Gondola ride on the Venice canal', 'Essence of Vietnam show (big show 20:15–21:00)'),
          'khong_bao_gom': ul('Transfer to Grand World', 'Electric buggy inside the grounds (100,000 VND per guest)', 'Food, drinks and other personal expenses'),
-         'cach_dung': ul('Get your QR code by email after payment', 'Gondola ride 15:30–18:30, show at 20:15'),
+         'cach_dung': ul('Get your QR code by email after payment', 'Gondola ride 14:00–22:00, show at 20:15'),
          'van_hanh': ''},
         {'ten_goi': 'Venice River Boat Ride + The Quintessence of Vietnam + Teddy Bear Museum Combo', 'goc': 'Chèo thuyền Venice + Tinh Hoa Việt Nam + Bảo Tàng Gấu',
          'tieu_de': '3-service combo: Venice gondola + Essence of Vietnam + Teddy Bear Museum', 'nhan': 'All of Grand World',
@@ -375,7 +375,7 @@ GRAND_WORLD = {
          'dap': ('The big Essence of Vietnam show runs in the evening, 20:15–21:00; in the morning there is a mini show 08:00–12:00. '
                  'The schedule may change with the weather.')},
         {'hoi': 'What time are the gondola rides at Grand World?',
-         'dap': ('Gondolas on the Venice canal run 07:30–10:30 and 15:30–18:30. '
+         'dap': ('Gondolas on the Venice canal run 09:00–12:30 and 14:00–22:00. '
                  'Taking an afternoon ride and staying for the Essence of Vietnam show at 20:15 works well.')},
         {'hoi': 'Can I cancel or get a refund on Grand World tickets?',
          'dap': 'Tickets cannot be refunded, cancelled or changed after purchase. In case of force majeure, you can change the date or ask for a refund.'},
@@ -383,7 +383,7 @@ GRAND_WORLD = {
     'vh_gio': ul(
         '<strong>Grand World grounds:</strong> 06:00–23:59 daily.',
         '<strong>Essence of Vietnam show:</strong> big show 20:15–21:00, morning mini show 08:00–12:00.',
-        '<strong>Venice canal gondolas:</strong> 07:30–10:30 and 15:30–18:30.',
+        '<strong>Venice canal gondolas:</strong> 09:00–12:30 and 14:00–22:00.',
         '<strong>Teddy Bear Museum:</strong> 08:00–22:00.'),
     'vh_tre_em': ul('<strong>Children:</strong> under 1 m free; 1 m – under 1.4 m child ticket; children under 14 must be accompanied by an adult.'),
     'vh_hoan_huy': ul('<strong>Refunds, cancellations, date changes:</strong> tickets cannot be refunded, cancelled or changed after purchase; '
