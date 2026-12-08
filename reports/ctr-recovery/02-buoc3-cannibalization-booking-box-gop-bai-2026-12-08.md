@@ -92,6 +92,8 @@ Tổng: TH 4 · NN 6 · KI 20 · TT 3 (+1 kỹ thuật PDF) · RỘNG 3 · còn 
 
 Tổng sau kiểm (đếm theo truy vấn, xếp loại chính): TH 4 · KI 21 · NN 6 · TT 3 (#7, #10, #33) · kỹ thuật PDF 1 (#28) · RỘNG 2 = 37 · NGHI VẤN 0 (riêng #19 còn nghi vấn về xếp hạng, ngoài phạm vi cannibalization). Chỉ 2 hướng xử lý cần duyệt: gộp cặp biển Phú Quốc (#7, #10, mục E) và phân vai cặp lịch trình EN (#33).
 
+**#33 đã làm (chị Hân duyệt 08/12/2026):** bài `/en/phu-quoc-travel-itinerary/` (post 32849) rút mục 3N2Đ chi tiết còn câu trả lời + 3 dòng tóm tắt theo ngày + link sang `/en/phu-quoc-3-days-2-nights-itinerary/`; bài 3N2Đ (post 32429) thêm link ngược sau đoạn mở đầu. Bản cũ còn trong Revisions của WP. Phép kiểm 3/3 và 1/1, đã ghi Nhật ký. Đo lại truy vấn «what to do in phu quoc for 3 days» sau 14/28 ngày (mốc 22/12/2026 và 05/01/2027): kỳ vọng bài 3N2Đ giữ một mình, vị trí tốt hơn 9,5. Còn chờ duyệt: gộp cặp biển Phú Quốc (#7, #10).
+
 ## D. Booking Box 5 cụm — nháp chờ duyệt
 
 Nguyên tắc: 1 hộp chính / bài, đúng ngôn ngữ bài + trang đích, đặt ngay sau đoạn người đọc cần mua (giá / lịch trình), **không ghi giá cụ thể trong hộp** trừ Cầu Hôn (một giá, quy định đã chốt). Bài nào cũng đã có 1–4 link chữ tới sản phẩm → hộp thay vai trò CTA chính, không thêm CTA khác.
