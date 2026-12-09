@@ -8,7 +8,6 @@ Thẻ giá theme lấy từ trường riêng của sản phẩm: `gia_goc` (giá
 | Tour | Trước | Sau |
 |---|---|---|
 | Symphony of the Sea night tour (2802) | gia_goc 45 · vé người lớn 50 → thẻ «$45 from $50» (giá bán > giá gốc) | gia_goc **50** · vé người lớn **45** → thẻ «$50 from $45» (theo brief «đảo lại»); trẻ em giữ $36 |
-
 | Tour đảo private (1425) | không có giá nào | 14 loại vé theo mức nhóm (wiki 02.1 V4 ÷ 26.000đ, chị Hân chốt tỷ giá) — 22+ khách $27 đứng đầu vì **theme lấy giá loại vé đầu tiên làm «from»** → thẻ «from $27»; bảng giá bậc thang 23 mức + «24 khách trở lên» chèn trong bài |
 
 Ghi chú: giá «from» trên thẻ = giá vé người lớn của **loại vé đầu tiên** (không phải thấp nhất) — khi nhập vé phải để loại rẻ nhất lên đầu.
