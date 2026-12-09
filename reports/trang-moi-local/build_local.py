@@ -18,6 +18,8 @@ MAU = {
     '#32685b': '#0d9488', '#254f45': '#0f766e', '#1e6b5d': '#0d9488', '#165247': '#0f766e',
     '#edf5f3': '#e6f6f4', '#c2ddd6': '#bfe6e0', '#e8f3f1': '#e6f6f4',
     '#ea580c': '#f97316', '#e16516': '#f97316', '#e65c00': '#ea580c', '#fff3eb': '#fff1e6',
+    # trang chủ demo (biến --brand-*)
+    '#122e26': '#123b45', '#0a1d18': '#0c2830', '#c4530e': '#ea580c',
 }
 
 
@@ -105,6 +107,34 @@ SUA_CHU = [
     ('Bảng giá niêm yết minh bạch, đã bao gồm xăng dầu, phí bến bãi và bảo hiểm hành khách.',
      'Chọn tuyến và loại xe, gửi yêu cầu: Rooty kiểm tra xe trống, báo giá và xác nhận giờ đón.'),
     ('Từ ${formatPrice(200000)} &rarr;', 'Gửi yêu cầu &rarr;'),
+    # Trang chủ: số liệu / ưu đãi / cam kết không nguồn → dữ kiện có nguồn (Tripadvisor 4,9/5 · 610 đánh giá 11/2026,
+    # tour cano 3 đảo «Miễn phí chụp hình & Flycam», vé nhận QR qua email — theo trang sản phẩm)
+    ('⭐ 4.9/5 TỪ 12.500+ DU KHÁCH', '⭐ TRIPADVISOR 4,9/5 · 610 ĐÁNH GIÁ'),
+    ('No Shopping · Go Deeper · Authentic Phu Quoc Journeys', 'Go Deeper · Authentic Phu Quoc Journeys'),
+    ('Cam kết không ép mua sắm, tặng 100% ảnh máy cơ &amp; video Flycam trên ván SUP.', 'Tour cano 3 đảo có chụp hình và quay Flycam miễn phí.'),
+    ('🔥 ƯU ĐÃI MÙA BIỂN NGỌC (T11 – T4)', '🚤 TOUR CANO NAM ĐẢO'), ('GIẢM ĐẾN 15% + TẶNG FLYCAM SUP', 'LẶN SAN HÔ · CÁP TREO HÒN THƠM'),
+    ('Chinh phục Hòn Móng Tay, Hòn Gầm Ghì, Hòn Mây Rút và Công viên nước Aquatopia Hòn Thơm. Bữa trưa hải sản 8 món đặc sản cùng ekip chụp ảnh Flycam theo suốt hành trình.',
+     'Cano đi Hòn Móng Tay, Hòn Gầm Ghì, Hòn Mây Rút, lặn ngắm san hô, rồi đi cáp treo vượt biển ra Hòn Thơm vui chơi Aquatopia và ăn buffet trên đảo.'),
+    ('🏝️ TIẾT KIỆM ĐẾN 25% SO VỚI ĐẶT LẺ', '🏝️ COMBO 2N1Đ · 3N2Đ · 4N3Đ'),
+    ('Gói phòng nghỉ dưỡng cao cấp tại Bãi Trường &amp; Thị Trấn Hoàng Hôn kèm vé Cáp treo Hòn Thơm, Show pháo hoa Symphony of the Sea và xe đón tiễn sân bay riêng.',
+     'Combo khách sạn khu Địa Trung Hải kèm cáp treo Hòn Thơm, show Symphony of the Sea, Cầu Hôn và tour cano 3 đảo; hoặc combo Wyndham Garden, Vinpearl ở Bắc đảo.'),
+    ('Lịch trình tối ưu theo con nước và hướng nắng tại Phú Quốc, khởi hành hằng ngày, cam kết không ép mua sắm.',
+     'Các tour đang bán trên Rooty Trip, giá và lịch trình theo trang sản phẩm.'),
+    ('Không cần xếp hàng chờ đợi tại quầy · Nhận mã QR điện tử qua Zalo/Email chỉ sau 3 phút đặt vé.',
+     'Chọn ngày, thanh toán online và nhận mã QR qua email để quét tại cổng. Giá người lớn theo bảng giá Sun World, Vinpearl (12/2026).'),
+    ('🏝️ TIẾT KIỆM HƠN 25% SO VỚI ĐẶT LẺ', '🏝️ PHÒNG + TOUR / VÉ'),
+    ('Combo Nghỉ Dưỡng Phú Quốc 3N2Đ (Phòng + Tour / Vé)', 'Combo Nghỉ Dưỡng Phú Quốc (Phòng + Tour / Vé)'),
+    ('Đặt phòng trực tiếp với quỹ phòng giá ưu đãi độc quyền tại chuỗi khách sạn boutique, resort &amp; villa quản lý bởi',
+     'Đặt phòng tại chuỗi khách sạn boutique, resort &amp; villa do'),
+    ('</strong> — xác nhận tức thì, linh hoạt nâng hạng phòng.', '</strong> quản lý.'),
+    ('Hơn 450+ đoàn doanh nghiệp &amp; gia đình lớn', 'Tour đoàn doanh nghiệp &amp; gia đình'),
+    ('Dành cho đoàn công ty từ 15–500 khách, nhóm gia đình', 'Dành cho đoàn công ty, nhóm gia đình'),
+    ('Cano riêng &amp; Xe du lịch đời mới đón tiễn', 'Cano riêng &amp; xe công ty đời 2025'),
+    ('Tặng ekip chụp ảnh &amp; quay Flycam đoàn', 'Chụp ảnh &amp; quay Flycam đoàn (tuỳ chọn)'),
+    ('Thiết kế lịch trình &amp; báo giá sau 30 phút', 'Thiết kế lịch trình &amp; báo giá theo đoàn'),
+    ('⭐ KHÁCH HÀNG &amp; ĐỐI TÁC TIN TƯỞNG', '📰 BÁO CHÍ VIẾT VỀ ROOTY TRIP'),
+    ('Được Tin Chọn Bởi Hàng Chục Nghìn Du Khách &amp; Tập Đoàn Lớn', 'Rooty Trip Trên Báo Chí'),
+    ('📰 BÁO CHÍ ĐƯA TIN:', '📰 BÁO CHÍ:'), ('🤝 ĐỐI TÁC CHIẾN LƯỢC:', '🤝 ĐỐI TÁC:'),
 ]
 
 # Đổi cả cụm số + nhãn (khoảng trắng giữa các thẻ khác nhau nên dùng regex)
@@ -122,6 +152,7 @@ SUA_RE = [
     (r'<strong><i class="fa-solid fa-gift[^>]*></i> Đặc quyền Rooty Trip tặng kèm đoàn:</strong>[^<]*',
      '<strong>Lưu ý:</strong> Đây là lịch trình mẫu; giá báo theo số khách, ngày đi và khách sạn đoàn chọn.'),
     (r'<option value="(?:selfdrive|cano)" \$\{[^}]*\}>[^<]*</option>', ''),
+    (r'LEADING<br\s*/>\s*', ''),  # «Phu Quoc's leading…» không có cách chấm công khai
     (r'Đón sân bay chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(200000\)\}|200\.000₫)', r'Đón sân bay</span>\1Liên hệ báo giá'),
 ]
 
@@ -130,6 +161,8 @@ AN_THEM = {
     'doan': ('.rt-v2 section.py-10.bg-white.border-y, .rt-v2 #case-study, .rt-v2 a[href="#case-study"],'
              '.rt-v2 div:has(> #live-estimate-price) { display: none !important; }\n'),
     'dichvu': '.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }\n',
+    # Trang chủ: header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
+    'home': '.rt-v2 .hero-content { padding-top: 84px; }\n',
 }
 
 
@@ -210,16 +243,28 @@ def scope_css(css):
     return res
 
 
-def lam(ten, ma, duong_dan, tieu_de, them_link):
+def tach_demo(ma, file_demo):
+    """Trang demo viết CSS/JS thường (trang chủ): tách <style>, thân <body> (bỏ <script>) và script nội tuyến thành nguồn."""
+    h = (SRC / file_demo).read_text(encoding='utf-8')
+    (SRC / f'{ma}.css').write_text('\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', h, re.S)), encoding='utf-8')
+    than = re.search(r'<body[^>]*>(.*)</body>', h, re.S).group(1)
+    (SRC / f'{ma}.body.html').write_text(re.sub(r'<script\b.*?</script>', '', than, flags=re.S), encoding='utf-8')
+    (SRC / f'{ma}.js').write_text('\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S)), encoding='utf-8')
+
+
+def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html'):
     css = (SRC / f'{ma}.css').read_text(encoding='utf-8')
     tw = SRC / f'{ma}.tw.css'
     if tw.exists():
         # CSS Tailwind sinh cho mọi lớp có trong thân + JS demo (cả các tab/modal chưa mở lúc chụp) — đặt trước để CSS riêng của demo thắng
         css = tw.read_text(encoding='utf-8') + '\n' + css
-    css = css.replace('"Plus Jakarta Sans",', '').replace("'Plus Jakarta Sans',", '').replace('Plus Jakarta Sans', 'Be Vietnam Pro')
+    for f in ('Plus Jakarta Sans', 'Cormorant Garamond'):
+        css = css.replace(f, 'Be Vietnam Pro')
+    css = re.sub(r'Georgia,\s*serif', 'sans-serif', css)
     css = doi_mau(scope_css(css))
     body = (SRC / f'{ma}.body.html').read_text(encoding='utf-8')
     body = sua_chu(doi_mau(body).replace('font-heading', 'font-sans'))
+    body = re.sub(r"font-family:\s*'(?:Plus Jakarta Sans|Cormorant Garamond)'[^;\"]*", "font-family:'Be Vietnam Pro',sans-serif", body)
     js = (SRC / f'{ma}.js').read_text(encoding='utf-8')
     js = re.sub(r'tailwind\.config\s*=', 'window.__tailwindConfig =', js)
     js = sua_chu(doi_mau(js))
@@ -227,19 +272,22 @@ def lam(ten, ma, duong_dan, tieu_de, them_link):
         # Demo nạp /assets/locale-settings.js (đổi tiền tệ); bản local chỉ hiển thị VND
         js = ("window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: function () {},\n"
               "  label: function () { return 'VND (₫)'; },\n"
-              "  money: function (v) { return Math.round(v).toLocaleString('vi-VN') + '₫'; } };\n") + js
+              "  money: function (v) { return Math.round(v).toLocaleString('vi-VN') + '₫'; },\n"
+              "  priceText: function (t) { return t; } };\n") + js
     them = SRC / f'{ma}.override.js'
     if them.exists():
-        # Phần thay demo (khách sạn từ wiki, đặt phòng / vé máy bay = gửi yêu cầu chờ xác nhận)
-        ks = (SRC / 'khach-san.json').read_text(encoding='utf-8')
-        js += '\n' + them.read_text(encoding='utf-8').replace('/*KS*/[]', ks.replace('</', '<\\/'))
-    shell = (SRC / 'shell.html').read_text(encoding='utf-8')
+        # Phần thay demo bằng dữ liệu thật (khách sạn từ wiki; trang chủ: tour/vé/combo/báo chí từ rootytrip.com)
+        ks = (SRC / 'khach-san.json').read_text(encoding='utf-8').replace('</', '<\\/')
+        tc = (SRC / 'trang-chu.json').read_text(encoding='utf-8').replace('</', '<\\/')
+        js += '\n' + them.read_text(encoding='utf-8').replace('/*KS*/[]', ks).replace('/*DATA*/{}', tc)
+    shell = (SRC / file_shell).read_text(encoding='utf-8')
     dau = shell.index('<header class="header ')
     dau = shell.index('</header>', dau) + len('</header>')
     cuoi = shell.index('<footer class="RT o3c">')
     an = (f'{SCOPE} > div.bg-rooty-ocean:first-child, {SCOPE} > div:first-child.text-xs, {SCOPE} #navbar, {SCOPE} .rt-site-footer,'
           f'{SCOPE} > .fixed.bottom-5.right-5, {SCOPE} > header > div:first-child.bg-brand-green,'
-          f'{SCOPE} button[onclick^="openBannerMediaModal"] {{ display: none !important; }}\n'
+          f'{SCOPE} button[onclick^="openBannerMediaModal"], {SCOPE} .site-header, {SCOPE} #mobile-drawer, {SCOPE} .btn-hero-video'
+          f' {{ display: none !important; }}\n'
           # Thanh mục Dịch vụ của demo: không dính đầu trang (header theme đã sticky) → nằm ngay dưới header theme
           f'{SCOPE} > header.sticky {{ position: relative; z-index: 5; }}\n'
           f'{SCOPE} {{ font-family: "Be Vietnam Pro", system-ui, sans-serif; }}\n'
@@ -261,8 +309,11 @@ lam('tour-doan-phu-quoc', 'doan', '/tour-doan-phu-quoc/', 'Tour Doanh Nghiệp P
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n')
 lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Quốc',
     '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>\n')
+tach_demo('home', 'home.demo.html')
+lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan', '', 'shell-home.html')
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
                                  '<style>body{font:16px system-ui;margin:32px}a{color:#0d9488}</style>'
                                  '<h1>Trang mới theo demo — bản local</h1><ul>'
+                                 '<li><a href="trang-chu/">Trang chủ (/)</a></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')

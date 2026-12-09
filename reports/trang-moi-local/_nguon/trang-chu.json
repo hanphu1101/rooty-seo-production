@@ -1,0 +1,638 @@
+{
+ "nguon": "rootytrip.com (trang chủ đang chạy) + giao diện vé mới (12/2026)",
+ "day": [
+  {
+   "name": "Tour 3 Đảo Phú Quốc – Khám Phá Đảo Đẹp Như Maldives",
+   "url": "https://rootytrip.com/san-pham/tour-cano-3-dao-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/07/tour-3-dao-optimized.webp",
+   "old": 800000,
+   "price": 700000,
+   "time": "07:30AM-04:00PM",
+   "items": [
+    "Hòn Mây Rút Ngoài/Hòn Mây Rút Trong",
+    "Hòn Móng Tay",
+    "Hòn Gầm Ghì/Hòn Rỏi",
+    "Công viên san hô",
+    "Miễn phí chụp hình & Flycam",
+    "Ăn trưa 8 món trên đảo"
+   ]
+  },
+  {
+   "name": "Tour 4 đảo Phú Quốc và cáp treo Hòn Thơm 1 ngày",
+   "url": "https://rootytrip.com/san-pham/tour-cano-4-dao-cap-treo-1-ngay/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/04/tour-dao-cap-treo-hon-thom.jpg",
+   "old": 1550000,
+   "price": 1450000,
+   "time": "7:30AM-06:30PM",
+   "items": [
+    "Cano 3 đảo đẹp nhất",
+    "Lặn san hô siêu đẹp",
+    "Aquatopia không giới hạn",
+    "Buffet Hòn Thơm",
+    "Cáp treo vượt biển",
+    "Check-in Cầu Hôn"
+   ]
+  },
+  {
+   "name": "Tour Symphony of the Sea Phú Quốc – Trải Nghiệm Chiều Tối",
+   "url": "https://rootytrip.com/san-pham/tour-nam-dao-symphony-of-the-sea/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/07/tour-nam-dao-symphony-of-the-sea-1-optimized.webp",
+   "old": 0,
+   "price": 1310000,
+   "time": "02:00PM-10:30PM",
+   "items": [
+    "Symphony Of The Sea",
+    "Bãi Khem",
+    "Cầu Hôn",
+    "Ngắm pháo hoa tại Sunset Town",
+    "Chợ đêm VuiFest",
+    "Ăn tối nhà hàng địa phương"
+   ]
+  },
+  {
+   "name": "Tour Rạch Vẹm khám phá Bắc đảo Phú Quốc 1 ngày",
+   "url": "https://rootytrip.com/san-pham/tour-rach-vem-kham-pha-bac-dao-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2023/03/tour-rach-vem-phu-quoc-tour-trong-ngay.jpg",
+   "old": 1000000,
+   "price": 950000,
+   "time": "8:40AM-06:30PM",
+   "items": [
+    "Làng chài Rạch Vẹm",
+    "Mũi Hàm Rồng - Vương Quốc Sao Biển",
+    "Tắm biển & chụp hình vs sao biển",
+    "Ăn trưa nhà bè giữa biển",
+    "Chèo thuyền Kayak/ Thuyền thúng Cửa Cạn",
+    "Tham quan Grand World"
+   ]
+  },
+  {
+   "name": "Tour VinWonders Phú Quốc 1 Ngày Trọn Gói",
+   "url": "https://rootytrip.com/san-pham/tour-vinwonders-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/08/tour-vinwonders-phu-quoc.jpg",
+   "old": 1800000,
+   "price": 1760000,
+   "time": "8:00AM-6:45PM",
+   "items": [
+    "VinWonders",
+    "Xe đưa đón & HDV",
+    "Show tiên cá",
+    "Thủy cung & công viên nước"
+   ]
+  },
+  {
+   "name": "Tour Safari – VinWonders Phú Quốc 1 Ngày",
+   "url": "https://rootytrip.com/san-pham/tour-safari-vinwonders-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2023/03/tour-vinwonder-phu-quoc-tour-trong-ngay.jpg",
+   "old": 2200000,
+   "price": 2150000,
+   "time": "8:00AM-6:45PM",
+   "items": [
+    "VinWonders",
+    "Safari",
+    "Bữa trưa Buffet tại Vinwonders",
+    "Xe đưa đón & HDV",
+    "Show tiên cá",
+    "Show xiếc chim"
+   ]
+  }
+ ],
+ "package": [
+  {
+   "name": "Tour Phú Quốc 3N2Đ Cho Gia Đình Thích Vui Chơi",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-3n2d-vinwonders-cap-treo/",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/07/chuong-trinh-3-tour-3n2d.jpg",
+   "old": 0,
+   "price": 5700000,
+   "time": "",
+   "items": [
+    "Best Seller",
+    "VinWonders",
+    "Thủy cung Vinwonders",
+    "Cáp treo Hòn Thơm & Buffet 70 món",
+    "Tour Cano 3 Đảo",
+    "Chụp hình SUP miễn phí"
+   ]
+  },
+  {
+   "name": "Tour Phú Quốc 3 Ngày 2 Đêm Nam & Bắc Đảo",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-3n2d-nam-bac-dao/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/08/sunset-town-tour-phu-quoc-3n2d-nam-bac-dao.jpg",
+   "old": 0,
+   "price": 3750000,
+   "time": "",
+   "items": [
+    "CT7",
+    "Nam Đảo – Bãi Sao/Bãi Khem",
+    "Cáp treo Hòn Thơm",
+    "Aquatopia & Exotica",
+    "VinWonders Phú Quốc & Grand World",
+    "Sunset Town"
+   ]
+  },
+  {
+   "name": "Tour Phú Quốc 3 Ngày 2 Đêm Trải Nghiệm Đảo Ngọc",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-3n2d-trai-nghiem-dao-ngoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/08/tour-phu-quoc-3n2d-trai-nghiem-dao-ngoc.jpg",
+   "old": 0,
+   "price": 4350000,
+   "time": "",
+   "items": [
+    "CT8",
+    "Nam Đảo – Bãi Sao/Bãi Khem",
+    "Cano đảo – Lặn ngắm san hô",
+    "Cáp treo Hòn Thơm – Aquatopia",
+    "VinWonders & Grand World",
+    "Sunset Town – Cầu Hôn"
+   ]
+  },
+  {
+   "name": "Tour Phú Quốc 3 Ngày 2 Đêm Biển Xanh & VinWonders",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-3n2d-bien-xanh-vinwonders/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/08/bai-khem-tour-phu-quoc-3n2d-bien-xanh-vinwonders.jpg",
+   "old": 0,
+   "price": 3500000,
+   "time": "",
+   "items": [
+    "CT9",
+    "Nam Đảo – Bãi Sao/Bãi Khem",
+    "Cano đảo – Lặn ngắm san hô",
+    "VinWonders & Grand World",
+    "Sunset Town – VuiFest & Pháo hoa"
+   ]
+  },
+  {
+   "name": "Tour Phú Quốc 4N3Đ Hòn Thơm, VinWonders & Safari",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-4n3d-hon-thom-vinwonders-safari/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/08/khu-open-zoo-tour-phu-quoc-4n3d-hon-thom-vinwonders-safari.jpg",
+   "old": 0,
+   "price": 5815000,
+   "time": "",
+   "items": [
+    "CT10",
+    "Nam Đảo – Bãi Sao/Bãi Khem",
+    "Cáp treo Hòn Thơm – Aquatopia",
+    "VinWonders – Grand World",
+    "Vinpearl Safari",
+    "Sunset Town – VuiFest & Pháo hoa"
+   ]
+  },
+  {
+   "name": "Tour Phú Quốc 3N2Đ Cho Khách Nghỉ Dưỡng Tại Vinpearl",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-3n2d-tron-goi-o-vin/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/10/sac-mau-venice.jpg",
+   "old": 0,
+   "price": 5600000,
+   "time": "",
+   "items": [
+    "Family",
+    "VinWonders Phú Quốc",
+    "Thủy cung hình rùa",
+    "Safari vườn thú hoang dã",
+    "Tour Cano 3 Đảo",
+    "Grand World & Bảo tàng gấu"
+   ]
+  }
+ ],
+ "combo": [
+  {
+   "name": "Combo Phú Quốc 3N2Đ Tại Wyndham Garden Grand World 4★",
+   "url": "https://rootytrip.com/san-pham/combo-phu-quoc-3n2d-4-sao-wyndham-graden/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/03/safari-combo-3-ngay-2-dem.jpg",
+   "old": 0,
+   "price": 2700000,
+   "time": "",
+   "items": [
+    "Tour mới mùa hè",
+    "Khách sạn Wyndham Graden Grandworld",
+    "Tour cano đi đảo",
+    "Vinwonders Phú Quốc",
+    "Safari Phú Quốc",
+    "Vui chơi tự do"
+   ]
+  },
+  {
+   "name": "Combo Phú Quốc 3N2Đ Địa Trung Hải Ngắm Hoàng Hôn",
+   "url": "https://rootytrip.com/san-pham/combo-phu-quoc-3n2d-tai-dia-trung-hai/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/10/show-symphony-of-the-sea-1-tour-3n2d-ve-may-bay-khu-hoi.jpg",
+   "old": 0,
+   "price": 3999000,
+   "time": "",
+   "items": [
+    "Tour mới mùa hè",
+    "Vé cáp treo Hòn Thơm 2 chiều",
+    "Ăn tối + vé show Symphony Of The Sea",
+    "Cầu Hôn",
+    "Tour cano 3 đảo"
+   ]
+  },
+  {
+   "name": "Combo Phú Quốc 4N3Đ Wyndham Garden Grand World Giá Tốt",
+   "url": "https://rootytrip.com/san-pham/combo-phu-quoc-4n3d-o-wyndham-garden/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/10/sunset-town-phu-quoc.jpg",
+   "old": 0,
+   "price": 5900000,
+   "time": "",
+   "items": [
+    "Tour mới",
+    "Địa Trung Hải",
+    "Vinwonders",
+    "Grand World Phú Quốc",
+    "Cáp treo Hòn Thơm",
+    "Tour 3 đảo Phú Quốc"
+   ]
+  },
+  {
+   "name": "Combo Vinpearl Phú Quốc 2N1Đ – Nghỉ Dưỡng 5 Sao, Ăn 3 Bữa Trọn Gói",
+   "url": "https://rootytrip.com/san-pham/combo-vinpearl-phu-quoc-2n1d/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/combo-vinpearl-phu-quoc-2n1d.jpg",
+   "old": 0,
+   "price": 2499000,
+   "time": "",
+   "items": [
+    "Vinwonders Phú Quốc",
+    "Grand World & Show sắc màu Vencie",
+    "Thưởng thức Bún Quậy Kiến Xây",
+    "Xe đón/tiễn 1 chiều"
+   ]
+  },
+  {
+   "name": "Du Lịch Phú Quốc 2N1Đ Tự Túc – Lịch Trình Chuẩn",
+   "url": "https://rootytrip.com/san-pham/du-lich-phu-quoc-2-ngay-1-dem/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/tour-du-lich-phu-quoc-2n1d-tu-tuc.jpg",
+   "old": 2800000,
+   "price": 1799000,
+   "time": "",
+   "items": [
+    "Nửa tour nửa tự túc",
+    "Khách sạn vị trí đẹp",
+    "VinWonders - Grand World",
+    "Địa Trung Hải - Cầu Hôn",
+    "Giá siêu tiết kiệm"
+   ]
+  },
+  {
+   "name": "Du Lịch Phú Quốc 3 Ngày 2 Đêm Tự Túc 2026",
+   "url": "https://rootytrip.com/san-pham/du-lich-phu-quoc-3-ngay-2-dem-tu-tuc-2025/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/tour-du-lich-phu-quoc-3-ngay-2-dem-tu-tuc.jpg",
+   "old": 3600000,
+   "price": 2800000,
+   "time": "",
+   "items": [
+    "HOT",
+    "Nửa tour nửa tự túc",
+    "Khách sạn vị trí đẹp",
+    "VinWonders - Grand World",
+    "Địa Trung Hải - Cầu Hôn",
+    "Lặn ngắm san hô"
+   ]
+  }
+ ],
+ "tickets": [
+  {
+   "name": "Cáp treo Hòn Thơm khứ hồi",
+   "url": "https://rootytrip.com/san-pham/ve-cap-treo-hon-thom/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/cong-vien-nuoc-aquatopia-hon-thom-tren-cao.webp",
+   "region": "📍 Nam đảo · 1/2 ngày",
+   "cat": "Cáp treo & công viên nước",
+   "perk": "Cáp treo 3 chuyến mỗi ngày, 15–30 phút mỗi chiều",
+   "price": 850000
+  },
+  {
+   "name": "VinWonders Phú Quốc",
+   "url": "https://rootytrip.com/san-pham/ve-vinwonders-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/toan-canh-vinwonders-phu-quoc.webp",
+   "region": "📍 Bắc đảo · 1 ngày",
+   "cat": "Công viên chủ đề",
+   "perk": "Mở cửa 09:00–21:00, nhận khách đến 19:00",
+   "price": 1050000
+  },
+  {
+   "name": "Vinpearl Safari Phú Quốc",
+   "url": "https://rootytrip.com/san-pham/ve-vinpearl-safari-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/cong-vinpearl-safari-phu-quoc.webp",
+   "region": "📍 Bắc đảo · 1/2 ngày",
+   "cat": "Vườn thú bán hoang dã",
+   "perk": "Hơn 150 loài động vật, đi xe bus vào khu thú",
+   "price": 950000
+  },
+  {
+   "name": "Show Symphony of the Sea",
+   "url": "https://rootytrip.com/san-pham/ve-symphony-of-the-sea/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/show-symphony-of-the-sea-sunset-town.webp",
+   "region": "📍 Nam đảo · Buổi tối",
+   "cat": "Show pháo hoa trên biển",
+   "perk": "Show chính 19:30–20:05 tại Sunset Town",
+   "price": 700000
+  },
+  {
+   "name": "Grand World Phú Quốc",
+   "url": "https://rootytrip.com/san-pham/ve-grand-world-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/nhac-nuoc-kenh-venice-grand-world-phu-quoc.webp",
+   "region": "📍 Bắc đảo · 1/2 ngày",
+   "cat": "Phố đêm & show thực cảnh",
+   "perk": "Big show buổi tối 20:15–21:00",
+   "price": 300000
+  },
+  {
+   "name": "Đi bộ dưới đáy biển Seawalker",
+   "url": "https://rootytrip.com/san-pham/ve-di-bo-duoi-day-bien-seawalker/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/12/san-ho-di-bo-duoi-day-bien-seawalker.webp",
+   "region": "📍 Nam đảo · 1/2 ngày",
+   "cat": "Đi bộ dưới đáy biển",
+   "perk": "Đi bộ dưới biển 10–20 phút tuỳ gói",
+   "price": 1250000
+  }
+ ],
+ "press": [
+  {
+   "title": "Khám phá Phú Quốc – Đảo ngọc thiên đường cùng Rooty Trip",
+   "desc": "Đảo ngọc Phú Quốc của Việt Nam được rất nhiều du khách, cả trong nước và quốc tế ca ngợi là địa điểm checkin được yêu thích nhất hiện nay.",
+   "url": "https://cafef.vn/kham-pha-phu-quoc-dao-ngoc-thien-duong-cung-rooty-trip-20191129172756299.chn",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/12/cano-scaled-1-e1734336902243.webp"
+  },
+  {
+   "title": "Du lịch Phú Quốc như người bản địa",
+   "desc": "Với vẻ đẹp được thiên nhiên ưu ái, bãi cát trắng mịn, nước biển xanh ngát là đặc điểm dễ nhận thấy khi bạn đến với Phú Quốc. Chưa dừng lại ở đó, các tiện nghi nghỉ dưỡng cũng được đầu tư và nâng cấp để mang đến trải nghiệm thú vị nhất cho du khách.",
+   "url": "https://dantri.com.vn/du-lich/du-lich-phu-quoc-nhu-nguoi-ban-dia-20200929174817677.htm?fbclid=IwAR1eLvTmXwzqpt7Py92QQ7iFFyKD-0AYHWJYkPwNGZ6cgf_xQe9Yoasb5TQ",
+   "img": "https://rootytrip.com/wp-content/uploads/2022/10/anh-chup-sup-tour-3-dao-phu-quoc.jpg"
+  },
+  {
+   "title": "Vi vu Phú Quốc sành như người bản địa",
+   "desc": "Với tour tham quan của Rooty Trip, bạn sẽ được cảm nhận một Phú Quốc mộc mạc, bình dị, không hào nhoáng và khó nắm bắt như nhiều người vẫn nghĩ.",
+   "url": "https://zingnews.vn/vi-vu-phu-quoc-sanh-nhu-nguoi-ban-dia-post1136403.html?fbclid=IwAR1KiI7QtH-kfr3dga4nP4dgQL--9iCyRelXMbrXYO2MT-R1EajhhBe_RM8",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/12/swimming-e1734337272121.webp"
+  },
+  {
+   "title": "3 lưu ý khi lần đầu đi Phú Quốc",
+   "desc": "Chọn phương tiện di chuyển, thời gian phù hợp và lên danh sách địa điểm cần đến là những lưu ý cho người lần đầu đi Phú Quốc.",
+   "url": "https://vnexpress.net/3-luu-y-khi-lan-dau-di-phu-quoc-4137490.html?fbclid=IwAR31dxEe325adK8gd3H76hVQ653LKYHsM1yEfULp86j3X9UuLK9yQO2octo",
+   "img": "https://rootytrip.com/wp-content/uploads/2022/10/lan-ngam-san-ho-tour-3-dao-phu-quoc.jpg"
+  },
+  {
+   "title": "Những điều cần biết cho người lần đầu đi Phú Quốc",
+   "desc": "Mùa thu chạm ngõ, các điểm du lịch biển đảo trở nên hấp dẫn hơn bao giờ hết. Những điểm đến thu hút du khách bậc nhất hiện tại có thể kể đến như Vũng Tàu, Nha Trang, Phú Yên và đặc biệt là Phú Quốc đang chào đón lượng khách nội địa tăng chóng mặt từng ngày.",
+   "url": "https://www.24h.com.vn/tin-tuc-du-lich/nhung-dieu-can-biet-cho-nguoi-lan-dau-di-phu-quoc-c682a1186473.html?fbclid=IwAR0zPoJ-a8wJiFp3LqE1jUn3zcwyQdUqdxHpV1mSCXyu3zQ-N7Kx1QHGCak",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/12/view.webp"
+  },
+  {
+   "title": "Rooty Trip Phú Quốc khai trương chi nhánh Cần Thơ",
+   "desc": "Công ty Cổ phần Rooty Trip Phú Quốc vừa chính thức khai trương chi nhánh Cần Thơ tại 42 - 48 Phạm Ngọc Thạch, phường Cái Khế, quận Ninh Kiều vào ngày 07-01-2023.",
+   "url": "https://baocantho.com.vn/rooty-trip-phu-quoc-khai-truong-chi-nhanh-can-tho-a155268.html",
+   "img": "https://rootytrip.com/wp-content/uploads/2023/12/rooty-trip-can-tho.jpg"
+  },
+  {
+   "title": "Rooty Trip Phú Quốc - Mang Phú Quốc đến gần bạn",
+   "desc": "Được ví như những hòn ngọc ẩn mình nằm trong vịnh Thái Lan với cảnh sắc thiên nhiên mê hoặc lòng người, những đảo nhỏ phía Nam thuộc quần đảo An Thới là điểm tham quan không thể bỏ qua khi đến Phú Quốc.",
+   "url": "https://travelguide.org.vn/d2309/rooty-trip-phu-quoc--mang-phu-quoc-den-gan-ban.html",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/10/tou-3-dao-phu-quoc.jpg"
+  },
+  {
+   "title": "Du lịch Phú Quốc như người bản địa",
+   "desc": "Không phải tự nhiên mà Phú Quốc trở thành điểm du lịch thu hút du khách bậc nhất Việt Nam nhiều năm trở lại đây. Với vẻ đẹp được thiên nhiên ưu ái, bãi cát trắng mịn, nước biển xanh ngắt là đặc điểm dễ dàng nhận thấy khi bạn đến với Phú Quốc.",
+   "url": "https://kenh14.vn/du-lich-phu-quoc-nhu-nguoi-ban-dia-2020093013222326.chn",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/10/bien-phu-quoc.jpg"
+  }
+ ],
+ "press_logos": [
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-cafef.png",
+   "alt": "logo cafef"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-dan-chi.png",
+   "alt": "logo dân chí"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-zing-new.png",
+   "alt": "logo zing new"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-vnexpress.png",
+   "alt": "logo vnexpress"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-24h.png",
+   "alt": "logo 24h"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-can-tho.png",
+   "alt": "logo cần thơ"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-du-lich-viet-nam.png",
+   "alt": "du lịch việt nam"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/logo-kenh-14.png",
+   "alt": "logo kênh 14"
+  }
+ ],
+ "partners": [
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-vietjet-300x83.png",
+   "alt": "logo-vietjet"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-sun-300x171.png",
+   "alt": "logo-sun"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-vinwonder-300x155.png",
+   "alt": "logo-vinwonder"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-vin-300x170.png",
+   "alt": "logo-vin"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-sol-e1736928782439.jpg",
+   "alt": "logo-sol"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2022/11/logo-sunset-e1736928804169.png",
+   "alt": "logo-sunset"
+  }
+ ],
+ "blog": [
+  {
+   "title": "Khám Phá Đảo Thổ Châu – Quần Đảo Cực Tây Nam Việt Nam",
+   "url": "https://rootytrip.com/tho-chau-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2026/01/toan-canh-tho-chau-662x416.jpg",
+   "desc": "Đảo Thổ Châu (còn được viết là Thổ Chu) là quần đảo nằm cách Phú Quốc khoảng 100km về phía Tây Nam…” Nếu bạn đã quá quen với những điểm du lịch đông đúc ở Phú Quốc và muốn tìm một nơi thật sự hoang sơ để “đổi gió”, thì Thổ Châu Phú Quốc là…"
+  },
+  {
+   "title": "Bí ẩn Dinh Cậu: Sự tích và truyền thuyết linh thiêng nơi đảo Ngọc",
+   "url": "https://rootytrip.com/truyen-thuyet-dinh-cau/",
+   "img": "https://rootytrip.com/wp-content/uploads/2020/10/dinh-cau-phu-quoc-662x416.jpg",
+   "desc": "Dù đã quá quen thuộc với danh xưng “thiên đường đảo ngọc”, nhưng có một địa điểm mà bất kỳ ai đặt chân đến Phú Quốc cũng không thể bỏ qua: Dinh Cậu (Miếu Dinh Cậu). Nằm sừng sững trên ghềnh đá với một miếu thờ cổ kính, Dinh Cậu Phú Quốc không chỉ là…"
+  },
+  {
+   "title": "Giá Thuê Xe Ô Tô Ở Phú Quốc Mới Nhất – Xe 7 đến 45 Chỗ",
+   "url": "https://rootytrip.com/thue-xe-o-to-phu-quoc-gia-re/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/09/thue-xe-o-to-phu-quoc-662x345.jpg",
+   "desc": "Bạn đang tìm dịch vụ thuê xe ô tô Phú Quốc giá rẻ, uy tín và tiện lợi cho chuyến du lịch hay công tác? Rooty Trip chính là lựa chọn hàng đầu. Chúng tôi cung cấp đầy đủ các loại xe từ 7 chỗ, 16 chỗ, 29 chỗ đến 45 chỗ đời mới, phục…"
+  },
+  {
+   "title": "Bò Biển Phú Quốc – Khám Phá Truyền Thuyết Nàng Tiên Cá",
+   "url": "https://rootytrip.com/truyen-thuyet-bo-bien-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/09/bo-bien-phu-quoc-662x416.jpg",
+   "desc": "Bò biển (dugong), còn được gọi là cá cúi, là một loài thú biển có vú sống chủ yếu ở những vùng biển có thảm cỏ biển. Tại Việt Nam, Phú Quốc từng là một trong những khu vực ghi nhận sự hiện diện của bò biển, vì vậy loài vật này gắn khá chặt…"
+  },
+  {
+   "title": "Siêu Thị Ở Phú Quốc: Địa Chỉ Mua Sắm Tiện Lợi, Giá Hợp Lý",
+   "url": "https://rootytrip.com/sieu-thi-o-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/08/sieu-thi-phu-quoc-662x416.jpg",
+   "desc": "Du lịch đến đảo ngọc Phú Quốc, ngoài việc nghỉ dưỡng và khám phá cảnh đẹp, nhiều du khách cũng quan tâm đến việc mua sắm hàng hóa, nhu yếu phẩm, đặc sản địa phương hay đơn giản là những món đồ dùng cần thiết trong chuyến đi. Tại Phú Quốc, bạn hoàn toàn có…"
+  },
+  {
+   "title": "Một cô gái đi Phú Quốc 1 mình thì như thế nào?",
+   "url": "https://rootytrip.com/du-lich-phu-quoc-1-minh/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/du-lich-phu-quoc-1-minh-662x416.jpg",
+   "desc": "Du lịch Phú Quốc 1 mình không chỉ là một chuyến đi, mà còn là cơ hội tuyệt vời để bạn tận hưởng sự tự do, sống chậm lại và khám phá chính mình giữa thiên nhiên hoang sơ của đảo ngọc. Nếu bạn đang băn khoăn không biết kinh nghiệm du lịch Phú Quốc…"
+  },
+  {
+   "title": "Đi Bộ Dưới Biển Phú Quốc Có Nguy Hiểm Không? Chuyên Gia Giải Đáp",
+   "url": "https://rootytrip.com/di-bo-duoi-bien-phu-quoc-co-an-toan-khong/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/di-bo-duoi-bien-phu-quoc-co-an-toan-khong-662x416.jpg",
+   "desc": "Trong những năm gần đây, đi bộ dưới biển Phú Quốc hay còn gọi là Sea Walker đã trở thành một trong những hoạt động trải nghiệm biển đảo hot nhất tại Việt Nam. Với trải nghiệm độc đáo khi được “dạo bước” dưới đáy biển, ngắm nhìn san hô và đàn cá rực rỡ,…"
+  },
+  {
+   "title": "Du Lịch Phú Quốc Cho Nhóm Bạn Thân – Lịch Trình Vui Nhộn, Giá Siêu Tiết Kiệm",
+   "url": "https://rootytrip.com/du-lich-phu-quoc-cho-nhom-ban-than/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/du-lich-phu-quoc-cho-nhom-ban-than-662x416.jpg",
+   "desc": "Phú Quốc – hòn đảo ngọc quyến rũ với những bãi biển xanh trong, cát trắng mịn và vô vàn trải nghiệm thú vị, luôn là điểm đến lý tưởng cho những chuyến đi đáng nhớ cùng hội bạn thân. Bạn đang lên kế hoạch cho một tour Phú Quốc cho nhóm bạn trẻ năng…"
+  },
+  {
+   "title": "Tour Phú Quốc Cho Người Lớn Tuổi – Nghỉ Dưỡng Trọn Gói, An Toàn",
+   "url": "https://rootytrip.com/du-lich-phu-quoc-cho-nguoi-cao-tuoi/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/du-lich-phu-quoc-cho-nguoi-cao-tuoi-662x416.webp",
+   "desc": "Bạn đang tìm kiếm tour Phú Quốc cho người lớn tuổi với lịch trình nhẹ nhàng, dịch vụ chu đáo và không phải di chuyển quá nhiều? Rooty Trip mang đến những gợi ý tuyệt vời dành riêng cho ông bà, cha mẹ – những người cần một chuyến đi thư giãn, nghỉ dưỡng trọn…"
+  },
+  {
+   "title": "Bãi Vòng – Bãi Biển Đẹp Nhất Phú Quốc Mà Ít Ai Biết Tới!",
+   "url": "https://rootytrip.com/kinh-nghiem-di-bai-vong-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/bai-vong-phu-quoc-662x416.jpg",
+   "desc": "Nếu bạn đang tìm kiếm một nơi yên bình, hoang sơ để “trốn chạy” khỏi phố thị ồn ào? Bãi Vòng phù hợp cho những ai yêu thiên nhiên, thích khám phá và mong muốn tận hưởng trọn vẹn sự tĩnh lặng bên biển cả. Vậy chơi gì ở Bãi Vòng, kinh nghiệm đi Bãi…"
+  },
+  {
+   "title": "Du Lịch Nam Đảo Phú Quốc Có Gì Chơi? Gợi Ý Lịch Trình",
+   "url": "https://rootytrip.com/kinh-nghiem-di-nam-dao-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/05/kinh-nghiem-di-nam-dao-phu-quoc-662x363.jpg",
+   "desc": "Bạn đang ấp ủ một chuyến phiêu lưu khám phá vẻ đẹp mê hồn của Nam Đảo Phú Quốc? Nhưng đi như thế nào để có những trải nghiệm đáng nhớ. Để hành trình của bạn thêm phần trọn vẹn và suôn sẻ, hãy cùng Rooty Trip “bỏ túi” những kinh nghiệm đi Nam Đảo…"
+  },
+  {
+   "title": "Khám Phá Các Con Suối Đẹp Nhất Ở Phú Quốc",
+   "url": "https://rootytrip.com/kham-pha-cac-suoi-dep-o-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/kham-pha-cac-suoi-dep-o-phu-quoc-662x416.jpg",
+   "desc": "Suối Phú Quốc – Khi nhắc đến Phú Quốc, nhiều người thường nghĩ đến biển xanh, cát trắng hay những resort sang trọng ven biển. Nhưng ít ai biết rằng, ẩn sâu trong lòng đảo ngọc này là những con suối hoang sơ và thơ mộng, mang đến trải nghiệm hoàn toàn khác biệt cho…"
+  },
+  {
+   "title": "Khám Phá Bãi Thơm Trong 1 Ngày – Có Gì Chơi, Ăn Gì Ngon?",
+   "url": "https://rootytrip.com/bai-thom-phu-quoc-co-gi-choi/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/bai-thom-662x416.jpg",
+   "desc": "Nếu bạn đang tìm kiếm một nơi yên tĩnh để “trốn phố” và hòa mình vào thiên nhiên thuần khiết, thì Bãi Thơm Phú Quốc chính là điểm đến lý tưởng. Không ồn ào, không xô bồ như các bãi biển nổi tiếng khác, Bãi Thơm mang một nét đẹp mộc mạc, tinh khôi –…"
+  },
+  {
+   "title": "Kinh Nghiệm Du Lịch Bãi Đất Đỏ Phú Quốc: Ăn Gì, Ở Đâu, Chơi Gì?",
+   "url": "https://rootytrip.com/kinh-nghiem-di-bai-dat-do-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/bai-dat-do-phu-quoc-662x416.jpg",
+   "desc": "Bãi Đất Đỏ một nơi bình dị nơi phía Nam Đảo Ngọc là một địa điểm lý tưởng dành cho những ai yêu thích thiên nhiên cảm nhận được cảm giác bình yên tuyệt đối sẽ cho bạn một hành trình khám đầy thú. Nếu bạn có một chuyến đi tại Phú Quốc thì bạn…"
+  },
+  {
+   "title": "Du Lịch Phú Quốc Lễ 30/4 – 1/5: Nên Đi Đâu, Né Đông Thế Nào?",
+   "url": "https://rootytrip.com/30-thang-4-nen-di-du-lich-o-dau-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/30-thang-4-nen-di-dau-o-phu-quoc-662x416.jpg",
+   "desc": "Bạn đang lên kế hoạch cho kỳ nghỉ lễ 30 tháng 4 – 1 tháng 5 tại “đảo ngọc” Phú Quốc và phân vân không biết 30 tháng 4 nên đi du lịch ở đâu Phú Quốc để có những trải nghiệm tuyệt vời nhất? Phú Quốc, với vẻ đẹp thiên nhiên hoang sơ, những…"
+  },
+  {
+   "title": "Review Căn Hộ Hillside Phú Quốc: Vị Trí, Giá Thuê, Tiện Ích",
+   "url": "https://rootytrip.com/review-can-ho-hillside-dia-trung-hai/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/can-ho-hillside-dia-trung-hai-phu-quoc-662x416.jpg",
+   "desc": "Bạn đang tìm một nơi nghỉ dưỡng không chỉ đẹp, tiện nghi mà còn mang đến cảm xúc đậm chất châu Âu? Vậy thì hãy cùng khám phá review căn hộ Hillside Địa Trung Hải – một “thiên đường sống ảo” giữa đảo ngọc mà bạn không thể bỏ lỡ trong hành trình đến với…"
+  },
+  {
+   "title": "Review La Festa Phú Quốc – Nghỉ Dưỡng 5 Sao Tại Sunset Town",
+   "url": "https://rootytrip.com/review-khach-san-la-festa-phu-quoc-co-gi-dac-biet/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/review-khach-san-la-festa-phu-quoc-662x416.jpg",
+   "desc": "Nếu bạn từng mơ về một kỳ nghỉ bên bờ biển Địa Trung Hải – nơi nắng vàng vắt óng trên từng ô cửa sổ pastel, nơi bước chân dẫn lối qua những con phố nhỏ lát đá, nơi mọi khoảnh khắc đều mang hơi thở nghệ thuật… thì bạn không cần phải bay đến…"
+  },
+  {
+   "title": "Bản đồ các khu VinWonders Phú Quốc – Cập nhật 2026",
+   "url": "https://rootytrip.com/ban-do-cac-khu-vinwonders-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/ban-do-vinwonders-phu-quoc-662x416.jpg",
+   "desc": "VinWonders Phú Quốc – công viên chủ đề lớn nhất Việt Nam, là điểm đến không thể bỏ qua khi bạn đến đảo ngọc. Với diện tích rộng lớn và hàng trăm trò chơi trải dài qua nhiều phân khu, bản đồ các phân khu VinWonders Phú Quốc chính là “trợ lý đắc lực” giúp…"
+  },
+  {
+   "title": "Lịch Diễn Show ONCE VinWonders Phú Quốc & Kinh Nghiệm Xem",
+   "url": "https://rootytrip.com/lich-dien-show-once-vinwonders-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/show-once-phu-quoc-662x416.jpg",
+   "desc": "Show Once Phú Quốc – siêu phẩm biểu diễn thực cảnh đa phương tiện tại VinWonders – đang là điểm nhấn không thể bỏ lỡ trong hành trình khám phá đảo ngọc. Với sự kết hợp hoàn hảo giữa công nghệ 3D mapping, hiệu ứng âm thanh – ánh sáng – nước hoành tráng và…"
+  },
+  {
+   "title": "Bảo Tàng Gấu Teddy Phú Quốc? Thiên Đường Check-in Tại Grand World",
+   "url": "https://rootytrip.com/bao-tang-gau-teddy-phu-quoc-co-gi-hap-dan/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/bao-tang-gau-teddy-phu-quoc-662x416.jpg",
+   "desc": "Bảo Tàng Gấu Teddy Phú Quốc là điểm đến hấp dẫn tại đảo ngọc, mang đến trải nghiệm độc đáo cho du khách mọi lứa tuổi. Tọa lạc tại trung tâm Grand World Phú Quốc, bảo tàng không chỉ trưng bày hơn 500 chú gấu bông đa dạng mà còn kể câu chuyện phiêu lưu…"
+  },
+  {
+   "title": "VinHolidays Fiesta Phú Quốc – Khách sạn 3 sao tại Bãi Dài​",
+   "url": "https://rootytrip.com/review-vinholidays-fiesta-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/04/vinholidays-fiesta-phu-quoc-662x416.jpg",
+   "desc": "Nếu bạn đang tìm kiếm một kỳ nghỉ dưỡng thư giãn tại đảo ngọc Phú Quốc, VinHolidays Fiesta Phú Quốc sẽ là một lựa chọn hoàn hảo. Thuộc hệ thống Vinpearl, khu nghỉ dưỡng này mang đến trải nghiệm độc đáo với không gian hiện đại, dịch vụ chất lượng và vị trí vô cùng…"
+  },
+  {
+   "title": "Bánh Canh Chả Cá Phú Quốc – Món Ngon Nhất Định Phải Thử",
+   "url": "https://rootytrip.com/banh-canh-cha-ca-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/banh-canh-cha-ca-phu-quoc-662x416.webp",
+   "desc": "Nói về ẩm thực Phú Quốc thì sẽ nghe nhiều về bún quậy Phú Quốc, bún kèn Phú Quốc, nhưng còn một món không thể bỏ qua đó là bánh canh Phú Quốc, một trong những món ăn sáng mang hương vị của biển cả bởi hương vị đậm đà, mộc mạc. Cách để bắt…"
+  },
+  {
+   "title": "Khám Phá Nam Du 2 Ngày 1 Đêm – Lịch Trình Chi Tiết",
+   "url": "https://rootytrip.com/lich-trinh-du-lich-nam-du/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/03/dao-nam-du-phu-quoc-662x360.webp",
+   "desc": "Bạn đã bao giờ mơ về một vùng biển xanh ngắt, những bãi cát trắng trải dài dưới hàng dừa rợp bóng, nơi những cơn sóng vỗ về từng góc nhỏ bình yên? Hãy đến với quần đảo Nam Du, viên ngọc ẩn mình giữa vùng biển Tây Nam của Tổ quốc, nơi sở hữu…"
+  },
+  {
+   "title": "Phà Đêm Phú Quốc Có Hoạt Động Không? Lịch Chạy Và Cách Đi?",
+   "url": "https://rootytrip.com/pha-dem-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/pha-dem-phu-quoc-ha-tien-662x416.webp",
+   "desc": "Bạn đang lên kế hoạch khám phá Phú Quốc – hòn đảo ngọc đẹp thứ hai thế giới? Với nhu cầu di chuyển ngày càng tăng, tuyến phà đêm Hà Tiên Phú Quốc vừa chính thức đi vào hoạt động từ ngày 20/2/2025, mang đến lựa chọn tiện lợi cho du khách và doanh nghiệp.…"
+  },
+  {
+   "title": "Santorini Hòn Thơm Phú Quốc: Vì Sao Đây Là Điểm Đến Hot Nhất Hiện Nay?",
+   "url": "https://rootytrip.com/santorini-hon-thom-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/santorini-hon-thom-1-662x416.webp",
+   "desc": "Phú Quốc – hòn đảo ngọc xinh đẹp của Việt Nam, không chỉ nổi tiếng với những bãi biển hoang sơ, làn nước trong xanh mà còn sở hữu nhiều khu nghỉ dưỡng đẳng cấp. Trong đó, Santorini Phú Quốc tại Hòn Thơm là một điểm đến không thể bỏ lỡ đối với những ai…"
+  },
+  {
+   "title": "Đừng Bỏ Lỡ Tiên Sơn Đỉnh Phú Quốc – Điểm Check-in Cho Dân Mê Xê Dịch!",
+   "url": "https://rootytrip.com/tien-son-dinh-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/02/tien-son-dinh-662x416.webp",
+   "desc": "Ẩn mình giữa vẻ đẹp hoang sơ của đảo ngọc, Tiên Sơn Đỉnh Phú Quốc là một trong những điểm đến lý tưởng dành cho những tín đồ đam mê chinh phục và khám phá thiên nhiên. Với độ cao ấn tượng, nơi đây không chỉ thách thức những bước chân ưa mạo hiểm mà…"
+  },
+  {
+   "title": "Du Lịch MICE Phú Quốc – 6 Địa Điểm Tổ Chức Sự Kiện Thành Công",
+   "url": "https://rootytrip.com/du-lich-mice/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/01/du-lich-mice-662x416.webp",
+   "desc": "Bạn đã bao giờ nghe đến thuật ngữ “du lịch MICE“? Đây là một lĩnh vực đầy tiềm năng và đóng góp không nhỏ vào sự phát triển của ngành du lịch. Vậy MICE là gì và tại sao nó lại quan trọng? Hãy cùng Rooty Trip tìm hiểu trong bài viết này. MICE là…"
+  },
+  {
+   "title": "Khám Phá Dinh Bà Phú Quốc – Đền Thủy Long Thánh Mẫu Linh Thiêng",
+   "url": "https://rootytrip.com/dinh-ba-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2025/01/dinh-ba-phu-quoc-662x416.webp",
+   "desc": "Dinh Bà Phú Quốc là một trong những điểm tham quan văn hóa và tâm linh nổi bật trên đảo ngọc. Nơi đây thờ Thủy Long Thánh Mẫu, người được xem là vị thần bảo hộ cho vùng đất Phú Quốc và ngư dân địa phương. Với không gian yên bình, kiến trúc giản dị…"
+  },
+  {
+   "title": "Ngân hàng và cây ATM ở Phú Quốc: Hướng dẫn đầy đủ cho du khách",
+   "url": "https://rootytrip.com/danh-sach-ngan-hang-va-atm-tai-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/12/amt-phu-quoc-662x416.jpg",
+   "desc": "Phú Quốc là điểm đến du lịch nổi tiếng, thu hút lượng lớn du khách trong và ngoài nước. Để đáp ứng nhu cầu tài chính của người dân và du khách, các ngân hàng đã triển khai nhiều điểm giao dịch và máy ATM trên khắp hòn đảo. Việc nắm rõ vị trí các…"
+  },
+  {
+   "title": "Bắc đảo Phú Quốc có gì? Địa điểm vui chơi & lịch trình tham quan",
+   "url": "https://rootytrip.com/choi-gi-o-bac-dao-phu-quoc/",
+   "img": "https://rootytrip.com/wp-content/uploads/2024/12/choi-gi-o-bac-dao-phu-quoc-1-662x416.jpg",
+   "desc": "Bắc đảo Phú Quốc là khu vực tập trung nhiều trải nghiệm khá khác nhau: từ VinWonders, Vinpearl Safari, Grand World đến Rạch Vẹm, Gành Dầu, Bãi Dài và Vườn quốc gia Phú Quốc. Vì các điểm nằm ở nhiều hướng và thời gian tham quan rất khác nhau, bạn không nên cố gắng đi…"
+  }
+ ]
+}
