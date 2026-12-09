@@ -88,90 +88,20 @@
       '<a class="group-link" style="text-align:left;" href="' + esc(b.url) + '">Đọc chi tiết →</a></div></article>';
   }).join(''));
 
-  /* ===== Nội dung lấy từ trang chủ rootytrip.com (chị Hân 09/12/2026: «thông tin trang chủ lấy trên web») ===== */
+  /* ===== Bố cục giữ ĐÚNG mẫu demo (chị Hân 09/12/2026: «phải theo mẫu chị gửi, không dựng sai mẫu»):
+     chỉ thay dữ liệu trong các khối có sẵn của mẫu, không thêm khối mới ===== */
 
-  /* Banner: 5 banner đang chạy (đã có chữ thiết kế sẵn) → bỏ chữ / video / con dấu của demo, ảnh riêng cho điện thoại */
-  var hero = $('.hero-carousel');
-  if (hero && D.banners.length) {
-    hero.querySelectorAll('.hero-slide, .hero-seal-badge').forEach(function (e) { e.remove(); });
-    var dauHero = hero.firstChild;
-    D.banners.forEach(function (b, i) {
-      var s = document.createElement('div');
-      s.className = 'hero-slide' + (i ? '' : ' active');
-      s.innerHTML = (b.url ? '<a class="rt-bn" href="' + esc(b.url) + '">' : '<div class="rt-bn">') +
-        '<picture><source media="(max-width: 768px)" srcset="' + esc(b.mob) + '"><img class="rt-bn-img" src="' + esc(b.desk) + '" alt="Banner Rooty Trip Phú Quốc ' + (i + 1) + '"' + (i ? ' loading="lazy"' : '') + '></picture>' +
-        (b.url ? '</a>' : '</div>');
-      hero.insertBefore(s, dauHero);
-    });
-    var dots = hero.querySelector('.hero-dots');
-    if (dots) dots.innerHTML = D.banners.map(function (b, i) {
-      return '<button type="button" class="hero-dot' + (i ? '' : ' active') + '" aria-label="Banner ' + (i + 1) + '" onclick="goToHeroSlide(' + i + ')"></button>';
-    }).join('');
-    heroSlides = document.querySelectorAll('.hero-slide');
-    heroDots = document.querySelectorAll('.hero-dot');
-    renderHeroSlide(0);
-  }
+  /* Banner: giữ kiểu mẫu (ảnh nền + chữ đè + nút), ảnh nền đổi sang ảnh chụp thật của Rooty (bộ ảnh trang vé 12/2026,
+     không chữ in đè): Hòn Thơm · san hô Nam Đảo · Symphony of the Sea; bỏ video stock */
+  var anhHero = [D.tickets[0] && D.tickets[0].img, D.tickets[5] && D.tickets[5].img, D.tickets[3] && D.tickets[3].img];
+  document.querySelectorAll('.hero-slide').forEach(function (s, i) {
+    s.querySelectorAll('video').forEach(function (v) { v.remove(); });
+    var im = s.querySelector('img.hero-media');
+    if (im && anhHero[i]) { im.src = anhHero[i]; im.style.display = ''; }
+  });
 
-  function khoi(id, cls, html) {
-    var s = document.createElement('section');
-    s.id = id; s.className = 'section-block ' + (cls || '');
-    s.innerHTML = '<div class="container">' + html + '</div>';
-    return s;
-  }
-  function dau(pill, tieu, mo, h) {
-    return '<div class="section-head"><div>' + (pill ? '<span class="section-pill">' + pill + '</span>' : '') +
-      '<' + (h || 'h2') + ' class="section-title">' + tieu + '</' + (h || 'h2') + '>' + (mo ? '<p class="section-desc">' + mo + '</p>' : '') + '</div></div>';
-  }
-
-  /* 4 cam kết + đoạn giới thiệu, ngay dưới lối tắt dịch vụ */
-  var qs = $('.quick-services-section');
-  if (qs && D.usp.length) {
-    qs.after(khoi('rt-cam-ket', 'rt-gon',
-      '<div class="rt-usp">' + D.usp.map(function (u) {
-        return '<div class="rt-usp-i"><img src="' + esc(u.icon) + '" alt="" width="44" height="44" /><div><strong>' + esc(u.title) + '</strong><span>' + esc(u.sub) + '</span></div></div>';
-      }).join('') + '</div>' + (D.intro ? '<p class="rt-intro">' + esc(D.intro) + '</p>' : '')));
-  }
-
-  /* Tiêu đề khối tour theo trang chủ web */
+  /* Tiêu đề khối tour theo trang chủ web (chỉ đổi chữ, giữ khối) */
   var tt = $('#sec-tours .section-title'), tm = $('#sec-tours .section-desc');
   if (tt) tt.textContent = 'Khám Phá Phú Quốc Cuối Năm';
   if (tm) tm.textContent = 'Đặt tour sớm – ưu đãi tốt, tận hưởng biển đảo Phú Quốc dịp cuối năm!';
-
-  /* Cảm nhận khách hàng: ảnh chụp đánh giá thật trên web; báo chí xuống dưới */
-  var rvs = $('#sec-review');
-  if (rvs && D.reviews.length) {
-    var th = rvs.querySelector('.section-title'), tp = rvs.querySelector('.section-pill');
-    if (th) th.textContent = 'Cảm nhận của khách hàng về Rooty Trip';
-    if (tp) tp.textContent = '⭐ ĐÁNH GIÁ CỦA KHÁCH';
-    var g = rvs.querySelector('.cards-grid-3');
-    var anhDg = document.createElement('div');
-    anhDg.className = 'rt-dg';
-    anhDg.innerHTML = D.reviews.map(function (u, i) { return '<img src="' + esc(u) + '" alt="Đánh giá của khách hàng về Rooty Trip ' + (i + 1) + '" loading="lazy" />'; }).join('');
-    g.before(anhDg);
-    var bc = document.createElement('h3');
-    bc.className = 'rt-sub'; bc.textContent = 'Báo chí viết về Rooty Trip';
-    g.before(bc);
-  }
-  if (D.partners_text) {
-    var lg = $('#sec-review .logos-strip-box');
-    if (lg) { var p = document.createElement('p'); p.className = 'rt-dt-chu'; p.textContent = D.partners_text; lg.appendChild(p); }
-  }
-
-  /* «Du lịch Phú Quốc cùng Rooty Trip» (H1 của trang chủ web) + «Đi du lịch Phú Quốc cùng HDV bản địa» — trước Cùng đọc */
-  var blog = $('#sec-blog');
-  if (blog && D.places.length) {
-    blog.before(khoi('rt-dia-diem', '',
-      dau('📍 TRONG TOUR CỦA ROOTY TRIP', 'Du lịch Phú Quốc cùng Rooty Trip', 'Những địa điểm tham quan &amp; trải nghiệm trong tour của Rooty Trip', 'h1') +
-      '<div class="rt-dd">' + D.places.map(function (d) {
-        return '<figure><img src="' + esc(d.img) + '" alt="' + esc(d.title) + '" loading="lazy" /><figcaption>' + esc(d.title) + '</figcaption></figure>';
-      }).join('') + '</div>'));
-  }
-  if (blog && D.team.length) {
-    blog.before(khoi('rt-doi-ngu', 'section-soft',
-      dau('🤝 ĐỘI NGŨ ROOTY TRIP', 'Đi du lịch Phú Quốc cùng HDV bản địa', '') +
-      '<div class="cards-grid-3">' + D.team.map(function (t) {
-        return '<article class="product-card"><div class="card-thumb rt-tron rt-sang"><img class="rt-anh" src="' + esc(t.img) + '" alt="' + esc(t.title) + '" loading="lazy" /></div>' +
-          '<div class="card-body"><div><h3 class="card-title">' + esc(t.title) + '</h3><p class="card-text">' + esc(t.desc) + '</p></div></div></article>';
-      }).join('') + '</div>'));
-  }
 })();
