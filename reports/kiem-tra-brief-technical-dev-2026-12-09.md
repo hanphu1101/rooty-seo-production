@@ -53,3 +53,11 @@ Người kiểm: Claude (phiên AI) cho chị Hân. Số liệu đo trên trang 
 1. Bỏ aggregateRating khỏi brief (chưa có đánh giá thật) — đồng ý?
 2. 10 cặp canonical .vn → .com/en (.vn mất các trang tour này trên Google) hay viết lại nội dung .vn cho khác?
 3. Tên miền «Web Du Thuyền».
+
+## Đã làm (09/12/2026, chị Hân chọn «Canonical 10 cặp»)
+
+- 10 tour .vn trùng ≥ 50% gắn canonical Rank Math về URL .com/en tương ứng (ID .vn: 66, 512, 52, 54, 3378, 2879, 544, 69, 2802, 554). Kiểm mã nguồn trang thật: 10/10 đúng, trang đích .com đều 200. Đã ghi 10 dòng Nhật ký rootytrip.vn (phép kiểm đạt).
+- Loại 10 URL khỏi sitemap .vn (Rank Math → Sitemap → Exclude Posts): product-sitemap.xml từ 37 còn 27 URL. Xoá cache LiteSpeed.
+- aggregateRating: bỏ khỏi brief (0 đánh giá thật). Product + offers: chờ điền giá thật vào WooCommerce.
+- 8 cặp trùng 35–45%: chưa làm — để viết lại nội dung .vn.
+- Theo dõi: GSC .vn → Trang → «Trang thay thế có thẻ chính tắc phù hợp» sau 2–4 tuần; GSC .com xem 10 trang đích có tăng hiển thị không. Lưu ý Google đang chạy December 2026 core + spam update → đọc số sau khi đợt kết thúc.
