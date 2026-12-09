@@ -29,6 +29,25 @@ def ten_file(path):
         else f'{ngu}/{p[-1]}.html'
 
 
+def dung_css_local(h):
+    """Thay CSS giao diện vé in sẵn trong trang (snippet #87722) bằng assets/ticket.css trong máy → bản local phản ánh CSS đang sửa."""
+    css = (Path(__file__).parent / 'assets' / 'ticket.css').read_text(encoding='utf-8')
+    return re.sub(r'(<style id="rt-ticket-css">).*?(</style>)', lambda m: m.group(1) + '\n' + css + '\n' + m.group(2), h, count=1, flags=re.S)
+
+
+if __name__ == '__main__' and len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == '--chi-css':
+    # Chỉ áp lại CSS local cho các trang đã chụp (không tải lại từ web)
+    n = 0
+    for f in OUT.rglob('*.html'):
+        t = f.read_text(encoding='utf-8')
+        m = dung_css_local(t)
+        if m != t:
+            f.write_text(m, encoding='utf-8')
+            n += 1
+    print(n, 'trang đã áp CSS local')
+    raise SystemExit
+
+
 # 1. Danh sách 55 trang (bản Việt + bản dịch theo hreflang)
 trang = []
 for path in VN:
@@ -55,6 +74,7 @@ for path, f in ban_do.items():
 
     h = re.sub(r'(href=")([^"]+)(")', doi, h)
     h = re.sub(r'((?:src|srcset|data-src)=")(/(?!/)[^"]*)(")', lambda m: m.group(1) + GOC + m.group(2) + m.group(3), h)
+    h = dung_css_local(h)
     ra.write_text(h, encoding='utf-8')
     print(f, len(h))
 
