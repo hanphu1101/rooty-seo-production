@@ -1,6 +1,9 @@
 /* Rooty Trip · Hệ thống trang Vé tham quan (bản local 12/2026)
    Mọi quy tắc đều bọc trong .rt-ticket-catalog hoặc .rt-ticket-detail
    để không đụng header, footer, menu của theme monatheme. */
+/* Kiểu chữ (chị Hân chọn 09/12/2026): Space Grotesk cho chữ chính, Space Mono cho nhãn nhỏ viết hoa — có đủ dấu tiếng Việt */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
 
 .rt-ticket-catalog,
 .rt-ticket-detail {
@@ -699,3 +702,20 @@
 @media (prefers-reduced-motion: reduce) {
   .rt-ticket-catalog .rt-card { transition: none; }
 }
+
+
+/* ---------- Kiểu chữ ---------- */
+.rt-ticket-catalog, .rt-ticket-detail,
+.rt-ticket-catalog :is(h1, h2, h3, h4, h5, p, li, a, span, strong, small, button, input, select, textarea, label, output),
+.rt-ticket-detail :is(h1, h2, h3, h4, h5, p, li, a, span, strong, small, button, input, select, textarea, label, output) {
+  font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.rt-ticket-catalog :is(.rt-cat, .rt-count, .rt-from small, .rt-badge, .rt-hot),
+.rt-ticket-detail :is(.rt-price-cta small, .rt-specs small, .rt-pack-tag, .rt-gal-count, .rt-crumb, .rt-free) {
+  font-family: 'Space Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+.rt-ticket-catalog :is(.rt-cat, .rt-from small),
+.rt-ticket-detail :is(.rt-price-cta small, .rt-specs small) {
+  text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px;
+}
+.rt-ticket-detail .rt-pack-tag { background: #fdecea; border-color: #f6cdc7; }
