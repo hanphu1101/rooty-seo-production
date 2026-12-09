@@ -25,7 +25,7 @@
     var gt = gio(p.time);
     var chieu = +(gt.slice(0, 2)) >= 12;
     TOURS_DATA.push({
-      id: 't' + (i + 1), url: p.url, title: p.name,
+      id: 't' + (i + 1), url: p.url.replace(/^https:\/\/rootytrip\.com/, ''), title: p.name,  // trang chi tiết: /san-pham/<slug>/ (bản local + web)
       regionKey: bac ? 'bac-dao' : 'nam-dao', regionLabel: bac ? 'Bắc Đảo' : 'Nam Đảo',
       timeText: gt || 'Theo lịch tour', timeCategory: chieu ? 'afternoon' : 'morning',
       badge: chieu ? 'Chiều – tối' : 'Trong ngày', badgeAccent: chieu,

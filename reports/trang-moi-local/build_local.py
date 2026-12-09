@@ -6,6 +6,7 @@ Ghép: thân demo bọc trong <div class="rt-v2">, CSS demo chỉ áp trong .rt-
 đổi màu demo sang bộ màu mới (xanh ngọc · vàng · hồng cam) và chỉ dùng chữ Be Vietnam Pro.
 Chạy: python -X utf8 reports/trang-moi-local/build_local.py → reports/trang-moi-local/<trang>/index.html
 """
+import json
 import re
 from pathlib import Path
 
@@ -362,7 +363,7 @@ def tach_demo(ma, file_demo):
     (SRC / f'{ma}.js').write_text('\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S)), encoding='utf-8')
 
 
-def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html'):
+def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=None):
     css = (SRC / f'{ma}.css').read_text(encoding='utf-8')
     tw = SRC / f'{ma}.tw.css'
     if tw.exists():
@@ -390,6 +391,9 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html'):
         ks = (SRC / 'khach-san.json').read_text(encoding='utf-8').replace('</', '<\\/')
         tc = (SRC / 'trang-chu.json').read_text(encoding='utf-8').replace('</', '<\\/')
         js += '\n' + them.read_text(encoding='utf-8').replace('/*KS*/[]', ks).replace('/*DATA*/{}', tc)
+        if tour:
+            # Chi tiết tour trong ngày: dữ liệu riêng của tour (tour-ngay.json, lay_tour_ngay.py)
+            js = js.replace('/*TOUR*/{}', json.dumps(tour, ensure_ascii=False).replace('</', '<\\/'))
     shell = (SRC / file_shell).read_text(encoding='utf-8')
     dau = shell.index('<header class="header ')
     dau = shell.index('</header>', dau) + len('</header>')
@@ -410,7 +414,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html'):
     html = shell[:dau] + khoi + shell[cuoi:]
     html = re.sub(r'<title>.*?</title>', f'<title>{tieu_de} (bản local)</title>', html, count=1, flags=re.S)
     ra = ROOT / ten / 'index.html'
-    ra.parent.mkdir(exist_ok=True)
+    ra.parent.mkdir(parents=True, exist_ok=True)
     ra.write_text(html, encoding='utf-8')
     print(ra.relative_to(ROOT), len(html), 'ký tự · CSS', len(css))
 
@@ -424,7 +428,12 @@ lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham 
 tach_demo('combo', 'combo-du-lich-phu-quoc.demo.html')
 lam('combo-du-lich-phu-quoc', 'combo', '/combo-du-lich-phu-quoc/', 'Tour Trọn Gói & Combo Phú Quốc', '', 'shell-combo-du-lich-phu-quoc.html')
 tach_demo('chitiet', 'chi-tiet-tour.demo.html')
-lam('chi-tiet-tour', 'chitiet', '/san-pham/tour-cano-3-dao-phu-quoc/', 'Tour 3 Đảo Phú Quốc', '', 'sp-tour-3-dao.html')
+TOUR_NGAY = json.loads((SRC / 'tour-ngay.json').read_text(encoding='utf-8'))
+lam('chi-tiet-tour', 'chitiet', '/san-pham/tour-cano-3-dao-phu-quoc/', 'Tour 3 Đảo Phú Quốc', '', 'sp-tour-3-dao.html',
+    TOUR_NGAY['tour-cano-3-dao-phu-quoc'])
+for slug, t in TOUR_NGAY.items():
+    # 10 trang chi tiết tour trong ngày, vỏ header/footer = trang tour thật đang chạy
+    lam(f'san-pham/{slug}', 'chitiet', f'/san-pham/{slug}/', t['name'].split(' – ')[0], '', f'sp/{slug}.html', t)
 tach_demo('ngay', 'tour-phu-quoc-trong-ngay.demo.html')
 lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Trong Ngày Phú Quốc', '', 'shell-tour-ngay.html')
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
@@ -433,6 +442,6 @@ lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Tron
                                  '<li><a href="trang-chu/">Trang chủ (/)</a></li>'
                                  '<li><a href="tour-phu-quoc-trong-ngay/">Tour trong ngày (/tour-phu-quoc-trong-ngay/)</a></li>'
                                  '<li><a href="combo-du-lich-phu-quoc/">Tour trọn gói &amp; Combo (/combo-du-lich-phu-quoc/)</a></li>'
-                                 '<li><a href="chi-tiet-tour/">Chi tiết tour mẫu: Tour 3 đảo G4/V4 (/san-pham/tour-cano-3-dao-phu-quoc/)</a></li>'
+                                 '<li>Chi tiết tour trong ngày:<ul>' + ''.join(f'<li><a href="san-pham/{s}/">{t["name"]}</a></li>' for s, t in TOUR_NGAY.items()) + '</ul></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')
