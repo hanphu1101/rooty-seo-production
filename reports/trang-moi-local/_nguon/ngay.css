@@ -1,0 +1,1410 @@
+
+    /* =====================================================================
+       1. BIẾN MÀU THƯƠNG HIỆU ROOTY TRIP & RESET CHUẨN
+       ===================================================================== */
+    :root {
+      --brand-primary: #32685B;
+      --brand-hover: #254F45;
+      --brand-dark: #18362F;
+      --brand-soft: #EDF5F3;
+      --brand-border: #C2DDD6;
+      --brand-accent: #E16516;
+      --brand-accent-hover: #C4530E;
+      --brand-cream: #FFF1E5;
+      --brand-cream-border: #FCD9BD;
+      --badge-gold: #F59E0B;
+      --ink-title: #0F172A;
+      --ink-body: #475569;
+      --ink-muted: #64748B;
+      --ink-light: #94A3B8;
+      --surface-bg: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --surface-line: #E2E8F0;
+      --radius-card: 18px;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 18px 36px -8px rgba(50, 104, 91, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-body);
+      background-color: var(--surface-bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+      color: var(--ink-title);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #32685B 0%, #1E3F37 100%);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(50, 104, 91, 0.25);
+    }
+
+    /* Banner Tour trong ngày */
+    .rt-banner-1 {
+      background: linear-gradient(135deg, #165247 0%, #1e6b5d 55%, #277d6d 100%);
+      padding: 44px 20px 52px;
+      color: #fff;
+    }
+    .rt-banner-1 :is(h1, button, input, select) { font-family: 'Be Vietnam Pro', sans-serif; }
+    .rt-b1-wrap { max-width: 1200px; margin: 0 auto; }
+    .rt-b1-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+    .rt-b1-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: #f5b942; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .rt-b1-title { font-size: 38px; line-height: 1.22; font-weight: 800; margin: 0 0 14px; color: #fff; }
+    .rt-b1-title span { color: #f5b942; }
+    .rt-b1-desc { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.88); margin: 0 0 24px; }
+    .rt-b1-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .rt-b1-stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 14px 16px; }
+    .rt-b1-stat strong { display: block; font-size: 20px; font-weight: 800; color: #f5b942; margin-bottom: 2px; }
+    .rt-b1-stat span { font-size: 12.5px; color: rgba(255,255,255,0.85); }
+
+    .rt-b1-collage {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: repeat(2, 165px); gap: 14px;
+    }
+    .rt-banner-1 .rt-b1-card {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.22); display: block;
+      background: #165247; box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+    }
+    .rt-b1-card.large { grid-row: 1 / 3; }
+    .rt-b1-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
+    .rt-b1-card:hover img { transform: scale(1.06); }
+    .rt-b1-hover-cta {
+      position: absolute; bottom: 12px; right: 12px;
+      background: var(--brand-primary); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .rt-b1-card:is(:hover, :focus-visible) .rt-b1-hover-cta { opacity: 1; transform: translateY(0); }
+
+    .rt-b1-search {
+      margin-top: 28px; background: #fff; border-radius: 20px; padding: 18px 22px;
+      color: #1e293b; box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    }
+    .rt-b1-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .rt-banner-1 .rt-b1-tab {
+      background: #f1f5f9; color: #334155; padding: 8px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+    }
+    .rt-banner-1 .rt-b1-tab[aria-pressed="true"] { background: var(--brand-primary); color: #fff; }
+    .rt-b1-note { margin-left: auto; font-size: 12px; color: #64748b; }
+    .rt-b1-fields { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; align-items: end; }
+    .rt-b1-field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    .rt-b1-field :is(select, input) {
+      width: 100%; height: 44px; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 0 14px; font-size: 13.5px; color: #0f172a; background: #fff;
+    }
+    .rt-banner-1 .rt-b1-btn {
+      height: 44px; padding: 0 24px; border-radius: 12px; background: var(--brand-primary);
+      color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background 0.2s;
+    }
+    .rt-banner-1 .rt-b1-btn:hover { background: var(--brand-hover); }
+    .rt-banner-1 :is(button, input, select):focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+    .rt-banner-1 .rt-b1-card:focus-visible { outline-color: #fff; }
+
+    @media (max-width: 900px) {
+      .rt-b1-grid, .rt-b1-fields { grid-template-columns: minmax(0, 1fr); }
+      .rt-b1-title { font-size: 28px; }
+      .rt-b1-collage { grid-template-rows: repeat(2, 140px); }
+      .rt-b1-note { display: none; }
+    }
+    @media (max-width: 480px) {
+      .rt-b1-stats { gap: 8px; }
+      .rt-b1-stat { padding: 10px 8px; }
+      .rt-b1-search { padding: 16px; }
+    }
+
+    /* =====================================================================
+       3.5. KHỐI TOUR NỔI BẬT & TOUR CHẠY NHẤT (NGAY DƯỚI HERO BANNER)
+       ===================================================================== */
+    .spotlight-section {
+      padding: 28px 0 8px;
+    }
+
+    .spotlight-box {
+      background-color: var(--brand-cream);
+      border: 1.5px solid var(--brand-cream-border);
+      border-radius: 20px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 10px 30px -8px rgba(225, 101, 22, 0.12);
+    }
+
+    @media (min-width: 768px) {
+      .spotlight-box {
+        padding: 26px 28px 28px;
+      }
+    }
+
+    .spotlight-header {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .spotlight-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .spotlight-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spotlight-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-accent);
+    }
+
+    .spotlight-heading {
+      font-size: clamp(1.2rem, 2.2vw, 1.48rem);
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.25;
+    }
+
+    .spotlight-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #FFFFFF;
+      padding: 5px;
+      border-radius: 9999px;
+      border: 1px solid var(--brand-cream-border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      align-self: flex-start;
+    }
+
+    @media (min-width: 860px) {
+      .spotlight-tabs {
+        align-self: auto;
+      }
+    }
+
+    .spotlight-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-body);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .spotlight-tab-btn:hover {
+      color: var(--brand-accent);
+      background-color: rgba(255, 241, 229, 0.6);
+    }
+
+    .spotlight-tab-btn.active {
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.3);
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .spotlight-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+    }
+
+    .spotlight-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--brand-cream-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.07);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand-accent);
+      box-shadow: 0 16px 32px -8px rgba(225, 101, 22, 0.22);
+    }
+
+    .spotlight-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: #1E3F37;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .spotlight-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .spotlight-card:hover .spotlight-media img {
+      transform: scale(1.05);
+    }
+
+    .spotlight-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .spotlight-rank-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #E16516 0%, #C4530E 100%);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(225, 101, 22, 0.38);
+    }
+
+    .spotlight-rank-pill.green {
+      background: linear-gradient(135deg, #32685B 0%, #1E3F37 100%);
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.35);
+    }
+
+    .spotlight-bottom-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .spotlight-body {
+      padding: 15px 16px 10px;
+    }
+
+    .spotlight-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.38;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 43px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .spotlight-card:hover .spotlight-card-title {
+      color: var(--brand-primary);
+    }
+
+    .spotlight-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .spotlight-highlights li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-body);
+      line-height: 1.4;
+    }
+
+    .spotlight-footer {
+      margin: 0 16px;
+      padding: 12px 0 15px;
+      border-top: 1px dashed var(--brand-cream-border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       4. THANH FILTER BAR NGANG (3 PILL KHU VỰC + TÌM KIẾM + CUSTOM DROPDOWN)
+       ===================================================================== */
+    .filter-bar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--surface-line);
+      border-bottom: 1px solid var(--surface-line);
+      margin-top: 18px;
+      padding: 14px 0;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .filter-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .region-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+    }
+
+    .pill-btn.active {
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.26);
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 195px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 35px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--surface-line);
+      background-color: var(--surface-bg);
+      font-size: 13px;
+      color: var(--ink-title);
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--brand-primary);
+      background-color: #FFFFFF;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .timeslot-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeslot-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Custom Dropdown UI cao cấp cho Khung giờ */
+    .custom-timeslot-dropdown {
+      position: relative;
+      min-width: 265px;
+    }
+
+    .timeslot-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--surface-line);
+      background-color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-title);
+      transition: all 0.2s ease;
+    }
+
+    .timeslot-trigger:hover,
+    .custom-timeslot-dropdown.open .timeslot-trigger {
+      border-color: var(--brand-primary);
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.12);
+    }
+
+    .timeslot-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .timeslot-trigger-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeslot-arrow {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      transition: transform 0.22s ease, color 0.2s ease;
+    }
+
+    .custom-timeslot-dropdown.open .timeslot-arrow {
+      transform: rotate(180deg);
+      color: var(--brand-primary);
+    }
+
+    .timeslot-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 45;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-border);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px -8px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(50, 104, 91, 0.08);
+      padding: 6px;
+      display: none;
+    }
+
+    .custom-timeslot-dropdown.open .timeslot-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    @keyframes dropdownFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .timeslot-menu-header {
+      padding: 6px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .timeslot-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: left;
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .timeslot-option:hover {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-line);
+    }
+
+    .timeslot-option.selected {
+      background-color: var(--brand-cream);
+      border-color: var(--brand-cream-border);
+    }
+
+    .timeslot-opt-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .timeslot-opt-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--brand-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .timeslot-option.selected .timeslot-opt-icon {
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(225, 101, 22, 0.15);
+    }
+
+    .timeslot-opt-title {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-title);
+      line-height: 1.3;
+    }
+
+    .timeslot-option.selected .timeslot-opt-title {
+      color: var(--brand-accent);
+      font-weight: 800;
+    }
+
+    .timeslot-opt-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .timeslot-opt-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .timeslot-option.selected .timeslot-opt-check {
+      display: flex;
+    }
+
+    /* =====================================================================
+       5. LƯỚI 3 CỘT HIỂN THỊ 12 TOUR THỰC TẾ
+       ===================================================================== */
+    .catalog-section {
+      padding: 28px 0 52px;
+      flex-grow: 1;
+    }
+
+    .catalog-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .catalog-meta strong {
+      color: var(--brand-primary);
+      font-weight: 700;
+    }
+
+    .tours-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .tours-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .tours-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tour-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--surface-line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tour-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: rgba(50, 104, 91, 0.55);
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #21463D 0%, #32685B 100%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .tour-card:hover .card-media img {
+      transform: scale(1.05);
+    }
+
+    .card-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.05) 48%, rgba(15, 23, 42, 0.12) 100%);
+      pointer-events: none;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background-color: var(--badge-gold);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-badge.accent {
+      background-color: var(--brand-accent);
+    }
+
+    .card-meta-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 18px 20px 14px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.38;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 47px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .tour-card:hover .card-title {
+      color: var(--brand-primary);
+    }
+
+    .card-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-highlights li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-body);
+      line-height: 1.4;
+    }
+
+    .check-mark {
+      color: var(--brand-primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-footer {
+      margin: 0 20px;
+      padding: 14px 0 18px;
+      border-top: 1px solid var(--surface-line);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .price-old-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .price-old {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      text-decoration: line-through;
+      font-weight: 500;
+    }
+
+    .discount-tag {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: var(--brand-cream);
+      color: var(--brand-accent);
+      border: 1px solid var(--brand-cream-border);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .price-sale {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand-accent);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      display: block;
+    }
+
+    .btn-book {
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn-book:hover {
+      background-color: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .empty-state {
+      display: none;
+      background-color: #FFFFFF;
+      border: 1px solid var(--surface-line);
+      border-radius: var(--radius-card);
+      padding: 44px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    /* =====================================================================
+       6. KHỐI CAM KẾT THƯƠNG HIỆU ROOTY TRIP (NỀN KEM CAM #FFF1E5)
+       ===================================================================== */
+    .trust-section {
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--surface-line);
+      padding: 44px 0;
+    }
+
+    .trust-banner {
+      background-color: var(--brand-cream);
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 20px;
+      padding: 28px 24px;
+    }
+
+    @media (min-width: 768px) {
+      .trust-banner {
+        padding: 34px 36px;
+      }
+    }
+
+    .trust-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    .trust-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      color: var(--brand-accent);
+      border: 1px solid var(--brand-cream-border);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .trust-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink-title);
+      margin-bottom: 6px;
+    }
+
+    .trust-header p {
+      font-size: 13.5px;
+      color: var(--ink-body);
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .trust-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .trust-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .trust-item {
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .trust-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .trust-item h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      margin-bottom: 5px;
+    }
+
+    .trust-item p {
+      font-size: 12.5px;
+      color: var(--ink-body);
+      line-height: 1.55;
+    }
+
+    /* =====================================================================
+       7. FOOTER THÔNG TIN CÔNG TY ROOTY TRIP PHÚ QUỐC
+       ===================================================================== */
+    .footer {
+      background-color: #1E3F37;
+      color: #E2E8F0;
+      border-top: 1px solid #2A564B;
+    }
+
+    .footer-main {
+      padding: 50px 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-main {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .footer-main {
+        grid-template-columns: 2fr 1.2fr 1.2fr 1fr;
+      }
+    }
+
+    .footer h4 {
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .footer p, .footer li {
+      font-size: 13px;
+      color: #CBD5E1;
+      line-height: 1.65;
+    }
+
+    .footer ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer a:hover, .footer button:hover {
+      color: var(--brand-cream-border);
+    }
+
+    .footer-bottom {
+      background-color: #142B26;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 18px 0;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+
+    .footer-bottom-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       8. MODAL XEM NHANH LỊCH TRÌNH & FORM ĐẶT GIỮ CHỖ NHANH
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: #FFFFFF;
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--surface-line);
+    }
+
+    .modal-hero {
+      position: relative;
+      height: 220px;
+      background-color: #1E3F37;
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.15) 60%);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-hero-info {
+      position: absolute;
+      bottom: 16px;
+      left: 20px;
+      right: 20px;
+      z-index: 2;
+      color: #FFFFFF;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .modal-tag {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-highlights {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-highlights {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .modal-highlights li {
+      background-color: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-title);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .modal-itinerary {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--surface-line);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--ink-body);
+    }
+
+    .modal-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      background-color: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-title);
+      margin-bottom: 4px;
+    }
+
+    .form-field input, .form-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-line);
+      background-color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-title);
+    }
+
+    .modal-cta-bar {
+      background-color: var(--brand-cream);
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-outline-accent {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-cream-border);
+      color: var(--brand-accent);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .btn-primary-modal {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-primary-modal:hover {
+      background-color: var(--brand-hover);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 70;
+      max-width: 440px;
+      background-color: #1E3F37;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid #2A564B;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--brand-accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+  

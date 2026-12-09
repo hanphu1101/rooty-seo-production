@@ -194,6 +194,22 @@ def doi_ngu():
     return ra
 
 
+def tour_ngay_tat_ca():
+    """Toàn bộ tour trên trang danh mục /tour-phu-quoc-trong-ngay/ (tải lại bằng --tai)."""
+    f = SRC / 'shell-tour-ngay.html'
+    if '--tai' in sys.argv:
+        req = urllib.request.Request(GOC + '/tour-phu-quoc-trong-ngay/', headers={'User-Agent': 'Mozilla/5.0'})
+        f.write_bytes(urllib.request.urlopen(req, timeout=90).read())
+    t = f.read_text(encoding='utf-8')
+    ds = san_pham(t[t.index('</header>'): t.index('<footer class="RT o3c">')])
+    thay, ra = set(), []
+    for p in ds:
+        if p['url'] not in thay:
+            thay.add(p['url'])
+            ra.append(p)
+    return ra
+
+
 bai_bao, logo_bao = bao_chi()
 du_lieu = {
     'nguon': 'rootytrip.com (trang chủ đang chạy) + giao diện vé mới (12/2026)',
@@ -213,6 +229,7 @@ du_lieu = {
     'team': doi_ngu(),
     'partners_text': doi_tac_chu(),
     # Đánh giá Google Maps (chép tay từ Google Maps, có ngày lấy) — chị Hân 09/12/2026: «phần đánh giá lấy trên Google Map»
+    'day_all': tour_ngay_tat_ca(),
     'google': json.loads((SRC / 'danh-gia-google.json').read_text(encoding='utf-8')),
 }
 (SRC / 'trang-chu.json').write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1), encoding='utf-8')

@@ -135,6 +135,24 @@ SUA_CHU = [
     ('⭐ KHÁCH HÀNG &amp; ĐỐI TÁC TIN TƯỞNG', '📰 BÁO CHÍ VIẾT VỀ ROOTY TRIP'),
     ('Được Tin Chọn Bởi Hàng Chục Nghìn Du Khách &amp; Tập Đoàn Lớn', 'Rooty Trip Trên Báo Chí'),
     ('📰 BÁO CHÍ ĐƯA TIN:', '📰 BÁO CHÍ:'), ('🤝 ĐỐI TÁC CHIẾN LƯỢC:', '🤝 ĐỐI TÁC:'),
+    # Tour trong ngày: cam kết / số liệu không nguồn → theo trang tour & chính sách hoàn hủy (CLAUDE.md 28/11/2026)
+    ('✨ TOUR BẢN ĐỊA PHÚ QUỐC 100%', '✨ TOUR TRONG NGÀY PHÚ QUỐC'),
+    ('Tour Chạy Nhất Tuần', 'Rooty Gợi Ý'),
+    ('Giá đã bao gồm VAT 8% · Tặng chụp ảnh máy cơ &amp; Flycam cho tour cano đảo', 'Giá đã bao gồm VAT 8% · Tour cano 3 đảo có chụp hình &amp; Flycam miễn phí'),
+    ('Vì sao hàng trăm nghìn du khách chọn Tour trong ngày của Rooty Trip?', 'Vì sao du khách chọn Tour trong ngày của Rooty Trip?'),
+    ('lịch trình tối ưu và chi phí minh bạch 100%.', 'lịch trình rõ ràng và giá niêm yết trên từng trang tour.'),
+    ('Tặng chụp ảnh &amp; Flycam SUP', 'Chụp hình &amp; Flycam'),
+    ('Miễn phí bộ ảnh máy cơ sắc nét và video Flycam trên ván SUP tại các hòn đảo đẹp nhất Nam Đảo, trả ảnh gốc ngay trong ngày.',
+     'Tour cano 3 đảo có chụp hình và quay Flycam miễn phí tại các đảo Nam Đảo.'),
+    ('Xe du lịch đời mới đón trả tận sảnh khách sạn theo khung giờ cam kết, cano cao tốc SB an toàn tuyệt đối.',
+     'Xe đón trả tại khách sạn trong khu vực đón của từng tour; đi đảo bằng cano cao tốc.'),
+    ('Trọn gói – Không phát sinh', 'Giá rõ ràng'),
+    ('Giá niêm yết đã bao gồm vé tham quan, bữa trưa hải sản tươi ngon, bảo hiểm du lịch và VAT 8%, không phụ thu ẩn.',
+     'Giá tour đã gồm VAT 8%; dịch vụ bao gồm và phụ thu đón ngoài khu vực ghi rõ trên trang từng tour.'),
+    ('Hoàn hủy linh hoạt 100%', 'Hoàn hủy theo chính sách'),
+    ('Miễn phí hủy tour trước 22h00 ngày hôm trước (N-1) và hoàn tiền 100% nếu thời tiết xấu cảng vụ cấm tàu.',
+     'Tour trong ngày hủy trước 3 ngày được miễn phí; nếu Rooty hủy do thời tiết, khách được hoàn đủ hoặc đổi lịch.'),
+    ('Trẻ em (50%)', 'Trẻ em'), ('Xác nhận đặt giữ chỗ →', 'Gửi yêu cầu giữ chỗ →'),
 ]
 
 # Đổi cả cụm số + nhãn (khoảng trắng giữa các thẻ khác nhau nên dùng regex)
@@ -152,7 +170,8 @@ SUA_RE = [
     (r'<strong><i class="fa-solid fa-gift[^>]*></i> Đặc quyền Rooty Trip tặng kèm đoàn:</strong>[^<]*',
      '<strong>Lưu ý:</strong> Đây là lịch trình mẫu; giá báo theo số khách, ngày đi và khách sạn đoàn chọn.'),
     (r'<option value="(?:selfdrive|cano)" \$\{[^}]*\}>[^<]*</option>', ''),
-    (r'LEADING<br\s*/>\s*', ''),  # «Phu Quoc's leading…» không có cách chấm công khai
+    (r'LEADING<br\s*/>\s*', ''),
+    (r'<strong>100%</strong><span>Cano &amp; xe chính chủ</span>', '<strong>2025</strong><span>Đời xe công ty</span>'),  # «Phu Quoc's leading…» không có cách chấm công khai
     (r'Đón sân bay chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(200000\)\}|200\.000₫)', r'Đón sân bay</span>\1Liên hệ báo giá'),
 ]
 
@@ -162,6 +181,13 @@ AN_THEM = {
              '.rt-v2 div:has(> #live-estimate-price) { display: none !important; }\n'),
     'dichvu': '.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }\n',
     # Trang chủ: header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
+    'ngay': (
+        '.rt-v2 .rt-tron { background: #0c2830; overflow: hidden; position: relative; }\n'
+        '.rt-v2 .rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;'
+        ' filter: blur(16px) brightness(.75); transform: scale(1.15); }\n'
+        '.rt-v2 .rt-tron img.rt-anh { position: relative; z-index: 1; object-fit: contain !important; }\n'
+        '.rt-v2 .rt-tron > span, .rt-v2 .rt-tron > div { z-index: 2; }\n'
+    ),
     'home': (
         # Bố cục đúng mẫu demo; header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
         '.rt-v2 .hero-content { padding-top: 84px; }\n'
@@ -320,9 +346,12 @@ lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Qu�
     '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>\n')
 tach_demo('home', 'home.demo.html')
 lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan', '', 'shell-home.html')
+tach_demo('ngay', 'tour-phu-quoc-trong-ngay.demo.html')
+lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Trong Ngày Phú Quốc', '', 'shell-tour-ngay.html')
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
                                  '<style>body{font:16px system-ui;margin:32px}a{color:#0d9488}</style>'
                                  '<h1>Trang mới theo demo — bản local</h1><ul>'
                                  '<li><a href="trang-chu/">Trang chủ (/)</a></li>'
+                                 '<li><a href="tour-phu-quoc-trong-ngay/">Tour trong ngày (/tour-phu-quoc-trong-ngay/)</a></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')
