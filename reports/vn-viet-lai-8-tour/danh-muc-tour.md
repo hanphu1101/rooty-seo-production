@@ -26,3 +26,9 @@ Ghi chú kiểm chứng:
 - Thẻ Symphony of the Sea night tour ghi «$45 from $50» (giá bán cao hơn giá gốc) → lỗi dữ liệu, không đưa vào bảng; cần sửa trên sản phẩm.
 - 36/36 sản phẩm .vn có giá WooCommerce = 0; giá trên thẻ lấy từ trường riêng của theme.
 - «pickup from hotels in the central area», «English-speaking guide», «lunch» có trong phần «Tour includes» của phần lớn tour lặn/đảo; tour vé (tickets) không có → câu viết «Most tours… check each tour page».
+
+## Đã đăng (09/12/2026, chị Hân duyệt bản 2)
+- 8 tour .vn: tên (H1), highlights, mô tả, 4–5 mục lịch trình `tour_plan_*`, title/meta Rank Math — đăng qua REST, xoá cache LiteSpeed. Kiểm trang thật: H1 + title mới hiện đủ 8/8. Nhật ký rootytrip.vn 9 dòng, phép kiểm đạt.
+- Trang /tour/: H1 «Phu Quoc Tours & Day Trips», đoạn mở đầu + bảng giá «from». Title giữ nguyên.
+- Sao lưu bản cũ: chữ hiển thị ở `nguon/vn-*.txt`; dữ liệu thô (HTML + meta) lưu trong localStorage trình duyệt `rooty_backup_vn_tours_2026-12-09` trên máy chị Hân.
+- File wiki giá nội bộ (`nguon/wiki-*.txt`) và file trả lời của chị KHÔNG đưa lên GitHub.
