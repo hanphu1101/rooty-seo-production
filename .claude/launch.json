@@ -4,32 +4,72 @@
     {
       "name": "bang-theo-doi",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-X", "utf8", "app/server.py"],
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "app/server.py"
+      ],
       "port": 8010
     },
     {
       "name": "trang-mau",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8000", "--directory", "mau"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8000",
+        "--directory",
+        "mau"
+      ],
       "port": 8000
     },
     {
       "name": "uu-dai-nhom",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8020", "--directory", "reports/uu-dai-nhom"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8020",
+        "--directory",
+        "reports/uu-dai-nhom"
+      ],
       "port": 8020
     },
     {
       "name": "blog-mau-fittour",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8030", "--directory", "reports/blog-mau-fittour"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8030",
+        "--directory",
+        "reports/blog-mau-fittour"
+      ],
       "port": 8030
     },
     {
       "name": "ve-tham-quan-local",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8040", "--directory", "reports/ve-tham-quan-local"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8040",
+        "--directory",
+        "reports/ve-tham-quan-local"
+      ],
       "port": 8040
+    },
+    {
+      "name": "trang-moi-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8050",
+        "--directory",
+        "reports/trang-moi-local"
+      ],
+      "port": 8050
     }
   ]
 }
