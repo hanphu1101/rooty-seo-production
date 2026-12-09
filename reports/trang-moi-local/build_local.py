@@ -43,12 +43,41 @@ SUA_CHU = [
     ('Đội điều hành xe Rooty Trip tại Phú Quốc sẽ gửi thông tin biển số xe và số điện thoại tài xế qua Zalo trước giờ đón.',
      'Yêu cầu này <strong>chưa phải xác nhận đặt xe</strong>. Rooty Trip sẽ kiểm tra xe trống, gọi hoặc nhắn Zalo '
      'xác nhận giá và giờ đón; chuyến xe chỉ được giữ khi Rooty đã xác nhận. Thông tin tài xế gửi sau khi xác nhận.'),
+    # Khách sạn & vé máy bay cũng chờ xác nhận (chị Hân 09/12/2026): giá phòng là giá đại lý/Net (wiki KHÁCH SẠN),
+    # vé máy bay chờ API → bỏ «giữ vé PNR 24h», giá «từ …», «rẻ hơn OTA 20%», voucher không có nguồn
+    ('Đặt trực tiếp quỹ phòng Resort 4–5 sao ven biển, giữ chỗ vé máy bay 24h miễn phí và thuê xe du lịch, cano cao tốc đời mới ngay tại đảo với đội ngũ thổ địa Rooty Trip.',
+     'Đặt khách sạn, resort, vé máy bay và thuê xe tại Phú Quốc qua đội ngũ Rooty Trip ngay tại đảo: chị gửi yêu cầu, Rooty báo giá và xác nhận.'),
+    ('Resort & Villa quỹ sỉ', 'Khách sạn & resort'), ('Quỹ phòng 50+ Resort', '50+ khách sạn & resort'),
+    ('Từ ${formatPrice(1150000)} / đêm &rarr;', 'Gửi yêu cầu &rarr;'), ('Từ ${formatPrice(980000)} &rarr;', 'Gửi yêu cầu &rarr;'),
+    ('Miễn phí đón tiễn sân bay nhiều hạng phòng', 'Nhiều khách sạn có đón tiễn sân bay miễn phí'),
+    ('Tặng vé Cầu Hôn / Show diễn tùy gói Resort', 'Lọc theo khu vực, hạng sao, tiện ích'),
+    ('Giữ phòng giá tốt không phụ thu cuối tuần', 'Rooty kiểm tra phòng trống và báo giá trước khi xác nhận'),
+    ('Xem quỹ phòng', 'Xem khách sạn'), ('Tìm Phòng Giá Sỉ', 'Xem khách sạn'),
+    ('Giữ chỗ 24h miễn phí', 'Gửi yêu cầu báo giá'),
+    ('Xuất mã đặt chỗ PNR thật trong 30 giây', 'Rooty tra chỗ và báo giá theo ngày bay'),
+    ('Tặng Voucher giảm 10% Tour Cano 4 Đảo', 'Một đầu mối cho vé, phòng, xe và tour'),
+    ('Quỹ phòng giá sỉ', 'Đặt phòng qua người tại đảo'),
+    ('Ký hợp đồng trực tiếp 50+ Resort 4-5* tại Phú Quốc, rẻ hơn OTA đến 20%.',
+     'Rooty Trip đặt phòng tại hơn 50 khách sạn, resort ở Phú Quốc và báo giá theo ngày ở.'),
+    ('Giữ chỗ vé bay 24h', 'Báo giá vé máy bay'),
+    ('Xuất mã PNR chính hãng Vietnam Airlines, Vietjet Air, Sun PhuQuoc Airways trước khi thanh toán.',
+     'Rooty tra chỗ và giá vé các hãng bay đến Phú Quốc, xác nhận với khách trước khi xuất vé.'),
+]
+
+# Đổi cả cụm số + nhãn (khoảng trắng giữa các thẻ khác nhau nên dùng regex)
+SUA_RE = [
+    (r'>24h</span>(\s*<span[^>]*>)Giữ vé PNR miễn phí', r'>3</span>\1Dịch vụ: phòng · vé · xe'),
+    (r'>100%</span>(\s*<span[^>]*>)Xe &(?:amp;)? ?Cano chính chủ', r'>2025</span>\1Đời xe công ty'),
+    (r'Giá chỉ từ / đêm</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(1150000\)\}|1\.150\.000₫)', r'Giá phòng</span>\1Liên hệ báo giá'),
+    (r'Vé 1 chiều chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(980000\)\}|980\.000₫)', r'Giá vé</span>\1Liên hệ báo giá'),
 ]
 
 
 def sua_chu(s):
     for a, b in SUA_CHU:
         s = s.replace(a, b)
+    for a, b in SUA_RE:
+        s = re.sub(a, b, s)
     return s
 
 
@@ -139,6 +168,11 @@ def lam(ten, ma, duong_dan, tieu_de, them_link):
         js = ("window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: function () {},\n"
               "  label: function () { return 'VND (₫)'; },\n"
               "  money: function (v) { return Math.round(v).toLocaleString('vi-VN') + '₫'; } };\n") + js
+    them = SRC / f'{ma}.override.js'
+    if them.exists():
+        # Phần thay demo (khách sạn từ wiki, đặt phòng / vé máy bay = gửi yêu cầu chờ xác nhận)
+        ks = (SRC / 'khach-san.json').read_text(encoding='utf-8')
+        js += '\n' + them.read_text(encoding='utf-8').replace('/*KS*/[]', ks.replace('</', '<\\/'))
     shell = (SRC / 'shell.html').read_text(encoding='utf-8')
     dau = shell.index('<header class="header ')
     dau = shell.index('</header>', dau) + len('</header>')

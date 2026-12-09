@@ -1,0 +1,1697 @@
+[
+ {
+  "id": "ks1",
+  "name": "Wyndham Garden",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Bai Dai Area, Gành Dầu",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": true
+ },
+ {
+  "id": "ks2",
+  "name": "Wyndham Grand",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Bãi Dài, Gành Dầu",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": true
+ },
+ {
+  "id": "ks3",
+  "name": "Times Corner Sorrento",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "201 Sorrento, Sunset Town",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": true
+ },
+ {
+  "id": "ks4",
+  "name": "Times Corner Amalfi",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "50 Đ. Amalfi, An Thới",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": true
+ },
+ {
+  "id": "ks5",
+  "name": "Praha Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "Tổ 2, Khu Phố Cửa Lấp, Dương Tơ",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 15,
+   "sân bay": 20,
+   "VinWonders": 45,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": true
+ },
+ {
+  "id": "ks6",
+  "name": "Daystar Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "69b Đường Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 7,
+   "sân bay": 20,
+   "VinWonders": 40,
+   "cảng An Thới": 40,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ phòng mất 100% tiền phòng",
+  "top": true
+ },
+ {
+  "id": "ks7",
+  "name": "Lyn Hotel 2",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Số 35 Đ. Amalfi, thị trấn Địa Trung Hải",
+  "rooms": [
+   "Superior",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "14:30",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 5 ngày",
+  "top": true
+ },
+ {
+  "id": "ks8",
+  "name": "Casepia Sorrento",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "302 - 304 đường Sorrento, An Thới",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": true
+ },
+ {
+  "id": "ks9",
+  "name": "Casepia Tòa 2 Duo",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "235 - 237 đường Sorrento",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": true
+ },
+ {
+  "id": "ks10",
+  "name": "Grand Bay",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Grand World, KS 4.1.41, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 03-05 ngày",
+  "top": false
+ },
+ {
+  "id": "ks11",
+  "name": "Boss Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "KS4.04 Grandworld, Tổ 1, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 03-05 ngày",
+  "top": false
+ },
+ {
+  "id": "ks12",
+  "name": "Movenpick",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Cửa Dương, Phú Quốc, Kiên Giang, Việt Nam",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 20,
+   "sân bay": 40,
+   "VinWonders": 25,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks13",
+  "name": "Sheraton",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Bai Dai Area, Phu Quoc Special Zone, Tp. Phú Quốc,",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 40,
+   "sân bay": 50,
+   "VinWonders": 10,
+   "cảng An Thới": 70,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks14",
+  "name": "Vinholiday",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "Khu du lịch Bãi Dài, Đặc khu, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks15",
+  "name": "Meliá Vinpearl",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Cửa Cạn - Gành Dầu Bai Dai",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks16",
+  "name": "Vinpearl Resort & Spa",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Bãi Dài, Gành Dầu, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 45,
+   "VinWonders": 15,
+   "cảng An Thới": 60,
+   "Sunset Town": 60
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks17",
+  "name": "Radisson Blu",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bắc Đảo / Vinpearl",
+  "address": "Bai Dai Area, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 35,
+   "sân bay": 50,
+   "VinWonders": 15,
+   "cảng An Thới": 70,
+   "Sunset Town": 65
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks18",
+  "name": "Tahiti Beach",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "92A Đường Trần Hưng Đạo, Dương Tơ",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 20,
+   "VinWonders": 40,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks19",
+  "name": "Homestead",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "Tổ 2, ấp Cửa Lấp, Dương Tơ, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 15,
+   "VinWonders": 40,
+   "cảng An Thới": 50,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks20",
+  "name": "Thiên Thanh",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "78 Đường Trần Hưng Đạo, Khu phố 07",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 0,
+   "sân bay": 15,
+   "VinWonders": 40,
+   "cảng An Thới": 50,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks21",
+  "name": "An Phú",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "185 Đ. 30 Tháng 4, TT. Dương Đông",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 0,
+   "sân bay": 20,
+   "VinWonders": 35,
+   "cảng An Thới": 50,
+   "Sunset Town": 40
+  },
+  "cancel": "Huỷ miễn phí trước 20 ngày",
+  "top": false
+ },
+ {
+  "id": "ks22",
+  "name": "Home Park",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "Hẻm 124 Đường Trần Hưng Đạo,",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 5,
+   "sân bay": 20,
+   "VinWonders": 35,
+   "cảng An Thới": 50,
+   "Sunset Town": 40
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks23",
+  "name": "PureJoy",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "Đ. 30 Tháng 4, TT. Dương Đông",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 0,
+   "sân bay": 25,
+   "VinWonders": 35,
+   "cảng An Thới": 50,
+   "Sunset Town": 40
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks24",
+  "name": "Santa Resort",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "16, Suối Mây",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 15,
+   "sân bay": 15,
+   "VinWonders": 45,
+   "cảng An Thới": 40,
+   "Sunset Town": 30
+  },
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks25",
+  "name": "Mai Son Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "63/4 Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 15,
+   "sân bay": 20,
+   "VinWonders": 45,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks26",
+  "name": "The Shells",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "KP9, TT. Dương Đông, Phú Quốc",
+  "rooms": [],
+  "amenities": [],
+  "breakfast": "",
+  "checkin": "",
+  "checkout": "",
+  "travel": {},
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks27",
+  "name": "Sunset Beach",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "100C2 Đường Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 20,
+   "VinWonders": 45,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks28",
+  "name": "Maris Beach",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "152 Đường Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 15,
+   "VinWonders": 40,
+   "cảng An Thới": 35,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks29",
+  "name": "Seashells",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "01 Võ Thị Sáu, TT. Dương Đông",
+  "rooms": [
+   "Superior",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 5,
+   "sân bay": 30,
+   "VinWonders": 40,
+   "cảng An Thới": 50,
+   "Sunset Town": 40
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks30",
+  "name": "Aquasun Hotel",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "Hẻm 124 Đường Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 25,
+   "VinWonders": 45,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks31",
+  "name": "Amarin",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "Đường Trần Hưng Đạo, Dương Tơ",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "14:30",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 5,
+   "sân bay": 15,
+   "VinWonders": 40,
+   "cảng An Thới": 45,
+   "Sunset Town": 40
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks32",
+  "name": "Night Sea",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "124 Đường Trần Hưng Đạo",
+  "rooms": [],
+  "amenities": [],
+  "breakfast": "",
+  "checkin": "",
+  "checkout": "",
+  "travel": {},
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks33",
+  "name": "Orange Resort",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "Dương Đông",
+  "address": "88/5 Đường Trần Hưng Đạo",
+  "rooms": [],
+  "amenities": [],
+  "breakfast": "",
+  "checkin": "",
+  "checkout": "",
+  "travel": {},
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks34",
+  "name": "AVS Hotel",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "100C/2 Đường Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 25,
+   "VinWonders": 45,
+   "cảng An Thới": 45,
+   "Sunset Town": 35
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks35",
+  "name": "Mercury Resort",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "Dương Đông",
+  "address": "Duong To Hamlet, Duong To Commune",
+  "rooms": [
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 20,
+   "sân bay": 7,
+   "VinWonders": 50,
+   "cảng An Thới": 40,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks36",
+  "name": "Long Beach Resort",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Dương Đông",
+  "address": "152 Trần Hưng Đạo",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 10,
+   "sân bay": 15,
+   "VinWonders": 40,
+   "cảng An Thới": 35,
+   "Sunset Town": 30
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks37",
+  "name": "Sonaga Beach",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Tổ 5 Ấp, Đường Bào",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 25,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks38",
+  "name": "Sol by Meliá",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "ĐT 975, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 25,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks39",
+  "name": "Sailing Club",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "City, Group 6,  Đường Bào",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks40",
+  "name": "Best Western Premier",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "4XHM+336, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks41",
+  "name": "Novotel",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Hamlet Commune, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks42",
+  "name": "Pullman",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Hamlet Commune, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks43",
+  "name": "Regent",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Hamlet Commune, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks44",
+  "name": "InterContinental",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Hamlet Commune, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks45",
+  "name": "Best Western Premier Sonasea",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "Bãi Trường",
+  "address": "Hamlet Commune, Đường Bào, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 20,
+   "VinWonders": 50,
+   "cảng An Thới": 25,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks46",
+  "name": "La Festa",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Sunset Town, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks47",
+  "name": "Premier Residences",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Khem Beach, An Thới, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 10
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks48",
+  "name": "New World",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Khem Beach, An Thới, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 10
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks49",
+  "name": "Premier Village",
+  "stars": 5,
+  "starType": "5 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Mũi Ông Đội, An Thới, Tp. Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi",
+   "Gần biển / bãi biển",
+   "Khu vui chơi trẻ em",
+   "Đón tiễn sân bay miễn phí"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 60,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 15
+  },
+  "cancel": "Huỷ miễn phí trước 14 ngày",
+  "top": false
+ },
+ {
+  "id": "ks50",
+  "name": "Hillside Elyday",
+  "stars": 0,
+  "starType": "Căn hộ",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Sunset Town, Phú Quốc",
+  "rooms": [
+   "Superior",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks51",
+  "name": "Sunset Bay Retreat",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "26 Positano,  Địa Trung Hải",
+  "rooms": [
+   "Superior",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "",
+  "checkin": "",
+  "checkout": "",
+  "travel": {},
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks52",
+  "name": "Season Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "",
+  "rooms": [],
+  "amenities": [],
+  "breakfast": "",
+  "checkin": "",
+  "checkout": "",
+  "travel": {},
+  "cancel": "",
+  "top": false
+ },
+ {
+  "id": "ks53",
+  "name": "Venice Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Sunset Town, Sun Primavera, 15 - 17 Đường Venice",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks54",
+  "name": "Juliets Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Ven07 Sunset Town, An Thới",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks55",
+  "name": "Sakurakyo",
+  "stars": 4,
+  "starType": "4 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "A44-A46 Đ. Amalfi, Sunset Town",
+  "rooms": [
+   "Superior",
+   "Twin",
+   "Triple",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 30,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks56",
+  "name": "JM Tropical Villa",
+  "stars": 0,
+  "starType": "Căn hộ",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Khu Tropical Villas Bãi Khem,",
+  "rooms": [
+   "Superior",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng buffet",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 10
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks57",
+  "name": "Elyday Tropical Villa",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "Khu Tropical Villas Bãi Khem,",
+  "rooms": [
+   "Superior",
+   "Villa"
+  ],
+  "amenities": [
+   "Hồ bơi"
+  ],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "15:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 10
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ },
+ {
+  "id": "ks58",
+  "name": "Devesun Hotel",
+  "stars": 3,
+  "starType": "3 Sao",
+  "area": "An Thới / Địa Trung Hải",
+  "address": "18 Sorrento, Sunset TowN",
+  "rooms": [
+   "Superior",
+   "Suite",
+   "Family"
+  ],
+  "amenities": [],
+  "breakfast": "Ăn sáng gọi món",
+  "checkin": "14:00",
+  "checkout": "12:00",
+  "travel": {
+   "trung tâm Dương Đông": 45,
+   "sân bay": 35,
+   "VinWonders": 60,
+   "cảng An Thới": 15,
+   "Sunset Town": 0
+  },
+  "cancel": "Huỷ miễn phí trước 7 ngày",
+  "top": false
+ }
+]
