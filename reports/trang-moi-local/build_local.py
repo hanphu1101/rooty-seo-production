@@ -162,7 +162,40 @@ AN_THEM = {
              '.rt-v2 div:has(> #live-estimate-price) { display: none !important; }\n'),
     'dichvu': '.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }\n',
     # Trang chủ: header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
-    'home': '.rt-v2 .hero-content { padding-top: 84px; }\n',
+    'home': (
+        # Banner thật của web: tỉ lệ như trang chủ đang chạy (16:6 máy tính, 4:5 điện thoại), ảnh có chữ sẵn → không phủ màu
+        '.rt-v2 .hero-carousel { height: auto !important; min-height: 0 !important; aspect-ratio: 16 / 6; }\n'
+        '@media (max-width: 768px) { .rt-v2 .hero-carousel { aspect-ratio: 4 / 5; } }\n'
+        '.rt-v2 .rt-bn, .rt-v2 .rt-bn picture { display: block; width: 100%; height: 100%; }\n'
+        '.rt-v2 .rt-bn-img { display: block; width: 100%; height: 100%; object-fit: cover; }\n'
+        '.rt-v2 .hero-slide::before, .rt-v2 .hero-slide::after { display: none !important; }\n'
+        # Ảnh tour / combo hiện trọn (không cắt chữ in trên ảnh)
+        '.rt-v2 .card-thumb.rt-tron { aspect-ratio: 1 / 1 !important; height: auto !important; background: #0c2830; overflow: hidden; position: relative; }\n'
+        '.rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }\n'
+        '.rt-v2 .card-thumb.rt-tron .rt-anh { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }\n'
+        '.rt-v2 .card-thumb.rt-tron.rt-sang { background: #e6f6f4; }\n'
+        '.rt-v2 .card-thumb.rt-tron .card-badge, .rt-v2 .card-thumb.rt-tron .card-time-pill { z-index: 2; }\n'
+        '.rt-v2 .card-thumb.rt-tron .card-time-pill { top: 12px; bottom: auto; left: 12px; right: auto; }\n'
+        # Khối thêm từ web
+        '.rt-v2 .rt-gon { padding-top: 28px !important; padding-bottom: 8px !important; }\n'
+        '.rt-v2 .rt-usp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }\n'
+        '.rt-v2 .rt-usp-i { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #bfe6e0; border-radius: 16px; padding: 14px 16px; }\n'
+        '.rt-v2 .rt-usp-i img { width: 44px; height: 44px; object-fit: contain; flex: none; }\n'
+        '.rt-v2 .rt-usp-i strong { display: block; font-size: 15px; color: #0f172a; }\n'
+        '.rt-v2 .rt-usp-i span { font-size: 13px; color: #64748b; }\n'
+        '.rt-v2 .rt-intro { max-width: 860px; margin: 18px auto 0; text-align: center; color: #475569; font-size: 15px; line-height: 1.7; }\n'
+        '.rt-v2 .rt-dg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 28px; }\n'
+        '.rt-v2 .rt-dg img { width: 100%; border-radius: 14px; border: 1px solid #fcd9bd; background: #fff; }\n'
+        '.rt-v2 .rt-sub { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 14px; }\n'
+        '.rt-v2 .rt-dt-chu { margin: 12px 0 0; font-size: 13px; color: #64748b; text-align: center; }\n'
+        '.rt-v2 .rt-dd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }\n'
+        '.rt-v2 .rt-dd figure { margin: 0; position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; }\n'
+        '.rt-v2 .rt-dd img { width: 100%; height: 100%; object-fit: cover; display: block; }\n'
+        '.rt-v2 .rt-dd figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; color: #fff; font-weight: 700;'
+        ' background: linear-gradient(transparent, rgba(12,40,48,.85)); }\n'
+        '@media (max-width: 768px) { .rt-v2 .rt-usp { grid-template-columns: 1fr 1fr; } .rt-v2 .rt-dd { grid-template-columns: 1fr 1fr; }'
+        ' .rt-v2 .rt-usp-i { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; } .rt-v2 .rt-usp-i img { width: 36px; height: 36px; } }\n'
+    ),
 }
 
 

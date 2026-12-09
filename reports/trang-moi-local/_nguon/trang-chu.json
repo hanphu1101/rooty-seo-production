@@ -634,5 +634,109 @@
    "img": "https://rootytrip.com/wp-content/uploads/2024/12/choi-gi-o-bac-dao-phu-quoc-1-662x416.jpg",
    "desc": "Bắc đảo Phú Quốc là khu vực tập trung nhiều trải nghiệm khá khác nhau: từ VinWonders, Vinpearl Safari, Grand World đến Rạch Vẹm, Gành Dầu, Bãi Dài và Vườn quốc gia Phú Quốc. Vì các điểm nằm ở nhiều hướng và thời gian tham quan rất khác nhau, bạn không nên cố gắng đi…"
   }
- ]
+ ],
+ "banners": [
+  {
+   "desk": "https://rootytrip.com/wp-content/uploads/2026/11/banner-cuoi-nam-ngang-moi-scaled.png",
+   "mob": "https://rootytrip.com/wp-content/uploads/2026/10/banner-cuoi-nam.png",
+   "url": ""
+  },
+  {
+   "desk": "https://rootytrip.com/wp-content/uploads/2026/07/banner-don-vi-tien-phong-tour-cano-3-dao-phu-quoc-desktop-optimized.webp",
+   "mob": "https://rootytrip.com/wp-content/uploads/2026/09/banner-mobile-74224-1080.webp",
+   "url": "https://rootytrip.com/san-pham/tour-cano-3-dao-phu-quoc/"
+  },
+  {
+   "desk": "https://rootytrip.com/wp-content/uploads/2026/09/banner-tour-phu-quoc-1-ngay-desktop-1920.webp",
+   "mob": "https://rootytrip.com/wp-content/uploads/2026/09/banner-mobile-74192-1080.webp",
+   "url": "https://rootytrip.com/tour-phu-quoc-trong-ngay/"
+  },
+  {
+   "desk": "https://rootytrip.com/wp-content/uploads/2026/07/banner-tour-tron-goi-phu-quoc-desktop-optimized.webp",
+   "mob": "https://rootytrip.com/wp-content/uploads/2026/09/banner-mobile-74229-1080.webp",
+   "url": "https://rootytrip.com/tour-phu-quoc-tron-goi/"
+  },
+  {
+   "desk": "https://rootytrip.com/wp-content/uploads/2026/09/banner-tour-gia-dinh-desktop-1920.webp",
+   "mob": "https://rootytrip.com/wp-content/uploads/2026/09/banner-mobile-74212-1080.webp",
+   "url": "https://rootytrip.com/san-pham/tour-phu-quoc-4-ngay-3-dem-vinpearl/"
+  }
+ ],
+ "usp": [
+  {
+   "icon": "https://rootytrip.com/wp-content/uploads/2024/04/as-icon-1-e1734336726395.png",
+   "title": "Hoàn hủy miễn phí",
+   "sub": "an tâm đặt tour"
+  },
+  {
+   "icon": "https://rootytrip.com/wp-content/uploads/2024/04/as-icon-2-e1734336747974.png",
+   "title": "Dịch vụ xuất sắc",
+   "sub": "phục vụ 7500+ khách mỗi tháng"
+  },
+  {
+   "icon": "https://rootytrip.com/wp-content/uploads/2024/04/as-icon-3-e1734336768995.png",
+   "title": "Trải nghiệm sâu sắc",
+   "sub": "văn hóa, con người Phú Quốc"
+  },
+  {
+   "icon": "https://rootytrip.com/wp-content/uploads/2022/08/icon-uu-dai-qua-tang-4-01.svg",
+   "title": "Quà tặng trải nghiệm",
+   "sub": "những khoảnh khắc đáng nhớ tại Phú Quốc"
+  }
+ ],
+ "intro": "Qua hơn 8 năm hoạt động, là công ty có trụ sở chính tại Phú Quốc cùng đội ngũ nhân viên là những người am hiểu du lịch địa phương, cũng như đội ngũ HDV giàu trải nghiệm, nhiệt tình, tận tâm với khách hàng. Rooty Trip tự tin có đủ kinh nghiệm và năng lực để phục vụ khách hàng một cách tốt nhất.",
+ "reviews": [
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-6.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-7.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-8.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-9.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-10.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-12.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-13.webp",
+  "https://rootytrip.com/wp-content/uploads/2025/03/danh-gia-khach-hang-15.webp"
+ ],
+ "places": [
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/06/vinwonder-phu-quoc.jpg",
+   "title": "Show Once Vinwonders"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/06/vinpearl-safari-phu-quoc.jpg",
+   "title": "Safari Phú Quốc"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2023/02/sup-photoshoot-may-rut-ngoai-island.jpg",
+   "title": "Chụp SUP Hòn Móng Tay"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/06/dia-trung-hai-phu-quoc.jpg",
+   "title": "Sunset Town (Địa Trung Hải Phú Quốc)"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/06/grand-world-phu-quoc.jpg",
+   "title": "Grand World Phú Quốc"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/06/bai-khem-phu-quoc.jpg",
+   "title": "Bãi Khem Phú Quốc"
+  }
+ ],
+ "team": [
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/05/hdv-phuc-rooty-trip-phu-quoc.png",
+   "title": "Đội ngũ HDV",
+   "desc": "Đội ngũ hướng dẫn viên địa phương nhiệt tình và vui tính sẽ cho quý khách những trải nghiệm đáng nhớ về Phú Quốc và con người nơi đây"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2025/10/a-tien-media-4.png",
+   "title": "Đội ngũ Media",
+   "desc": "Đội ngũ phó nháy \"yêu cái đẹp\" giúp lưu giữ những kỷ niệm, khoảnh khắc của bạn cùng gia đình, bạn bè tại Phú Quốc"
+  },
+  {
+   "img": "https://rootytrip.com/wp-content/uploads/2026/05/huyen-sales-rootytrip-phu-quoc.png",
+   "title": "Đội ngũ Tư vấn",
+   "desc": "Bộ phận tư vấn viên, sales của Rooty am hiểu về địa phương hỗ trợ tư vấn lịch trình, kinh nghiệm du lịch Phú Quốc một cách tốt nhất"
+  }
+ ],
+ "partners_text": "Là đối tác của hơn 100 khách sạn, resort từ 3 sao đến 5 sao tại Phú Quốc. Và là đại lý cấp 1 của VietJet Air, của Vinpearl và Sun World Phú Quốc."
 }

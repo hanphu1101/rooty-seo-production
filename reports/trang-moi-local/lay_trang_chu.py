@@ -124,6 +124,76 @@ def bai_viet():
     return ra
 
 
+def banner():
+    """5 banner trang chủ: ảnh máy tính + điện thoại + link (banner đã có chữ thiết kế sẵn)."""
+    a = h.index('class="home-banner')
+    doan = re.sub(r'<style.*?</style>', '', h[a:h.index('Hoàn hủy miễn phí', a)], flags=re.S)
+    ra = []
+    for sl in re.split(r'<div class="swiper-slide', doan)[1:]:
+        anh = list(dict.fromkeys(re.findall(r'https://rootytrip\.com/wp-content/uploads/[^"\' ,)]+', sl)))
+        mob = [u for u in anh if 'mobile' in u or u.endswith('banner-cuoi-nam.png')]
+        desk = [u for u in anh if u not in mob and '/as-icon' not in u]
+        link = re.findall(r'href="(https://rootytrip\.com/[^"]+)"', sl)
+        ra.append({'desk': desk[0] if desk else '', 'mob': mob[0] if mob else (desk[0] if desk else ''), 'url': link[0] if link else ''})
+    return ra
+
+
+def cam_ket():
+    """4 cam kết dưới banner (icon + tiêu đề + dòng phụ)."""
+    a = h.index('Hoàn hủy miễn phí')
+    doan = h[h.rfind('as-icon-1', 0, a) - 600: h.index('Khám Phá Phú Quốc Cuối Năm', a)]
+    ra = []
+    for the in re.split(r'(?=<img[^>]+(?:as-icon|icon-uu-dai))', doan)[1:]:
+        anh = re.search(r'(?:data-lazy-src|src)="(https://rootytrip\.com/wp-content/uploads/[^"]+)"', the)
+        chu = [x for x in (sach(t) for t in re.split(r'<br\s*/?>|</p>|</h\d>|</span>', the)) if x]
+        if anh and chu:
+            tieu, phu = chu[0], ' '.join(chu[1:])
+            if '(' in tieu:  # «Quà tặng trải nghiệm (những khoảnh khắc…» nằm chung một dòng
+                tieu, them = tieu.split('(', 1)
+                phu = them + ' ' + phu
+            ra.append({'icon': anh.group(1), 'title': tieu.strip(), 'sub': phu.strip('() ')})
+    return ra[:4]
+
+
+def doi_tac_chu():
+    """Đoạn giới thiệu đối tác (bỏ cụm so sánh «uy tín và lớn nhất» — không có cách chấm công khai)."""
+    m = re.search(r'<p>(Không chỉ là đơn vị tổ chức tour[^<]+)</p>', h)
+    if not m:
+        return ''
+    t = sach(m.group(1))
+    return re.sub(r'^Không chỉ là đơn vị tổ chức tour uy tín và lớn nhất Phú Quốc\.\s*Rooty Trip còn là top những công ty bán phòng khách sạn lớn nhất tại Phú Quốc\.\s*', '', t)
+
+
+def gioi_thieu():
+    m = re.search(r'(Qua hơn 8 năm hoạt động[^<]+)', h)
+    return sach(m.group(1)) if m else ''
+
+
+def danh_gia():
+    """Ảnh chụp đánh giá thật của khách (mục «Cảm nhận của khách hàng về Rooty Trip»)."""
+    return list(dict.fromkeys(re.findall(r'https://rootytrip\.com/wp-content/uploads/[^"\' ]*danh-gia-khach-hang-\d+\.webp', vung('Cảm nhận của khách hàng'))))
+
+
+def dia_diem():
+    """«Du lịch Phú Quốc cùng Rooty Trip» — ảnh + tên địa điểm trong tour."""
+    i = h.index('Những địa điểm tham quan')
+    doan = h[i: h.index('<h2', i)]
+    ra = []
+    for anh, ten in re.findall(r'data-lazy-src="(https://rootytrip\.com/wp-content/uploads/[^"]+)".*?<(?:h3|p|span)[^>]*>\s*([^<]{3,80}?)\s*</', doan, re.S):
+        if not any(x['img'] == anh for x in ra):
+            ra.append({'img': re.sub(r'-\d+x\d+(\.\w+)$', r'\1', anh), 'title': sach(ten).replace('Sunset Tow ', 'Sunset Town ')})
+    return ra
+
+
+def doi_ngu():
+    i = h.index('cùng HDV bản địa')
+    doan = h[i: h.index('<h2', i)]
+    ra = []
+    for anh, ten, mo in re.findall(r'data-lazy-src="(https://rootytrip\.com/wp-content/uploads/[^"]+)".*?<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>', doan, re.S):
+        ra.append({'img': anh, 'title': sach(ten), 'desc': sach(mo)})
+    return ra
+
+
 bai_bao, logo_bao = bao_chi()
 du_lieu = {
     'nguon': 'rootytrip.com (trang chủ đang chạy) + giao diện vé mới (12/2026)',
@@ -135,6 +205,13 @@ du_lieu = {
     'press_logos': logo_bao,
     'partners': doi_tac(),
     'blog': bai_viet(),
+    'banners': banner(),
+    'usp': cam_ket(),
+    'intro': gioi_thieu(),
+    'reviews': danh_gia(),
+    'places': dia_diem(),
+    'team': doi_ngu(),
+    'partners_text': doi_tac_chu(),
 }
 (SRC / 'trang-chu.json').write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1), encoding='utf-8')
 print({k: len(v) for k, v in du_lieu.items() if isinstance(v, list)})
