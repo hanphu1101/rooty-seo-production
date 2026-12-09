@@ -55,20 +55,29 @@
   var tg = document.getElementById('btn-toggle-more-combos');
   if (tg) { var a = document.createElement('a'); a.href = 'https://rootytrip.com/combo-du-lich-phu-quoc/'; a.className = tg.className; a.setAttribute('style', tg.getAttribute('style')); a.textContent = 'Xem tất cả combo →'; tg.replaceWith(a); }
 
-  /* Báo chí thật thay lời khen tự đặt */
+  /* Đánh giá: 3 bài thật trên Google Maps (nguyên văn, có tên như trên Google), đúng thẻ review-card của mẫu */
+  var G = D.google;
   var rv = $('#sec-review .cards-grid-3');
-  if (rv) rv.innerHTML = D.press.slice(0, 3).map(function (b) {
-    var bao = (b.url.match(/\/\/(?:www\.)?([^\/]+)/) || [])[1] || '';
-    return '<article class="review-card"><div><div class="review-top"><span class="source-pill">📰 ' + esc(bao) + '</span></div>' +
-      '<h3 class="card-title" style="margin-top:12px;">' + esc(b.title) + '</h3><p class="card-text" style="margin-top:8px;font-size:13.5px;">' + esc(b.desc) + '</p></div>' +
-      '<div class="review-author"><a class="group-link" href="' + esc(b.url) + '" target="_blank" rel="noopener">Đọc bài trên ' + esc(bao) + ' →</a></div></article>';
+  if (rv && G) rv.innerHTML = G.reviews.map(function (r) {
+    var tat = r.name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(-2).toUpperCase();
+    return '<article class="review-card"><div><div class="review-top">' +
+      '<span style="color:#F59E0B;font-weight:800;font-size:13px;">' + '★'.repeat(r.stars) + ' <strong style="color:var(--ink-title);">' + r.stars + '.0</strong></span>' +
+      '<span class="source-pill">Google Maps</span></div>' +
+      '<p class="card-text" style="margin-top:12px;font-size:13.5px;">“' + esc(r.text) + '”</p></div>' +
+      '<div class="review-author"><div class="avatar-circle">' + esc(tat) + '</div><div>' +
+      '<strong style="display:block;font-size:13.5px;color:var(--ink-title);">' + esc(r.name) + '</strong>' +
+      '<span style="font-size:11.5px;color:var(--ink-muted);">' + esc((r.tour ? r.tour + ' · ' : '') + 'Google Maps, ' + r.time) + '</span></div></div></article>';
   }).join('');
-  var nutRv = $('#sec-review .section-head button');
-  if (nutRv) {
-    var ta = document.createElement('a');
-    ta.href = 'https://www.tripadvisor.com.vn/Attraction_Review-g469418-d12848148-Reviews-Rooty_Trip-Phu_Quoc_Island_Kien_Giang_Province.html';
-    ta.target = '_blank'; ta.rel = 'noopener'; ta.className = nutRv.className; ta.setAttribute('style', nutRv.getAttribute('style'));
-    ta.textContent = 'Tripadvisor 4,9/5 · 610 đánh giá →'; nutRv.replaceWith(ta);
+  if (G) {
+    var pill = $('#sec-review .section-pill'), tit = $('#sec-review .section-title');
+    if (pill) pill.textContent = '⭐ ĐÁNH GIÁ TRÊN GOOGLE MAPS';
+    if (tit) tit.textContent = 'Khách Hàng Nói Gì Về Rooty Trip';
+    var nutRv = $('#sec-review .section-head button');
+    if (nutRv) {
+      var ta = document.createElement('a');
+      ta.href = G.url; ta.target = '_blank'; ta.rel = 'noopener'; ta.className = nutRv.className; ta.setAttribute('style', nutRv.getAttribute('style'));
+      ta.textContent = 'Google Maps ' + G.diem + '/5 · ' + G.so_danh_gia + ' đánh giá →'; nutRv.replaceWith(ta);
+    }
   }
   function logo(ds, cls) {
     var one = ds.map(function (l) { return '<div class="logo-img-card ' + cls + '" title="' + esc(l.alt) + '"><img src="' + esc(l.img) + '" alt="' + esc(l.alt) + '" style="max-height:34px;max-width:120px;object-fit:contain;" /></div>'; }).join('');

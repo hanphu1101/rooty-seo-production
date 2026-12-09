@@ -212,6 +212,8 @@ du_lieu = {
     'places': dia_diem(),
     'team': doi_ngu(),
     'partners_text': doi_tac_chu(),
+    # Đánh giá Google Maps (chép tay từ Google Maps, có ngày lấy) — chị Hân 09/12/2026: «phần đánh giá lấy trên Google Map»
+    'google': json.loads((SRC / 'danh-gia-google.json').read_text(encoding='utf-8')),
 }
 (SRC / 'trang-chu.json').write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1), encoding='utf-8')
 print({k: len(v) for k, v in du_lieu.items() if isinstance(v, list)})
