@@ -25,3 +25,17 @@ Ghi chú: giá «from» trên thẻ = giá vé người lớn của **loại vé
 
 ## Bảng đầy đủ (gia_goc | gia_km | vé: tên/người lớn/trẻ em/người già)
 Xem dữ liệu xuất ngày 09/12/2026 trong phiên làm việc (36 sản phẩm publish).
+
+## Giá tour riêng (private) — đã nhập 09/12/2026 (chị Hân: chỉ 5 tour)
+Quy đổi 1 USD = 26.000đ, làm tròn đô. Mỗi mức số khách là 1 dòng «Private tour · N guests (price per guest)» sau dòng Join-in (thẻ «from» vẫn lấy giá ghép vì Join-in đứng đầu).
+
+| Tour | Nguồn giá | 2 khách | Đoàn lớn nhất |
+|---|---|---|---|
+| 3 Islands by Speedboat (66) | 02.1 V4 | $135 | 22+ khách $27 |
+| Rạch Vẹm (544) | 02.6 VLAND_RV | $100 | 25+ khách $29 |
+| Hòn Thơm cano + cáp treo + buffet (501) | 02.2 V2 + combo cáp treo 1 chiều + Mango (04.1) | $176 | 24+ khách $58 |
+| VinWonders + Safari (3462) | 02.7 VLAND + combo VinWonders & Safari + suất 350K (04.2) | $131 | 25+ khách $79 |
+| VinWonders (trang «VinWonders & Grand World», 554) | 02.7 VLAND + VinWonders + buffet 350K (04.2) | $115 | 25+ khách $63 |
+
+Trẻ em 1 m–1 m 39: nửa giá land + vé trẻ em theo 04.1/04.2. Ưu đãi tour riêng từ 10 khách (giảm 10%), phụ thu đón khu xa, ngày lễ chưa đưa vào giá trên web — báo khi chốt.
+Đã gỡ dòng «Private Tour $0» ở: Hon Thom Cable Car 1 Day (512), Symphony night tour (2802), Khem Beach & Sunset Town (73). Phép kiểm 8/8, Nhật ký .vn.
