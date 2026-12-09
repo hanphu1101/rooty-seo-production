@@ -170,7 +170,7 @@ AN_THEM = {
         '.rt-v2 .rt-bn-img { display: block; width: 100%; height: 100%; object-fit: cover; }\n'
         '.rt-v2 .hero-slide::before, .rt-v2 .hero-slide::after { display: none !important; }\n'
         # Ảnh tour / combo hiện trọn (không cắt chữ in trên ảnh)
-        '.rt-v2 .card-thumb.rt-tron { aspect-ratio: 1 / 1 !important; height: auto !important; background: #0c2830; overflow: hidden; position: relative; }\n'
+        '.rt-v2 .card-thumb.rt-tron { aspect-ratio: 16 / 10 !important; height: auto !important; background: #0c2830; overflow: hidden; position: relative; }\n'
         '.rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }\n'
         '.rt-v2 .card-thumb.rt-tron .rt-anh { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }\n'
         '.rt-v2 .card-thumb.rt-tron.rt-sang { background: #e6f6f4; }\n'
