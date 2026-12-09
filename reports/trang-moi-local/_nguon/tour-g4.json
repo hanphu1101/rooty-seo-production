@@ -34,6 +34,7 @@
  "included": ["Xe đưa đón theo chương trình", "Cano cao tốc đời mới", "Hướng dẫn viên du lịch", "Vé tham quan các điểm trong lịch trình", "Kính lặn, áo phao, ống thở", "Chụp ảnh máy cơ & quay flycam", "Bữa trưa trên đảo", "Nước suối & dừa tươi", "Bảo hiểm du lịch"],
  "excluded": ["Vé đi bộ dưới đáy biển Seawalker", "Dịch vụ do bên thứ ba cung cấp (ví dụ lặn biển)", "Các phát sinh ngoài chương trình tour"],
  "policy": [
+  ["Chốt đặt online", "15h ngày trước ngày đi (giờ Việt Nam); sau 15h vui lòng gọi hotline kiểm tra chỗ"],
   ["Đặt cọc", "Tối thiểu 30% giá trị tour; phần còn lại thanh toán vào đầu tour, kèm phụ thu phát sinh trong ngày đi"],
   ["Hủy tour", "Miễn phí nếu hủy trước 22h ngày trước ngày đi; hủy sau 22h thu 100% số tiền đã thu"],
   ["Dời ngày", "Dời tối đa 1 lần; đã dời mà hủy thu 100% tiền cọc"],
