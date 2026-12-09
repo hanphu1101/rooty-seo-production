@@ -41,3 +41,11 @@ Quét 151 URL (toàn bộ sitemap + 10 trang đã canonical): mã trả về, ti
 | 3 slug có «2026» | Đổi slug cần 301 — chưa làm |
 | 4 bài chợ đêm .vn (đính chính mốc 31/12/2025) | Chị chốt chỉ làm .com — để «Bỏ qua» |
 | Lỗi giá chưa sửa: dòng «Older person $0» (cần sửa theme), gia_km $40 tour du thuyền, vé Cầu Hôn trong Sunset Town tickets, 13 tour chưa có giá | Chờ chị quyết |
+
+## 4. Đã sửa (09/12/2026, chị Hân duyệt «Sửa hết 1–5») — 13 phép kiểm đạt, đã ghi Nhật ký .vn
+1. **Sao tự chấm:** saswp → General → tắt «Default Review» và tắt schema danh sách sản phẩm cho trang danh mục WooCommerce. 9 trang danh mục: AggregateRating 0, Review 0, Product (giá 0) 0.
+2. **Sitemap:** /account/, /cart/, /checkout/ ra khỏi page-sitemap (Exclude Posts thêm 11, 9, 10) — page-sitemap còn 7 URL.
+3. **Privacy:** vn@rootytrip.com → cskh@rootytrip.com.
+4. **Địa chỉ Kien Giang:** đổi ở 7 trang (12 + 8 + 3 + 2 + 1 địa chỉ, câu về tỉnh ở bài Ridgeback, địa chỉ bản đồ trang Contact). Giữ: «Kien Giang Biosphere Reserve» (tên UNESCO), câu bài Hàm Ninh đã nói đúng, bài Nam Du (Kiên Hải — chưa rõ đơn vị mới, `[CẦN KIỂM CHỨNG]`), dòng giấy phép chân trang.
+5. **Meta:** Contact 19 → 154 ký tự, About 22 → 145 ký tự.
+Còn lại (mức thấp, chưa sửa): 186 ảnh thiếu alt, title /tour/ 67 ký tự.
