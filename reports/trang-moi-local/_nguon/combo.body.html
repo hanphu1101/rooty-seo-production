@@ -1,0 +1,1260 @@
+
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY NAVIGATION BAR (CHUYỂN ĐỔI 4 TRANG ROOTY TRIP 2026)        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between py-2.5 gap-3">
+        <!-- Brand Logo -->
+        <a href="/" class="flex items-center gap-2.5 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-emerald-700 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand/20 group-hover:scale-105 transition">
+            R
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-lg text-brand leading-none tracking-tight">ROOTY TRIP</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Phú Quốc Trọn Gói &amp; Combo 2026</div>
+          </div>
+        </a>
+
+        <!-- 4 Page Switcher Tabs -->
+        <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar max-w-full">
+          <button type="button" id="tab-tour-catalog" onclick="switchPage('tour-catalog')"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition bg-brand text-white shadow-sm">
+            1. Danh mục Tour (9)
+          </button>
+          <button type="button" id="tab-combo-catalog" onclick="switchPage('combo-catalog')"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition text-slate-600 hover:text-slate-900">
+            2. Danh mục Combo (9)
+          </button>
+          <button type="button" id="tab-tour-detail" onclick="switchPage('tour-detail')"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition text-slate-600 hover:text-slate-900">
+            3. Chi tiết Tour
+          </button>
+          <button type="button" id="tab-combo-detail" onclick="switchPage('combo-detail')"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition text-slate-600 hover:text-slate-900">
+            4. Chi tiết Combo (14 KS)
+          </button>
+        </nav>
+
+        <!-- Hotline -->
+        <a href="tel:0886068886" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold hover:bg-amber-100 transition">
+          <span>📞</span> 088.606.8886
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TRANG 1: DANH MỤC TOUR PHÚ QUỐC TRỌN GÓI (/tour-phu-quoc-tron-goi/)    -->
+  <!-- ===================================================================== -->
+  <section id="page-tour-catalog" class="page-view">
+    <div class="rt-banner-2">
+      <img class="rt-b2-photo" src="https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&amp;fit=crop&amp;w=1800&amp;q=85" alt="" fetchpriority="high">
+      <div class="rt-b2-wrap">
+        <div class="rt-b2-content">
+          <span class="rt-b2-badge">🏝️ KHỞI HÀNH HẰNG NGÀY CÙNG ROOTY TRIP</span>
+          <h1 class="rt-b2-title">Tour Phú Quốc Trọn Gói <span>3N2Đ &amp; 4N3Đ</span></h1>
+          <p class="rt-b2-desc">
+            Khám phá Nam Đảo và Bắc Đảo cùng Rooty Trip. Chọn lịch trình có khách sạn, xe đưa đón, các điểm tham quan và phương án đi máy bay, tàu hoặc phà phù hợp với chuyến đi của bạn.
+          </p>
+          <div class="rt-b2-pills">
+            <span class="rt-b2-pill">✓ 9 chương trình tour</span>
+            <span class="rt-b2-pill">✓ Đưa đón sân bay hoặc cảng</span>
+            <span class="rt-b2-pill">✓ Giữ chỗ miễn phí</span>
+          </div>
+          <form class="rt-b2-bar" aria-label="Tìm tour trọn gói" onsubmit="submitTourBannerSearch(event)">
+            <label class="sr-only" for="tourBannerDuration">Thời lượng tour</label>
+            <select id="tourBannerDuration">
+              <option value="all">Tất cả thời lượng</option>
+              <option value="3N2Đ">Tour 3 ngày 2 đêm</option>
+              <option value="4N3Đ">Tour 4 ngày 3 đêm</option>
+            </select>
+            <label class="sr-only" for="tourBannerSearch">Tên tour hoặc mã tour</label>
+            <input id="tourBannerSearch" type="search" placeholder="Nhập tên tour bạn muốn tìm...">
+            <button type="submit">Tìm Tour Ngay →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Filter Bar -->
+    <div id="tour-catalog-filters" class="sticky top-[61px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm py-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-tour-filter="all" aria-pressed="true" onclick="setTourFilter('all')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white whitespace-nowrap">
+            Tất cả (9)
+          </button>
+          <button type="button" data-tour-filter="3N2Đ" aria-pressed="false" onclick="setTourFilter('3N2Đ')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            Tour 3N2Đ (8)
+          </button>
+          <button type="button" data-tour-filter="4N3Đ" aria-pressed="false" onclick="setTourFilter('4N3Đ')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            Tour 4N3Đ (1)
+          </button>
+          <span class="text-slate-300">|</span>
+          <button type="button" data-tour-filter="Land Tour" aria-pressed="false" onclick="setTourFilter('Land Tour')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            Land Tour
+          </button>
+          <button type="button" data-tour-filter="Vé Máy Bay" aria-pressed="false" onclick="setTourFilter('Vé Máy Bay')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            ✈️ Trọn gói Vé Máy Bay
+          </button>
+          <button type="button" data-tour-filter="Vé Tàu" aria-pressed="false" onclick="setTourFilter('Vé Tàu')" class="tour-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+            ⛴️ Trọn gói Vé Tàu / Phà
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select id="tourOriginSelect" onchange="renderTourCatalog()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-brand">
+            <option value="all">Điểm đi: Tất cả</option>
+            <option value="Phú Quốc">Đón tại Phú Quốc (PQC)</option>
+            <option value="TP.HCM">Từ TP.HCM (SGN)</option>
+            <option value="Hà Nội">Từ Hà Nội (HAN)</option>
+            <option value="Rạch Giá / Hà Tiên">Rạch Giá / Hà Tiên (Tàu &amp; Phà)</option>
+          </select>
+
+          <input type="text" id="tourSearchInput" oninput="renderTourCatalog()" placeholder="Tìm tên tour, mã CT7, CT8..."
+            class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-white focus:outline-none focus:border-brand flex-1 sm:w-48" />
+
+          <select id="tourSortSelect" onchange="renderTourCatalog()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-brand">
+            <option value="default">Sắp xếp: Nổi bật</option>
+            <option value="asc">Giá: Thấp → Cao</option>
+            <option value="desc">Giá: Cao → Thấp</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Tour Grid -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs sm:text-sm text-slate-500">
+        <span>Hiển thị <strong id="tourCatalogCount" class="text-slate-900">9</strong> chương trình tour trọn gói</span>
+        <span>Bấm vào thẻ tour để mở <strong class="text-brand">Trang 3: Chi tiết Tour (Lịch giá theo ngày + Giá vé bay/tàu/phà + Chọn KS)</strong></span>
+      </div>
+
+      <div id="tourCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Khối Cẩm nang "Cùng đọc" & FAQ -->
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">📖 Cẩm nang từ chuyên mục «Cùng đọc»</h3>
+            <span class="text-xs font-bold text-brand bg-brand-light px-2.5 py-1 rounded-lg">Kinh nghiệm thực tế 2026</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <article class="rounded-xl border border-slate-100 bg-slate-50 overflow-hidden hover:border-brand/30 transition">
+              <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=600&q=80" alt="Kinh nghiệm Phú Quốc" class="w-full h-36 object-cover" onerror="this.src='https://placehold.co/600x300/1B4D3E/FFFFFF?text=Rooty+Trip'" />
+              <div class="p-4">
+                <span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · Lịch trình</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">Nên đi Phú Quốc 3N2Đ tự túc hay đặt tour trọn gói cho gia đình có trẻ nhỏ?</h4>
+                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">Phân tích chi tiết chi phí vé VinWonders, Hòn Thơm, khách sạn 2 đầu đảo và xe đưa đón.</p>
+              </div>
+            </article>
+            <article class="rounded-xl border border-slate-100 bg-slate-50 overflow-hidden hover:border-brand/30 transition">
+              <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" alt="Cano 3 Đảo" class="w-full h-36 object-cover" onerror="this.src='https://placehold.co/600x300/1B4D3E/FFFFFF?text=Rooty+Trip'" />
+              <div class="p-4">
+                <span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · Biển đảo</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">Kinh nghiệm đi Phà Thạnh Thới Hà Tiên &amp; Tàu cao tốc Rạch Giá ra Phú Quốc 2026</h4>
+                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">Lịch giờ chạy phà Hà Tiên cập cảng Đá Chồng, thủ tục mang theo xe máy/ô tô ra đảo.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4">❓ Câu hỏi thường gặp</h3>
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full px-4 py-3 text-left font-bold text-slate-800 bg-slate-50 flex justify-between items-center">
+                <span>Giá tour đã gồm vé máy bay / vé phà chưa?</span>
+                <span>▾</span>
+              </button>
+              <div class="px-4 py-3 text-slate-600 bg-white border-t border-slate-100 text-xs leading-relaxed">
+                Giá niêm yết gốc là gói <strong>Land Tour</strong>. Trong Trang Chi Tiết Tour, quý khách có thể bấm chọn chuyến bay Vietjet / Bamboo / Vietnam Airlines, <strong>Tàu cao tốc Rạch Giá</strong> hoặc <strong>Phà Hà Tiên ⇄ Phú Quốc</strong> với giá tiền hiển thị rõ từng chiều.
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full px-4 py-3 text-left font-bold text-slate-800 bg-slate-50 flex justify-between items-center">
+                <span>Đặt giữ chỗ có cần thanh toán ngay không?</span>
+                <span>▾</span>
+              </button>
+              <div class="hidden px-4 py-3 text-slate-600 bg-white border-t border-slate-100 text-xs leading-relaxed">
+                Quý khách bấm <strong>Đặt giữ chỗ miễn phí (Chưa thanh toán)</strong>. Nhân viên Rooty Trip sẽ kiểm tra quỹ phòng khách sạn &amp; giá vé AirGate/tàu/phà thực tế, liên hệ xác nhận trong 15 phút rồi mới hướng dẫn thanh toán.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TRANG 2: DANH MỤC COMBO PHÚ QUỐC (/combo-du-lich-phu-quoc/)           -->
+  <!-- ===================================================================== -->
+  <section id="page-combo-catalog" class="page-view hidden">
+    <div class="rt-banner-3">
+      <img class="rt-b3-photo" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&amp;fit=crop&amp;w=1800&amp;q=85" alt="">
+      <div class="rt-b3-wrap">
+        <span class="rt-b3-badge">🌊 CHỌN COMBO PHÚ QUỐC THEO SỞ THÍCH CỦA BẠN</span>
+        <h1 class="rt-b3-title">Combo Du Lịch Phú Quốc <span>Chuẩn Gu Thổ Địa</span></h1>
+        <p class="rt-b3-sub">Chọn nhanh trải nghiệm bạn thích để xem các gói nghỉ dưỡng và vui chơi phù hợp tại Phú Quốc.</p>
+        <div class="rt-b3-moods" aria-label="Gu trải nghiệm">
+          <button type="button" class="rt-b3-mood" data-combo-mood="islands" aria-pressed="false" onclick="setComboMood(this.dataset.comboMood)">🤿 Biển Đảo &amp; Cano</button>
+          <button type="button" class="rt-b3-mood" data-combo-mood="cable-car" aria-pressed="false" onclick="setComboMood(this.dataset.comboMood)">🚡 Check-in &amp; Cáp Treo Hòn Thơm</button>
+          <button type="button" class="rt-b3-mood" data-combo-mood="family" aria-pressed="false" onclick="setComboMood(this.dataset.comboMood)">👨‍👩‍👧‍👦 Gia Đình Có Trẻ Nhỏ</button>
+          <button type="button" class="rt-b3-mood" data-combo-mood="sunset" aria-pressed="false" onclick="setComboMood(this.dataset.comboMood)">🌅 Hoàng Hôn &amp; Pháo Hoa</button>
+        </div>
+        <form class="rt-b3-search" aria-label="Tìm combo" onsubmit="submitComboBannerSearch(event)">
+          <label class="sr-only" for="comboBannerSearch">Tên combo hoặc khách sạn</label>
+          <input id="comboBannerSearch" type="search" placeholder="Tìm nhanh: Cano 3 đảo, Hòn Thơm, VinWonders...">
+          <button type="submit">Tìm Combo Ngay →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sticky Filter & 14 Partner Hotels Quick Bar -->
+    <div id="combo-catalog-filters" class="sticky top-[61px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm py-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setComboFilter('all', this)" class="combo-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white whitespace-nowrap">
+              Tất cả Combo (9)
+            </button>
+            <button type="button" onclick="setComboFilter('2N1Đ', this)" class="combo-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+              Combo 2N1Đ (3)
+            </button>
+            <button type="button" onclick="setComboFilter('3N2Đ', this)" class="combo-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+              Combo 3N2Đ (5)
+            </button>
+            <button type="button" onclick="setComboFilter('4N3Đ', this)" class="combo-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">
+              Combo 4N3Đ (1)
+            </button>
+            <span class="text-slate-300">|</span>
+            <button type="button" onclick="setComboArea('Nam Đảo')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 whitespace-nowrap">
+              🌅 Cụm Nam Đảo (10 KS)
+            </button>
+            <button type="button" onclick="setComboArea('Bắc Đảo')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-brand border border-emerald-200 hover:bg-emerald-100 whitespace-nowrap">
+              🎡 Cụm Bắc Đảo (4 KS)
+            </button>
+          </div>
+
+          <input type="text" id="comboSearchInput" oninput="renderComboCatalog()" placeholder="Tìm Combo hoặc tên khách sạn..."
+            class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-white focus:outline-none focus:border-brand w-full sm:w-56" />
+        </div>
+
+        <!-- Quick Partner Hotels Strip (14 Khách sạn Nam Đảo & Bắc Đảo) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100 text-[11.5px]">
+          <span class="font-extrabold text-slate-500 whitespace-nowrap mr-1">Chọn nhanh 14 KS:</span>
+          <button type="button" onclick="openComboWithHotel('amalfi')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold whitespace-nowrap hover:bg-amber-100">Time Corner Amalfi (ĐTH)</button>
+          <button type="button" onclick="openComboWithHotel('venice')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold whitespace-nowrap hover:bg-amber-100">Venice Hotel (ĐTH)</button>
+          <button type="button" onclick="openComboWithHotel('routine')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold whitespace-nowrap hover:bg-amber-100">Routine (Hòn Thơm)</button>
+          <button type="button" onclick="openComboWithHotel('pito')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Pito Hotel</button>
+          <button type="button" onclick="openComboWithHotel('calista')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Calista</button>
+          <button type="button" onclick="openComboWithHotel('sorrento')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Time Corner Sorrento</button>
+          <button type="button" onclick="openComboWithHotel('season')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Season Hotel</button>
+          <button type="button" onclick="openComboWithHotel('lyn2')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Lyn 2 Hotel</button>
+          <button type="button" onclick="openComboWithHotel('casepia')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Casepia Hotel</button>
+          <button type="button" onclick="openComboWithHotel('juliet')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold whitespace-nowrap hover:bg-slate-200">Juliet Hotel</button>
+          <span class="text-slate-300">|</span>
+          <button type="button" onclick="openComboWithHotel('aurora')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-brand border border-emerald-200 font-bold whitespace-nowrap hover:bg-emerald-100">Aurora Grand World</button>
+          <button type="button" onclick="openComboWithHotel('laracine')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-brand border border-emerald-200 font-bold whitespace-nowrap hover:bg-emerald-100">La Racine (Bắc Đảo)</button>
+          <button type="button" onclick="openComboWithHotel('boss')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-brand border border-emerald-200 font-bold whitespace-nowrap hover:bg-emerald-100">Boss Hotel</button>
+          <button type="button" onclick="openComboWithHotel('grandbay')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-brand border border-emerald-200 font-bold whitespace-nowrap hover:bg-emerald-100">Grand Bay Hotel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs sm:text-sm text-slate-500">
+        <span>Hiển thị <strong id="comboCatalogCount" aria-live="polite" class="text-slate-900">9</strong> gói Combo Phú Quốc 2026</span>
+        <span>Bấm vào gói Combo hoặc tên khách sạn để mở <strong class="text-brand">Trang 4: Chi tiết Combo chuẩn Rooty Trip</strong></span>
+      </div>
+
+      <div id="comboCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Bảng so sánh 3 dòng Combo phổ biến -->
+      <div class="mt-10 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-1">📊 So sánh nhanh 3 nhóm Combo Phú Quốc 2026</h3>
+        <p class="text-xs text-slate-500 mb-4">Giúp quý khách dễ chọn đúng cụm khách sạn Nam Đảo (Sunset Town / Hòn Thơm) hay Bắc Đảo (Grand World / VinWonders):</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+            <thead>
+              <tr class="bg-brand-light text-brand border-b border-emerald-200">
+                <th class="py-3 px-4 font-extrabold">Nhóm Combo</th>
+                <th class="py-3 px-4 font-extrabold">Khách sạn đối tác tiêu biểu</th>
+                <th class="py-3 px-4 font-extrabold">Điểm nhấn trải nghiệm</th>
+                <th class="py-3 px-4 font-extrabold">Giá từ / khách</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="py-3 px-4 font-extrabold text-slate-900">1. Cụm Nam Đảo &amp; Pháo Hoa (10 KS)</td>
+                <td class="py-3 px-4">Time Corner Amalfi, Venice, Routine (Hòn Thơm), Calista, Sorrento, Pito, Season, Lyn 2, Casepia, Juliet</td>
+                <td class="py-3 px-4">Ngắm hoàng hôn &amp; pháo hoa Cầu Hôn, Cáp treo Hòn Thơm, Cano 3 Đảo</td>
+                <td class="py-3 px-4 font-extrabold text-rose-600">1.799.000đ – 3.999.000đ</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-extrabold text-slate-900">2. Cụm Bắc Đảo &amp; Grand World (4 KS)</td>
+                <td class="py-3 px-4">Aurora Grand World, La Racine Hotel, Boss Hotel, Grand Bay Hotel</td>
+                <td class="py-3 px-4">Sát thành phố không ngủ Grand World, VinWonders, Safari, VinBus miễn phí</td>
+                <td class="py-3 px-4 font-extrabold text-rose-600">2.499.000đ – 5.900.000đ</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-extrabold text-slate-900">3. Combo Kết Hợp 2 Đầu Đảo</td>
+                <td class="py-3 px-4">Tự chọn 1 đêm Bắc Đảo + 1 đêm Nam Đảo (hoặc 2 Bắc + 2 Nam) ngay trong Trang 4</td>
+                <td class="py-3 px-4">Không mất nhiều thời gian di chuyển Bắc – Nam, chơi trọn vẹn cả 2 khu</td>
+                <td class="py-3 px-4 font-extrabold text-rose-600">2.700.000đ – 5.900.000đ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Khối bài viết liên kết chuyên mục Cùng đọc -->
+      <div class="mt-8 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-900">📖 Kinh nghiệm đặt Combo Phú Quốc từ chuyên mục «Cùng đọc»</h3>
+          <span class="text-xs font-bold text-brand bg-brand-light px-2.5 py-1 rounded-lg">Cẩm nang thực tế 2026</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="rounded-xl border border-slate-100 bg-slate-50 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80" alt="Time Corner Amalfi" class="w-full h-36 object-cover" />
+            <div class="p-4">
+              <span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · Nam Đảo</span>
+              <h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">Review Time Corner Amalfi &amp; Venice Hotel: Chọn khách sạn nào ngắm trọn pháo hoa Cầu Hôn?</h4>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">So sánh vị trí ban công hướng biển, khoảng cách đi bộ ra chợ đêm VuiFest Bazaar.</p>
+            </div>
+          </article>
+          <article class="rounded-xl border border-slate-100 bg-slate-50 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1513889961551-628c1e5e2ee9?auto=format&fit=crop&w=600&q=80" alt="Aurora Grand World" class="w-full h-36 object-cover" />
+            <div class="p-4">
+              <span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · Bắc Đảo</span>
+              <h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">Ở Aurora Grand World hay La Racine Hotel tiện đi VinWonders &amp; Safari hơn?</h4>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">Kinh nghiệm bắt xe điện VinBus miễn phí từ sân bay PQC thẳng lên khu tổ hợp Bắc Đảo.</p>
+            </div>
+          </article>
+          <article class="rounded-xl border border-slate-100 bg-slate-50 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=600&q=80" alt="Routine Hòn Thơm" class="w-full h-36 object-cover" />
+            <div class="p-4">
+              <span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · Đảo Hòn Thơm</span>
+              <h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">Trải nghiệm lưu trú tại Routine Hotel (Hòn Thơm) &amp; vui chơi Aquatopia không giới hạn</h4>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">Gợi ý lịch trình 3N2Đ kết hợp 1 đêm đảo Hòn Thơm + 1 đêm Địa Trung Hải.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TRANG 3: CHI TIẾT TOUR TRỌN GÓI (CHUẨN KHUNG ROOTY TRIP × VIETRAVEL)  -->
+  <!-- ===================================================================== -->
+  <section id="page-tour-detail" class="page-view hidden">
+    <!-- Breadcrumb Bar -->
+    <div class="bg-white border-b border-slate-200 py-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 text-slate-500">
+          <button type="button" onclick="switchPage('tour-catalog')" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</button>
+          <span>/</span>
+          <span id="td-breadcrumb" class="font-semibold text-slate-800 truncate max-w-[260px] sm:max-w-lg">Tour Phú Quốc 3N2Đ Cho Gia Đình Thích Vui Chơi</span>
+        </div>
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">✓ Khởi hành hằng ngày từ 2 khách</span>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <!-- Badges & H1 -->
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span id="td-code" class="px-2.5 py-1 rounded-lg bg-brand-light text-brand border border-emerald-200 text-xs font-extrabold">Mã tour: RT-PQ3N2D-FAM01</span>
+        <span id="td-badge" class="px-2.5 py-1 rounded-lg bg-brand-accent text-white text-xs font-extrabold">Best Seller 2026</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">★ 4.9/5 (248 gia đình đã trải nghiệm)</span>
+      </div>
+      <h1 id="td-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug mb-3">
+        Tour Phú Quốc 3N2Đ Cho Gia Đình Thích Vui Chơi
+      </h1>
+
+      <!-- 4 Quick Meta Specs Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">⏱️</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Thời gian</div>
+            <div id="td-spec-dur" class="text-xs sm:text-sm font-extrabold text-slate-900">3 Ngày 2 Đêm</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">📍</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Điểm xuất phát</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">TP.HCM / Hà Nội / Rạch Giá / Hà Tiên</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">✈️</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Phương tiện</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">Máy bay / Tàu cao tốc / Phà Hà Tiên</div>
+          </div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">🎁</span>
+          <div>
+            <div class="text-[11px] text-amber-800 font-semibold">Quà tặng 2026</div>
+            <div class="text-xs sm:text-sm font-extrabold text-amber-900">Tặng vé Cầu Hôn (Kiss Bridge)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Photo Collage Gallery -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 rounded-2xl overflow-hidden mb-7 bg-brand-dark">
+        <div class="lg:col-span-7 relative h-64 sm:h-96 overflow-hidden group cursor-pointer" onclick="openLightbox(document.getElementById('td-main-img').src)">
+          <img id="td-main-img" src="https://images.unsplash.com/photo-1513889961551-628c1e5e2ee9?auto=format&fit=crop&w=1100&q=80" alt="Tour chính"
+            class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/1100x700/1B4D3E/FFFFFF?text=Rooty+Trip+Phu+Quoc'" />
+          <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+            <span>🔍</span> Bấm vào ảnh để phóng to
+          </div>
+        </div>
+        <div id="td-sub-gallery" class="lg:col-span-5 grid grid-cols-2 grid-rows-2 gap-2.5 h-48 sm:h-96"></div>
+      </div>
+
+      <!-- MAIN 68% LEFT / 32% STICKY RIGHT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- LEFT COLUMN (8/12) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- MỤC 1 (TRÊN CÙNG): LỊCH KHỞI HÀNH & BẢNG GIÁ LAND TOUR THEO NGÀY -->
+          <section class="bg-white rounded-2xl border-2 border-brand/25 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>📅</span> 1. Lịch khởi hành &amp; Bảng giá Land Tour theo từng ngày
+              </h2>
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="td-m-12" onclick="switchTourMonth('2026-12')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-brand text-white transition">Tháng 12/2026</button>
+                <button type="button" id="td-m-01" onclick="switchTourMonth('2027-01')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">Tháng 01/2027</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Bấm chọn ngày khởi hành bên dưới — giá Land Tour ngày thường, cuối tuần, Noel hoặc Tết Dương Lịch sẽ cập nhật thẳng sang bảng tính bên phải:</p>
+            <div id="td-calendar-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            <p class="text-[11px] text-slate-400 mt-2.5 flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
+              Các ngày cao điểm / Lễ Tết có nhãn <strong class="text-amber-700">Báo giá thực tế</strong> sẽ tự động chuyển sang chế độ tư vấn kiểm tra giá vé AirGate &amp; quỹ phòng trực tiếp.
+            </p>
+          </section>
+
+          <!-- MỤC 2: VÉ MÁY BAY 2 CHIỀU (AIRGATE / F1) & VÉ TÀU / PHÀ HÀ TIÊN -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                  <span>✈️</span> 2. Vé Máy Bay AirGate / Tàu Cao Tốc / Phà Hà Tiên (Giá từng chuyến)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chọn chặng khởi hành và bấm chọn trực tiếp chuyến đi &amp; chuyến về (Vietnam Airlines, Vietjet, Bamboo, Tàu Rạch Giá hoặc Phà Hà Tiên):</p>
+              </div>
+              <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">AirGate F1 &amp; Vé Tàu/Phà · Giá niêm yết</span>
+            </div>
+
+            <!-- 5 Route Tabs -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button type="button" id="td-route-land" onclick="setTourRoute('land')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand text-white border border-brand transition">
+                Tự túc vé (+0đ)
+              </button>
+              <button type="button" id="td-route-sgn" onclick="setTourRoute('sgn')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ✈️ Bay TP.HCM (SGN ⇄ PQC) · Từ 2.380.000đ
+              </button>
+              <button type="button" id="td-route-han" onclick="setTourRoute('han')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ✈️ Bay Hà Nội (HAN ⇄ PQC) · Từ 3.380.000đ
+              </button>
+              <button type="button" id="td-route-ferry" onclick="setTourRoute('ferry')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ⛴️ Tàu Rạch Giá ⇄ PQC · 680.000đ
+              </button>
+              <button type="button" id="td-route-hatien" onclick="setTourRoute('hatien')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                🚢 Phà Hà Tiên ⇄ Phú Quốc · 370.000đ
+              </button>
+            </div>
+
+            <!-- Selectable Flight / Ferry Cards -->
+            <div id="td-flight-selector-box"></div>
+          </section>
+
+          <!-- MỤC 3: PHÂN BỔ KHÁCH SẠN LƯU TRÚ LINH HOẠT THEO TỪNG ĐÊM (14 KS ĐỐI TÁC) -->
+          <section class="bg-white rounded-2xl border-2 border-brand/25 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                  <span>🏨</span> 3. Phân Bổ Khách Sạn Lưu Trú Theo Từng Đêm (14 KS Đối Tác)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chuyển đổi 3N2Đ ↔ 4N3Đ, bấm chọn nhanh mẫu phân bổ Bắc/Nam Đảo hoặc tự chỉnh từng đêm:</p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="td-nights-2" onclick="setTourNights(2)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-brand text-white transition">3N2Đ (2 đêm)</button>
+                <button type="button" id="td-nights-3" onclick="setTourNights(3)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">4N3Đ (3 đêm)</button>
+              </div>
+            </div>
+
+            <!-- Quick Preset Buttons -->
+            <div id="td-hotel-presets" class="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-slate-100"></div>
+
+            <!-- Dynamic Night-by-Night Hotel Cards -->
+            <div id="td-nights-hotel-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          </section>
+
+          <!-- MỤC 4: ĐIỂM NHẤN TRẢI NGHIỆM & LỊCH TRÌNH CHI TIẾT 3N2Đ -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+              <span>✨</span> 4. Điểm nhấn trải nghiệm &amp; Lịch trình chi tiết từng ngày
+            </h2>
+            <div id="td-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6"></div>
+
+            <div class="flex items-center justify-between gap-2 mb-3 pt-4 border-t border-slate-100">
+              <h3 class="text-base font-extrabold text-slate-900">🗺️ Chương trình tham quan chi tiết (Accordion)</h3>
+              <button type="button" id="td-toggle-days-btn" onclick="toggleAllTourDays()" class="px-3 py-1.5 rounded-lg bg-brand-light text-brand text-xs font-extrabold hover:bg-emerald-100 transition">
+                Thu gọn tất cả
+              </button>
+            </div>
+            <div id="td-itinerary-list" class="space-y-3"></div>
+          </section>
+
+          <!-- MỤC 5: BAO GỒM / KHÔNG BAO GỒM & QUY ĐỊNH TRẺ EM -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <h2 class="text-lg font-extrabold text-slate-900">📋 5. Dịch vụ Bao gồm, Không bao gồm &amp; Quy định Trẻ em</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+                <h3 class="font-extrabold text-brand mb-2">✅ Giá tour bao gồm:</h3>
+                <ul class="space-y-1.5 text-slate-700">
+                  <li>• Xe du lịch đời mới đưa đón sân bay / cảng biển &amp; tham quan theo lịch trình.</li>
+                  <li>• Khách sạn lưu trú theo từng đêm đã chọn (tiêu chuẩn 2 khách/phòng).</li>
+                  <li>• Ăn uống trọn gói: 02 bữa sáng Buffet + 05 bữa chính (gồm Buffet VinWonders &amp; Buffet 70 món Hòn Thơm).</li>
+                  <li>• Vé VinWonders, Cáp treo Hòn Thơm 2 chiều, Cano 3 Đảo &amp; <strong>Tặng vé Cầu Hôn</strong>.</li>
+                  <li>• HDV bản địa nhiệt tình, chụp ảnh Flycam miễn phí &amp; bảo hiểm du lịch 50.000.000đ/khách.</li>
+                </ul>
+              </div>
+              <div class="bg-rose-50/50 border border-rose-200 rounded-xl p-4">
+                <h3 class="font-extrabold text-rose-800 mb-2">❌ Giá tour chưa bao gồm:</h3>
+                <ul class="space-y-1.5 text-slate-700">
+                  <li>• Vé máy bay / vé tàu cao tốc / vé phà Hà Tiên (trừ khi quý khách tích chọn ở Mục 2).</li>
+                  <li>• Chi phí cá nhân, giặt ủi, đồ uống gọi thêm ngoài thực đơn.</li>
+                  <li>• Phụ thu phòng đơn (+450.000đ/đêm nếu đi 1 người lớn ngủ riêng 1 phòng).</li>
+                  <li>• Thuế VAT 8% (nếu quý khách cần xuất hóa đơn công ty).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 leading-relaxed space-y-2">
+              <div>
+                <strong class="text-slate-900 block mb-1">👶 Quy định Land Tour theo chiều cao thực tế tại điểm tham quan:</strong>
+                • <strong>Trẻ dưới 1m:</strong> Miễn phí (ngủ chung giường với bố mẹ).<br/>
+                • <strong>Trẻ từ 1m – dưới 1.4m:</strong> Tính <strong>70% giá Land Tour</strong> (có suất ăn &amp; vé tham quan trẻ em, ngủ chung giường bố mẹ).<br/>
+                • <strong>Trẻ từ 1.4m trở lên:</strong> Tính <strong>100% giá tour</strong> như người lớn.
+              </div>
+              <div class="pt-2 border-t border-slate-200">
+                <strong class="text-slate-900 block mb-1">✈️🚢 Quy định Vé Máy Bay &amp; Vé Tàu / Phà theo độ tuổi:</strong>
+                • <strong>Vé Máy Bay:</strong> Em bé &lt; 2 tuổi phụ thu 350.000đ khứ hồi; Trẻ em 2–11 tuổi tính 85% giá vé người lớn.<br/>
+                • <strong>Vé Tàu Rạch Giá &amp; Phà Hà Tiên:</strong> Trẻ em dưới 6 tuổi miễn phí vé ngồi chung; Trẻ em 6–11 tuổi tính 70% giá vé hành khách người lớn.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT STICKY BOOKING BOX (4/12 - 32%) -->
+        <aside class="lg:col-span-4 sticky top-[76px] bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-lg">
+          <div class="pb-3.5 border-b border-slate-100 mb-3.5">
+            <div class="text-xs font-semibold text-slate-500">Đơn giá trọn gói / người lớn:</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <strong id="td-sb-unit" class="text-2xl sm:text-3xl font-extrabold text-rose-600">5.950.000đ</strong>
+              <span class="text-xs text-slate-500">/ khách</span>
+            </div>
+            <div id="td-sb-breakdown-mini" class="text-[11px] font-semibold text-brand mt-1">
+              Land Tour: 5.950.000đ + Vé bay/tàu/phà: 0đ + Phụ thu KS: 0đ
+            </div>
+          </div>
+
+          <!-- Steppers -->
+          <div class="space-y-2.5 mb-3">
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Người lớn (&ge; 1.4m)</div>
+                <div id="td-sb-adult-sub" class="text-[11px] text-slate-500">5.950.000đ / khách</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateTourPax('adult', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="td-pax-adult" class="font-extrabold text-sm w-4 text-center">2</span>
+                <button type="button" onclick="updateTourPax('adult', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Trẻ em (1m – &lt; 1.4m)</div>
+                <div id="td-sb-child-sub" class="text-[11px] text-slate-500">4.165.000đ / bé</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateTourPax('child', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="td-pax-child" class="font-extrabold text-sm w-4 text-center">0</span>
+                <button type="button" onclick="updateTourPax('child', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Em bé (&lt; 1m)</div>
+                <div id="td-sb-infant-sub" class="text-[11px] text-slate-500">Miễn phí Land Tour (0đ)</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateTourPax('infant', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="td-pax-infant" class="font-extrabold text-sm w-4 text-center">0</span>
+                <button type="button" onclick="updateTourPax('infant', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-100 p-3.5 space-y-2 text-xs mb-4">
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Ngày khởi hành:</span><strong id="td-sb-date" class="text-brand">12/12/2026 (Thứ 7)</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Thời lượng:</span><strong id="td-sb-dur-label" class="text-slate-900">3N2Đ (2 đêm KS)</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Vé bay / Tàu / Phà:</span><strong id="td-sb-trans" class="text-slate-900 text-right">Tự túc vé (+0đ)</strong></div>
+            <div class="pt-1.5 border-t border-slate-200">
+              <div class="text-slate-500 mb-1">Chi tiết lưu trú từng đêm:</div>
+              <div id="td-sb-nights-summary" class="space-y-1 font-bold text-slate-800"></div>
+            </div>
+            <div class="flex justify-between gap-2 pt-1 border-t border-slate-200"><span class="text-slate-500">Chỗ trống:</span><strong id="td-sb-seats" class="text-rose-600">Còn 6 chỗ</strong></div>
+          </div>
+
+          <div id="td-single-note" class="hidden mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
+            ℹ️ Đã tự động cộng phụ thu phòng đơn (+450.000đ/đêm) do đi 1 người lớn lẻ phòng.
+          </div>
+
+          <!-- Cảnh báo khi chọn ngày cao điểm / vé cần check giá thực tế -->
+          <div id="td-consult-notice" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+            <div class="font-extrabold flex items-center gap-1.5 text-amber-900">
+              <span>⚠️</span> Ngày cao điểm / Giá biến động theo giờ
+            </div>
+            <p id="td-consult-reason" class="text-[11px] text-amber-800 leading-relaxed">
+              Giá vé máy bay AirGate &amp; quỹ phòng khách sạn giai đoạn này biến động liên tục, nhân viên cần kiểm tra trực tiếp trước khi chốt chỗ.
+            </p>
+          </div>
+
+          <!-- Total -->
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between mb-3.5">
+            <div>
+              <span class="text-xs font-extrabold text-amber-900 block">Tổng dự kiến:</span>
+              <span class="text-[10.5px] text-amber-700 font-medium">Chưa cần thanh toán ngay</span>
+            </div>
+            <strong id="td-sb-total" class="text-xl font-extrabold text-rose-600">11.900.000đ</strong>
+          </div>
+
+          <!-- 2 Nút hành động: Đặt giữ chỗ miễn phí & Nhận tư vấn báo giá -->
+          <div id="td-action-group" class="space-y-2">
+            <button type="button" id="td-btn-hold" onclick="openBookingModal('tour', 'hold')"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-accent to-amber-600 text-white shadow-md shadow-amber-500/25 hover:brightness-95 transition text-center">
+              <div class="font-extrabold text-sm leading-tight">Đặt giữ chỗ miễn phí</div>
+              <div class="text-[10.5px] font-medium text-amber-50 mt-0.5">Chưa thanh toán • Nhân viên kiểm tra giá thực tế &amp; liên hệ</div>
+            </button>
+
+            <button type="button" id="td-btn-consult" onclick="openBookingModal('tour', 'consult')"
+              class="w-full py-2.5 px-4 rounded-xl border-2 border-brand bg-brand-light/60 text-brand font-extrabold text-xs sm:text-sm hover:bg-brand-light transition flex items-center justify-center gap-2">
+              <span>💬</span>
+              <span>Nhận tư vấn báo giá</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TRANG 4: CHI TIẾT COMBO PHÚ QUỐC (CHUẨN MẪU COMBO ROOTY TRIP + 14 KS) -->
+  <!-- ===================================================================== -->
+  <section id="page-combo-detail" class="page-view hidden">
+    <!-- Breadcrumb Bar -->
+    <div class="bg-white border-b border-slate-200 py-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 text-slate-500">
+          <button type="button" onclick="switchPage('combo-catalog')" class="font-bold text-brand hover:underline">← Combo Du Lịch Phú Quốc</button>
+          <span>/</span>
+          <span id="cd-breadcrumb" class="font-semibold text-slate-800 truncate max-w-[260px] sm:max-w-lg">Combo 3N2Đ Địa Trung Hải Ngắm Hoàng Hôn &amp; Pháo Hoa</span>
+        </div>
+        <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">🏨 Đối tác trực tiếp 14 Khách Sạn Nam/Bắc Đảo</span>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span id="cd-code" class="px-2.5 py-1 rounded-lg bg-brand-light text-brand border border-emerald-200 text-xs font-extrabold">Mã Combo: CB-DTH-3N2D</span>
+        <span id="cd-area-badge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">🌅 Nam Đảo – Sunset Town &amp; Hòn Thơm</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">★ 4.9/5 (310 khách đã đặt)</span>
+      </div>
+      <h1 id="cd-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug mb-3">
+        Combo 3N2Đ Địa Trung Hải Ngắm Hoàng Hôn &amp; Pháo Hoa
+      </h1>
+
+      <!-- 4 Quick Meta Specs Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">⏱️</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Thời gian</div>
+            <div id="cd-spec-dur" class="text-xs sm:text-sm font-extrabold text-slate-900">3 Ngày 2 Đêm</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">🏨</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Lưu trú</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">14 KS Nam Đảo &amp; Bắc Đảo</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">🚐</span>
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Đưa đón</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">Xe đón tiễn sân bay / cảng biển 2 chiều</div>
+          </div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-2.5">
+          <span class="text-xl">🎁</span>
+          <div>
+            <div class="text-[11px] text-amber-800 font-semibold">Quà tặng 2026</div>
+            <div class="text-xs sm:text-sm font-extrabold text-amber-900">Tặng vé Cầu Hôn &amp; Buffet sáng</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combo Gallery -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 rounded-2xl overflow-hidden mb-7 bg-slate-900">
+        <div class="lg:col-span-7 relative h-64 sm:h-80 overflow-hidden cursor-pointer" onclick="openLightbox(document.getElementById('cd-main-img').src)">
+          <img id="cd-main-img" src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1100&q=80" alt="Combo chính"
+            class="w-full h-full object-cover hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/1100x700/1B4D3E/FFFFFF?text=Combo+Phu+Quoc'" />
+          <div id="cd-img-caption" class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+            Time Corner Amalfi – Sunset Town Địa Trung Hải
+          </div>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 grid-rows-2 gap-2.5 h-44 sm:h-80">
+          <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=500&q=80" onclick="document.getElementById('cd-main-img').src=this.src" class="w-full h-full object-cover cursor-pointer hover:opacity-90" />
+          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=80" onclick="document.getElementById('cd-main-img').src=this.src" class="w-full h-full object-cover cursor-pointer hover:opacity-90" />
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80" onclick="document.getElementById('cd-main-img').src=this.src" class="w-full h-full object-cover cursor-pointer hover:opacity-90" />
+          <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=500&q=80" onclick="document.getElementById('cd-main-img').src=this.src" class="w-full h-full object-cover cursor-pointer hover:opacity-90" />
+        </div>
+      </div>
+
+      <!-- MAIN 68% LEFT / 32% STICKY RIGHT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- LEFT COLUMN (8/12) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- 1. CHỌN GÓI COMBO -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-3">1. Chọn Hạng Gói Combo Trải Nghiệm</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <button type="button" id="cd-tier-std" onclick="setComboTier('std')" class="p-3.5 rounded-xl border-2 border-brand bg-brand-light text-left transition">
+                <div class="font-extrabold text-brand text-sm">Gói Tiêu Chuẩn</div>
+                <div class="text-slate-600 mt-1">Phòng KS + Buffet sáng + Đón tiễn sân bay + Vé Cầu Hôn</div>
+                <div class="font-extrabold text-slate-900 mt-2">Giá gốc gói (+0đ)</div>
+              </button>
+              <button type="button" id="cd-tier-view" onclick="setComboTier('view')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-brand transition">
+                <div class="font-extrabold text-slate-900 text-sm">Gói View Biển &amp; Pháo Hoa</div>
+                <div class="text-slate-600 mt-1">Nâng hạng phòng Sea View + Vé Show Symphony of the Sea</div>
+                <div class="font-extrabold text-rose-600 mt-2">+450.000đ / khách</div>
+              </button>
+              <button type="button" id="cd-tier-island" onclick="setComboTier('island')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-brand transition">
+                <div class="font-extrabold text-slate-900 text-sm">Gói Kèm Cano 3 Đảo &amp; Hòn Thơm</div>
+                <div class="text-slate-600 mt-1">Trọn gói Tour Cano 3 Đảo + Cáp treo Hòn Thơm 2 chiều</div>
+                <div class="font-extrabold text-rose-600 mt-2">+1.250.000đ / khách</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. CHỌN NGÀY CHECK-IN / CHECK-OUT & SỐ ĐÊM -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg font-extrabold text-slate-900">2. Chọn Thời Lượng &amp; Ngày Nhận Phòng (Check-in)</h2>
+              <span id="cd-date-status-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 text-brand border border-emerald-200">✓ Sẵn quỹ phòng giữ chỗ</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Thời lượng Combo</label>
+                <select id="cd-nights-select" onchange="onComboNightsChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 bg-white focus:outline-none focus:border-brand">
+                  <option value="1">2 Ngày 1 Đêm (1 đêm KS)</option>
+                  <option value="2" selected>3 Ngày 2 Đêm (2 đêm KS)</option>
+                  <option value="3">4 Ngày 3 Đêm (3 đêm KS)</option>
+                  <option value="4">5 Ngày 4 Đêm (4 đêm KS)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nhận phòng (Check-in)</label>
+                <input type="date" id="cd-checkin-input" value="2026-12-12" onchange="updateComboCalculation()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 bg-white focus:outline-none focus:border-brand" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày trả phòng (Tự động)</label>
+                <div id="cd-checkout-display" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-brand-light text-brand text-xs sm:text-sm font-extrabold">
+                  14/12/2026 (12:00)
+                </div>
+              </div>
+            </div>
+            <!-- Chọn nhanh ngày mẫu (gồm cả ngày cao điểm lễ Tết để test chế độ Tư vấn) -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-slate-100 text-[11px]">
+              <span class="font-bold text-slate-500 mr-1">Chọn nhanh ngày:</span>
+              <button type="button" onclick="setComboQuickDate('2026-12-12')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand font-bold text-slate-700">12/12 (Thứ 7)</button>
+              <button type="button" onclick="setComboQuickDate('2026-12-18')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand font-bold text-slate-700">18/12 (Thứ 6)</button>
+              <button type="button" onclick="setComboQuickDate('2026-12-24')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 font-bold text-amber-900">24/12 (Noel • Báo giá thực tế)</button>
+              <button type="button" onclick="setComboQuickDate('2026-12-31')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 font-bold text-amber-900">31/12 (Tết DL • Báo giá thực tế)</button>
+            </div>
+          </section>
+
+          <!-- 3. PHÂN BỔ KHÁCH SẠN LƯU TRÚ LINH HOẠT THEO TỪNG ĐÊM (14 KS NAM/BẮC ĐẢO) -->
+          <section class="bg-white rounded-2xl border-2 border-brand/25 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">3. Phân Bổ Khách Sạn Lưu Trú Theo Từng Đêm (14 KS)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chọn nhanh mẫu phân bổ (VD: 1 Bắc + 1 Nam, 2 Bắc + 2 Nam, 3 đêm Nam...) hoặc chọn riêng khách sạn cho từng đêm:</p>
+              </div>
+              <span class="text-[11px] font-bold text-brand bg-brand-light px-2.5 py-1 rounded-lg border border-emerald-200">Nam Đảo (10 KS) · Bắc Đảo (4 KS)</span>
+            </div>
+
+            <!-- Preset Pills for Combo Nights -->
+            <div id="cd-hotel-presets" class="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-slate-100"></div>
+
+            <!-- Dynamic Night-by-Night Hotel Cards -->
+            <div id="cd-nights-hotel-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          </section>
+
+          <!-- 4. VÉ MÁY BAY 2 CHIỀU API AIRGATE & VÉ TÀU/PHÀ -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">4. Vé Máy Bay AirGate / Tàu Cao Tốc / Phà Hà Tiên &amp; Vé Vui Chơi</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chọn trực tiếp chuyến bay (SGN/HAN), tàu cao tốc Rạch Giá hoặc phà Thạnh Thới Hà Tiên ⇄ Phú Quốc:</p>
+              </div>
+              <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">API AirGate &amp; Tàu/Phà · Giá từng chuyến</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="cd-route-none" onclick="setComboRoute('none')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand text-white border border-brand transition">
+                Tự túc vé (+0đ)
+              </button>
+              <button type="button" id="cd-route-sgn" onclick="setComboRoute('sgn')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ✈️ Bay TP.HCM (SGN ⇄ PQC) · Từ 2.380.000đ
+              </button>
+              <button type="button" id="cd-route-han" onclick="setComboRoute('han')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ✈️ Bay Hà Nội (HAN ⇄ PQC) · Từ 3.380.000đ
+              </button>
+              <button type="button" id="cd-route-ferry" onclick="setComboRoute('ferry')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                ⛴️ Tàu Rạch Giá ⇄ PQC · 680.000đ
+              </button>
+              <button type="button" id="cd-route-hatien" onclick="setComboRoute('hatien')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                🚢 Phà Hà Tiên ⇄ Phú Quốc · 370.000đ
+              </button>
+            </div>
+
+            <div id="cd-flight-selector-box"></div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs font-extrabold text-slate-700 mb-2">🎟️ Mua kèm Vé vui chơi &amp; Tour đảo ưu đãi Rooty Trip:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-brand cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="cd-addon-chk accent-brand w-4 h-4" data-price="650000" data-name="Vé Cáp treo Hòn Thơm 2 chiều" onchange="updateComboCalculation()" />
+                    <span class="font-bold text-slate-800">Vé Cáp treo Hòn Thơm 2 chiều</span>
+                  </div>
+                  <span class="font-extrabold text-rose-600">+650.000đ</span>
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-brand cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="cd-addon-chk accent-brand w-4 h-4" data-price="950000" data-name="Vé VinWonders & Thủy cung" onchange="updateComboCalculation()" />
+                    <span class="font-bold text-slate-800">Vé VinWonders &amp; Thủy cung</span>
+                  </div>
+                  <span class="font-extrabold text-rose-600">+950.000đ</span>
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-brand cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="cd-addon-chk accent-brand w-4 h-4" data-price="680000" data-name="Tour Cano 3 Đảo & Flycam" onchange="updateComboCalculation()" />
+                    <span class="font-bold text-slate-800">Tour Cano 3 Đảo &amp; Flycam</span>
+                  </div>
+                  <span class="font-extrabold text-rose-600">+680.000đ</span>
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-brand cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="cd-addon-chk accent-brand w-4 h-4" data-price="350000" data-name="Show Symphony of the Sea" onchange="updateComboCalculation()" />
+                    <span class="font-bold text-slate-800">Vé Show Symphony of the Sea</span>
+                  </div>
+                  <span class="font-extrabold text-rose-600">+350.000đ</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Gợi ý lịch trình Combo 3N2Đ linh hoạt -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">🗺️ 5. Gợi ý lịch trình Combo 3N2Đ linh hoạt &amp; Quyền lợi</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <span class="px-2 py-0.5 rounded bg-brand text-white font-extrabold">NGÀY 1</span>
+                <div class="font-extrabold text-slate-900 mt-2">Đón Sân Bay / Cảng – Check-in Khách Sạn</div>
+                <p class="text-slate-600 mt-1 leading-relaxed">Xe đón tại sân bay PQC / cảng tàu đưa về nhận phòng khách sạn. Chiều tự do tắm biển, ngắm hoàng hôn Cầu Hôn &amp; dạo chợ đêm VuiFest.</p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <span class="px-2 py-0.5 rounded bg-brand text-white font-extrabold">NGÀY 2</span>
+                <div class="font-extrabold text-slate-900 mt-2">Khám Phá Đảo Ngọc Tự Do</div>
+                <p class="text-slate-600 mt-1 leading-relaxed">Dùng Buffet sáng tại khách sạn. Tự do đi Cáp treo Hòn Thơm, Cano 3 Đảo hoặc vui chơi VinWonders / Grand World.</p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <span class="px-2 py-0.5 rounded bg-brand text-white font-extrabold">NGÀY 3</span>
+                <div class="font-extrabold text-slate-900 mt-2">Thư Giãn – Mua Đặc Sản – Tiễn Khách</div>
+                <p class="text-slate-600 mt-1 leading-relaxed">Ăn sáng, check-out lúc 12:00. Xe riêng đưa đoàn mua đặc sản địa phương và tiễn ra sân bay PQC / cảng tàu đúng giờ khởi hành.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. QUY ĐỊNH & ĐIỀU KHOẢN COMBO PHÚ QUỐC (MỚI BỔ SUNG SAU LỊCH TRÌNH) -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">📋 6. Quy định &amp; Điều khoản Combo Phú Quốc</h2>
+              <span class="text-[11px] font-bold text-brand bg-brand-light px-2.5 py-1 rounded-lg border border-emerald-200">Áp dụng hệ thống 14 KS Nam &amp; Bắc Đảo</span>
+            </div>
+
+            <!-- 6.1 Bao gồm & Không bao gồm -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+                <h3 class="font-extrabold text-brand mb-2">✅ Combo đã bao gồm:</h3>
+                <ul class="space-y-1.5 text-slate-700 text-xs leading-relaxed">
+                  <li>• Số đêm lưu trú tại khách sạn Nam Đảo / Bắc Đảo theo đúng cấu hình từng đêm đã chọn (tiêu chuẩn 02 người lớn/phòng).</li>
+                  <li>• Bữa sáng Buffet hằng ngày tại nhà hàng khách sạn (từ 07:00 – 09:30).</li>
+                  <li>• Xe riêng đón tiễn sân bay Phú Quốc (PQC) / cảng tàu 2 chiều theo giờ bay &amp; giờ tàu thực tế.</li>
+                  <li>• Quà tặng vé tham quan Cầu Hôn (Kiss Bridge) và dịch vụ đi kèm theo từng hạng gói Combo.</li>
+                  <li>• Chuyên viên thổ địa Rooty Trip hỗ trợ đặt bàn ăn, thuê xe &amp; xử lý phát sinh 24/7 tại Phú Quốc.</li>
+                </ul>
+              </div>
+              <div class="bg-rose-50/50 border border-rose-200 rounded-xl p-4">
+                <h3 class="font-extrabold text-rose-800 mb-2">❌ Combo chưa bao gồm:</h3>
+                <ul class="space-y-1.5 text-slate-700 text-xs leading-relaxed">
+                  <li>• Vé máy bay khứ hồi AirGate, vé tàu cao tốc Rạch Giá hoặc phà Hà Tiên (trừ khi tích chọn tại Mục 4).</li>
+                  <li>• Các bữa ăn trưa, ăn tối, minibar, giặt ủi và chi phí cá nhân ngoài chương trình.</li>
+                  <li>• Phụ thu phòng đơn (+450.000đ/đêm) khi đi 01 người lớn ngủ riêng 01 phòng.</li>
+                  <li>• Phụ thu nâng hạng phòng cao hơn hoặc giai đoạn Lễ/Tết theo quy định từng khách sạn.</li>
+                  <li>• Thuế giá trị gia tăng VAT 8% (nếu quý khách có nhu cầu xuất hóa đơn điện tử).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 6.2 Giờ nhận phòng, trả phòng & Thủ tục -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
+              <h3 class="font-extrabold text-slate-900 text-sm">🕒 Quy định Nhận phòng (Check-in), Trả phòng (Check-out) &amp; Giấy tờ tùy thân</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <div class="font-extrabold text-brand">• Giờ nhận phòng (Check-in): Từ 14:00</div>
+                  <p class="text-slate-600 mt-1">Hỗ trợ nhận phòng sớm miễn phí nếu khách sạn có sẵn phòng trống. Trường hợp bay chuyến sáng sớm, quý khách có thể gửi hành lý miễn phí tại quầy lễ tân để đi tham quan ngay.</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <div class="font-extrabold text-rose-700">• Giờ trả phòng (Check-out): Trước 12:00 trưa</div>
+                  <p class="text-slate-600 mt-1">Trả phòng muộn từ 12:00 – 15:00 phụ thu 30% giá phòng; từ 15:00 – 18:00 phụ thu 50% giá phòng; sau 18:00 tính 100% tiền phòng 01 đêm (tùy tình trạng phòng trống).</p>
+                </div>
+              </div>
+              <p class="pt-1 text-slate-600">
+                <strong>Giấy tờ bắt buộc:</strong> Người lớn mang theo CCCD gắn chip hoặc Hộ chiếu còn hạn; Trẻ em dưới 14 tuổi mang theo Giấy khai sinh bản gốc hoặc bản sao trích lục có dấu đỏ khi làm thủ tục nhận phòng và lên máy bay/tàu/phà.
+              </p>
+            </div>
+
+            <!-- 6.3 Chính sách trẻ em & Giường phụ -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+              <div class="bg-amber-50 px-4 py-2.5 border-b border-amber-200 font-extrabold text-amber-950 text-sm">
+                👶 Chính sách Trẻ em &amp; Phụ thu Giường phụ (Extra Bed)
+              </div>
+              <div class="divide-y divide-slate-100 bg-white">
+                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <strong class="text-slate-900">• Trẻ em dưới 06 tuổi (hoặc cao dưới 1m):</strong>
+                    <span class="text-slate-600 block sm:inline"> Ngủ chung giường sẵn có với bố mẹ (tối đa 01 bé/phòng).</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-brand font-extrabold shrink-0">Miễn phí phòng &amp; ăn sáng</span>
+                </div>
+                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <strong class="text-slate-900">• Trẻ em từ 06 – 11 tuổi:</strong>
+                    <span class="text-slate-600 block sm:inline"> Ngủ chung giường bố mẹ, đã gồm ăn sáng Buffet hằng ngày tại khách sạn.</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-extrabold shrink-0">50% giá gói phòng Combo</span>
+                </div>
+                <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <strong class="text-slate-900">• Trẻ từ 12 tuổi trở lên hoặc yêu cầu kê thêm giường phụ (Extra Bed):</strong>
+                    <span class="text-slate-600 block sm:inline"> Áp dụng tiêu chuẩn giường &amp; dịch vụ đầy đủ như người lớn.</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-extrabold shrink-0">100% giá Combo người lớn</span>
+                </div>
+                <div class="p-3.5 bg-sky-50/60 text-sky-950">
+                  <strong>Lưu ý vé phương tiện trẻ em:</strong> Vé máy bay AirGate tính em bé &lt;2 tuổi phí 350.000đ khứ hồi, trẻ 2–11 tuổi tính 85% giá vé người lớn. Vé Tàu cao tốc Rạch Giá &amp; Phà Hà Tiên miễn phí trẻ &lt;6 tuổi ngồi chung, trẻ 6–11 tuổi tính 70% giá vé hành khách.
+                </div>
+              </div>
+            </div>
+
+            <!-- 6.4 Chính sách giữ chỗ, đổi ngày & hoàn/hủy Combo -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 leading-relaxed space-y-1.5">
+              <h3 class="font-extrabold text-slate-900 text-sm mb-1">🔄 Chính sách Giữ chỗ miễn phí, Đổi ngày &amp; Hoàn/Hủy Combo</h3>
+              <div>• <strong>Giữ chỗ miễn phí (Chưa thanh toán):</strong> Sau khi gửi yêu cầu giữ chỗ, chuyên viên Rooty Trip sẽ khóa quỹ phòng khách sạn &amp; giá vé thực tế trong vòng <strong>24 giờ</strong> để quý khách xác nhận trước khi chuyển khoản đặt cọc.</div>
+              <div>• <strong>Hỗ trợ đổi ngày linh hoạt:</strong> Miễn phí đổi ngày nhận phòng 01 lần nếu báo trước tối thiểu <strong>07 ngày</strong> so với ngày check-in (áp dụng giai đoạn thường, tùy tình trạng phòng trống và điều kiện hoàn/đổi của hãng hàng không trên AirGate).</div>
+              <div>• <strong>Điều kiện hoàn / hủy sau khi xuất dịch vụ:</strong> Gói phòng &amp; dịch vụ mặt đất hỗ trợ bảo lưu sang ngày khác trong vòng 06 tháng nếu gặp sự cố bất khả kháng (thiên tai, bão cấm tàu/bay). Riêng vé máy bay đã xuất tuân theo điều kiện hạng vé của Vietnam Airlines / Vietjet / Bamboo Airways.</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT STICKY BOOKING BOX COMBO (4/12 - 32%) -->
+        <aside class="lg:col-span-4 sticky top-[76px] bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-lg">
+          <div class="pb-3.5 border-b border-slate-100 mb-3.5">
+            <div class="text-xs font-semibold text-slate-500">Đơn giá Combo / người lớn:</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <strong id="cd-sb-unit" class="text-2xl sm:text-3xl font-extrabold text-rose-600">2.790.000đ</strong>
+              <span class="text-xs text-slate-500">/ khách</span>
+            </div>
+          </div>
+
+          <!-- Steppers -->
+          <div class="space-y-2.5 mb-3">
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Người lớn</div>
+                <div id="cd-sb-adult-sub" class="text-[11px] text-slate-500">Ngủ ghép 2 khách/phòng</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateComboPax('adult', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="cd-pax-adult" class="font-extrabold text-sm w-4 text-center">2</span>
+                <button type="button" onclick="updateComboPax('adult', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Trẻ em (6 – 11 tuổi)</div>
+                <div id="cd-sb-child-sub" class="text-[11px] text-slate-500">50% giá phòng + ăn sáng</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateComboPax('child', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="cd-pax-child" class="font-extrabold text-sm w-4 text-center">0</span>
+                <button type="button" onclick="updateComboPax('child', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">Em bé (&lt; 2 tuổi)</div>
+                <div id="cd-sb-infant-sub" class="text-[11px] text-slate-500">Miễn phí phòng (0đ)</div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="updateComboPax('infant', -1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">−</button>
+                <span id="cd-pax-infant" class="font-extrabold text-sm w-4 text-center">0</span>
+                <button type="button" onclick="updateComboPax('infant', 1)" class="w-7 h-7 rounded-full border border-slate-300 font-bold hover:border-brand hover:text-brand">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-100 p-3.5 space-y-2 text-xs mb-4">
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Hạng gói Combo:</span><strong id="cd-sb-tier" class="text-slate-900 text-right">Gói Tiêu Chuẩn</strong></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Nhận – Trả phòng:</span><strong id="cd-sb-dates" class="text-slate-900">12/12 → 14/12 (2 đêm)</strong></div>
+            <div class="pt-1.5 border-t border-slate-200">
+              <div class="text-slate-500 mb-1">Khách sạn từng đêm:</div>
+              <div id="cd-sb-nights-summary" class="space-y-1 font-bold text-brand"></div>
+            </div>
+            <div class="flex justify-between gap-2 pt-1.5 border-t border-slate-200"><span class="text-slate-500">Vé bay / Tàu / Phà:</span><strong id="cd-sb-flight" class="text-slate-900 text-right">Tự túc vé (+0đ)</strong></div>
+          </div>
+
+          <div id="cd-single-note" class="hidden mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
+            ℹ️ Đã tự động cộng phụ thu phòng đơn (+450.000đ/đêm) do đi 1 người lớn lẻ phòng.
+          </div>
+
+          <!-- Cảnh báo khi chọn ngày cao điểm / vé cần check giá thực tế ở Combo -->
+          <div id="cd-consult-notice" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+            <div class="font-extrabold flex items-center gap-1.5 text-amber-900">
+              <span>⚠️</span> Ngày lễ cao điểm — Cần kiểm tra giá thực tế
+            </div>
+            <p id="cd-consult-reason" class="text-[11px] text-amber-800 leading-relaxed">
+              Quỹ phòng khách sạn &amp; giá vé máy bay AirGate ngày này biến động theo giờ, nhân viên cần kiểm tra trực tiếp trước khi chốt giữ chỗ.
+            </p>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between mb-3.5">
+            <div>
+              <span class="text-xs font-extrabold text-amber-900 block">Tổng giá dự kiến:</span>
+              <span class="text-[10.5px] text-amber-700 font-medium">Chưa cần thanh toán ngay</span>
+            </div>
+            <strong id="cd-sb-total" class="text-xl font-extrabold text-rose-600">5.580.000đ</strong>
+          </div>
+
+          <!-- 2 Nút hành động Combo: Đặt giữ chỗ miễn phí & Nhận tư vấn báo giá -->
+          <div class="space-y-2">
+            <button type="button" id="cd-btn-hold" onclick="openBookingModal('combo', 'hold')"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand to-emerald-700 text-white shadow-md shadow-brand/25 hover:brightness-95 transition text-center">
+              <div class="font-extrabold text-sm leading-tight">Đặt giữ chỗ miễn phí</div>
+              <div class="text-[10.5px] font-medium text-emerald-100 mt-0.5">Chưa thanh toán • Nhân viên kiểm tra giá thực tế &amp; liên hệ</div>
+            </button>
+
+            <button type="button" id="cd-btn-consult" onclick="openBookingModal('combo', 'consult')"
+              class="w-full py-2.5 px-4 rounded-xl border-2 border-brand bg-brand-light/60 text-brand font-extrabold text-xs sm:text-sm hover:bg-brand-light transition flex items-center justify-center gap-2">
+              <span>💬</span>
+              <span>Nhận tư vấn báo giá</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE STICKY ACTION BAR (HIỂN THỊ DƯỚI ĐÁY MÀN HÌNH ĐIỆN THOẠI)        -->
+  <!-- ===================================================================== -->
+  <div id="mobileStickyBar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] hidden">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] text-slate-500 font-semibold">Tổng dự kiến (chưa thanh toán)</div>
+        <div id="mob-bar-total" class="text-base font-extrabold text-rose-600 truncate">11.900.000đ</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="mob-btn-consult" onclick="triggerMobileAction('consult')"
+          class="px-3 py-2.5 rounded-xl border-2 border-brand bg-brand-light text-brand font-extrabold text-xs">
+          💬 Tư vấn
+        </button>
+        <button type="button" id="mob-btn-hold" onclick="triggerMobileAction('hold')"
+          class="px-3.5 py-2.5 rounded-xl bg-brand-accent text-white font-extrabold text-xs shadow">
+          Giữ chỗ miễn phí
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="rt-site-footer"><div class="split">
+ <div class="L">
+  <a class="logo" href="/"><img src="https://rootytrip.com/wp-content/uploads/2026/03/logo-cong-ty-rooty-trip-phu-quoc-trang.png" alt="Rooty Trip"></a>
+  <div><h3>Liên hệ Rooty Trip</h3><div class="ct">
+<p><span class="lb">Đặt tour / Combo / Vé tham quan</span><br><a class="tel" href="tel:0886068886">0886 068 886</a> <i>Phú Quốc</i> <span class="sep">|</span> <a class="tel" href="tel:0933555222">0933 555 222</a> <i>TP.HCM</i></p>
+<p><span class="lb">Trung tâm CSKH – Góp ý / phản ánh</span><br><a class="tel" href="tel:0339062222">0339 06 2222</a> <i>Zalo / WhatsApp</i></p>
+<p><span class="lb">Đối tác lữ hành – Đại lý</span><br><a class="tel" href="tel:0936828328">0936 828 328</a></p>
+<p><span class="lb">Email công ty</span><br><a class="mail" href="mailto:sales@rootytrip.com">sales@rootytrip.com</a></p>
+<p class="addr addr-hq"><b>Trụ sở:</b> 191 Trần Hưng Đạo, Khu phố Cửa Lấp, Đặc khu Phú Quốc, An Giang</p>
+<p class="addr addr-hcm"><b>Chi nhánh TP.HCM:</b> Tầng 5, Lite The Gateway, 132 Ngô Tất Tố, P. Thạnh Mỹ Tây</p>
+<p class="support-hours"><b>Giờ hỗ trợ:</b> 7:30 – 21:00 hàng ngày</p>
+</div></div>
+ </div>
+ <div class="R">
+  <div><h3>Rooty Trip Phú Quốc</h3><ul class="menu">
+<li><a href="https://rootytrip.com/ve-rooty-trip/">Giới thiệu Rooty Trip</a></li>
+<li><a href="https://rootytrip.com/con-nguoi-rooty-trip/">Con người Rooty</a></li>
+<li><a href="https://rootytrip.com/review-khach-hang/">Review khách hàng</a></li>
+<li><a href="https://rootytrip.com/hop-tac/">Hợp tác</a></li>
+<li><a href="https://rootytrip.com/tuyen-dung/">Tuyển dụng</a></li>
+<li><a href="https://rootytrip.com/chinh-sach-thanh-toan-hoan-huy/">Chính sách thanh toán &amp; hoàn hủy</a></li>
+<li><a href="https://rootytrip.com/chinh-sach-bao-mat/">Chính sách bảo mật thông tin</a></li>
+<li><a href="https://rootytrip.com/lien-he/">Liên hệ</a></li>
+</ul></div>
+  <div><h3>Kết nối với chúng tôi</h3><div class="soc">
+<a class="fb" href="https://m.me/rootytripphuquoc" target="_blank" rel="noopener" aria-label="Facebook"><svg viewbox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8h3.2z"></path></svg></a>
+<a class="tt" href="https://www.tiktok.com/@rootytrip.official" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><svg viewbox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z"></path></svg></a>
+<a class="ta" href="https://www.tripadvisor.com.vn/Attraction_Review-g469418-d12848148-Reviews-Rooty_Trip-Phu_Quoc_Island_Kien_Giang_Province.html" target="_blank" rel="noopener" aria-label="TripAdvisor"><svg viewbox="0 0 24 24"><path d="M12 6.5c-2.3 0-4.4.6-6.2 1.7H2l1.7 1.9A5 5 0 1 0 12 15.6a5 5 0 1 0 8.3-5.5L22 8.2h-3.8A11.6 11.6 0 0 0 12 6.5zM7 16.6a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm10 0a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zM7 11.6a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm10 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM12 8.2c1.3 0 2.6.3 3.7.8A5 5 0 0 0 12 13.5 5 5 0 0 0 8.3 9c1.1-.5 2.4-.8 3.7-.8z"></path></svg></a>
+<a class="za" href="https://zalo.me/0886068886" target="_blank" rel="noopener" aria-label="Zalo"><svg viewbox="0 0 24 24"><path d="M12 2C6.5 2 2 5.9 2 10.7c0 2.6 1.3 4.9 3.4 6.5-.1 1.2-.6 2.9-1.4 4.1 2.2-.3 4-1.3 5-2 .9.2 1.9.3 3 .3 5.5 0 10-3.9 10-8.7S17.5 2 12 2zm-4.6 6.2h4.2v.9l-2.9 3.9h2.9v1H7.2v-.9l2.9-3.9H7.4v-1zm5.2 2.1c1 0 1.8.8 1.8 1.9s-.8 1.9-1.8 1.9c-.5 0-.9-.2-1.1-.5v.4h-1V7.9h1v2.8c.2-.3.6-.4 1.1-.4zm3.9 0c1.1 0 1.9.8 1.9 1.9s-.8 1.9-1.9 1.9-1.9-.8-1.9-1.9.8-1.9 1.9-1.9zm-3.9.9c-.5 0-.9.4-.9 1s.4 1 .9 1 .9-.4.9-1-.4-1-.9-1zm3.9 0c-.5 0-.9.4-.9 1s.4 1 .9 1 .9-.4.9-1-.4-1-.9-1z"></path></svg></a>
+<a class="wa" href="https://wa.me/84886068886" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewbox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"></path></svg></a>
+<a class="yt" href="https://www.youtube.com/@RootyTripPh%C3%BAQu%E1%BB%91c" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg viewbox="0 0 24 24"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2C1.1 8.9 1.1 12 1.1 12s0 3.1.4 4.8a2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM9.8 15.1V8.9l5.6 3.1-5.6 3.1z"></path></svg></a>
+</div><div class="payrow"><p>Chúng tôi chấp nhận thanh toán bằng: <b>tiền mặt – chuyển khoản – cà thẻ</b></p><div class="tiles"><span title="Visa"><img src="/assets/footer/visa.png" alt="Visa" loading="lazy"></span><span title="Mastercard"><img src="/assets/footer/mastercard.png" alt="Mastercard" loading="lazy"></span><span title="JCB"><img src="/assets/footer/jcb.png" alt="JCB" loading="lazy"></span><span title="American Express"><img src="/assets/footer/amex.png" alt="American Express" loading="lazy"></span><span title="ATM nội địa"><img src="/assets/footer/atm.png" alt="ATM nội địa" loading="lazy"></span><span title="Thanh toán không tiếp xúc"><img src="/assets/footer/tap-to-pay.png" alt="Thanh toán không tiếp xúc" loading="lazy"></span><span title="VNPay QR"><img src="/assets/footer/vnpay.png" alt="VNPay QR" loading="lazy"></span><span title="OnePay"><img src="/assets/footer/onepay.png" alt="OnePay" loading="lazy"></span></div></div></div>
+  <div class="qrbox"><h3>Quét mã nhanh</h3><div class="qrs">
+<figure><img src="/assets/footer/qr-booking.png" alt="QR đặt tour Zalo" loading="lazy"><figcaption>Đặt tour<small>Zalo 0886 068 886</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-support.png" alt="QR CSKH Rooty Trip" loading="lazy"><figcaption>Góp ý · CSKH<small>Zalo 0339 06 2222</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-payment.png" alt="QR chuyển khoản Vietcombank" loading="lazy"><figcaption>Thanh toán<small>Chuyển khoản Vietcombank</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-company.png" alt="QR hồ sơ năng lực Rooty Trip" loading="lazy"><figcaption>Hồ sơ năng lực<small>Profile Rooty Trip</small></figcaption></figure>
+</div></div>
+<div class="companybox legal">
+<p class="co">Công ty Cổ phần Rooty Trip Phú Quốc</p>
+<p class="legal-main">Lữ hành quốc tế &amp; nội địa · GP số 91-041/2023/TCDL-GP LHQT</p>
+<p class="legal-main">MSDN 1702144879 do Sở KH&amp;ĐT Kiên Giang cấp ngày 09/11/2018</p>
+<p class="legal-main">Đại diện pháp luật ông Phạm Quang Hậu</p>
+<div class="badges"><a href="https://online.gov.vn/nen-tang/c445f812-e2a9-4c84-8817-c4fcc2fe5e35" target="_blank" rel="noopener"><img src="https://rootytrip.com/wp-content/uploads/2026/09/logo-bo-cong-thuong.png" alt="Đã thông báo Bộ Công Thương" loading="lazy"></a><a href="//www.dmca.com/Protection/Status.aspx?ID=775c14cf-5522-42f7-80a7-d4dfac56cba5" title="DMCA.com Protection Status" class="dmca-badge"><img src="https://images.dmca.com/Badges/dmca_protected_23_120.png?ID=775c14cf-5522-42f7-80a7-d4dfac56cba5" alt="DMCA.com Protection Status"></a><a href="https://tourist.com/p/10580?s=website" target="_blank" rel="noopener noreferrer"><img src="https://badge.tourist.com/badge/10580.svg?variant=featured&amp;theme=dark&amp;msg=offers&amp;lang=en&amp;v=2" alt="Tourist Friendly" loading="lazy"></a></div>
+
+</div></div></div>
+
+<div class="copy"><span class="copy-spacer"></span><span class="copy-text">© 2018–2026 Công ty CP Rooty Trip Phú Quốc. All Rights Reserved.</span></div></footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL GIỮ CHỖ MIỄN PHÍ / YÊU CẦU TƯ VẤN BÁO GIÁ THỰC TẾ                -->
+  <!-- ===================================================================== -->
+  <div id="bookingModalOverlay" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeBookingModal()">
+    <div id="bookingModalPrintArea" class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div id="modalHeaderBar" class="bg-brand text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 id="modalTitle" class="font-extrabold text-base">Đặt Giữ Chỗ Miễn Phí (Chưa Thanh Toán)</h3>
+          <div id="modalSubtitle" class="text-[11px] text-emerald-200">Nhân viên Rooty Trip kiểm tra giá vé &amp; phòng thực tế trước khi chốt</div>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Form nhập thông tin giữ chỗ / tư vấn -->
+      <div id="modalFormStep" class="p-5 space-y-4">
+        <div id="modalNoticeBanner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
+          ✓ <strong>Chưa cần thanh toán ngay:</strong> Hệ thống ghi nhận cấu hình Tour/Combo, chuyến bay AirGate / tàu phà và khách sạn từng đêm của quý khách. Chuyên viên Rooty Trip sẽ kiểm tra quỹ phòng &amp; giá vé thực tế rồi liên hệ qua Zalo/SĐT trong 15 phút.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Họ và tên trưởng đoàn *</label>
+            <input type="text" id="modalCustName" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-brand" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Số điện thoại / Zalo *</label>
+            <input type="tel" id="modalCustPhone" placeholder="VD: 0909 123 456" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-brand" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Ghi chú yêu cầu riêng (nếu có)</label>
+          <textarea id="modalCustNote" rows="2" placeholder="VD: Cần check giá vé máy bay giờ sáng sớm, vé phà chở xe máy hoặc phòng tầng cao..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-brand"></textarea>
+        </div>
+
+        <div id="modalSummaryRows" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-xs"></div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border-2 border-slate-300 text-slate-700 font-extrabold text-xs hover:bg-slate-50 transition">
+            🖨️ In / Lưu PDF tóm tắt
+          </button>
+          <button type="button" id="modalSubmitBtn" onclick="submitBookingDemo()" class="py-2.5 px-3 rounded-xl bg-brand-accent text-white font-extrabold text-xs shadow-md hover:bg-amber-600 transition">
+            ✓ Gửi giữ chỗ miễn phí
+          </button>
+        </div>
+      </div>
+
+      <!-- Màn hình xác nhận thành công sau khi gửi -->
+      <div id="modalSuccessStep" class="hidden p-6 space-y-4 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-brand text-3xl flex items-center justify-center mx-auto font-extrabold">
+          ✓
+        </div>
+        <div>
+          <span id="successCodeBadge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs mb-2">
+            Mã tiếp nhận: RT-HOLD-2026
+          </span>
+          <h4 id="successHeading" class="text-lg font-extrabold text-slate-900">Đã Tiếp Nhận Yêu Cầu Giữ Chỗ Tạm Thời!</h4>
+          <p id="successMessage" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Nhân viên tư vấn Rooty Trip đang kiểm tra quỹ phòng &amp; vé bay/tàu/phà thực tế, sẽ liên hệ qua Zalo/SĐT trong 15 phút để chốt giá và hướng dẫn thanh toán.
+          </p>
+        </div>
+
+        <div id="successReceiptBox" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-xs space-y-1.5"></div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border-2 border-brand text-brand font-extrabold text-xs hover:bg-brand-light transition">
+            🖨️ In / Lưu PDF phiếu
+          </button>
+          <button type="button" onclick="closeBookingModal()" class="py-2.5 px-3 rounded-xl bg-brand text-white font-extrabold text-xs hover:bg-brand-dark transition">
+            Hoàn tất &amp; Quay lại
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4" onclick="this.classList.add('hidden'); this.classList.remove('flex')">
+    <img id="lightboxImg" src="" alt="Phóng to" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 bg-brand text-white px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC & DATA                                               -->
+  <!-- ===================================================================== -->
+  

@@ -230,6 +230,8 @@ du_lieu = {
     'partners_text': doi_tac_chu(),
     # Đánh giá Google Maps (chép tay từ Google Maps, có ngày lấy) — chị Hân 09/12/2026: «phần đánh giá lấy trên Google Map»
     'day_all': tour_ngay_tat_ca(),
+    # Tour trọn gói & combo (lay_tron_goi.py): tên, giá, ảnh, lịch trình từ web; giá ghép CT7–CT10 theo wiki 03.2
+    'tron_goi': json.loads((SRC / 'tron-goi.json').read_text(encoding='utf-8')),
     # Chi tiết tour mẫu: tour 3 đảo (mã G4) — nội dung trang tour + giá/chính sách wiki 02.1 (chép tay, có nguồn trong file)
     'tour_g4': json.loads((SRC / 'tour-g4.json').read_text(encoding='utf-8')),
     'google': json.loads((SRC / 'danh-gia-google.json').read_text(encoding='utf-8')),

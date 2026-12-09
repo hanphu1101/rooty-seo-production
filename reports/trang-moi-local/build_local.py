@@ -165,6 +165,16 @@ SUA_CHU = [
     ('Hủy miễn phí trước <strong>22h00 ngày N-1</strong> · Hoàn tiền 100% nếu thời tiết xấu', 'Hủy miễn phí trước <strong>22h00 ngày trước ngày đi</strong>'),
     ('THANH TOÁN TRỌN GÓI 100% · ĐÃ GỒM VAT 8%', 'GỬI YÊU CẦU ĐẶT TOUR · ĐÃ GỒM VAT 8%'),
     ('Xác nhận đặt Tour Cano 4 Đảo', 'Yêu cầu đặt Tour 3 Đảo Phú Quốc'),
+    # Tour trọn gói & Combo: bỏ số liệu tự đặt của mẫu (đánh giá, bảo hiểm 50 triệu, phòng đơn 450k, giá vé trẻ em/em bé, trả phòng muộn…)
+    ('★ 4.9/5 (248 gia đình đã trải nghiệm)', ''), ('★ 4.9/5 (310 khách đã đặt)', ''),
+    ('• HDV bản địa nhiệt tình, chụp ảnh Flycam miễn phí &amp; bảo hiểm du lịch 50.000.000đ/khách.', '• HDV bản địa, bảo hiểm du lịch theo chương trình tour.'),
+    ('• Phụ thu phòng đơn (+450.000đ/đêm nếu đi 1 người lớn ngủ riêng 1 phòng).', '• Phụ thu phòng đơn (nếu có): Rooty báo theo khách sạn.'),
+    ('• Phụ thu phòng đơn (+450.000đ/đêm) khi đi 01 người lớn ngủ riêng 01 phòng.', '• Phụ thu phòng đơn (nếu có): Rooty báo theo khách sạn.'),
+    ('API AirGate &amp; Tàu/Phà · Giá từng chuyến', 'Vé máy bay &amp; tàu/phà · Rooty báo giá'), ('AirGate F1 &amp; Vé Tàu/Phà · Giá niêm yết', 'Vé máy bay &amp; tàu/phà · Rooty báo giá'),
+    ('Vé Máy Bay AirGate /', 'Vé Máy Bay /'), ('giá vé AirGate', 'giá vé máy bay'), ('vé AirGate', 'vé máy bay'), ('AirGate', 'hãng bay'),
+    ('70% giá Land Tour', '75% giá tour (CT7–CT10) · tour khác Rooty báo giá'),
+    ('50% giá phòng + ăn sáng', 'Rooty báo giá theo khách sạn'), ('50% giá gói phòng Combo', 'Rooty báo giá theo khách sạn'),
+    ('Miễn phí phòng &amp; ăn sáng', 'Theo quy định khách sạn'), ('Miễn phí phòng (0đ)', 'Theo quy định khách sạn'),
     ('Tặng Flycam &amp; chèo SUP', 'Chụp SUP tại Hòn Mây Rút Ngoài'), ('Hòn Mây Rút &amp; Bữa trưa hải sản 8 món trên đảo', 'Check-in Hòn Mây Rút Trong'),
     ('Tour Cano 4 Đảo Nam Đảo Phú Quốc (G4/V4) – Tặng SUP &amp; Flycam', 'Tour 3 Đảo Phú Quốc – Khám Phá Đảo Đẹp Như Maldives'),
 ]
@@ -185,6 +195,45 @@ SUA_RE = [
      '<strong>Lưu ý:</strong> Đây là lịch trình mẫu; giá báo theo số khách, ngày đi và khách sạn đoàn chọn.'),
     (r'<option value="(?:selfdrive|cano)" \$\{[^}]*\}>[^<]*</option>', ''),
     (r'LEADING<br\s*/>\s*', ''),
+    # Tour trọn gói & Combo: giá vé kèm theo giá vé thật (trang vé 12/2026), tuyến bay/tàu/phà chưa có giá nguồn
+    (r'(data-price=")650000(")', r'\g<1>850000\2'), (r'\+650\.000đ', '+850.000đ'),
+    (r'(data-price=")950000(")', r'\g<1>1050000\2'), (r'\+950\.000đ', '+1.050.000đ'),
+    (r'(data-price=")680000(" data-name="Tour Cano)', r'\g<1>700000\2'), (r'\+680\.000đ', '+700.000đ'),
+    (r'(data-price=")350000(" data-name="Show Symphony)', r'\g<1>700000\2'), (r'\+350\.000đ', '+700.000đ'),
+    (r'(\(SGN ⇄ PQC\)|\(HAN ⇄ PQC\)|Rạch Giá ⇄ PQC|Hà Tiên ⇄ Phú Quốc) · (Từ )?[\d.]+đ', r'\1 · Rooty báo giá'),
+    (r'Em bé &lt; 2 tuổi phụ thu 350\.000đ khứ hồi; Trẻ em 2–11 tuổi tính 85% giá vé người lớn\.', 'Giá vé trẻ em, em bé theo quy định hãng bay — Rooty báo giá.'),
+    (r'Trẻ em dưới 6 tuổi miễn phí vé ngồi chung; Trẻ em 6–11 tuổi tính 70% giá vé hành khách người lớn\.', 'Giá vé trẻ em theo quy định hãng tàu / phà — Rooty báo giá.'),
+    (r'Trả phòng muộn từ 12:00[^<]*', 'Trả phòng muộn: theo quy định khách sạn, Rooty báo phụ thu (nếu có).'),
+    (r'Vé máy bay hãng bay tính em bé[^<]*', 'Giá vé máy bay, tàu, phà cho trẻ em và em bé theo quy định từng hãng — Rooty báo giá.'),
+    (r'\s*24/7', ''), (r' trong (vòng )?15 phút', ''),
+    # Khách sạn: số KS theo danh sách thật; nhãn giá trong ô chọn KS → báo giá (giá phòng là Net)
+    (r"const priceTag = mode === 'tour'\s*\?[^;]*;", "const priceTag = 'Rooty báo giá';"),
+    (r'Nam Đảo \(10\)', "Nam Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Nam Đảo').length})"),
+    (r'Bắc Đảo \(4\)', "Bắc Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Bắc Đảo').length})"),
+    (r'\(14 KS Đối Tác\)|\(14 KS\)', '(khách sạn Nam &amp; Bắc Đảo)'), (r'Chi tiết Combo \(14 KS\)', 'Chi tiết Combo'),
+    (r'Chọn nhanh 14 KS:', 'Chọn nhanh khách sạn:'), (r'14 KS Nam Đảo &amp; Bắc Đảo', 'Khách sạn Nam &amp; Bắc Đảo'),
+    (r'Áp dụng hệ thống 14 KS Nam &amp; Bắc Đảo', 'Khách sạn Nam &amp; Bắc Đảo · Rooty báo giá phòng'),
+    (r'✓ Khởi hành hằng ngày từ 2 khách', '✓ Rooty xác nhận lịch khởi hành'),
+    (r'(<div class="font-extrabold text-brand text-sm">)Gói Tiêu Chuẩn(</div>\s*<div class="text-slate-600 mt-1">)Phòng KS \+ Buffet sáng \+ Đón tiễn sân bay \+ Vé Cầu Hôn(</div>\s*<div[^>]*>)Giá gốc gói \(\+0đ\)',
+     r'\1Theo chương trình combo\2Dịch vụ trong combo như trang combo trên web\3Giá combo trên web'),
+    (r"onclick=\"setComboQuickDate\('2026-12-24'\)\"([^>]*)>24/12 \(Noel • Báo giá thực tế\)", r"onclick=\"setComboQuickDate('2027-01-01')\"\1>01/01 (Lễ • Rooty báo giá)"),
+    (r'31/12 \(Tết DL • Báo giá thực tế\)', '31/12 (Rooty báo giá)'),
+    # Ngày cao điểm combo theo CSBH 01.1: 01/01/2027 (lễ +20%) và Tết 05–10/02/2027 (không bán giá thường); Noel không phụ thu
+    (r"const peakComboDates = \[[^\]]*\];", "const peakComboDates = ['2027-01-01', '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-02-10'];"),
+    # Chính sách trẻ em combo của mẫu (miễn phí dưới 6 tuổi, 50% từ 6–11…) không có nguồn → theo quy định từng khách sạn
+    (r'(?s)(<div class="divide-y divide-slate-100 bg-white">).*?(<div class="p-3.5 bg-sky-50/60 text-sky-950">)',
+     r'\1<div class="p-3.5"><strong class="text-slate-900">• Trẻ em, giường phụ:</strong> <span class="text-slate-600">theo quy định của khách sạn trong combo — Rooty báo giá khi đặt.</span></div>\2'),
+    (r"'Đã Tiếp Nhận Giữ Chỗ Miễn Phí \(Chưa Thanh Toán\)!'", "'Đã Gửi Yêu Cầu Giữ Chỗ (Chưa Thanh Toán)'"),
+    (r'Trẻ em \(6 – 11 tuổi\)', 'Trẻ em'), (r'Em bé \(&lt; 2 tuổi\)', 'Em bé'), (r'\s?\((?:10|4) KS\)', ''),
+    (r'🏨 Đối tác trực tiếp 14 Khách Sạn Nam/Bắc Đảo', '🏨 Khách sạn Nam &amp; Bắc Đảo · Rooty báo giá phòng'),
+    (r'Xe đón tiễn sân bay / cảng biển 2 chiều', 'Theo chương trình combo'),
+    (r'(Tất cả Combo|Combo 2N1Đ|Combo 3N2Đ|Combo 4N3Đ|Danh mục Combo) \(\d+\)', r'<span data-dem="\1">\1</span>'),
+    (r'(🌅 Cụm Nam Đảo|🎡 Cụm Bắc Đảo) \(\d+ KS\)', r'<span data-dem="\1">\1</span>'),
+    (r'giá Land Tour ngày thường, cuối tuần, Noel hoặc Tết Dương Lịch sẽ cập nhật[^<]*', 'giá tour theo số khách đã chọn; ngày lễ (+20%) và Tết: Rooty báo giá.'),
+    (r'TP\.HCM / Hà Nội / Rạch Giá / Hà Tiên', 'Đón tại Phú Quốc (sân bay / bến tàu)'),
+    (r'Máy bay / Tàu cao tốc / Phà Hà Tiên', 'Xe du lịch tại đảo · vé bay, tàu: Rooty báo giá'),
+    (r'(Quà tặng 2026</div>\s*<div[^>]*>)Tặng vé Cầu Hôn \(Kiss Bridge\)', r'Trong chương trình</div><div class="text-xs sm:text-sm font-extrabold text-amber-900" id="td-qua">Theo lịch trình tour'),
+    (r'(Quà tặng 2026</div>\s*<div[^>]*>)Tặng vé Cầu Hôn &amp; Buffet sáng', r'Trong chương trình</div><div class="text-xs sm:text-sm font-extrabold text-amber-900" id="cd-qua">Theo chương trình combo'),
     (r'<strong>100%</strong><span>Cano &amp; xe chính chủ</span>', '<strong>2025</strong><span>Đời xe công ty</span>'),
     (r"(vipGuideMode === 'zh'\) \{\s*vipGuideAdjustment = )500000(;\s*lines\.push\(\{ label: '6\. Phụ thu HDV Tiếng Trung \(VIP / đoàn\)', val: )500000",
      r'\g<1>1000000\g<2>1000000'),
@@ -205,6 +254,8 @@ AN_THEM = {
                 # Thanh tiêu đề của mẫu tràn ngang trên điện thoại (logo + khẩu hiệu không co) → cho co, ẩn khẩu hiệu
                 '@media (max-width: 640px) { .rt-v2 header .rta-container > a.shrink-0 { flex-shrink: 1; min-width: 0; }'
                 ' .rt-v2 header .rta-container > a .leading-none > span { display: none; } }\n'),
+    # Combo: ẩn 2 gói nâng cấp tự đặt giá (View +450k, Cano +1.25tr) — chỉ giữ gói theo chương trình combo trên web
+    'combo': '.rt-v2 #cd-tier-view, .rt-v2 #cd-tier-island { display: none !important; }\n',
     'ngay': (
         '.rt-v2 .rt-tron { background: #0c2830; overflow: hidden; position: relative; }\n'
         '.rt-v2 .rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;'
@@ -370,6 +421,8 @@ lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Qu�
     '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>\n')
 tach_demo('home', 'home.demo.html')
 lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan', '', 'shell-home.html')
+tach_demo('combo', 'combo-du-lich-phu-quoc.demo.html')
+lam('combo-du-lich-phu-quoc', 'combo', '/combo-du-lich-phu-quoc/', 'Tour Trọn Gói & Combo Phú Quốc', '', 'shell-combo-du-lich-phu-quoc.html')
 tach_demo('chitiet', 'chi-tiet-tour.demo.html')
 lam('chi-tiet-tour', 'chitiet', '/san-pham/tour-cano-3-dao-phu-quoc/', 'Tour 3 Đảo Phú Quốc', '', 'sp-tour-3-dao.html')
 tach_demo('ngay', 'tour-phu-quoc-trong-ngay.demo.html')
@@ -379,6 +432,7 @@ lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Tron
                                  '<h1>Trang mới theo demo — bản local</h1><ul>'
                                  '<li><a href="trang-chu/">Trang chủ (/)</a></li>'
                                  '<li><a href="tour-phu-quoc-trong-ngay/">Tour trong ngày (/tour-phu-quoc-trong-ngay/)</a></li>'
+                                 '<li><a href="combo-du-lich-phu-quoc/">Tour trọn gói &amp; Combo (/combo-du-lich-phu-quoc/)</a></li>'
                                  '<li><a href="chi-tiet-tour/">Chi tiết tour mẫu: Tour 3 đảo G4/V4 (/san-pham/tour-cano-3-dao-phu-quoc/)</a></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')
