@@ -5,7 +5,12 @@ name: Bản tin SEO sáng
 
 on:
   schedule:
+    # GitHub hay bỏ / trễ lịch (09/12/2026 không chạy lúc 01:00 UTC) → thêm giờ dự phòng; hôm nay đã gửi thì nhac_daily() bỏ qua
     - cron: '0 1 * * *'
+    - cron: '25 1 * * *'
+    - cron: '50 1 * * *'
+    - cron: '20 2 * * *'
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       gui_lai:
