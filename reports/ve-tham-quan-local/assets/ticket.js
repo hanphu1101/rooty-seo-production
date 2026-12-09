@@ -81,6 +81,57 @@
   }
 
   /* ---------- Trang chi tiết vé ---------- */
+  /* ---------- Tô màu cụm từ trong tiêu đề (mẫu chị Hân 09/12/2026) ----------
+     Tên vé → xanh ngọc; phần sau dấu «–» trong H1 → vàng. Chỉ bọc <span>, chữ giữ nguyên (không ảnh hưởng SEO). */
+  var to = function (el, cum, lop) {
+    if (!el || !cum) return false;
+    var i = el.textContent.toLowerCase().indexOf(cum.toLowerCase());
+    if (i < 0 || el.querySelector('.' + lop)) return false;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, vt = 0;
+    while ((n = w.nextNode())) {
+      if (i >= vt && i + cum.length <= vt + n.length) {
+        var r = document.createRange();
+        r.setStart(n, i - vt);
+        r.setEnd(n, i - vt + cum.length);
+        var sp = document.createElement('span');
+        sp.className = 'rt-to ' + lop;
+        r.surroundContents(sp);
+        return true;
+      }
+      vt += n.length;
+    }
+    return false;
+  };
+  // Cụm chung dài nhất (theo từ) giữa hai câu — tìm tên vé nằm trong H1
+  var chung = function (a, b) {
+    var x = a.split(/\s+/), y = b.toLowerCase().split(/\s+/), tot = '';
+    for (var i = 0; i < x.length; i++) {
+      for (var j = i + 1; j <= x.length; j++) {
+        var c = x.slice(i, j).join(' ');
+        if (c.length > tot.length && (' ' + y.join(' ') + ' ').indexOf(' ' + c.toLowerCase() + ' ') >= 0) tot = c;
+      }
+    }
+    return tot;
+  };
+  var cat = document.querySelector('.rt-ticket-catalog');
+  if (cat) {
+    var h = cat.querySelector('.rt-hero h1');
+    var tu = h && h.textContent.trim().split(/\s+/);
+    if (tu && tu.length > 2) to(h, tu.slice(-2).join(' '), 'rt-to-ngoc');
+  }
+  var dt = document.querySelector('.rt-ticket-detail');
+  if (dt) {
+    var detail = dt, ten = (detail.querySelector('.rt-crumb [aria-current]') || {}).textContent || '';
+    var h1 = detail.querySelector('.rt-summary h1');
+    if (h1) {
+      var phan = h1.textContent.split(/\s[–—-]\s|\s?[|｜]\s?|：/);
+      var c = chung(phan[0].trim(), ten);
+      if (c.split(' ').length >= 1 && c.length >= 3) to(h1, c, 'rt-to-ngoc');
+      if (phan.length > 1 && phan[phan.length - 1].trim().length > 1) to(h1, phan[phan.length - 1].trim(), 'rt-to-vang');
+    }
+    ['#rt-packs-h', '#rt-faq-h'].forEach(function (s) { to(detail.querySelector(s), ten.trim(), 'rt-to-ngoc'); });
+  }
+
   var detail = document.querySelector('.rt-ticket-detail');
   if (!detail) return;
 
@@ -362,4 +413,5 @@
 
     update();
   });
+
 })();

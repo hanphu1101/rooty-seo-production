@@ -30,9 +30,12 @@ def ten_file(path):
 
 
 def dung_css_local(h):
-    """Thay CSS giao diện vé in sẵn trong trang (snippet #87722) bằng assets/ticket.css trong máy → bản local phản ánh CSS đang sửa."""
+    """Thay CSS + JS giao diện vé in sẵn trong trang (snippet #87722) bằng assets/ticket.css, assets/ticket.js trong máy
+    → bản local phản ánh giao diện đang sửa."""
     css = (Path(__file__).parent / 'assets' / 'ticket.css').read_text(encoding='utf-8')
-    return re.sub(r'(<style id="rt-ticket-css">).*?(</style>)', lambda m: m.group(1) + '\n' + css + '\n' + m.group(2), h, count=1, flags=re.S)
+    js = (Path(__file__).parent / 'assets' / 'ticket.js').read_text(encoding='utf-8')
+    h = re.sub(r'(<style id="rt-ticket-css">).*?(</style>)', lambda m: m.group(1) + '\n' + css + '\n' + m.group(2), h, count=1, flags=re.S)
+    return re.sub(r'(<script id="rt-ticket-js">).*?(</script>)', lambda m: m.group(1) + '\n' + js + '\n' + m.group(2), h, count=1, flags=re.S)
 
 
 if __name__ == '__main__' and len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == '--chi-css':
