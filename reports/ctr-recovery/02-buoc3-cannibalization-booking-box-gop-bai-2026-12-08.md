@@ -237,3 +237,8 @@ Quét lại 10 URL trên trang thật: 31 chỗ khớp «best price / instant / 
 | Gộp + 301 biển Phú Quốc | **Hoãn**: Google đang chạy December 2026 core update (từ 24/11) và spam update (từ 08/12) — không 301/gộp bài trong lúc đợt chạy; cần backlink trước |
 
 **ONCE không thuộc Grand World (chị Hân xác nhận 08/12/2026):** gỡ «Once Show» khỏi danh sách show Grand World trên trang vé VI (58845), RU (66516), KO (58847), ZH (66498); bài nhạc nước VI (11342) và EN (32385) sửa thành 2 show Grand World + ghi rõ ONCE diễn ở VinWonders, giờ ONCE 18h45/6:30 pm → 19:00–19:20 (lịch 05/12/2026–01/01/2027). Phép kiểm 14/14, đã ghi Nhật ký. Mô tả sản phẩm (description) — không nằm trong trường `rt_vtq_*` của phiên trang vé.
+
+## M. Nghiệm thu toàn bộ Nhật ký (09/12/2026)
+Chạy «Thanh tra» cả 2 web. Kết quả cuối: **rootytrip.com 0 dòng không đạt** (630+ đạt; 270 dòng cũ chưa có phép kiểm), **rootytrip.vn 139/139 đạt**.
+- Lỗi thật đã sửa: (1) 8 tour .vn mất dòng «Contact us: (+84) 915 708 328» khi viết lại → thêm lại; (2) trang EN «Top Phu Quoc Day Trips» (Elementor 31008) còn câu khuyên ngắm hoàng hôn trên Cầu Hôn → sửa theo quy định vé (đã kiểm dữ liệu Elementor là tiếng Anh trước khi lưu).
+- Phép kiểm đã cũ được cập nhật có ghi lý do: 7 bài KO (KakaoTalk được giữ), 4 bài đã gộp 301 (vinpearl, Symphony RU, biển Việt Nam, Hàm Ninh 14278), 1 trang 410, trang EN đã về tiếng Anh, /author/rootytrip/ nay là trang «Ban biên tập», 4 dòng giao diện vé mới (phiên trang vé sửa: giao diện tắt từ 05/12 chờ sếp duyệt, kiểm qua ?giao_dien=moi).
