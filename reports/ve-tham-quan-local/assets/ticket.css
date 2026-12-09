@@ -722,10 +722,7 @@
 
 /* ---------- Tô màu cụm từ trong tiêu đề ---------- */
 .rt-ticket-catalog .rt-to-ngoc, .rt-ticket-detail .rt-to-ngoc { color: var(--rt-dk); }
-.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang {
-  background: linear-gradient(transparent 58%, #f2c94c 58%, #f2c94c 92%, transparent 92%);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .08em;
-}
+.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #b8860b; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
 /* Trên banner nền tối: tô chữ trực tiếp như mẫu */
 .rt-ticket-catalog .rt-hero .rt-to-ngoc { color: #5ed3b4; }
-.rt-ticket-catalog .rt-hero .rt-to-vang { color: #f2c94c; background: none; padding: 0; }
+.rt-ticket-catalog .rt-hero .rt-to-vang { color: #f2c94c; }
