@@ -62,6 +62,49 @@ SUA_CHU = [
     ('Giữ chỗ vé bay 24h', 'Báo giá vé máy bay'),
     ('Xuất mã PNR chính hãng Vietnam Airlines, Vietjet Air, Sun PhuQuoc Airways trước khi thanh toán.',
      'Rooty tra chỗ và giá vé các hãng bay đến Phú Quốc, xác nhận với khách trước khi xuất vé.'),
+    # ===== Chốt 13 điểm (chị Hân 09/12/2026: «em chốt đi») — không nguồn thì gỡ, có trong wiki thì giữ =====
+    # Tour đoàn: giá gói tự đặt → liên hệ; «2H», «tới 20%», «tặng Media/Flycam», «giá gốc/giá sỉ», JW Marriott (không có trong danh sách KS)
+    ('Trọn gói chỉ từ:', 'Giá đoàn:'),
+    ('Nhận Đề Xuất &amp; Báo Giá Trong 2H', 'Nhận Đề Xuất &amp; Báo Giá'), ('Nhận Báo Giá &amp; Kịch Bản Trong 2H', 'Nhận Báo Giá &amp; Kịch Bản'),
+    ('Trụ sở tại Phú Quốc, tối ưu tới 20% chi phí trung gian', 'Trụ sở và đội điều hành ngay tại Phú Quốc'),
+    ('tối ưu chi phí tới 20%', 'chủ động chi phí'),
+    ('Tặng Media &amp; Flycam đoàn', 'Media &amp; Flycam (tuỳ chọn)'), ('Tặng Media & Flycam đoàn', 'Media & Flycam (tuỳ chọn)'),
+    ('Tặng Media &amp; Flycam', 'Media &amp; Flycam theo đoàn'), (' + Tặng Media & Flycam.', '.'),
+    ('Tặng gói chụp ảnh đoàn chuyên nghiệp', 'Tuỳ chọn chụp ảnh đoàn'),
+    ('Hơn 8 năm kinh nghiệm', '8 năm kinh nghiệm'),  # công ty từ 09/11/2018 (MSDN)
+    ('Xuất hóa đơn VAT 100%', 'Xuất hóa đơn VAT'), ('Đoàn từ 20 – 1.000+ khách', 'Đoàn từ 20 khách'), ('80 – 1.000+ khách', '80+ khách'),
+    (' mức 100.000.000đ/khách', ''),
+    ('Lợi Thế Cạnh Tranh Độc Quyền', 'Vì Sao Chọn Rooty Trip'),
+    ('Tiết kiệm 15% – 20% ngân sách', 'Đội ngũ tại đảo'),
+    ('Trụ Sở Trực Tiếp Tại Phú Quốc – Giá Gốc Tận Nơi', 'Trụ Sở Và Đội Điều Hành Tại Phú Quốc'),
+    ('<strong>1 đầu mối duy nhất tại Phú Quốc:</strong>', '<strong>1 đầu mối tại Phú Quốc:</strong>'),
+    ('JW Marriott, ', ''), ('(JW Marriott / Premier Village)', '(Premier Village)'),
+    # Dịch vụ: «đại lý cấp 1» chỉ có hợp đồng Sun Group / Vingroup; bỏ xe tự lái & cano charter (không có trong NCC.4)
+    ('Giá Đại Lý Cấp 1', 'Một Đầu Mối Tại Đảo'), ('Tra cứu nhanh giá đại lý cấp 1 tại Phú Quốc', 'Gửi yêu cầu, Rooty báo giá'),
+    ('Giữ phòng quỹ đại lý cấp 1', 'Gửi yêu cầu đặt phòng'),
+    ('Đội xe đời mới 2024–2026', 'Xe công ty đời 2025'),
+    ('Sở hữu trực tiếp xe 4–45 chỗ & Cano cao tốc tại cảng An Thới, không qua cò.',
+     'Xe công ty 7–45 chỗ đời 2025 (Xpander, Hyundai Solati, Ford, Thaco), thêm nhà xe đối tác khi đoàn cần nhiều xe.'),
+    ('<option value="selfdrive">Thuê xe tự lái (Ô tô 4-7 chỗ / Xe máy)</option>', ''),
+    ('<option value="cano">Thuê Cano riêng (18–35 chỗ) đi Tour Đảo</option>', ''),
+    ("{ id: 'selfdrive', label: 'Thuê xe tự lái (Ô tô / Xe máy)', icon: 'key-round' },", ''),
+    ("{ id: 'cano', label: 'Thuê Cano riêng Tour Đảo', icon: 'ship' }", ''),
+    ('Thuê xe &amp; Cano', 'Thuê xe'), ('Thuê xe & Cano', 'Thuê xe'), ('Thuê Xe &amp; Cano', 'Thuê Xe'), ('Thuê Xe & Cano', 'Thuê Xe'),
+    ('Đặt Xe đưa đón &amp; Cano', 'Đặt xe đưa đón'), ('Đặt Xe đưa đón & Cano', 'Đặt xe đưa đón'), ('Yêu Cầu Đặt Xe / Cano', 'Yêu Cầu Đặt Xe'),
+    ('Đưa đón sân bay 3 vùng, thuê xe có tài xế đi Nam/Bắc đảo, thuê xe tự lái giao tận nơi và thuê Cano riêng 18–35 chỗ.',
+     'Đưa đón sân bay, thuê xe 4–45 chỗ có tài xế đi Nam/Bắc đảo theo tuyến hoặc theo ngày.'),
+    ('03. Xe &amp; Cano', '03. Thuê xe'), ('03. Xe & Cano', '03. Thuê xe'),
+    ('Đội xe &amp; Cano tại đảo', 'Xe có tài xế tại đảo'), ('Đội xe & Cano tại đảo', 'Xe có tài xế tại đảo'),
+    ('Thuê Xe &amp; Cano Riêng', 'Thuê Xe Có Tài Xế'), ('Thuê Xe & Cano Riêng', 'Thuê Xe Có Tài Xế'),
+    ('Di chuyển đường bộ & đường biển', 'Di chuyển trên đảo'), ('Di chuyển đường bộ &amp; đường biển', 'Di chuyển trên đảo'),
+    ('Bảng giá niêm yết trọn gói xăng dầu, bến bãi', 'Xe công ty đời 2025 và nhà xe đối tác'),
+    ('Tài xế thổ địa kiêm hướng dẫn viên chụp ảnh', 'Tài xế quen đường trên đảo'),
+    ('Công cụ tính cước tự động chính xác từng tuyến', 'Chọn tuyến, loại xe rồi gửi yêu cầu'),
+    ('ĐỘI XE & CANO VẬN HÀNH TRỰC TIẾP TẠI PHÚ QUỐC', 'THUÊ XE CÓ TÀI XẾ TẠI PHÚ QUỐC'),
+    ('Thuê Xe Du Lịch & Cano Cao Tốc Phú Quốc', 'Thuê Xe Du Lịch Phú Quốc'),
+    ('Bảng giá niêm yết minh bạch, đã bao gồm xăng dầu, phí bến bãi và bảo hiểm hành khách.',
+     'Chọn tuyến và loại xe, gửi yêu cầu: Rooty kiểm tra xe trống, báo giá và xác nhận giờ đón.'),
+    ('Từ ${formatPrice(200000)} &rarr;', 'Gửi yêu cầu &rarr;'),
 ]
 
 # Đổi cả cụm số + nhãn (khoảng trắng giữa các thẻ khác nhau nên dùng regex)
@@ -70,7 +113,24 @@ SUA_RE = [
     (r'>100%</span>(\s*<span[^>]*>)Xe &(?:amp;)? ?Cano chính chủ', r'>2025</span>\1Đời xe công ty'),
     (r'Giá chỉ từ / đêm</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(1150000\)\}|1\.150\.000₫)', r'Giá phòng</span>\1Liên hệ báo giá'),
     (r'Vé 1 chiều chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(980000\)\}|980\.000₫)', r'Giá vé</span>\1Liên hệ báo giá'),
+    # Tour đoàn: giá 6 gói demo tự đặt (wiki chưa có giá tour đoàn) → báo giá theo đoàn
+    (r'\d\.\d{3}\.\d{3}đ/khách', 'Liên hệ báo giá'),
+    (r'<strong>Giá gốc đối tác chiến lược:</strong>[^<]*',
+     '<strong>Đặt trực tiếp tại đảo:</strong> Rooty đặt phòng, xe, cano, nhà hàng tại Phú Quốc và báo giá trọn gói cho đoàn.'),
+    (r'<strong>Tặng ekip Media &amp; Flycam theo đoàn:</strong>[^<]*',
+     '<strong>Media &amp; Flycam theo đoàn (tuỳ chọn):</strong> Chụp ảnh, quay flycam và dựng video recap cho đoàn.'),
+    (r'<strong><i class="fa-solid fa-gift[^>]*></i> Đặc quyền Rooty Trip tặng kèm đoàn:</strong>[^<]*',
+     '<strong>Lưu ý:</strong> Đây là lịch trình mẫu; giá báo theo số khách, ngày đi và khách sạn đoàn chọn.'),
+    (r'<option value="(?:selfdrive|cano)" \$\{[^}]*\}>[^<]*</option>', ''),
+    (r'Đón sân bay chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(200000\)\}|200\.000₫)', r'Đón sân bay</span>\1Liên hệ báo giá'),
 ]
+
+# CSS ẩn thêm theo trang (khối không có nguồn: báo chí + số liệu, case study, ước tính giá, combo giảm 25%)
+AN_THEM = {
+    'doan': ('.rt-v2 section.py-10.bg-white.border-y, .rt-v2 #case-study, .rt-v2 a[href="#case-study"],'
+             '.rt-v2 div:has(> #live-estimate-price) { display: none !important; }\n'),
+    'dichvu': '.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }\n',
+}
 
 
 def sua_chu(s):
@@ -183,7 +243,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link):
           # Thanh mục Dịch vụ của demo: không dính đầu trang (header theme đã sticky) → nằm ngay dưới header theme
           f'{SCOPE} > header.sticky {{ position: relative; z-index: 5; }}\n'
           f'{SCOPE} {{ font-family: "Be Vietnam Pro", system-ui, sans-serif; }}\n'
-          f'{SCOPE} :is(button, input, select, textarea) {{ font-family: inherit; }}\n')
+          f'{SCOPE} :is(button, input, select, textarea) {{ font-family: inherit; }}\n' + AN_THEM.get(ma, ''))
     khoi = (f'\n<!-- ===== Trang mới (bản local, demo netlify) ===== -->\n'
             f'<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">\n'
             + them_link +

@@ -2312,6 +2312,7 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 > header.sticky { position: relative; z-index: 5; }
 .rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 .rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
+.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }
 </style>
 <div class="rt-v2">
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -2382,7 +2383,7 @@ body > h2.popup-form-title { display: none !important; }
           </button>
           <button onclick="navigateTo('vehicles')" data-nav="vehicles" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-brand-green hover:bg-white/70">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-4 h-4"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg>
-            Thuê xe &amp; Cano
+            Thuê xe
           </button>
         </nav>
 
@@ -2418,7 +2419,7 @@ body > h2.popup-form-title { display: none !important; }
         </button>
         <button onclick="navigateTo('vehicles')" data-nav="vehicles" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-brand-green hover:bg-white/70">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-3.5 h-3.5"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg>
-          Thuê xe &amp; Cano
+          Thuê xe
         </button>
       </div>
     </div>
@@ -2459,7 +2460,7 @@ body > h2.popup-form-title { display: none !important; }
                   </div>
 
                   <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15]">
-                    Trọn Bộ Dịch Vụ Du Lịch Phú Quốc — <span class="text-amber-300">Giá Đại Lý Cấp 1</span>
+                    Trọn Bộ Dịch Vụ Du Lịch Phú Quốc — <span class="text-amber-300">Một Đầu Mối Tại Đảo</span>
                   </h1>
 
                   <p class="text-sm sm:text-base text-emerald-50/95 leading-relaxed">
@@ -2516,13 +2517,13 @@ body > h2.popup-form-title { display: none !important; }
 
                       <!-- Vehicles & Cano Card -->
                       <div onclick="navigateTo('vehicles')" class="relative flex-1 rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl cursor-pointer group min-h-[124px] sm:min-h-[147px]">
-                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe &amp; Cano Phú Quốc" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=Thue+Xe+%26+Cano'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe Phú Quốc" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=Thue+Xe+%26+Cano'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent"></div>
                         <span class="absolute top-2.5 left-2.5 bg-slate-900/90 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          03. Xe &amp; Cano
+                          03. Thuê xe
                         </span>
                         <div class="absolute bottom-2.5 left-3 right-2.5">
-                          <p class="font-extrabold text-sm text-white leading-tight">Thuê Xe &amp; Cano</p>
+                          <p class="font-extrabold text-sm text-white leading-tight">Thuê Xe</p>
                           <p class="text-[11px] text-amber-300 font-bold">Từ 200.000₫ →</p>
                         </div>
                       </div>
@@ -2542,10 +2543,10 @@ body > h2.popup-form-title { display: none !important; }
                       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plane" aria-hidden="true" class="lucide lucide-plane w-4 h-4"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"></path></svg> Tra Vé máy bay
                     </button>
                     <button onclick="setOverviewSearchTab('vehicles')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-4 h-4"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Đặt Xe đưa đón &amp; Cano
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-4 h-4"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Đặt xe đưa đón
                     </button>
                   </div>
-                  <span class="text-xs text-slate-400 hidden xl:inline">Tra cứu nhanh giá đại lý cấp 1 tại Phú Quốc</span>
+                  <span class="text-xs text-slate-400 hidden xl:inline">Gửi yêu cầu, Rooty báo giá</span>
                 </div>
 
                 
@@ -2676,42 +2677,42 @@ body > h2.popup-form-title { display: none !important; }
                 </div>
               </article>
 
-              <!-- Category Card 3: Thuê xe & Cano -->
+              <!-- Category Card 3: Thuê xe -->
               <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
                 <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe &amp; Cano Phú Quốc" onerror="this.src='https://placehold.co/960x600/0f172a/ffffff?text=Thue+Xe+%26+Cano+Phu+Quoc'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                  <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe Phú Quốc" onerror="this.src='https://placehold.co/960x600/0f172a/ffffff?text=Thue+Xe+%26+Cano+Phu+Quoc'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
 
                   <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                     <span class="bg-slate-900/90 backdrop-blur text-amber-300 text-xs font-bold px-3 py-1 rounded-full shadow">
-                      Đội xe &amp; Cano tại đảo
+                      Xe có tài xế tại đảo
                     </span>
-                    <button onclick="openBannerMediaModal('vehiclesCard')" title="Đổi ảnh thẻ Thuê xe &amp; Cano" class="w-8 h-8 rounded-full bg-black/50 hover:bg-brand-orange text-white flex items-center justify-center backdrop-blur transition">
+                    <button onclick="openBannerMediaModal('vehiclesCard')" title="Đổi ảnh thẻ Thuê xe" class="w-8 h-8 rounded-full bg-black/50 hover:bg-brand-orange text-white flex items-center justify-center backdrop-blur transition">
                       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="camera" aria-hidden="true" class="lucide lucide-camera w-3.5 h-3.5"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"></path><circle cx="12" cy="13" r="3"></circle></svg>
                     </button>
                   </div>
 
                   <div class="absolute bottom-3.5 left-4 right-4 text-white">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-3.5 h-3.5"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Di chuyển đường bộ &amp; đường biển
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-3.5 h-3.5"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Di chuyển trên đảo
                     </span>
-                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Thuê Xe &amp; Cano Riêng</h3>
+                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Thuê Xe Riêng</h3>
                   </div>
                 </div>
 
                 <div class="p-6 flex-1 flex flex-col">
                   <p class="text-sm text-slate-600 leading-relaxed">
-                    Đưa đón sân bay 3 vùng, thuê xe có tài xế đi Nam/Bắc đảo, thuê xe tự lái giao tận nơi và thuê Cano riêng 18–35 chỗ.
+                    Đưa đón sân bay, thuê xe 4–45 chỗ có tài xế đi Nam/Bắc đảo theo tuyến hoặc theo ngày.
                   </p>
                   <ul class="mt-4 space-y-2 text-xs text-slate-700">
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Bảng giá niêm yết trọn gói xăng dầu, bến bãi</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Tài xế thổ địa kiêm hướng dẫn viên chụp ảnh</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Công cụ tính cước tự động chính xác từng tuyến</li>
+                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Xe công ty đời 2025 và nhà xe đối tác</li>
+                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Tài xế quen đường trên đảo</li>
+                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Chọn tuyến, loại xe rồi gửi yêu cầu</li>
                   </ul>
                   <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                     <div>
-                      <span class="text-[11px] text-slate-400 block">Đón sân bay chỉ từ</span>
-                      <span class="text-lg font-extrabold text-brand-orange">200.000₫</span>
+                      <span class="text-[11px] text-slate-400 block">Đón sân bay</span>
+                      <span class="text-lg font-extrabold text-brand-orange">Liên hệ báo giá</span>
                     </div>
                     <button onclick="navigateTo('vehicles')" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
                       Tính cước &amp; Đặt xe <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
@@ -2753,7 +2754,7 @@ body > h2.popup-form-title { display: none !important; }
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car" aria-hidden="true" class="lucide lucide-car w-5 h-5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
                   </div>
                   <div>
-                    <h3 class="font-bold text-sm text-slate-900">Đội xe đời mới 2024–2026</h3>
+                    <h3 class="font-bold text-sm text-slate-900">Xe công ty đời 2025</h3>
                     <p class="text-xs text-slate-500 mt-0.5">Sở hữu trực tiếp xe 4–45 chỗ &amp; Cano cao tốc tại cảng An Thới, không qua cò.</p>
                   </div>
                 </div>
@@ -3327,7 +3328,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         overview: '',
         hotels: 'Khách sạn & Resort (/dich-vu/khach-san)',
         flights: 'Vé máy bay (/dich-vu/ve-may-bay)',
-        vehicles: 'Thuê xe & Cano (/dich-vu/thue-xe)'
+        vehicles: 'Thuê xe (/dich-vu/thue-xe)'
       };
       if (view === 'overview') {
         breadcrumbEl.innerHTML = '';
@@ -3383,7 +3384,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                   </div>
 
                   <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15]">
-                    Trọn Bộ Dịch Vụ Du Lịch Phú Quốc — <span class="text-amber-300">Giá Đại Lý Cấp 1</span>
+                    Trọn Bộ Dịch Vụ Du Lịch Phú Quốc — <span class="text-amber-300">Một Đầu Mối Tại Đảo</span>
                   </h1>
 
                   <p class="text-sm sm:text-base text-emerald-50/95 leading-relaxed">
@@ -3450,16 +3451,16 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                       <div onclick="navigateTo('vehicles')"
                         class="relative flex-1 rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl cursor-pointer group min-h-[124px] sm:min-h-[147px]">
                         <img src="${media.vehiclesCard}"
-                             alt="Thuê xe & Cano Phú Quốc"
+                             alt="Thuê xe Phú Quốc"
                              onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=Thue+Xe+%26+Cano'"
                              class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent"></div>
                         <span class="absolute top-2.5 left-2.5 bg-slate-900/90 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          03. Xe & Cano
+                          03. Thuê xe
                         </span>
                         <div class="absolute bottom-2.5 left-3 right-2.5">
-                          <p class="font-extrabold text-sm text-white leading-tight">Thuê Xe & Cano</p>
-                          <p class="text-[11px] text-amber-300 font-bold">Từ ${formatPrice(200000)} &rarr;</p>
+                          <p class="font-extrabold text-sm text-white leading-tight">Thuê Xe</p>
+                          <p class="text-[11px] text-amber-300 font-bold">Gửi yêu cầu &rarr;</p>
                         </div>
                       </div>
                     </div>
@@ -3481,10 +3482,10 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                     </button>
                     <button onclick="setOverviewSearchTab('vehicles')"
                       class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition ${state.overviewSearchTab === 'vehicles' ? 'bg-brand-green text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                      <i data-lucide="car-front" class="w-4 h-4"></i> Đặt Xe đưa đón & Cano
+                      <i data-lucide="car-front" class="w-4 h-4"></i> Đặt xe đưa đón
                     </button>
                   </div>
-                  <span class="text-xs text-slate-400 hidden xl:inline">Tra cứu nhanh giá đại lý cấp 1 tại Phú Quốc</span>
+                  <span class="text-xs text-slate-400 hidden xl:inline">Gửi yêu cầu, Rooty báo giá</span>
                 </div>
 
                 ${renderOverviewQuickForm()}
@@ -3604,20 +3605,20 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                 </div>
               </article>
 
-              <!-- Category Card 3: Thuê xe & Cano -->
+              <!-- Category Card 3: Thuê xe -->
               <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
                 <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <img src="${media.vehiclesCard}"
-                       alt="Thuê xe & Cano Phú Quốc"
+                       alt="Thuê xe Phú Quốc"
                        onerror="this.src='https://placehold.co/960x600/0f172a/ffffff?text=Thue+Xe+%26+Cano+Phu+Quoc'"
                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
 
                   <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                     <span class="bg-slate-900/90 backdrop-blur text-amber-300 text-xs font-bold px-3 py-1 rounded-full shadow">
-                      Đội xe & Cano tại đảo
+                      Xe có tài xế tại đảo
                     </span>
-                    <button onclick="openBannerMediaModal('vehiclesCard')" title="Đổi ảnh thẻ Thuê xe & Cano"
+                    <button onclick="openBannerMediaModal('vehiclesCard')" title="Đổi ảnh thẻ Thuê xe"
                       class="w-8 h-8 rounded-full bg-black/50 hover:bg-brand-orange text-white flex items-center justify-center backdrop-blur transition">
                       <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                     </button>
@@ -3625,25 +3626,25 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
 
                   <div class="absolute bottom-3.5 left-4 right-4 text-white">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                      <i data-lucide="car-front" class="w-3.5 h-3.5"></i> Di chuyển đường bộ & đường biển
+                      <i data-lucide="car-front" class="w-3.5 h-3.5"></i> Di chuyển trên đảo
                     </span>
-                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Thuê Xe & Cano Riêng</h3>
+                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Thuê Xe Riêng</h3>
                   </div>
                 </div>
 
                 <div class="p-6 flex-1 flex flex-col">
                   <p class="text-sm text-slate-600 leading-relaxed">
-                    Đưa đón sân bay 3 vùng, thuê xe có tài xế đi Nam/Bắc đảo, thuê xe tự lái giao tận nơi và thuê Cano riêng 18–35 chỗ.
+                    Đưa đón sân bay, thuê xe 4–45 chỗ có tài xế đi Nam/Bắc đảo theo tuyến hoặc theo ngày.
                   </p>
                   <ul class="mt-4 space-y-2 text-xs text-slate-700">
-                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Bảng giá niêm yết trọn gói xăng dầu, bến bãi</li>
-                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Tài xế thổ địa kiêm hướng dẫn viên chụp ảnh</li>
-                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Công cụ tính cước tự động chính xác từng tuyến</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Xe công ty đời 2025 và nhà xe đối tác</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Tài xế quen đường trên đảo</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green shrink-0"></i> Chọn tuyến, loại xe rồi gửi yêu cầu</li>
                   </ul>
                   <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                     <div>
-                      <span class="text-[11px] text-slate-400 block">Đón sân bay chỉ từ</span>
-                      <span class="text-lg font-extrabold text-brand-orange">${formatPrice(200000)}</span>
+                      <span class="text-[11px] text-slate-400 block">Đón sân bay</span>
+                      <span class="text-lg font-extrabold text-brand-orange">Liên hệ báo giá</span>
                     </div>
                     <button onclick="navigateTo('vehicles')"
                       class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
@@ -3686,8 +3687,8 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                     <i data-lucide="car" class="w-5 h-5"></i>
                   </div>
                   <div>
-                    <h3 class="font-bold text-sm text-slate-900">Đội xe đời mới 2024–2026</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Sở hữu trực tiếp xe 4–45 chỗ & Cano cao tốc tại cảng An Thới, không qua cò.</p>
+                    <h3 class="font-bold text-sm text-slate-900">Xe công ty đời 2025</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Xe công ty 7–45 chỗ đời 2025 (Xpander, Hyundai Solati, Ford, Thaco), thêm nhà xe đối tác khi đoàn cần nhiều xe.</p>
                   </div>
                 </div>
                 <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-cream border border-slate-200/70">
@@ -3837,8 +3838,8 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
             <select id="qsVehicleCategory" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green">
               <option value="airport">Đưa đón Sân bay Phú Quốc (4–45 chỗ)</option>
               <option value="driver">Thuê xe có tài xế tham quan Nam / Bắc Đảo</option>
-              <option value="selfdrive">Thuê xe tự lái (Ô tô 4-7 chỗ / Xe máy)</option>
-              <option value="cano">Thuê Cano riêng (18–35 chỗ) đi Tour Đảo</option>
+              
+              
             </select>
           </div>
           <div class="md:col-span-4">
@@ -4250,8 +4251,8 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       const tabs = [
         { id: 'airport', label: 'Đưa đón Sân bay (3 vùng)', icon: 'plane-landing' },
         { id: 'driver', label: 'Thuê xe có tài xế theo ngày', icon: 'user-check' },
-        { id: 'selfdrive', label: 'Thuê xe tự lái (Ô tô / Xe máy)', icon: 'key-round' },
-        { id: 'cano', label: 'Thuê Cano riêng Tour Đảo', icon: 'ship' }
+        
+        
       ];
 
       return `
@@ -4259,15 +4260,15 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           <!-- Sub-Banner + 4 Service Category Tabs -->
           <div class="rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm mb-6">
             <div class="relative bg-slate-900 text-white p-6 sm:p-8">
-              <img src="${state.mediaAssets.vehiclesCard}" alt="Thuê xe & Cano Phú Quốc"
+              <img src="${state.mediaAssets.vehiclesCard}" alt="Thuê xe Phú Quốc"
                    class="absolute inset-0 w-full h-full object-cover opacity-35" />
               <div class="absolute inset-0 bg-gradient-to-r from-brand-greenDark/95 via-brand-green/80 to-slate-900/50"></div>
               <div class="relative">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-white/15 backdrop-blur px-3 py-1 rounded-full mb-2">
-                  <i data-lucide="car-front" class="w-3.5 h-3.5"></i> ĐỘI XE & CANO VẬN HÀNH TRỰC TIẾP TẠI PHÚ QUỐC
+                  <i data-lucide="car-front" class="w-3.5 h-3.5"></i> THUÊ XE CÓ TÀI XẾ TẠI PHÚ QUỐC
                 </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold">Thuê Xe Du Lịch & Cano Cao Tốc Phú Quốc</h1>
-                <p class="text-sm text-emerald-100 mt-1">Bảng giá niêm yết minh bạch, đã bao gồm xăng dầu, phí bến bãi và bảo hiểm hành khách.</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">Thuê Xe Du Lịch Phú Quốc</h1>
+                <p class="text-sm text-emerald-100 mt-1">Chọn tuyến và loại xe, gửi yêu cầu: Rooty kiểm tra xe trống, báo giá và xác nhận giờ đón.</p>
               </div>
             </div>
 
@@ -4339,8 +4340,8 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-green">
                     <option value="airport" ${calc.category === 'airport' ? 'selected' : ''}>Đưa đón Sân bay Phú Quốc</option>
                     <option value="driver" ${calc.category === 'driver' ? 'selected' : ''}>Thuê xe có tài xế theo ngày/tuyến</option>
-                    <option value="selfdrive" ${calc.category === 'selfdrive' ? 'selected' : ''}>Thuê xe tự lái (Ô tô / Xe máy)</option>
-                    <option value="cano" ${calc.category === 'cano' ? 'selected' : ''}>Thuê Cano riêng đi Tour Đảo</option>
+                    
+                    
                   </select>
                 </div>
 
@@ -4525,7 +4526,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         <div class="p-6 space-y-4">
           <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <div>
-              <span class="text-[11px] font-bold uppercase text-brand-green">Giữ phòng quỹ đại lý cấp 1</span>
+              <span class="text-[11px] font-bold uppercase text-brand-green">Gửi yêu cầu đặt phòng</span>
               <h3 class="font-extrabold text-lg text-slate-900">${hotel.name}</h3>
               <p class="text-xs text-slate-500">${hotel.roomType}</p>
             </div>
@@ -4734,7 +4735,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <div>
               <span class="text-[11px] font-bold uppercase text-brand-green">Điều xe trực tiếp tại Phú Quốc</span>
-              <h3 class="font-extrabold text-lg text-slate-900">Yêu Cầu Đặt Xe / Cano</h3>
+              <h3 class="font-extrabold text-lg text-slate-900">Yêu Cầu Đặt Xe</h3>
               <p class="text-xs text-slate-500">${activeRoute.name}</p>
             </div>
             <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
@@ -4853,7 +4854,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         { key: 'heroMain', label: 'Ảnh nền Banner Tổng Quan (/dich-vu)', url: m.heroMain },
         { key: 'hotelsCard', label: 'Ảnh Danh mục 1: Khách sạn & Resort', url: m.hotelsCard },
         { key: 'flightsCard', label: 'Ảnh Danh mục 2: Vé máy bay Phú Quốc', url: m.flightsCard },
-        { key: 'vehiclesCard', label: 'Ảnh Danh mục 3: Thuê xe & Cano', url: m.vehiclesCard }
+        { key: 'vehiclesCard', label: 'Ảnh Danh mục 3: Thuê xe', url: m.vehiclesCard }
       ];
 
       showModal(`
@@ -6793,7 +6794,20 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
     daGui('Đã Gửi Yêu Cầu Vé Máy Bay', 'Rooty Trip sẽ tra chỗ và giá vé, gọi hoặc nhắn Zalo báo giá. <strong>Vé chỉ được giữ / xuất khi Rooty đã xác nhận</strong> và khách đồng ý giá.');
   };
 
-  if (state.currentView === 'hotels' || state.currentView === 'flights') renderApp();
+  /* Thuê xe (chốt 09/12/2026): giá trong wiki NCC.4 là Net, chưa có bảng giá bán → không hiện giá; bỏ xe tự lái & cano charter
+     (không có trong NCC.4); tên xe theo xe công ty đời 2025 */
+  delete VEHICLE_PRICING.selfdrive;
+  delete VEHICLE_PRICING.cano;
+  var TEN_XE = { '4': 'Xe 4 chỗ', '7': 'Xe 7 chỗ (Xpander)', '16': 'Xe 16 chỗ (Hyundai Solati / Ford)', '29': 'Xe 29 chỗ (Thaco)', '45': 'Xe 45 chỗ (Thaco)' };
+  Object.keys(VEHICLE_PRICING).forEach(function (k) {
+    var g = VEHICLE_PRICING[k];
+    Object.keys(g.routes).forEach(function (r) { Object.keys(g.routes[r].prices).forEach(function (s) { g.routes[r].prices[s] = 0; }); });
+    g.seats.forEach(function (s) { if (TEN_XE[s.id]) s.label = TEN_XE[s.id]; });
+  });
+  var giaCu = formatPrice;
+  window.formatPrice = function (v) { return v ? giaCu(v) : 'Liên hệ báo giá'; };
+
+  if (state.currentView !== 'overview') renderApp();
 })();
 
 </script>

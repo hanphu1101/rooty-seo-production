@@ -146,5 +146,18 @@
     daGui('Đã Gửi Yêu Cầu Vé Máy Bay', 'Rooty Trip sẽ tra chỗ và giá vé, gọi hoặc nhắn Zalo báo giá. <strong>Vé chỉ được giữ / xuất khi Rooty đã xác nhận</strong> và khách đồng ý giá.');
   };
 
-  if (state.currentView === 'hotels' || state.currentView === 'flights') renderApp();
+  /* Thuê xe (chốt 09/12/2026): giá trong wiki NCC.4 là Net, chưa có bảng giá bán → không hiện giá; bỏ xe tự lái & cano charter
+     (không có trong NCC.4); tên xe theo xe công ty đời 2025 */
+  delete VEHICLE_PRICING.selfdrive;
+  delete VEHICLE_PRICING.cano;
+  var TEN_XE = { '4': 'Xe 4 chỗ', '7': 'Xe 7 chỗ (Xpander)', '16': 'Xe 16 chỗ (Hyundai Solati / Ford)', '29': 'Xe 29 chỗ (Thaco)', '45': 'Xe 45 chỗ (Thaco)' };
+  Object.keys(VEHICLE_PRICING).forEach(function (k) {
+    var g = VEHICLE_PRICING[k];
+    Object.keys(g.routes).forEach(function (r) { Object.keys(g.routes[r].prices).forEach(function (s) { g.routes[r].prices[s] = 0; }); });
+    g.seats.forEach(function (s) { if (TEN_XE[s.id]) s.label = TEN_XE[s.id]; });
+  });
+  var giaCu = formatPrice;
+  window.formatPrice = function (v) { return v ? giaCu(v) : 'Liên hệ báo giá'; };
+
+  if (state.currentView !== 'overview') renderApp();
 })();
