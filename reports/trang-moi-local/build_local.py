@@ -151,8 +151,22 @@ SUA_CHU = [
      'Giá tour đã gồm VAT 8%; dịch vụ bao gồm và phụ thu đón ngoài khu vực ghi rõ trên trang từng tour.'),
     ('Hoàn hủy linh hoạt 100%', 'Hoàn hủy theo chính sách'),
     ('Miễn phí hủy tour trước 22h00 ngày hôm trước (N-1) và hoàn tiền 100% nếu thời tiết xấu cảng vụ cấm tàu.',
-     'Tour trong ngày hủy trước 3 ngày được miễn phí; nếu Rooty hủy do thời tiết, khách được hoàn đủ hoặc đổi lịch.'),
+     # CSBH 01.1: tour trong ngày (ghép & riêng) hủy trước 22h ngày N-1 miễn phí, sau 22h thu 100%; riêng cáp treo Hòn Thơm mốc 16h30
+     'Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%. Mốc hủy riêng của từng tour ghi trên trang tour.'),
     ('Trẻ em (50%)', 'Trẻ em'), ('Xác nhận đặt giữ chỗ →', 'Gửi yêu cầu giữ chỗ →'),
+    # Chi tiết tour: HDV ngoại ngữ theo wiki 02.1 (Anh 500.000 · Trung 1.000.000 · Hàn 1.200.000 /ngày); bỏ hotline cũ
+    ('HDV Tiếng Trung (+500.000đ / ngày)', 'HDV Tiếng Trung (+1.000.000đ / ngày)'), ('HDV Tiếng Hàn (+500.000đ / ngày)', 'HDV Tiếng Hàn (+1.200.000đ / ngày)'),
+    ("'Hotline Phú Quốc: 0886 068 886 · TP.HCM: 0933 555 222 (08:00 – 22:00)'", "'Hotline / Zalo: 088.606.8886'"),
+    ('Thanh toán trọn gói 100%', 'Đặt cọc tối thiểu 30%'),
+    ('Nhóm 1: Lặn biển &amp; Seawalker (Giảm 20%)', 'Đi bộ dưới đáy biển Seawalker (giá vé, một giá mọi khách)'),
+    ('7. Chi tiết thanh toán trọn gói (100%)', '7. Tạm tính giá tour'),
+    ('Đã bao gồm VAT 8% · Thanh toán 100%, không nhận cọc', 'Đã gồm VAT 8% · Đặt cọc tối thiểu 30%, còn lại thanh toán đầu tour'),
+    ('<span>Thanh toán ngay (100%)</span>', '<span>Gửi yêu cầu đặt tour</span>'),
+    ('Hủy miễn phí trước <strong>22h00 ngày N-1</strong> · Hoàn tiền 100% nếu thời tiết xấu', 'Hủy miễn phí trước <strong>22h00 ngày trước ngày đi</strong>'),
+    ('THANH TOÁN TRỌN GÓI 100% · ĐÃ GỒM VAT 8%', 'GỬI YÊU CẦU ĐẶT TOUR · ĐÃ GỒM VAT 8%'),
+    ('Xác nhận đặt Tour Cano 4 Đảo', 'Yêu cầu đặt Tour 3 Đảo Phú Quốc'),
+    ('Tặng Flycam &amp; chèo SUP', 'Chụp SUP tại Hòn Mây Rút Ngoài'), ('Hòn Mây Rút &amp; Bữa trưa hải sản 8 món trên đảo', 'Check-in Hòn Mây Rút Trong'),
+    ('Tour Cano 4 Đảo Nam Đảo Phú Quốc (G4/V4) – Tặng SUP &amp; Flycam', 'Tour 3 Đảo Phú Quốc – Khám Phá Đảo Đẹp Như Maldives'),
 ]
 
 # Đổi cả cụm số + nhãn (khoảng trắng giữa các thẻ khác nhau nên dùng regex)
@@ -171,7 +185,11 @@ SUA_RE = [
      '<strong>Lưu ý:</strong> Đây là lịch trình mẫu; giá báo theo số khách, ngày đi và khách sạn đoàn chọn.'),
     (r'<option value="(?:selfdrive|cano)" \$\{[^}]*\}>[^<]*</option>', ''),
     (r'LEADING<br\s*/>\s*', ''),
-    (r'<strong>100%</strong><span>Cano &amp; xe chính chủ</span>', '<strong>2025</strong><span>Đời xe công ty</span>'),  # «Phu Quoc's leading…» không có cách chấm công khai
+    (r'<strong>100%</strong><span>Cano &amp; xe chính chủ</span>', '<strong>2025</strong><span>Đời xe công ty</span>'),
+    (r"(vipGuideMode === 'zh'\) \{\s*vipGuideAdjustment = )500000(;\s*lines\.push\(\{ label: '6\. Phụ thu HDV Tiếng Trung \(VIP / đoàn\)', val: )500000",
+     r'\g<1>1000000\g<2>1000000'),
+    (r"(vipGuideMode === 'ko'\) \{\s*vipGuideAdjustment = )500000(;\s*lines\.push\(\{ label: '6\. Phụ thu HDV Tiếng Hàn \(VIP / đoàn\)', val: )500000",
+     r'\g<1>1200000\g<2>1200000'),  # «Phu Quoc's leading…» không có cách chấm công khai
     (r'Đón sân bay chỉ từ</span>(\s*<span[^>]*>)(?:\$\{formatPrice\(200000\)\}|200\.000₫)', r'Đón sân bay</span>\1Liên hệ báo giá'),
 ]
 
@@ -181,6 +199,12 @@ AN_THEM = {
              '.rt-v2 div:has(> #live-estimate-price) { display: none !important; }\n'),
     'dichvu': '.rt-v2 #appContent section:has(button[onclick^="openComboBookingModal"]) { display: none !important; }\n',
     # Trang chủ: header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
+    # Chi tiết tour: ẩn nút thử giờ chốt của người dựng mẫu, ẩn nhóm thể thao biển (không có giá nguồn), ẩn công tắc CMS (CMS nằm trong wp-admin)
+    'chitiet': ('.rt-v2 #sim-before-btn, .rt-v2 #sim-after-btn, .rt-v2 #widget-watersports-list,'
+                '.rt-v2 #widget-addons-body > div:has(+ #widget-watersports-list), .rt-v2 #tab-mode-cms { display: none !important; }\n'
+                # Thanh tiêu đề của mẫu tràn ngang trên điện thoại (logo + khẩu hiệu không co) → cho co, ẩn khẩu hiệu
+                '@media (max-width: 640px) { .rt-v2 header .rta-container > a.shrink-0 { flex-shrink: 1; min-width: 0; }'
+                ' .rt-v2 header .rta-container > a .leading-none > span { display: none; } }\n'),
     'ngay': (
         '.rt-v2 .rt-tron { background: #0c2830; overflow: hidden; position: relative; }\n'
         '.rt-v2 .rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;'
@@ -346,6 +370,8 @@ lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Qu�
     '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>\n')
 tach_demo('home', 'home.demo.html')
 lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan', '', 'shell-home.html')
+tach_demo('chitiet', 'chi-tiet-tour.demo.html')
+lam('chi-tiet-tour', 'chitiet', '/san-pham/tour-cano-3-dao-phu-quoc/', 'Tour 3 Đảo Phú Quốc', '', 'sp-tour-3-dao.html')
 tach_demo('ngay', 'tour-phu-quoc-trong-ngay.demo.html')
 lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Trong Ngày Phú Quốc', '', 'shell-tour-ngay.html')
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
@@ -353,5 +379,6 @@ lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Tron
                                  '<h1>Trang mới theo demo — bản local</h1><ul>'
                                  '<li><a href="trang-chu/">Trang chủ (/)</a></li>'
                                  '<li><a href="tour-phu-quoc-trong-ngay/">Tour trong ngày (/tour-phu-quoc-trong-ngay/)</a></li>'
+                                 '<li><a href="chi-tiet-tour/">Chi tiết tour mẫu: Tour 3 đảo G4/V4 (/san-pham/tour-cano-3-dao-phu-quoc/)</a></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')

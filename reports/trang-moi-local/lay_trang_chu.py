@@ -230,6 +230,8 @@ du_lieu = {
     'partners_text': doi_tac_chu(),
     # Đánh giá Google Maps (chép tay từ Google Maps, có ngày lấy) — chị Hân 09/12/2026: «phần đánh giá lấy trên Google Map»
     'day_all': tour_ngay_tat_ca(),
+    # Chi tiết tour mẫu: tour 3 đảo (mã G4) — nội dung trang tour + giá/chính sách wiki 02.1 (chép tay, có nguồn trong file)
+    'tour_g4': json.loads((SRC / 'tour-g4.json').read_text(encoding='utf-8')),
     'google': json.loads((SRC / 'danh-gia-google.json').read_text(encoding='utf-8')),
 }
 (SRC / 'trang-chu.json').write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1), encoding='utf-8')
