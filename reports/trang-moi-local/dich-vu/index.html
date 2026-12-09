@@ -4384,14 +4384,14 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                     <strong class="text-slate-900">${formatPrice(unitFare)}</strong>
                   </div>
                   <div class="flex justify-between items-baseline pt-2 border-t border-emerald-200/80">
-                    <span class="text-xs font-bold text-slate-800 uppercase">Tổng cước trọn gói:</span>
+                    <span class="text-xs font-bold text-slate-800 uppercase">Cước tạm tính:</span>
                     <span class="text-2xl font-black text-brand-orange">${formatPrice(totalEstimatedVND)}</span>
                   </div>
                 </div>
 
                 <button onclick="openVehicleBookingModal()"
                   class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-                  <i data-lucide="check-circle" class="w-4 h-4"></i> Xác Nhận Đặt Xe Ngay
+                  <i data-lucide="check-circle" class="w-4 h-4"></i> Gửi Yêu Cầu Đặt Xe
                 </button>
               </div>
             </div>
@@ -4734,7 +4734,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <div>
               <span class="text-[11px] font-bold uppercase text-brand-green">Điều xe trực tiếp tại Phú Quốc</span>
-              <h3 class="font-extrabold text-lg text-slate-900">Xác Nhận Đặt Xe / Cano</h3>
+              <h3 class="font-extrabold text-lg text-slate-900">Yêu Cầu Đặt Xe / Cano</h3>
               <p class="text-xs text-slate-500">${activeRoute.name}</p>
             </div>
             <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
@@ -4745,7 +4745,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
             <p>Phương tiện: <strong>${seatObj.label}</strong></p>
             <p>Thời lượng: <strong>${calc.days} ${activeGroup.unitLabel}</strong></p>
-            <p>Tổng cước trọn gói: <strong class="text-base text-brand-orange">${formatPrice(totalVND)}</strong></p>
+            <p>Cước tạm tính: <strong class="text-base text-brand-orange">${formatPrice(totalVND)}</strong></p>
           </div>
 
           <form onsubmit="confirmVehicleBooking(event)" class="space-y-3">
@@ -4775,7 +4775,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
             </div>
             <button type="submit"
               class="w-full py-3 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-sm shadow transition">
-              Hoàn Tất Đặt Xe Ngay
+              Gửi Yêu Cầu – Chờ Rooty Xác Nhận
             </button>
           </form>
         </div>
@@ -4791,9 +4791,9 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           <div class="w-14 h-14 rounded-full bg-emerald-100 text-brand-green flex items-center justify-center mx-auto">
             <i data-lucide="car-front" class="w-8 h-8"></i>
           </div>
-          <h3 class="text-xl font-black text-slate-900">Đã Lên Lịch Điều Xe Thành Công!</h3>
-          <p class="text-xs text-slate-600">Mã điều xe: <strong class="text-brand-green">${code}</strong> &bull; Khách hàng: <strong>${guestName}</strong></p>
-          <p class="text-xs text-slate-500">Đội điều hành xe Rooty Trip tại Phú Quốc sẽ gửi thông tin biển số xe và số điện thoại tài xế qua Zalo trước giờ đón.</p>
+          <h3 class="text-xl font-black text-slate-900">Đã Gửi Yêu Cầu Đặt Xe</h3>
+          <p class="text-xs text-slate-600">Khách hàng: <strong>${guestName}</strong></p>
+          <p class="text-xs text-slate-500">Yêu cầu này <strong>chưa phải xác nhận đặt xe</strong>. Rooty Trip sẽ kiểm tra xe trống, gọi hoặc nhắn Zalo xác nhận giá và giờ đón; chuyến xe chỉ được giữ khi Rooty đã xác nhận. Thông tin tài xế gửi sau khi xác nhận.</p>
           <button onclick="closeModal()" class="px-6 py-2.5 rounded-xl bg-brand-green text-white font-bold text-sm">Đóng</button>
         </div>
       `);

@@ -32,6 +32,17 @@ SUA_CHU = [
     ('đổi giờ bay 24/7', 'đổi giờ bay'), ('Xe điện nội khu 24/7', 'Xe điện nội khu'),
     ('MICE Số 1 Tại Phú Quốc', 'MICE Tại Phú Quốc'), ('Lựa chọn số 1 Gia đình', 'Hợp gia đình'),
     ('Giá tốt nhất phân khúc 5*', 'Phân khúc 5*'),
+    # Đặt xe phải chờ Rooty xác nhận (chị Hân 09/12/2026): demo báo «đã lên lịch điều xe» + mã ngẫu nhiên → đổi thành gửi yêu cầu
+    ('Xác Nhận Đặt Xe Ngay', 'Gửi Yêu Cầu Đặt Xe'),
+    ('Xác Nhận Đặt Xe / Cano', 'Yêu Cầu Đặt Xe / Cano'),
+    ('Hoàn Tất Đặt Xe Ngay', 'Gửi Yêu Cầu – Chờ Rooty Xác Nhận'),
+    ('Tổng cước trọn gói:', 'Cước tạm tính:'),
+    ('Đã Lên Lịch Điều Xe Thành Công!', 'Đã Gửi Yêu Cầu Đặt Xe'),
+    ('<p class="text-xs text-slate-600">Mã điều xe: <strong class="text-brand-green">${code}</strong> &bull; Khách hàng: <strong>${guestName}</strong></p>',
+     '<p class="text-xs text-slate-600">Khách hàng: <strong>${guestName}</strong></p>'),
+    ('Đội điều hành xe Rooty Trip tại Phú Quốc sẽ gửi thông tin biển số xe và số điện thoại tài xế qua Zalo trước giờ đón.',
+     'Yêu cầu này <strong>chưa phải xác nhận đặt xe</strong>. Rooty Trip sẽ kiểm tra xe trống, gọi hoặc nhắn Zalo '
+     'xác nhận giá và giờ đón; chuyến xe chỉ được giữ khi Rooty đã xác nhận. Thông tin tài xế gửi sau khi xác nhận.'),
 ]
 
 
