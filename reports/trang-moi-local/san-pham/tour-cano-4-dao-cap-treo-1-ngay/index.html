@@ -8170,7 +8170,9 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
   var moModal = openPaymentModal;
   var form = document.getElementById('payment-form');
   var phone = document.getElementById('cust-phone');
-  phone.closest('.grid').insertAdjacentHTML('afterend', '<div><label class="block font-heading font-bold text-ink mb-1">Email nhận xác nhận <span id="cust-email-sao">*</span></label>' +
+  phone.closest('.grid').insertAdjacentHTML('afterend', '<div><label class="block font-heading font-bold text-ink mb-1">Danh xưng</label>' +
+    '<select id="cust-title" class="w-full px-3 py-2.5 rounded-xl border border-surface-line bg-surface-alt text-ink font-medium"><option>Anh</option><option>Chị</option><option>Ông</option><option>Bà</option></select></div>' +
+    '<div><label class="block font-heading font-bold text-ink mb-1">Email nhận xác nhận <span id="cust-email-sao">*</span></label>' +
     '<input type="email" id="cust-email" placeholder="ten@email.com" class="w-full px-3 py-2.5 rounded-xl border border-surface-line bg-surface-alt focus:bg-white focus:outline-none focus:border-brand-primary text-ink font-medium" /></div>');
   window.openRtModal = function (cd) {
     CHE_DO = cd;
@@ -8200,26 +8202,55 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         '<button type="button" onclick="closePaymentModal()" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-hover text-white font-heading font-bold text-xs">Quay lại trang tour</button>';
       showToast('Đã gửi yêu cầu tư vấn — Rooty Trip sẽ liên hệ.');
     } else {
-      // Phương thức thanh toán như trang thanh toán trên web: chuyển khoản Vietcombank (mã QR của Rooty) hoặc thẻ qua cổng OnePay
+      // Đúng trang «Xác nhận thanh toán» trên web (chị Hân gửi 10/12/2026): thông tin khách · chọn OnePay (phí dịch vụ +3%) hoặc
+      // chuyển khoản Vietcombank (nội dung: Tên + SĐT + Ngày đi) · tóm tắt đặt tour · nút thanh toán
+      var tinh = recalculateBooking(), goc = tinh.grandTotal;
+      var iso = (document.getElementById('bk-date') || {}).value || '';
+      var ngay = iso ? iso.split('-').reverse().join('/') : '';
+      var xung = document.getElementById('cust-title').value, mail = document.getElementById('cust-email').value.trim();
+      var dong = function (a, b) { return '<div class="flex justify-between gap-3 py-1.5 border-b border-dashed border-surface-line"><span class="text-ink-muted">' + a + '</span><strong class="text-right text-ink">' + b + '</strong></div>'; };
       var the = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['amex', 'American Express'], ['atm-noi-dia', 'ATM nội địa']]
-        .map(function (x) { return '<img src="' + WEB + 'footer-' + x[0] + '.png" alt="' + x[1] + '" class="h-6 w-auto">'; }).join('');
-      ok.innerHTML = '<div class="p-3.5 rounded-2xl bg-brand-soft border border-brand-border text-left space-y-1">' +
-        '<div class="font-heading font-extrabold text-sm text-ink">Chọn phương thức thanh toán</div>' +
-        '<div class="text-ink-body">' + esc(name) + ' · ' + esc(sdt) + ' · Tổng: <strong class="text-brand-accent">' + esc(tong) + '</strong></div></div>' +
-        '<div class="p-4 rounded-2xl bg-white border-2 border-brand-border space-y-2.5 text-left">' +
-        '<div class="font-heading font-extrabold text-sm text-brand-primary">🏦 Chuyển khoản ngân hàng · Vietcombank</div>' +
-        '<img src="' + WEB + 'footer-qr-chuyen-khoan-vietcombank.png" alt="QR chuyển khoản Vietcombank Rooty Trip" class="w-44 h-auto mx-auto rounded-xl border border-surface-line">' +
-        '<p class="text-ink-body">Quét mã bằng app ngân hàng. Nội dung chuyển khoản: <strong>' + esc(name + ' ' + sdt + ' ' + MAG) + '</strong>. ' +
-        'Chuyển đủ hoặc đặt cọc tối thiểu 30%; Rooty Trip gọi hoặc nhắn Zalo xác nhận khi nhận tiền.</p></div>' +
-        '<div class="p-4 rounded-2xl bg-white border-2 border-brand-creamBorder space-y-2.5 text-left">' +
-        '<div class="flex items-center justify-between gap-2"><span class="font-heading font-extrabold text-sm text-brand-accent">💳 Thanh toán thẻ qua OnePay</span>' +
-        '<img src="' + WEB + 'footer-onepay.png" alt="OnePay" class="h-6 w-auto"></div>' +
-        '<div class="flex flex-wrap items-center gap-2">' + the + '</div>' +
-        '<button type="button" id="btn-onepay" class="w-full py-3 rounded-xl bg-brand-accent hover:opacity-90 text-white font-heading font-extrabold text-xs">Thanh toán ' + esc(tong) + ' qua OnePay →</button></div>' +
-        '<button type="button" onclick="closePaymentModal()" class="w-full py-2.5 rounded-xl bg-surface-alt text-ink font-heading font-bold text-xs">Quay lại trang tour</button>';
+        .map(function (x) { return '<img src="' + WEB + 'footer-' + x[0] + '.png" alt="' + x[1] + '" class="h-5 w-auto">'; }).join('');
+      ok.innerHTML = '<div class="text-left space-y-3">' +
+        '<div class="font-heading font-extrabold text-lg text-brand-primary">Xác nhận thanh toán</div>' +
+        '<div class="p-3.5 rounded-2xl bg-white border border-surface-line grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">' +
+        '<div><strong>Tên người đặt:</strong> ' + esc(name) + '</div><div><strong>Danh xưng:</strong> ' + esc(xung) + '</div>' +
+        '<div><strong>Email:</strong> ' + esc(mail || '—') + '</div><div><strong>Số điện thoại:</strong> ' + esc(sdt) + '</div>' +
+        '<div><strong>Ngày khởi hành:</strong> ' + esc(ngay) + '</div></div>' +
+        '<div class="font-heading font-bold text-ink">Chọn phương thức thanh toán của bạn:</div>' +
+        '<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-surface-line cursor-pointer">' +
+        '<input type="radio" name="rt-pt" value="onepay" class="mt-1"><div class="space-y-1.5"><div><strong class="text-ink">OnePay</strong> ' +
+        '<span class="text-brand-primary font-semibold">3% service fee: +3%</span></div><div class="flex flex-wrap items-center gap-1.5">' + the + '</div></div></label>' +
+        '<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-surface-line cursor-pointer">' +
+        '<input type="radio" name="rt-pt" value="ck" checked class="mt-1"><div class="space-y-2 w-full"><strong class="text-ink">Chuyển khoản ngân hàng</strong>' +
+        '<p class="text-ink-body">Để hoàn tất đặt tour, bạn vui lòng thực hiện chuyển khoản vào tài khoản ngân hàng bên dưới của chúng tôi với nội dung là Tên + SĐT + Ngày đi.</p>' +
+        '<div class="rounded-xl border border-surface-line overflow-hidden"><div class="px-3 py-1.5 bg-surface-alt font-heading font-bold text-ink">Thông tin chuyển khoản</div>' +
+        '<div class="p-3 space-y-1"><div><strong>Ngân hàng:</strong> Vietcombank – VCB, Phu Quoc branch</div><div><strong>Tên tài khoản:</strong> CTY CP ROOTY TRIP PHU QUOC</div>' +
+        '<div><strong>Số tài khoản:</strong> 1055 03 9999</div><div><strong>Nội dung:</strong> ' + esc(name + ' ' + sdt + ' ' + ngay) + '</div></div></div></div></label>' +
+        '<div class="p-3.5 rounded-2xl border border-dashed border-brand-primary space-y-1">' +
+        '<div class="font-heading font-extrabold text-sm text-brand-primary uppercase">Tóm tắt thông tin đặt tour</div>' +
+        '<div class="font-heading font-bold text-brand-primary pb-1">' + esc(T.name) + '</div>' +
+        dong('Gói dịch vụ', bookingState.mode === 'group' ? 'Tour ghép' : 'Tour riêng') +
+        tinh.lines.map(function (l) { return dong(l.label.replace(/^\d+\.\s*/, ''), (l.val < 0 ? '−' : '') + Math.abs(l.val).toLocaleString('vi-VN')); }).join('') +
+        '<div id="rt-phi" class="hidden">' + dong('Phí dịch vụ OnePay (3%)', Math.round(goc * 0.03).toLocaleString('vi-VN')) + '</div>' +
+        '<div class="text-center font-heading font-extrabold text-base text-ink pt-2" id="rt-tong-tt">' + goc.toLocaleString('en-US') + ' VND</div></div>' +
+        '<p class="text-[11px] text-ink-muted">Thông tin cá nhân của bạn sẽ được sử dụng để xử lý đơn hàng, tăng trải nghiệm sử dụng website, và cho các mục đích cụ thể khác đã được mô tả trong ' +
+        'chính sách bảo mật của chúng tôi.</p>' +
+        '<button type="button" id="btn-pay-booking" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-hover text-white font-heading font-extrabold text-sm">Thanh toán đặt tour</button>' +
+        '<button type="button" onclick="closePaymentModal()" class="w-full py-2.5 rounded-xl bg-surface-alt text-ink font-heading font-bold text-xs">Quay lại trang tour</button></div>';
+      // OnePay cộng 3% phí dịch vụ vào tổng (như trang web)
+      ok.querySelectorAll('input[name="rt-pt"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          var op = ok.querySelector('input[name="rt-pt"]:checked').value === 'onepay';
+          ok.querySelector('#rt-phi').classList.toggle('hidden', !op);
+          ok.querySelector('#rt-tong-tt').textContent = Math.round(op ? goc * 1.03 : goc).toLocaleString('en-US') + ' VND';
+        });
+      });
       // Bản local không có cổng thanh toán; trên web nút này đi theo luồng thanh toán của theme (như trang vé tham quan)
-      ok.querySelector('#btn-onepay').addEventListener('click', function () {
-        showToast('Bản xem thử trên máy: trên web, nút này chuyển sang cổng OnePay của Rooty Trip.');
+      ok.querySelector('#btn-pay-booking').addEventListener('click', function () {
+        var op = ok.querySelector('input[name="rt-pt"]:checked').value === 'onepay';
+        showToast(op ? 'Bản xem thử trên máy: trên web, nút này chuyển sang cổng OnePay của Rooty Trip.'
+          : 'Đã ghi nhận — vui lòng chuyển khoản theo thông tin trên; Rooty Trip xác nhận khi nhận tiền.');
       });
     }
     form.classList.add('hidden');
