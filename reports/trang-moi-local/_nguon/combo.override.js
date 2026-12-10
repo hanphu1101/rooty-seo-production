@@ -92,9 +92,32 @@
   activeCombo = COMBOS[0];
 
   /* ---- Tính giá tour: giá theo số khách (CT7–CT10) + trẻ em 75%; khách sạn / vé: báo giá ---- */
+  // Chị Hân 10/12/2026: bỏ lịch khởi hành & bảng giá theo ngày/số khách — chỉ một giá (giá tour trên web)
   function giaTheoKhach() {
-    var t = activeTour, so = tourPax.adult + tourPax.child;
-    if (t.tiers && t.tiers.length) t.price = t.tiers[so <= 5 ? 0 : so <= 10 ? 1 : so <= 15 ? 2 : 3];
+    activeTour.price = activeTour.basePrice;
+  }
+  var lichSec = document.getElementById('td-calendar-grid');
+  if (lichSec) {
+    lichSec.closest('section').style.display = 'none';
+    // đánh lại số mục (mục 1 đã ẩn)
+    document.querySelectorAll('#page-tour-detail section h2').forEach(function (h) {
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { if (/^\D{0,4}\d+\.\s/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/(\d+)\./, function (_, so) { return (so - 1) + '.'; }); break; } }
+    });
+  }
+  // Chọn ngày đi bằng ô ngày trong khung đặt tour (thay cho lịch)
+  var oNgay = document.getElementById('td-sb-date');
+  if (oNgay) {
+    var tatCa = [].concat.apply([], Object.keys(TOUR_CALENDAR).sort().map(function (m) { return TOUR_CALENDAR[m]; }));
+    oNgay.style.display = 'none';
+    oNgay.insertAdjacentHTML('afterend', '<input type="date" id="td-date-input" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-brand" min="' +
+      tatCa[0].iso + '" max="' + tatCa[tatCa.length - 1].iso + '" value="' + tourDateObj.iso + '" aria-label="Ngày khởi hành">');
+    document.getElementById('td-date-input').addEventListener('change', function () {
+      var v = this.value, d = tatCa.filter(function (x) { return x.iso === v; })[0];
+      if (!d) { this.value = tourDateObj.iso; return; }
+      tourMonth = v.slice(0, 7); tourDateObj = d;
+      renderTourFlights(); updateTourStickyBox();
+    });
   }
   var lichCu = renderTourCalendar;
   window.renderTourCalendar = function () { giaTheoKhach(); lichCu(); };
