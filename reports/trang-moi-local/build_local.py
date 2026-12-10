@@ -209,8 +209,9 @@ SUA_RE = [
     (r'\s*24/7', ''), (r' trong (vòng )?15 phút', ''),
     # Khách sạn: số KS theo danh sách thật; nhãn giá trong ô chọn KS → báo giá (giá phòng là Net)
     (r"const priceTag = mode === 'tour'\s*\?[^;]*;", "const priceTag = 'Rooty báo giá';"),
-    (r'Nam Đảo \(10\)', "Nam Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Nam Đảo').length})"),
-    (r'Bắc Đảo \(4\)', "Bắc Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Bắc Đảo').length})"),
+    # chỉ ô chọn KS của trang combo (dòng riêng, thụt 18 dấu cách) — không chạm «Tour Bắc Đảo (4)» của trang Tour trong ngày
+    (r'(?<=\n {18})Nam Đảo \(10\)', "Nam Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Nam Đảo').length})"),
+    (r'(?<=\n {18})Bắc Đảo \(4\)',"Bắc Đảo (${PARTNER_HOTELS.filter(x => x.area === 'Bắc Đảo').length})"),
     (r'\(14 KS Đối Tác\)|\(14 KS\)', '(khách sạn Nam &amp; Bắc Đảo)'), (r'Chi tiết Combo \(14 KS\)', 'Chi tiết Combo'),
     (r'Chọn nhanh 14 KS:', 'Chọn nhanh khách sạn:'), (r'14 KS Nam Đảo &amp; Bắc Đảo', 'Khách sạn Nam &amp; Bắc Đảo'),
     (r'Áp dụng hệ thống 14 KS Nam &amp; Bắc Đảo', 'Khách sạn Nam &amp; Bắc Đảo · Rooty báo giá phòng'),
@@ -372,6 +373,15 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     for f in ('Plus Jakarta Sans', 'Cormorant Garamond'):
         css = css.replace(f, 'Be Vietnam Pro')
     css = re.sub(r'Georgia,\s*serif', 'sans-serif', css)
+    if ma == 'combo':
+        # Banner 2 danh mục (tour trọn gói, combo) theo kiểu banner Tour trong ngày (chị Hân 10/12/2026): lấy nguyên CSS banner của trang đó
+        b1 = (SRC / 'ngay.css').read_text(encoding='utf-8')
+        b1 = b1[b1.index('/* Banner Tour trong ngày */'): b1.index('/* =====', b1.index('/* Banner Tour trong ngày */'))]
+        css += '\n' + b1.replace('var(--brand-primary)', '#1e6b5d').replace('var(--brand-hover)', '#165247')
+        # ô tìm của mẫu nằm trong khung trắng: bỏ nền/bóng riêng, kéo rộng hết khung; ô nhập có viền như ô của Tour trong ngày
+        css += ('\n.rt-b1-search :is(.rt-b2-bar, .rt-b3-search) { max-width: none; margin: 0; padding: 0; box-shadow: none; background: none; border-radius: 0; }'
+                '\n.rt-b1-search .rt-b3-search input { height: 44px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0 14px; }'
+                '\n.rt-b1-search .rt-b3-search button { border-radius: 12px; }')
     css = doi_mau(scope_css(css))
     body = (SRC / f'{ma}.body.html').read_text(encoding='utf-8')
     body = sua_chu(doi_mau(body).replace('font-heading', 'font-sans'))

@@ -185,6 +185,47 @@
     if (/unsplash/.test(im.src)) im.src = anhRooty[k++ % anhRooty.length];
   });
 
+  /* Banner 2 danh mục theo kiểu banner Tour trong ngày (chị Hân 10/12/2026): nền xanh, chữ trái + 3 ô số liệu, 3 ảnh ghép phải,
+     ô tìm kiếm trắng bên dưới. Giữ nguyên nhãn, tiêu đề, mô tả, ô tìm của mẫu; số liệu tính từ dữ liệu thật */
+  function thoiLuong(ds) {
+    var n = ds.map(function (x) { return x.nights != null ? x.nights : (x.duration === '4N3Đ' ? 3 : 2); });
+    var a = Math.min.apply(null, n), b = Math.max.apply(null, n);
+    return a === b ? (a + 1) + 'N' + a + 'Đ' : (a + 1) + 'N' + a + 'Đ – ' + (b + 1) + 'N' + b + 'Đ';
+  }
+  function banner1(cu, so, anh, nhan, nhanTim) {
+    if (!cu) return;
+    var b = document.createElement('div');
+    b.className = 'rt-banner-1';
+    b.innerHTML = '<div class="rt-b1-wrap"><div class="rt-b1-grid"><div>' +
+      '<div class="rt-b1-badge">' + cu.querySelector('[class$="-badge"]').innerHTML + '</div>' +
+      '<h1 class="rt-b1-title">' + cu.querySelector('h1').innerHTML + '</h1>' +
+      '<p class="rt-b1-desc">' + cu.querySelector('[class$="-desc"], [class$="-sub"]').innerHTML + '</p>' +
+      '<div class="rt-b1-stats">' + so.map(function (x) { return '<div class="rt-b1-stat"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>'; }).join('') + '</div></div>' +
+      '<div class="rt-b1-collage">' + anh.map(function (x, i) {
+        return '<button type="button" class="rt-b1-card' + (i ? '' : ' large') + '" aria-label="' + esc(nhan) + '"><img src="' + x.img + '" alt="' + esc(x.name) + '">' +
+          '<span class="rt-b1-hover-cta" aria-hidden="true">' + nhan + ' →</span></button>';
+      }).join('') + '</div></div><div class="rt-b1-search"></div></div>';
+    var tim = b.querySelector('.rt-b1-search');
+    var gu = cu.querySelector('.rt-b3-moods');
+    if (gu) {
+      gu.className = 'rt-b1-tabs';
+      gu.querySelectorAll('.rt-b3-mood').forEach(function (x) { x.classList.add('rt-b1-tab'); });
+      gu.insertAdjacentHTML('beforeend', '<span class="rt-b1-note">' + nhanTim + '</span>');
+      tim.appendChild(gu);
+    } else tim.insertAdjacentHTML('beforeend', '<div class="rt-b1-tabs"><span class="rt-b1-note" style="margin-left:0">' + nhanTim + '</span></div>');
+    tim.appendChild(cu.querySelector('form'));
+    cu.replaceWith(b);
+    // Bấm ảnh ghép → kéo xuống danh sách ngay dưới banner
+    b.querySelectorAll('.rt-b1-card').forEach(function (c) { c.addEventListener('click', function () { b.nextElementSibling.scrollIntoView({ behavior: 'smooth' }); }); });
+  }
+  var V = D.tickets;
+  banner1(document.querySelector('#page-tour-catalog .rt-banner-2'),
+    [[TOURS.length, 'Chương trình tour'], [thoiLuong(TOURS), 'Lịch trình'], ['2025', 'Đời xe công ty']],
+    [V[0], V[3], V[1]], 'Xem tour', 'Lọc nhanh theo thời lượng hoặc tên tour');
+  banner1(document.querySelector('#page-combo-catalog .rt-banner-3'),
+    [[COMBOS.length, 'Combo đang bán'], [new Set(PARTNER_HOTELS.map(function (h) { return h.name; })).size, 'Khách sạn Nam &amp; Bắc Đảo'], [thoiLuong(COMBOS), 'Thời lượng']],
+    [V[4], V[2], V[5]], 'Xem combo', 'Chọn gu trải nghiệm để lọc combo');
+
   if (typeof renderTourCatalog === 'function') renderTourCatalog();
   if (typeof renderComboCatalog === 'function') renderComboCatalog();
 })();
