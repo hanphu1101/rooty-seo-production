@@ -394,7 +394,23 @@
       });
       ok.querySelector('#btn-pay-booking').addEventListener('click', function () {
         var op = ok.querySelector('input[name="rt-pt"]:checked').value === 'onepay';
-        if (op) { showToast('Bản xem thử trên máy: trên web, nút này chuyển sang cổng OnePay của Rooty Trip.'); return; }
+        if (op) {
+          // OnePay (chị Hân 11/12/2026): máy chủ (wpcode-onepay.php) ký tham số bằng khóa OnePay rồi trả link cổng thanh toán
+          // (Thẻ tín dụng / ATM / Apple Pay / Google Pay / VietQR…). Khóa chưa cài hoặc bản local → báo rõ, không giả lập.
+          var nut = this, tien = Math.round(goc * 1.03);
+          nut.disabled = true; nut.textContent = 'Đang chuyển sang cổng OnePay…';
+          fetch('/wp-json/rooty/v1/onepay/tao', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ma_don: MA_DON, so_tien: tien, tour: T.name, ngay_di: ngay, ten: name, sdt: sdt, email: mail }) })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (d) { if (d && d.url) location.href = d.url; else return Promise.reject('url'); })
+            .catch(function () {
+              nut.disabled = false; nut.textContent = 'Thanh toán đặt tour';
+              if (!ok.querySelector('#rt-op-chua')) nut.insertAdjacentHTML('beforebegin', '<div id="rt-op-chua" class="p-3 rounded-xl bg-brand-cream border border-brand-creamBorder text-[12px] text-ink-body">' +
+                '<strong>Cổng OnePay chưa bật.</strong> Khi cài khóa OnePay trên web, nút này chuyển sang trang OnePay để khách chọn thẻ tín dụng, ATM, Apple Pay, Google Pay hoặc VietQR — đơn <strong>' +
+                MA_DON + '</strong>, số tiền <strong>' + tien.toLocaleString('en-US') + ' VND</strong>. Hiện bạn có thể chọn chuyển khoản VietQR ở trên.</div>');
+            });
+          return;
+        }
         // Chờ tiền về: trên web, dịch vụ đối soát ngân hàng (SePay / PayOS…) báo về khi có giao dịch đúng mã đơn + số tiền → trang tự chuyển «Đã thanh toán»
         this.style.display = 'none';
         this.insertAdjacentHTML('afterend', '<div id="rt-cho" class="p-3.5 rounded-2xl bg-brand-cream border border-brand-creamBorder space-y-2 text-center">' +
