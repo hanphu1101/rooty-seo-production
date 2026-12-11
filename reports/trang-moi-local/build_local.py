@@ -14,14 +14,33 @@ ROOT = Path(__file__).parent
 SRC = ROOT / '_nguon'
 SCOPE = '.rt-v2'
 
-# Màu demo → bộ màu mới (chị Hân chốt 09/12/2026)
-MAU = {
-    '#32685b': '#0d9488', '#254f45': '#0f766e', '#1e6b5d': '#0d9488', '#165247': '#0f766e',
-    '#edf5f3': '#e6f6f4', '#c2ddd6': '#bfe6e0', '#e8f3f1': '#e6f6f4',
-    '#ea580c': '#f97316', '#e16516': '#f97316', '#e65c00': '#ea580c', '#fff3eb': '#fff1e6',
-    # trang chủ demo (biến --brand-*)
-    '#122e26': '#123b45', '#0a1d18': '#0c2830', '#c4530e': '#ea580c',
-}
+# Bộ màu (chị Hân chốt 11/12/2026, thay bộ 09/12): 3 màu chủ đạo xanh rêu #32685b · hồng cam #f58b79 · vàng #ecc353,
+# nền tối #122226. Mọi màu khác của demo / Tailwind (xanh ngọc, cam, đỏ giá, vàng hổ phách, xanh rêu đậm…) quy về bộ này.
+# Giá tiền: đỏ hồng #e11d48 (chị Hân 11/12). Chữ trên nút nền sáng tự chuyển màu tối, giá tự đổi màu (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
+# Màu xanh: xanh rêu #32685b của nút «Đặt tour ngay» (chị Hân 11/12/2026, thay xanh bạc hà #62dbb8)
+BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#32685b', '#254f45', '#edf5f3', '#c2ddd6'
+HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#f58b79', '#ef7462', '#fff0ec', '#fbd0c7'
+VANG, VANG_DAM, VANG_NHAT = '#ecc353', '#d9ad3a', '#fbf3da'
+NEN_TOI = '#122226'
+MAU = {}
+for _ds, _m in (
+    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8', BAC_HA),
+    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5', BAC_HA_DAM),
+    ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5', BAC_HA_NHAT),
+    ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0', BAC_HA_VIEN),
+    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e', HONG_CAM),  # #e11d48 giữ: màu giá (chị Hân 11/12)
+    ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c', HONG_CAM_DAM),
+    ('#fff3eb #fff1e6 #fff1e5 #fff7ed #fff1f2 #fef2f2', HONG_CAM_NHAT),
+    ('#fcd9bd #ffe0c2 #f6cdc7 #fed7aa #fecdd3', HONG_CAM_VIEN),
+    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c', VANG),
+    ('#d97706 #ca8a04 #b45309 #b8860b #92400e', VANG_DAM),
+    ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a', VANG_NHAT),
+    # xanh rêu / xanh đá đậm (nền banner, tiêu đề đậm) → nền tối
+    ('#122e26 #0a1d18 #123b45 #0c2830 #1e3f37 #142b26 #1b4d3e #12443b #103e36 #12382e #18362f #21463d #12352b #13232b #2a564b '
+     '#6b4e00 #78350f #1e3a8a #1d4ed8 #0369a1 #005b7f #0284c7', NEN_TOI),
+):
+    for _h in _ds.split():
+        MAU[_h] = _m
 
 
 # Liên hệ chuẩn + gỡ cam kết không có nguồn (CLAUDE.md 30/11 & 08/12/2026)
@@ -442,6 +461,7 @@ def header_mau():
     # Thanh tìm kiếm dùng chung 3 ô + nút (chị Hân 11/12/2026) — chạy sau khi khung tìm đã ra ngoài banner
     css += '\n' + (SRC / 'unified-search.css').read_text(encoding='utf-8')
     js += (SRC / 'unified-search.js').read_text(encoding='utf-8')
+    js += (SRC / 'chu-toi.js').read_text(encoding='utf-8')
     return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
             f'<script>{js}</script>\n')
 
@@ -508,7 +528,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
             f'<script id="rt-v2-js">\n{js}\n</script>\n')
     # Mọi trang dùng thanh menu của mẫu (chị Hân 11/12/2026): bỏ header theme, chèn header + menu điện thoại của mẫu
     dau0 = shell.index('<header class="header ')
-    html = shell[:dau0] + HEADER + khoi + shell[cuoi:]
+    html = shell[:dau0] + HEADER + doi_mau(khoi) + shell[cuoi:]  # doi_mau cả JS ghi đè (màu viết tay)
     html = re.sub(r'<title>.*?</title>', f'<title>{tieu_de} (bản local)</title>', html, count=1, flags=re.S)
     ra = ROOT / ten / 'index.html'
     ra.parent.mkdir(parents=True, exist_ok=True)
@@ -516,7 +536,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     print(ra.relative_to(ROOT), len(html), 'ký tự · CSS', len(css))
 
 
-HEADER = header_mau()
+HEADER = doi_mau(header_mau())
 lam('tour-doan-phu-quoc', 'doan', '/tour-doan-phu-quoc/', 'Tour Doanh Nghiệp Phú Quốc',
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n')
 lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Quốc',
@@ -542,7 +562,7 @@ def ghep_menu(html, them_dau=''):
     d = html.index('<header class="header ')
     c = html.index('</header>', d) + len('</header>')
     font = ('<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n')
-    return html[:d] + font + them_dau + HEADER + html[c:]
+    return html[:d] + font + doi_mau(them_dau) + HEADER + html[c:]
 
 
 # Banner danh mục vé theo khung banner chung (Tour trong ngày / Tour trọn gói / Combo — chị Hân 11/12/2026):

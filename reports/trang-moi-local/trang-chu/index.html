@@ -1649,16 +1649,16 @@ body > h2.popup-form-title { display: none !important; }
 
     <style id="rt-hdr-css">
 .rt-hdr{
-      --brand-primary: #0d9488;
-      --brand-hover: #0f766e;
-      --brand-dark: #0c2830;
-      --brand-deep: #123b45;
-      --brand-soft: #e6f6f4;
-      --brand-border: #bfe6e0;
-      --brand-accent: #f97316;
-      --brand-accent-hover: #ea580c;
-      --brand-cream: #FFF1E5;
-      --brand-cream-border: #FCD9BD;
+      --brand-primary: #32685b;
+      --brand-hover: #254f45;
+      --brand-dark: #122226;
+      --brand-deep: #122226;
+      --brand-soft: #edf5f3;
+      --brand-border: #c2ddd6;
+      --brand-accent: #f58b79;
+      --brand-accent-hover: #ef7462;
+      --brand-cream: #fff0ec;
+      --brand-cream-border: #fbd0c7;
       --ink-title: #0F172A;
       --ink-body: #475569;
       --ink-muted: #64748B;
@@ -1859,21 +1859,21 @@ body > h2.popup-form-title { display: none !important; }
 }
 .rt-usb-o { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rt-usb-o label { font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: .01em; }
-.rt-usb-o label span { color: #F59E0B; }
+.rt-usb-o label span { color: #ecc353; }
 .rt-usb-o :is(select, input) {
   width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 0 12px;
   font: 500 13px/1.2 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-overflow: ellipsis; margin: 0; box-shadow: none;
 }
 .rt-usb-o select { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%230D9488' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center; }
-.rt-usb-o :is(select, input):focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .18); }
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%2332685b' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center; }
+.rt-usb-o :is(select, input):focus { outline: none; border-color: #32685b; box-shadow: 0 0 0 3px rgba(50, 104, 91, .25); }
 .rt-usb .rt-usb-nut {
-  height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--usb-nut, #0D9488) !important; color: #fff !important; cursor: pointer;
+  height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--usb-nut, #32685b) !important; color: #fff !important; cursor: pointer;
   font: 800 13.5px/1 'Be Vietnam Pro', system-ui, sans-serif; white-space: nowrap; transition: filter .2s, transform .2s;
-  box-shadow: 0 8px 18px -8px var(--usb-nut, #0D9488);
+  box-shadow: 0 8px 18px -8px var(--usb-nut, #32685b);
 }
 .rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
-.rt-usb-nut:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+.rt-usb-nut:focus-visible { outline: 3px solid #ecc353; outline-offset: 2px; }
 @media (max-width: 1023px) { .rt-usb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .rt-usb { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -1893,8 +1893,12 @@ body > h2.popup-form-title { display: none !important; }
 .rt-hdr .rt-menu-con::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
 .rt-hdr .rt-menu-xo:is(:hover, :focus-within) .rt-menu-con { display: flex; }
 .rt-hdr .desktop-menu .rt-menu-con a { padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
-.rt-hdr .desktop-menu .rt-menu-con a:hover { background: #e6f6f4; color: #0D9488; }
+.rt-hdr .desktop-menu .rt-menu-con a:hover { background: #edf5f3; color: #32685b; }
 .rt-hdr .mobile-nav-list a.rt-nav-con { padding-left: 34px; font-size: 13px; font-weight: 600; color: #475569; }
+/* Bộ màu 11/12/2026: banner danh mục nền tối như mẫu màu chị gửi (3 màu chủ đạo nổi trên nền #122226) */
+.rt-banner-1:not(.rt-b1-ngoai) { background: radial-gradient(120% 140% at 85% 0%, #1b3736 0%, #122226 60%) !important; }
+.rt-v2 section[class*="bg-gradient-to"][class*="from-brand-greenDark"] { background: radial-gradient(120% 140% at 85% 0%, #1b3736 0%, #122226 60%) !important; }
+.rt-v2 section[class*="from-brand-greenDark"] > div.absolute[class*="from-brand-greenDark"] { background: linear-gradient(to right, rgba(18, 34, 38, .95), rgba(18, 34, 38, .82), rgba(27, 55, 54, .55)) !important; }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -2017,7 +2021,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var ds = TOURS_DATA;
       var sang = ds.filter(function (t) { return t.timeCategory === 'morning'; }), chieu = ds.filter(function (t) { return t.timeCategory === 'afternoon'; });
       return {
-        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tours-grid',
+        nut: 'Tìm Tour Ngay →', mau: '#32685b', dich: '#tours-grid',
         o1: ['🧭', 'Tuyến khu vực', [['all', 'Tất cả (' + ds.length + ' tour)'],
           ['nam-dao', 'Nam Đảo – 4 đảo, Hòn Thơm (' + dem(ds, function (t) { return t.regionKey === 'nam-dao'; }) + ')'],
           ['bac-dao', 'Bắc Đảo – Rạch Vẹm, VinWonders (' + dem(ds, function (t) { return t.regionKey === 'bac-dao'; }) + ')']]],
@@ -2038,7 +2042,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var TEN = { 'Phú Quốc': 'Đón tại Phú Quốc', 'Rạch Giá / Hà Tiên': 'Rạch Giá / Hà Tiên (vé tàu)' };
       var di = ds.map(function (t) { return t.origin; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
       return {
-        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tourCatalogGrid',
+        nut: 'Tìm Tour Ngay →', mau: '#32685b', dich: '#tourCatalogGrid',
         o1: ['📍', 'Điểm khởi hành', [['all', 'Tất cả (' + ds.length + ' tour)']].concat(di.map(function (x) {
           return [x, (TEN[x] || x) + ' (' + dem(ds, function (t) { return t.origin === x; }) + ')'];
         }))],
@@ -2056,7 +2060,7 @@ document.addEventListener('DOMContentLoaded', function () {
     'combo': function () {
       var ds = COMBOS;
       return {
-        nut: 'Tìm Combo Ngay →', mau: '#0D9488', dich: '#comboCatalogGrid',
+        nut: 'Tìm Combo Ngay →', mau: '#32685b', dich: '#comboCatalogGrid',
         o1: ['🏨', 'Khu vực ở', [['all', 'Tất cả (' + ds.length + ' combo)'],
           ['Nam Đảo', 'Nam Đảo – Địa Trung Hải (' + dem(ds, function (c) { return c.area === 'Nam Đảo'; }) + ')'],
           ['Bắc Đảo', 'Bắc Đảo – Grand World (' + dem(ds, function (c) { return c.area === 'Bắc Đảo'; }) + ')']]],
@@ -2085,7 +2089,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ['park', 'Công viên chủ đề & Safari (' + demLoai('park') + ')'], ['show', 'Show & pháo hoa (' + demLoai('show') + ')'],
         ['bien', 'Biển & check-in (' + demLoai('bien') + ')']].filter(function (o) { return !/\(0\)$/.test(o[1]); });
       return {
-        nut: 'Tìm Vé Ngay →', mau: '#F97316', dich: '.rt-ticket-catalog .rt-grid',
+        nut: 'Tìm Vé Ngay →', mau: '#f58b79', dich: '.rt-ticket-catalog .rt-grid',
         o1: ['📍', 'Khu vực', [['all', 'Tất cả (' + ve.length + ' vé)'], ['nam', 'Nam Đảo (' + demKhu('nam') + ')'],
           ['bac', 'Bắc Đảo (' + demKhu('bac') + ')'], ['show', 'Show buổi tối (' + demKhu('show') + ')']]],
         o2: ['🎟️', 'Loại hình', o2],
@@ -2152,6 +2156,51 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
+/* Bộ màu 11/12/2026: nút / nhãn nền hồng cam, vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
+ * Chữ trắng (hoặc gần trắng) nằm trên nền 2 màu này → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
+ * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
+(function () {
+  var SANG = [[245, 139, 121], [239, 116, 98], [236, 195, 83], [217, 173, 58]];
+  var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
+  function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
+  function gan(c) {
+    return SANG.some(function (x) { return Math.abs(x[0] - c[0]) + Math.abs(x[1] - c[1]) + Math.abs(x[2] - c[2]) < 45; });
+  }
+  function nen(el) {
+    for (; el && el.nodeType === 1; el = el.parentElement) {
+      var cs = getComputedStyle(el), b = so(cs.backgroundColor);
+      if (b && (b.length < 4 || b[3] > 0.5)) return b;
+      var g = /gradient/.test(cs.backgroundImage) && cs.backgroundImage.match(/rgba?\(([^)]+)\)/);  // màu đầu của nền chuyển sắc
+      if (g) return so(g[1]).slice(0, 3);
+    }
+    return null;
+  }
+  function sua(goc) {
+    if (!goc.querySelectorAll) return;
+    [goc].concat([].slice.call(goc.querySelectorAll('*'))).forEach(function (el) {
+      if (el.closest('svg')) return;
+      if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
+      var c = so(getComputedStyle(el).color);
+      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu hồng cam → đỏ hồng #e11d48 như giá thẻ combo
+      if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#e11d48', 'important'); el.dataset.rtChuToi = '1'; return; }
+      if (!c || c[0] + c[1] + c[2] < 690) return;
+      var b = nen(el);
+      if (b && gan(b)) { el.style.setProperty('color', '#122226', 'important'); el.dataset.rtChuToi = '1'; }
+    });
+  }
+  var cho = [], hen = 0;
+  function chay() { hen = 0; var ds = cho; cho = []; ds.forEach(sua); }
+  document.addEventListener('DOMContentLoaded', function () {
+    sua(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.type === 'attributes') cho.push(m.target);
+        [].forEach.call(m.addedNodes, function (n) { cho.push(n.nodeType === 1 ? n : m.target); });  // đổi chữ (tổng tiền…) → xét lại phần tử cha
+      });
+      if (cho.length && !hen) hen = setTimeout(chay, 300);
+    }).observe(document.body, { childList: true, subtree: true, characterData: false, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-selected'] });
+  });
+})();
 </script>
 
 <!-- ===== Trang mới (bản local, demo netlify) ===== -->
@@ -2159,16 +2208,16 @@ document.addEventListener('DOMContentLoaded', function () {
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
 <style id="rt-v2-css">
 .rt-v2{
-      --brand-primary: #0d9488;
-      --brand-hover: #0f766e;
-      --brand-dark: #0c2830;
-      --brand-deep: #123b45;
-      --brand-soft: #e6f6f4;
-      --brand-border: #bfe6e0;
-      --brand-accent: #f97316;
-      --brand-accent-hover: #ea580c;
-      --brand-cream: #FFF1E5;
-      --brand-cream-border: #FCD9BD;
+      --brand-primary: #32685b;
+      --brand-hover: #254f45;
+      --brand-dark: #122226;
+      --brand-deep: #122226;
+      --brand-soft: #edf5f3;
+      --brand-border: #c2ddd6;
+      --brand-accent: #f58b79;
+      --brand-accent-hover: #ef7462;
+      --brand-cream: #fff0ec;
+      --brand-cream-border: #fbd0c7;
       --ink-title: #0F172A;
       --ink-body: #475569;
       --ink-muted: #64748B;
@@ -2429,7 +2478,7 @@ document.addEventListener('DOMContentLoaded', function () {
       background:
         radial-gradient(circle at 72% 38%, rgba(225, 101, 22, 0.24) 0%, transparent 45%),
         radial-gradient(circle at 25% 75%, rgba(50, 104, 91, 0.55) 0%, transparent 55%),
-        linear-gradient(135deg, #071915 0%, #12382E 52%, #0A221B 100%);
+        linear-gradient(135deg, #071915 0%, #122226 52%, #0A221B 100%);
     }.rt-v2 .hero-overlay{
       position: absolute;
       inset: 0;
@@ -2485,7 +2534,7 @@ document.addEventListener('DOMContentLoaded', function () {
       font-weight: 600;
       font-size: clamp(20px, 2.5vw, 29.6px);
       line-height: 1.3;
-      color: #FCD9BD;
+      color: #fbd0c7;
       margin-top: 8px;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
     }.rt-v2 .hero-desc{
@@ -2627,7 +2676,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }.rt-v2 .hero-progress-bar{
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--brand-accent), #FCD9BD);
+      background: linear-gradient(90deg, var(--brand-accent), #fbd0c7);
     }.rt-v2 .quick-services-section{
       position: relative;
       z-index: 15;
@@ -2834,7 +2883,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }.rt-v2 .card-thumb{
       position: relative;
       aspect-ratio: 16 / 10;
-      background: linear-gradient(135deg, #1E3F37 0%, #0d9488 100%);
+      background: linear-gradient(135deg, #122226 0%, #32685b 100%);
       overflow: hidden;
     }.rt-v2 .card-thumb.ticket-ratio{
       aspect-ratio: 16 / 9;
@@ -3041,7 +3090,7 @@ document.addEventListener('DOMContentLoaded', function () {
       grid-template-columns: 1fr;
       gap: 10px;
       font-size: 13px;
-      color: #D1FAE5;
+      color: #edf5f3;
     }@media (min-width: 560px){.rt-v2 .group-perks{
         grid-template-columns: repeat(2, 1fr);
       }}.rt-v2 .perk-item{
@@ -3182,7 +3231,7 @@ document.addEventListener('DOMContentLoaded', function () {
       border-color: var(--brand-border);
     }.rt-v2 .logo-img-card.partner:hover{
       border-color: var(--brand-primary);
-      background-color: #e6f6f4;
+      background-color: #edf5f3;
     }.rt-v2 .logo-row{
       display: flex;
       flex-direction: column;
@@ -3324,7 +3373,7 @@ document.addEventListener('DOMContentLoaded', function () {
       object-fit: cover;
     }.rt-v2 .video-custom-bar{
       padding: 14px 20px;
-      background-color: #123b45;
+      background-color: #122226;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
@@ -3411,8 +3460,8 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 .rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
 .rt-v2 .hero-carousel .hero-content-wrap { height: auto; }
-.rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #FCD9BD; }
-.rt-v2 .card-thumb.rt-tron { background: #0c2830; overflow: hidden; position: relative; }
+.rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #fbd0c7; }
+.rt-v2 .card-thumb.rt-tron { background: #122226; overflow: hidden; position: relative; }
 .rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }
 .rt-v2 .card-thumb.rt-tron .rt-anh { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .rt-v2 .card-thumb.rt-tron .card-badge, .rt-v2 .card-thumb.rt-tron .card-time-pill { z-index: 2; }
@@ -3640,8 +3689,8 @@ document.addEventListener('DOMContentLoaded', function () {
         <defs>
           <path id="sealCirclePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
         </defs>
-        <circle cx="50" cy="50" r="46" fill="rgba(12,40,48,0.55)" stroke="rgba(252,217,189,0.55)" stroke-width="1" />
-        <text fill="#FCD9BD" font-size="8.2" font-weight="700" letter-spacing="2.1">
+        <circle cx="50" cy="50" r="46" fill="rgba(18,34,38,0.55)" stroke="rgba(251,208,199,0.55)" stroke-width="1" />
+        <text fill="#fbd0c7" font-size="8.2" font-weight="700" letter-spacing="2.1">
           <textPath href="#sealCirclePath">• ROOTY TRIP PHU QUOC • LOCAL EXPERT </textPath>
         </text>
         <text x="50" y="54" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="14">RT</text>
@@ -4301,7 +4350,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="group-tour-media">
           <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80" alt="Đoàn khách doanh nghiệp Team Building Phú Quốc Rooty Trip" onerror="this.style.display='none'" />
           <div class="group-tour-caption">
-            <strong style="color:#FCD9BD;display:block;">Tour đoàn doanh nghiệp &amp; gia đình</strong>
+            <strong style="color:#fbd0c7;display:block;">Tour đoàn doanh nghiệp &amp; gia đình</strong>
             <span style="color:#E2E8F0;font-size:11px;">Tổ chức MICE, Team Building bãi biển &amp; Gala Dinner trọn gói tại Phú Quốc</span>
           </div>
         </div>
@@ -4309,7 +4358,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="group-tour-body">
           <span class="section-pill warm" style="align-self:flex-start;margin-bottom:0;">🤝 MICE · TEAM BUILDING · GALA DINNER</span>
           <h2 class="section-title" style="color:#FFFFFF;">Tour Đoàn &amp; Tour Riêng Thiết Kế Riêng Tại Phú Quốc</h2>
-          <p style="font-size:14px;color:rgba(209,250,229,0.88);line-height:1.6;">
+          <p style="font-size:14px;color:rgba(237,245,243,0.88);line-height:1.6;">
             Dành cho đoàn công ty, nhóm gia đình hoặc đoàn hội nghị. Rooty Trip trực tiếp điều hành xe riêng, cano riêng, kịch bản Team Building bãi biển, âm thanh ánh sáng Gala Dinner và xuất hóa đơn VAT đầy đủ.
           </p>
 
@@ -4353,7 +4402,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#F59E0B;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span style="color:#ecc353;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
               <span class="source-pill">Google Maps 5.0</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
@@ -4373,7 +4422,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#F59E0B;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span style="color:#ecc353;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
               <span class="source-pill" style="background:var(--brand-soft);color:var(--brand-primary);">Tripadvisor 5.0</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
@@ -4393,8 +4442,8 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#F59E0B;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
-              <span class="source-pill" style="background:#EFF6FF;color:#1D4ED8;">Facebook Review</span>
+              <span style="color:#ecc353;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span class="source-pill" style="background:#EFF6FF;color:#122226;">Facebook Review</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
               “Công ty mình 65 người tổ chức Team Building và Gala Dinner bãi biển tại Phú Quốc do Rooty Trip lo trọn gói. Cano riêng chạy êm, đồ ăn hải sản tươi rói, hợp đồng và hóa đơn VAT nhanh gọn.”
@@ -4588,7 +4637,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div>
           <span id="qm-price" class="card-badge" style="position:static;display:inline-block;margin-bottom:6px;">Liên hệ báo giá</span>
           <h3 id="qm-title" style="font-size:17px;font-weight:800;color:#FFFFFF;line-height:1.3;">Đặt dịch vụ Rooty Trip Phú Quốc</h3>
-          <p id="qm-desc" style="font-size:12px;color:rgba(236,253,245,0.88);margin-top:4px;">Tư vấn viên thổ địa xác nhận sau 5 phút.</p>
+          <p id="qm-desc" style="font-size:12px;color:rgba(237,245,243,0.88);margin-top:4px;">Tư vấn viên thổ địa xác nhận sau 5 phút.</p>
         </div>
         <button type="button" onclick="closeQuickModal()" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,0.16);color:#fff;font-weight:800;flex-shrink:0;">✕</button>
       </div>
@@ -4658,11 +4707,11 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
     var PRESS_LOGOS = [
       {
         name: 'VnExpress',
-        svg: '<svg viewBox="0 0 150 38"><rect x="4" y="7" width="24" height="24" rx="6" fill="#9F224E"/><text x="16" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">V</text><text x="35" y="24" fill="#9F224E" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="15.5">VnExpress</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="4" y="7" width="24" height="24" rx="6" fill="#ef7462"/><text x="16" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">V</text><text x="35" y="24" fill="#ef7462" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="15.5">VnExpress</text></svg>'
       },
       {
         name: 'Báo Thanh Niên',
-        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="12" fill="#005BAA"/><path d="M11 21 L16 12 L21 21 Z" fill="#FBBF24"/><text x="34" y="24" fill="#005BAA" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13.5" letter-spacing="0.4">THANH NIÊN</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="12" fill="#005BAA"/><path d="M11 21 L16 12 L21 21 Z" fill="#ecc353"/><text x="34" y="24" fill="#005BAA" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13.5" letter-spacing="0.4">THANH NIÊN</text></svg>'
       },
       {
         name: 'Báo Tuổi Trẻ',
@@ -4678,54 +4727,54 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'VietnamNet',
-        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="11" fill="none" stroke="#B91C1C" stroke-width="2.4"/><circle cx="16" cy="19" r="4.5" fill="#B91C1C"/><text x="34" y="24" fill="#B91C1C" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">VietnamNet</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="11" fill="none" stroke="#ef7462" stroke-width="2.4"/><circle cx="16" cy="19" r="4.5" fill="#ef7462"/><text x="34" y="24" fill="#ef7462" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">VietnamNet</text></svg>'
       },
       {
         name: 'Báo Đầu Tư',
-        svg: '<svg viewBox="0 0 150 38"><rect x="5" y="8" width="22" height="22" rx="4" fill="#1E3A8A"/><path d="M10 24 L15 17 L18 20 L23 13" stroke="#F59E0B" stroke-width="2.2" fill="none"/><text x="34" y="24" fill="#1E3A8A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">BÁO ĐẦU TƯ</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="5" y="8" width="22" height="22" rx="4" fill="#122226"/><path d="M10 24 L15 17 L18 20 L23 13" stroke="#ecc353" stroke-width="2.2" fill="none"/><text x="34" y="24" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">BÁO ĐẦU TƯ</text></svg>'
       },
       {
         name: 'CafeF',
-        svg: '<svg viewBox="0 0 150 38"><rect x="6" y="7" width="24" height="24" rx="6" fill="#047857"/><text x="18" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">CF</text><text x="38" y="24" fill="#047857" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="16">Cafe<tspan fill="#f97316">F</tspan></text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="6" y="7" width="24" height="24" rx="6" fill="#254f45"/><text x="18" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">CF</text><text x="38" y="24" fill="#254f45" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="16">Cafe<tspan fill="#f58b79">F</tspan></text></svg>'
       },
       {
         name: 'Báo Lao Động',
-        svg: '<svg viewBox="0 0 150 38"><polygon points="16,7 27,28 5,28" fill="#DC2626"/><text x="34" y="24" fill="#DC2626" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">LAO ĐỘNG</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><polygon points="16,7 27,28 5,28" fill="#f58b79"/><text x="34" y="24" fill="#f58b79" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">LAO ĐỘNG</text></svg>'
       }
     ];
 
     var PARTNER_LOGOS = [
       {
         name: 'Sun World Hòn Thơm',
-        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#f97316"/><circle cx="17" cy="19" r="13" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3 2"/><text x="36" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">SUN WORLD</text><text x="36" y="29" fill="#f97316" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HÒN THƠM NATURE PARK</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#f58b79"/><circle cx="17" cy="19" r="13" fill="none" stroke="#f58b79" stroke-width="1.5" stroke-dasharray="3 2"/><text x="36" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">SUN WORLD</text><text x="36" y="29" fill="#f58b79" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HÒN THƠM NATURE PARK</text></svg>'
       },
       {
         name: 'Vinpearl & VinWonders',
-        svg: '<svg viewBox="0 0 160 38"><polygon points="17,8 27,27 7,27" fill="#0284C7"/><polygon points="17,14 23,27 11,27" fill="#F59E0B"/><text x="34" y="17" fill="#0369A1" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">VINPEARL</text><text x="34" y="29" fill="#0d9488" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">VINWONDERS &amp; SAFARI</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><polygon points="17,8 27,27 7,27" fill="#122226"/><polygon points="17,14 23,27 11,27" fill="#ecc353"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">VINPEARL</text><text x="34" y="29" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">VINWONDERS &amp; SAFARI</text></svg>'
       },
       {
         name: 'Routine Hospitality',
-        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="7" fill="#0d9488"/><text x="17" y="24" text-anchor="middle" fill="#FCD9BD" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">RH</text><text x="35" y="17" fill="#0d9488" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">ROUTINE</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HOSPITALITY PHÚ QUỐC</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="7" fill="#32685b"/><text x="17" y="24" text-anchor="middle" fill="#fbd0c7" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">RH</text><text x="35" y="17" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">ROUTINE</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HOSPITALITY PHÚ QUỐC</text></svg>'
       },
       {
         name: 'Vietnam Airlines',
-        svg: '<svg viewBox="0 0 160 38"><ellipse cx="17" cy="19" rx="11" ry="7" fill="#005B7F"/><path d="M11 20 Q17 12 23 20" stroke="#FBBF24" stroke-width="2.2" fill="none"/><text x="34" y="17" fill="#005B7F" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">VIETNAM AIRLINES</text><text x="34" y="29" fill="#B45309" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">GOLDEN LOTUS PARTNER</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><ellipse cx="17" cy="19" rx="11" ry="7" fill="#122226"/><path d="M11 20 Q17 12 23 20" stroke="#ecc353" stroke-width="2.2" fill="none"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">VIETNAM AIRLINES</text><text x="34" y="29" fill="#d9ad3a" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">GOLDEN LOTUS PARTNER</text></svg>'
       },
       {
         name: 'Vietjet Air',
-        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="8" width="24" height="22" rx="6" fill="#E11D48"/><path d="M10 15 L17 24 L24 14" stroke="#FACC15" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="36" y="23" fill="#E11D48" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">Vietjet<tspan fill="#CA8A04">Air</tspan></text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="8" width="24" height="22" rx="6" fill="#E11D48"/><path d="M10 15 L17 24 L24 14" stroke="#ecc353" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="36" y="23" fill="#E11D48" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">Vietjet<tspan fill="#d9ad3a">Air</tspan></text></svg>'
       },
       {
         name: 'Bamboo Airways',
-        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#15803D"/><path d="M14 25 L14 13 M20 25 L20 13" stroke="#86EFAC" stroke-width="2.4" stroke-linecap="round"/><text x="34" y="17" fill="#15803D" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">BAMBOO AIRWAYS</text><text x="34" y="29" fill="#0369A1" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">AVIATION PARTNER</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#254f45"/><path d="M14 25 L14 13 M20 25 L20 13" stroke="#32685b" stroke-width="2.4" stroke-linecap="round"/><text x="34" y="17" fill="#254f45" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">BAMBOO AIRWAYS</text><text x="34" y="29" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">AVIATION PARTNER</text></svg>'
       },
       {
         name: 'JW Marriott Phu Quoc',
-        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="11" fill="#1E293B"/><text x="17" y="23" text-anchor="middle" fill="#FCD9BD" font-family="Cormorant Garamond,serif" font-weight="700" font-size="12">JW</text><text x="34" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">JW MARRIOTT</text><text x="34" y="29" fill="#0d9488" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">EMERALD BAY RESORT</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="11" fill="#1E293B"/><text x="17" y="23" text-anchor="middle" fill="#fbd0c7" font-family="Cormorant Garamond,serif" font-weight="700" font-size="12">JW</text><text x="34" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">JW MARRIOTT</text><text x="34" y="29" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">EMERALD BAY RESORT</text></svg>'
       },
       {
         name: 'InterContinental Phu Quoc',
-        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="12" fill="#0F766E"/><text x="17" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">IC</text><text x="35" y="17" fill="#0F766E" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="10.5">INTERCONTINENTAL</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">LONG BEACH RESORT</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="12" fill="#254f45"/><text x="17" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">IC</text><text x="35" y="17" fill="#254f45" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="10.5">INTERCONTINENTAL</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">LONG BEACH RESORT</text></svg>'
       }
     ];
 
@@ -7494,7 +7543,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
   if (rv && G) rv.innerHTML = G.reviews.map(function (r) {
     var tat = r.name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(-2).toUpperCase();
     return '<article class="review-card"><div><div class="review-top">' +
-      '<span style="color:#F59E0B;font-weight:800;font-size:13px;">' + '★'.repeat(r.stars) + ' <strong style="color:var(--ink-title);">' + r.stars + '.0</strong></span>' +
+      '<span style="color:#ecc353;font-weight:800;font-size:13px;">' + '★'.repeat(r.stars) + ' <strong style="color:var(--ink-title);">' + r.stars + '.0</strong></span>' +
       '<span class="source-pill">Google Maps</span></div>' +
       '<p class="card-text" style="margin-top:12px;font-size:13.5px;">“' + esc(r.text) + '”</p></div>' +
       '<div class="review-author"><div class="avatar-circle">' + esc(tat) + '</div><div>' +

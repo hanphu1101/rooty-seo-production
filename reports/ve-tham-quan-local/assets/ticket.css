@@ -7,14 +7,14 @@
 
 .rt-ticket-catalog,
 .rt-ticket-detail {
-  --rt-dk: #0f8a7c;   /* xanh ngọc — bộ màu mới 09/12/2026 */
-  --rt-dk-2: #123b45;
-  --rt-soft: #e6f6f2;
+  --rt-dk: #32685b;   /* xanh rêu — bộ màu 11/12/2026 */
+  --rt-dk-2: #122226;
+  --rt-soft: #edf5f3;
   --rt-tint: #f3fbf9;
-  --rt-o: #ea6a5e;   /* hồng cam — bộ màu mới (trước: cam #ff6600) */
-  --rt-o-2: #d4574b;
-  --rt-gia: #e11d48;   /* giá: đỏ hồng như giá tour/combo trên các trang mới (chị Hân 11/12/2026) */
-  --rt-ink: #13232b;
+  --rt-o: #f58b79;   /* hồng cam — bộ màu 11/12/2026 */
+  --rt-o-2: #ef7462;
+  --rt-gia: #e11d48;   /* giá: đỏ hồng (chị Hân 11/12/2026) */
+  --rt-ink: #122226;
   --rt-muted: #5b6b70;
   --rt-line: #dce9e6;
   --rt-bg: #f6faf9;
@@ -56,14 +56,14 @@
 .rt-ticket-detail .rt-crumb a:hover { color: var(--rt-dk); }
 
 .rt-ticket-catalog .rt-check,
-.rt-ticket-detail .rt-check { background: #fff4c2; padding: 0 4px; border-radius: 4px; font-size: .9em; }
+.rt-ticket-detail .rt-check { background: #fbf3da; padding: 0 4px; border-radius: 4px; font-size: .9em; }
 
 /* ============ TRANG DANH MỤC ============ */
 
 /* Banner nền xanh có ảnh */
 .rt-ticket-catalog .rt-hero {
   position: relative; overflow: hidden; color: #fff;
-  background: #123b45; padding: 8px 0 64px;
+  background: #122226; padding: 8px 0 64px;
 }
 
 .rt-ticket-catalog .rt-hero-bg {
@@ -202,7 +202,7 @@
 .rt-ticket-catalog .rt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
 
 .rt-ticket-catalog .rt-tag {
-  background: #fbecc0; color: #6b4e00; font-size: 13px; font-weight: 600;
+  background: #fbf3da; color: #122226; font-size: 13px; font-weight: 600;
   padding: 2px 7px; border-radius: 4px; line-height: 1.4;
 }
 
@@ -213,7 +213,7 @@
 
 .rt-ticket-catalog .rt-hot {
   position: absolute; right: 10px; top: 10px;
-  background: #f2c94c; color: #13232b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  background: #ecc353; color: #122226; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
 }
 
 .rt-ticket-catalog .rt-cat { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #33464c; }
@@ -232,13 +232,13 @@
 .rt-ticket-catalog .rt-from strong { font-size: 24px; font-weight: 800; color: var(--rt-gia); line-height: 1.2; }
 
 .rt-ticket-catalog .rt-card-cta {
-  padding: 9px 15px; border-radius: 10px; background: #0d9488; color: #fff;   /* nút xanh ngọc như «Xem lịch trình» các trang (chị Hân 11/12/2026) */
-  border: 1px solid #0d9488; font-weight: 700; font-size: 14px; white-space: nowrap;
+  padding: 9px 15px; border-radius: 10px; background: #32685b; color: #fff;   /* nút xanh ngọc như «Xem lịch trình» các trang (chị Hân 11/12/2026) */
+  border: 1px solid #32685b; font-weight: 700; font-size: 14px; white-space: nowrap;
   transition: background .2s, color .2s;
 }
 
 .rt-ticket-catalog .rt-card:hover .rt-card-cta,
-.rt-ticket-catalog .rt-card:focus-visible .rt-card-cta { background: #0f766e; border-color: #0f766e; color: #fff; }
+.rt-ticket-catalog .rt-card:focus-visible .rt-card-cta { background: #254f45; border-color: #254f45; color: #fff; }
 
 .rt-ticket-catalog .rt-empty { padding: 24px; text-align: center; background: #fff; border-radius: var(--rt-r); border: 1px dashed var(--rt-line); }
 
@@ -415,13 +415,13 @@
 
 .rt-ticket-detail .rt-hl li { padding-left: 24px; position: relative; }
 
-.rt-ticket-detail .rt-hl li::before { content: "✓"; position: absolute; left: 2px; color: #12a594; font-weight: 800; }
+.rt-ticket-detail .rt-hl li::before { content: "✓"; position: absolute; left: 2px; color: #32685b; font-weight: 800; }
 
 .rt-ticket-detail .rt-hl strong { font-weight: 700; color: var(--rt-ink); }
 
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
-.rt-ticket-detail .rt-rating { background: #fef3c7; color: #b45309; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+.rt-ticket-detail .rt-rating { background: #fbf3da; color: #d9ad3a; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
 
 .rt-ticket-detail .rt-muted { color: var(--rt-muted); font-weight: 600; }
 
@@ -452,7 +452,7 @@
 
 .rt-ticket-detail .rt-price-cta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  background: var(--rt-tint); border: 1px solid #cbe9e2; border-radius: 12px; padding: 14px;
+  background: var(--rt-tint); border: 1px solid #c2ddd6; border-radius: 12px; padding: 14px;
 }
 
 .rt-ticket-detail .rt-price-cta small { display: block; font-size: 12.5px; color: var(--rt-muted); }
@@ -481,7 +481,7 @@
   margin-bottom: 14px; overflow: hidden; transition: border-color .2s, box-shadow .2s;
 }
 
-.rt-ticket-detail .rt-pack.is-active { border-color: var(--rt-dk); box-shadow: 0 8px 22px rgba(30,107,93,.10); }
+.rt-ticket-detail .rt-pack.is-active { border-color: var(--rt-dk); box-shadow: 0 8px 22px rgba(98,219,184,.10); }
 
 .rt-ticket-detail .rt-pack-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 18px; padding: 18px 20px; align-items: center; }
 
@@ -498,7 +498,7 @@
 
 .rt-ticket-detail .rt-pack h3 { font-size: 17px; line-height: 1.35; margin: 0; }
 
-.rt-ticket-detail .rt-pack-tag { font-size: 12px; font-weight: 700; color: var(--rt-o-2); background: #fff4e8; border: 1px solid #ffe0c2; border-radius: 6px; padding: 2px 8px; }
+.rt-ticket-detail .rt-pack-tag { font-size: 12px; font-weight: 700; color: var(--rt-o-2); background: #fff4e8; border: 1px solid #fbd0c7; border-radius: 6px; padding: 2px 8px; }
 
 .rt-ticket-detail .rt-pack-sum { margin: 0 0 8px; font-size: 14px; color: #475451; }
 
@@ -535,7 +535,7 @@
 
 .rt-ticket-detail .rt-pack-detail li { margin-bottom: 4px; }
 
-.rt-ticket-detail .rt-pack-ops { grid-column: 1 / -1; background: #fff; border: 1px solid #cbe9e2; border-radius: 10px; padding: 12px 14px; }
+.rt-ticket-detail .rt-pack-ops { grid-column: 1 / -1; background: #fff; border: 1px solid #c2ddd6; border-radius: 10px; padding: 12px 14px; }
 
 .rt-ticket-detail .rt-pack-ops strong { color: var(--rt-ink); }
 
@@ -600,7 +600,7 @@
 
 .rt-ticket-detail .rt-date-note { font-size: 13px; color: var(--rt-muted); margin: 8px 0 0; }
 
-.rt-ticket-detail .rt-date-note.is-err { color: #b42318; font-weight: 700; }
+.rt-ticket-detail .rt-date-note.is-err { color: #ef7462; font-weight: 700; }
 
 .rt-ticket-detail .rt-pack-price .rt-lich { color: var(--rt-dk-2); font-weight: 700; font-size: 12.5px; }
 
@@ -719,14 +719,14 @@
 .rt-ticket-detail :is(.rt-price-cta small, .rt-specs small) {
   text-transform: uppercase; letter-spacing: .03em; font-size: 11.5px;
 }
-.rt-ticket-detail .rt-pack-tag { background: #fdecea; border-color: #f6cdc7; }
+.rt-ticket-detail .rt-pack-tag { background: #fdecea; border-color: #fbd0c7; }
 
 /* ---------- Tô màu cụm từ trong tiêu đề ---------- */
 .rt-ticket-catalog .rt-to-ngoc, .rt-ticket-detail .rt-to-ngoc { color: var(--rt-dk); }
-.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #b8860b; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
+.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #d9ad3a; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
 /* Trên banner nền tối: tô chữ trực tiếp như mẫu */
-.rt-ticket-catalog .rt-hero .rt-to-ngoc { color: #5ed3b4; }
-.rt-ticket-catalog .rt-hero .rt-to-vang { color: #f2c94c; }
+.rt-ticket-catalog .rt-hero .rt-to-ngoc { color: #32685b; }
+.rt-ticket-catalog .rt-hero .rt-to-vang { color: #ecc353; }
 
 /* ---------- Banner danh mục kiểu «Tour trong ngày» (chị Hân 10/12/2026) ----------
    Nền xanh ngọc chuyển màu, chữ bên trái, 3 ảnh banner xếp ghép bên phải (1 ảnh lớn + 2 ảnh nhỏ) thay cho ảnh nền chuyển động. */
@@ -734,7 +734,7 @@
   display: grid; align-items: center; column-gap: 14px; row-gap: 14px;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .56fr) minmax(0, .5fr);
   grid-template-rows: 165px 165px;
-  background: linear-gradient(135deg, #165247 0%, #1e6b5d 55%, #277d6d 100%);
+  background: linear-gradient(135deg, #254f45 0%, #32685b 55%, #32685b 100%);
   padding: 40px max(20px, calc((100% - 1200px) / 2)) 76px;
 }
 .rt-ticket-catalog .rt-hero::after, .rt-ticket-catalog .rt-hero-dots { display: none; }
@@ -749,7 +749,7 @@
 .rt-ticket-catalog .rt-hero-bg:nth-of-type(3) { grid-column: 3; grid-row: 2; }
 .rt-ticket-catalog .rt-hero-bg:only-of-type { grid-column: 2 / 4; }
 .rt-ticket-catalog .rt-hero h1 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.22; font-weight: 800; }
-.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #f5b942; }
+.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #ecc353; }
 .rt-ticket-catalog .rt-lead { color: rgba(255, 255, 255, .88); line-height: 1.65; }
 @media (max-width: 900px) {
   .rt-ticket-catalog .rt-hero {
