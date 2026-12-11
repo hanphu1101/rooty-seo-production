@@ -377,6 +377,8 @@ def header_mau():
     hdr = re.sub(r'\s*<div class="topbar">.*?(?=<div class="container nav-main">)', '\n    ', hdr, count=1, flags=re.S)
     ngan = re.search(r'<div id="mobile-drawer".*?(?=\s*<!-- =+ -->)', b, re.S).group(0)
     html = (hdr + '\n' + ngan).replace('class="container nav-main"', 'class="rt-hdr-wrap nav-main"')
+    # Chị Hân 11/12/2026: bỏ mục «Tour đảo 3D» (chưa dựng)
+    html = re.sub(r'\s*<a href="/tour-3-dao-3d/"[^>]*>[^<]*</a>', '', html)
     html = html.replace('id="mobile-drawer"', 'id="rt-hdr-drawer"').replace('toggleMobileDrawer(', 'rtHdrDrawer(')
     html = html.replace('href="#top" class="brand-logo"', 'href="/" class="brand-logo"')
     html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
@@ -507,6 +509,30 @@ for slug, t in TOUR_NGAY.items():
     lam(f'san-pham/{slug}', 'chitiet', f'/san-pham/{slug}/', t['name'].split(' – ')[0], '', f'sp/{slug}.html', t)
 tach_demo('ngay', 'tour-phu-quoc-trong-ngay.demo.html')
 lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Trong Ngày Phú Quốc', '', 'shell-tour-ngay.html')
+
+
+def ghep_menu(html, them_dau=''):
+    """Trang đã dựng sẵn (HTML đầy đủ có header theme): thay header theme bằng thanh menu chung của mẫu."""
+    d = html.index('<header class="header ')
+    c = html.index('</header>', d) + len('</header>')
+    font = ('<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n')
+    return html[:d] + font + them_dau + HEADER + html[c:]
+
+
+# Vé tham quan: bản chụp giao diện vé mới (ve-tham-quan-local/ban-chup/vi, CSS/JS vé trong máy) → /ve-tham-quan/
+VE = ROOT.parent / 've-tham-quan-local' / 'ban-chup' / 'vi'
+for f in sorted(VE.glob('*.html')):
+    ra = ROOT / 've-tham-quan' / f.name
+    ra.parent.mkdir(exist_ok=True)
+    ra.write_text(ghep_menu(f.read_text(encoding='utf-8')), encoding='utf-8')
+    print(ra.relative_to(ROOT))
+# Cùng đọc: trang /cung-doc/ đang chạy trên web (giao diện blog mới), lưu ở _nguon/sp/cung-doc.html; link «/…» trỏ về rootytrip.com
+cd = (SRC / 'sp' / 'cung-doc.html').read_text(encoding='utf-8')
+cd = re.sub(r'((?:href|src|srcset|data-src|data-lazy-src)=")(/(?!/)[^"]*)(")', lambda m: m.group(1) + 'https://rootytrip.com' + m.group(2) + m.group(3), cd)
+(ROOT / 'cung-doc').mkdir(exist_ok=True)
+(ROOT / 'cung-doc' / 'index.html').write_text(ghep_menu(cd), encoding='utf-8')
+print('cung-doc/index.html')
+
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
                                  '<style>body{font:16px system-ui;margin:32px}a{color:#0d9488}</style>'
                                  '<h1>Trang mới theo demo — bản local</h1><ul>'
@@ -515,4 +541,6 @@ lam('tour-phu-quoc-trong-ngay', 'ngay', '/tour-phu-quoc-trong-ngay/', 'Tour Tron
                                  '<li><a href="combo-du-lich-phu-quoc/">Tour trọn gói &amp; Combo (/combo-du-lich-phu-quoc/)</a></li>'
                                  '<li>Chi tiết tour trong ngày:<ul>' + ''.join(f'<li><a href="san-pham/{s}/">{t["name"]}</a></li>' for s, t in TOUR_NGAY.items()) + '</ul></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
+                                 '<li><a href="ve-tham-quan/">Vé tham quan (/ve-tham-quan/ — bản chụp giao diện vé mới)</a></li>'
+                                 '<li><a href="cung-doc/">Cùng đọc (/cung-doc/ — trang blog đang chạy)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')

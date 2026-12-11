@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6d5a966a-58af-4929-9d95-99d194311ded
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Staging Noindex Guardrail (Mục 4 Quy định SEO) -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title id="seo-title">Cẩm nang du lịch Phú Quốc | Rooty Trip</title>
+  <meta id="seo-desc" name="description" content="Kinh nghiệm thực tế, điểm đến, ăn uống và mẹo đi tour Phú Quốc do hướng dẫn viên Rooty Trip chia sẻ." />
+  <link id="seo-canonical" rel="canonical" href="https://rootytrip.com/cung-doc/" />
+
+  <!-- Tailwind CSS cho Header, Footer & Thanh điều khiển Staging -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Chống cuộn ngang tuyệt đối trên mọi thiết bị 360px - 1280px+ */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+      background: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+
+    :focus-visible {
+      outline: 2px solid #e65c00;
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       CSS CHÍNH XÁC TỪ FILE: giao dien blog moi.txt (.rtl)
+       ===================================================================== */
+    .rtl {
+      --dk: #1e6b5d;
+      --o: #e65c00;
+      --ink: #0f172a;
+      --txt: #475569;
+      --mut: #64748b;
+      --line: #e2e8f0;
+      font-family: Inter, system-ui, sans-serif;
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    .rtl * { box-sizing: border-box; }
+    .rtl a { text-decoration: none; }
+    .rtl-hero { text-align: center; padding: 48px 16px 0; }
+    .rtl-in { max-width: 1180px; margin: 0 auto; }
+    .rtl-crumb { font-size: 13px; color: var(--mut); margin-bottom: 14px; }
+    .rtl-crumb a { color: var(--mut); }
+    .rtl-crumb a:hover { color: var(--dk); }
+    .rtl h1 { font-size: 44px; line-height: 1.15; font-weight: 800; margin: 0 0 14px; color: var(--dk); }
+    .rtl-sub { max-width: 680px; margin: 0 auto 28px; font-size: 17px; line-height: 1.6; color: var(--txt); }
+    .rtl-tim {
+      display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto 26px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 999px;
+      padding: 6px 6px 6px 18px; color: var(--mut); box-shadow: 0 1px 2px rgba(15,23,42,.05);
+    }
+    .rtl-tim:focus-within { border-color: var(--dk); box-shadow: 0 0 0 3px rgba(30, 107, 93, 0.12); }
+    .rtl-tim input {
+      flex: 1; min-width: 0; border: 0 !important; outline: 0; background: none !important;
+      font: inherit; font-size: 15px; color: var(--ink); padding: 8px 0 !important; box-shadow: none !important;
+    }
+    .rtl-tim button {
+      flex: none; border: 0; background: var(--dk); color: #fff; font: inherit;
+      font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .rtl-tim button:hover { background: #155447; }
+    .rtl-cm {
+      display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 18px;
+      border-bottom: 1px solid var(--line); scrollbar-width: none; justify-content: flex-start;
+    }
+    .rtl-cm::-webkit-scrollbar { display: none; }
+    .rtl-cm a {
+      flex: none; display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 9px 16px; font-size: 14.5px; font-weight: 500; color: #334155; white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .rtl-cm a:hover { border-color: var(--dk); color: var(--dk); }
+    .rtl-cm a span {
+      font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: var(--mut);
+      border-radius: 999px; padding: 2px 7px;
+    }
+    .rtl-cm a.on { background: var(--dk); border-color: var(--dk); color: #fff; font-weight: 700; }
+    .rtl-cm a.on span { background: rgba(255,255,255,.18); color: #fff; }
+    .rtl-wrap { max-width: 1180px; margin: 0 auto; padding: 36px 16px 70px; }
+    .rtl-kq { color: var(--mut); margin: 0 0 20px; font-size: 14.5px; }
+    .rtl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+    .rtl-card { display: block; color: var(--ink); }
+    .rtl-img {
+      display: block; aspect-ratio: 16/9; border-radius: 16px;
+      background: #dfe7e4 center/cover no-repeat; margin-bottom: 18px; transition: transform .25s;
+    }
+    .rtl-card:hover .rtl-img { transform: translateY(-3px); }
+    .rtl-card h2 {
+      font-size: 20px; line-height: 1.3; font-weight: 800; margin: 0 0 10px; color: var(--dk);
+      transition: color 0.15s;
+    }
+    .rtl-card:hover h2 { color: var(--o); }
+    .rtl-card p {
+      font-size: 15px; line-height: 1.6; color: var(--txt); margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .rtl-more {
+      display: block; width: max-content; margin: 44px auto 0;
+      border: 1px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 10px 22px; color: #334155; font-weight: 600; font-size: 14px; cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .rtl-more:hover { border-color: var(--dk); color: var(--dk); }
+    .rtl-more.dang { opacity: .6; pointer-events: none; }
+    .rtl-trong { text-align: center; color: var(--mut); padding: 40px 0; }
+    @media (max-width: 1000px) {
+      .rtl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 22px; }
+    }
+    @media (max-width: 640px) {
+      .rtl h1 { font-size: 30px; }
+      .rtl-sub { font-size: 15.5px; }
+      .rtl-grid { grid-template-columns: 1fr; }
+      .rtl-hero { padding-top: 32px; }
+      .rtl-tim button { padding: 9px 14px; }
+    }
+
+    /* =====================================================================
+       CSS CHÍNH XÁC TỪ FILE: giao dien bai log.txt (.rtb)
+       ===================================================================== */
+    .rtb {
+      --g: #1e6b5d;
+      --dk: #1e6b5d;
+      --o: #e65c00;
+      --o2: #fff4ec;
+      --ink: #14221f;
+      --txt: #3a4744;
+      --mut: #64716d;
+      --line: #e2e8f0;
+      font-family: Inter, system-ui, sans-serif;
+      background: #f8fafc;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .rtb * { box-sizing: border-box; }
+    .rtb img, .rtb iframe, .rtb video { max-width: 100%; }
+    .rtb img { height: auto; }
+    .rtb .rt-hero {
+      position: relative; min-height: 0; display: flex; align-items: flex-end;
+      background: #0b2a24 center/cover no-repeat;
+    }
+    .rtb .rt-hero:before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(5,20,17,.92) 0%, rgba(5,20,17,.72) 45%, rgba(5,20,17,.15) 100%);
+    }
+    .rtb .rt-in { position: relative; max-width: 1180px; margin: 0 auto; width: 100%; padding: 64px 24px 44px; color: #fff; }
+    .rtb .rt-box { max-width: 720px; }
+    .rtb .rt-crumb { font-size: 12.5px; opacity: .85; }
+    .rtb .rt-crumb a { color: #fff; text-decoration: none; }
+    .rtb .rt-crumb a:hover { text-decoration: underline; }
+    .rtb .rt-hero h1 { color: #fff; font-size: 42px; line-height: 1.15; margin: 14px 0 12px; font-weight: 800; }
+    .rtb .rt-intro {
+      font-size: 16px; opacity: .95; margin: 0 0 20px; color: #fff;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 900px) { .rtb .rt-intro { -webkit-line-clamp: 3; } }
+    .rtb .rt-meta {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13.5px;
+      border-top: 1px solid rgba(255,255,255,.18); padding-top: 16px;
+    }
+    .rtb .rt-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #fff; }
+    .rtb .rt-meta a { color: #fff; font-weight: 700; text-decoration: none; }
+    .rtb .rt-tick { color: #4cb5ff; font-weight: 700; }
+    .rtb .rt-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 12px; }
+    .rtb .rt-rt { color: #ffc46b; font-weight: 600; }
+    .rtb .rt-wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px 60px; }
+    .rtb .rt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 44px; align-items: start; }
+    .rtb .rt-grid > * { min-width: 0; }
+    .rtb .rt-side { position: sticky; top: 68px; }
+    .rtb .rt-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+    .rtb .rt-ct {
+      display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      color: var(--ink); border-left: 3px solid var(--o); padding-left: 9px; margin-bottom: 12px;
+    }
+
+    /* Mục lục 2 cột đánh dấu + cam */
+    .rtb .rt-toc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 0 0 30px; }
+    .rtb .rt-toc summary { cursor: pointer; list-style: none; display: flex; align-items: center; }
+    .rtb .rt-toc summary::-webkit-details-marker { display: none; }
+    .rtb .rt-toc summary .rt-ct { margin: 0; }
+    .rtb .rt-toc summary:after { content: "⌄"; margin-left: auto; color: var(--mut); font-size: 18px; transition: transform 0.2s; }
+    .rtb .rt-toc[open] summary:after { transform: rotate(180deg); }
+    .rtb .rt-art .rt-toc ol {
+      list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px;
+      columns: 2; column-gap: 24px; background: none; border: 0;
+    }
+    .rtb .rt-toc li { break-inside: avoid; margin: 0; padding: 0; }
+    .rtb .rt-toc li:before { display: none; }
+    .rtb .rt-art .rt-toc a {
+      display: flex; gap: 8px; padding: 6px; text-decoration: none; color: var(--ink);
+      border-radius: 8px; line-height: 1.4; font-weight: 500;
+    }
+    .rtb .rt-art .rt-toc a:hover { background: var(--o2); color: var(--ink); }
+    .rtb .rt-toc a b { display: none; }
+    .rtb .rt-art .rt-toc a:before { content: "+"; flex: none; color: var(--o); font-weight: 800; }
+    .rtb .rt-toc .rt-l3 a { padding-left: 24px; color: var(--mut); font-size: 13.5px; }
+
+    /* Nội dung bài viết */
+    .rtb .rt-art { font-size: 15.5px; color: var(--txt); overflow-wrap: break-word; }
+    .rtb .rt-art p { margin: 0 0 16px; }
+    .rtb .rt-art a { color: var(--o); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+    .rtb .rt-art a:hover { color: #c2410c; }
+    .rtb .rt-art h2 {
+      font-size: 28px; line-height: 1.25; color: var(--ink); font-weight: 700;
+      border-left: 4px solid var(--o); padding-left: 16px; margin: 44px 0 18px; scroll-margin-top: 84px;
+    }
+    .rtb .rt-art h3 { font-size: 20px; color: var(--ink); font-weight: 700; margin: 26px 0 12px; }
+    .rtb .rt-art h4 { font-size: 17px; color: var(--ink); font-weight: 700; margin: 22px 0 10px; }
+    .rtb .rt-art ul, .rtb .rt-art ol { background: none; border: 0; border-radius: 0; padding: 0 0 0 4px; margin: 0 0 20px; }
+    .rtb .rt-art ul { list-style: none; }
+    .rtb .rt-art ul li { position: relative; padding-left: 20px; margin: 6px 0; }
+    .rtb .rt-art ul li:before { content: "+"; position: absolute; left: 0; color: var(--o); font-weight: 800; }
+    .rtb .rt-art img { border-radius: 16px; }
+    .rtb .rt-art figure { border: 0 !important; background: none !important; padding: 0 !important; margin: 28px 0 !important; width: auto !important; max-width: 100%; box-shadow: none !important; }
+    .rtb .rt-art figure img { display: block; width: 100%; height: auto; border-radius: 16px; margin: 0 auto; }
+    .rtb .rt-art figcaption { font-size: 14px !important; font-style: normal !important; color: #475569 !important; text-align: center; line-height: 1.5; margin: 12px 0 0 !important; padding: 0 8px !important; }
+    .rtb .rt-art table {
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px;
+      border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; margin: 0 0 20px;
+    }
+    .rtb .rt-art th, .rtb .rt-art td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .rtb .rt-art tr:last-child td { border-bottom: 0; }
+    .rtb .rt-art tr:first-child td, .rtb .rt-art th { background: #f1f5f9; font-weight: 700; color: var(--ink); }
+    .rtb .rt-art blockquote { background: var(--o2); border: 1px solid #ffd6b8; border-radius: 16px; margin: 20px 0; padding: 16px 20px; color: var(--ink); }
+    .rtb .rt-art blockquote p:last-child { margin-bottom: 0; }
+    .rtb .rt-art strong, .rtb .rt-art b { font-weight: 700 !important; }
+
+    /* Hộp productBox gọn 1 hàng trong bài */
+    .rtb .rt-art .productBox {
+      display: flex; gap: 14px; align-items: center; border-radius: 14px; padding: 10px 14px; margin: 18px 0;
+      background: linear-gradient(135deg, var(--dk), #155447) !important; color: #fff; border: 0;
+      height: auto !important; justify-content: flex-start !important;
+    }
+    .rtb .rt-art .productBox img { flex: none; width: 110px; height: 74px; object-fit: cover; border-radius: 10px; margin: 0; }
+    .rtb .rt-art .productBox_content {
+      flex: 1; min-width: 0; background: transparent !important; padding: 0 !important; border: 0 !important;
+      display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 6px 14px; height: auto !important;
+    }
+    .rtb .rt-art .productBox_content_title {
+      font-weight: 800; font-size: 15px; line-height: 1.3; color: #fff !important; margin: 0;
+      flex: 1 1 180px; height: auto !important;
+    }
+    .rtb .rt-art .productBox_content_info {
+      display: flex !important; flex-direction: row !important; flex-wrap: wrap;
+      align-items: center !important; justify-content: flex-start !important; gap: 6px 10px;
+    }
+    .rtb .rt-art .productBox_content_info_price { color: #ffc46b !important; font-weight: 800; font-size: 15px; }
+    .rtb .rt-art .productBox_content_info_day {
+      color: #cfe3dd !important; font-size: 11.5px; background: rgba(255,255,255,.1);
+      border-radius: 999px; padding: 2px 8px;
+    }
+    .rtb .rt-art .productBox_content_info_button {
+      background: var(--o) !important; border-radius: 999px; padding: 0 !important; margin-left: auto;
+    }
+    .rtb .rt-art .productBox_content_info_button a {
+      display: block; padding: 7px 14px; color: #fff !important; text-decoration: none;
+      font-weight: 800; font-size: 12px; text-transform: uppercase;
+    }
+
+    /* Cột phải dính (.rt-side) */
+    .rtb .rt-tour { background: linear-gradient(160deg, var(--dk), #155447); color: #fff; border: 0; }
+    .rtb .rt-tour h4 { color: #fff; margin: 0 0 8px; font-size: 18px; font-weight: 800; line-height: 1.35; }
+    .rtb .rt-badge {
+      display: inline-block; background: #ffc46b; color: #3a2405; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; border-radius: 6px; padding: 4px 9px; margin-bottom: 10px;
+    }
+    .rtb .rt-gia { font-size: 22px; font-weight: 800; color: #ffc46b; margin: 10px 0; }
+    .rtb .rt-btn {
+      display: block; width: 100%; text-align: center; background: var(--o); color: #fff !important;
+      text-decoration: none; font-weight: 700; padding: 11px; border-radius: 12px; font-size: 14px; border: 0; cursor: pointer;
+    }
+    .rtb .rt-btn:hover { opacity: 0.94; }
+    .rtb .rt-lq a {
+      display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line);
+      text-decoration: none; color: var(--ink); font-weight: 600; font-size: 13.5px; line-height: 1.35;
+    }
+    .rtb .rt-lq a:hover { color: var(--dk); }
+    .rtb .rt-lq a:first-of-type { border-top: 0; }
+    .rtb .rt-th { flex: none; width: 76px; height: 56px; border-radius: 10px; background: #dfe9e6 center/cover; }
+    .rtb .rt-tv { background: var(--o2); border-color: #ffd6b8; text-align: center; }
+    .rtb .rt-tv .rt-ct { border: 0; padding: 0; color: var(--o); }
+    .rtb .rt-tv p { font-size: 13.5px; margin: 0 0 12px; color: var(--txt); }
+    .rtb .rt-tv .rt-btn { background: var(--dk); }
+    .rtb .rt-share { display: flex; gap: 8px; }
+    .rtb .rt-share a, .rtb .rt-share button {
+      flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px;
+      font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ink); background: #f8fafc; cursor: pointer;
+    }
+    .rtb .rt-share a.rt-fb { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .rtb .rt-share a.rt-tt { background: #111; color: #fff; border-color: #111; }
+
+    /* Nguồn, Chuỗi cẩm nang, Hash tags, Tác giả */
+    .rtb .rt-src { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .rtb .rt-src h2 { font-size: 22px; margin-top: 0; }
+    .rtb .rt-src ul { background: none; border: 0; padding: 0; font-size: 13.5px; }
+    .rtb .rt-note { font-size: 12.5px; font-style: italic; color: var(--mut); }
+    .rtb .rt-chuoi {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      background: var(--o2); border: 1px solid #fcd9bd; border-radius: 16px; padding: 16px 20px; margin: 28px 0 12px;
+    }
+    .rtb .rt-chuoi b { display: block; font-size: 16px; color: var(--ink); }
+    .rtb .rt-chuoi span { font-size: 13.5px; color: var(--txt); }
+    .rtb .rt-art .rt-chuoi a {
+      flex: none; background: var(--o); color: #fff; text-decoration: none; font-weight: 700;
+      font-size: 13px; padding: 9px 16px; border-radius: 999px;
+    }
+    .rtb .rt-hash { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 0; }
+    .rtb .rt-hash span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--mut); margin-right: 4px; }
+    .rtb .rt-art .rt-hash a {
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px;
+      font-size: 13px; color: var(--g); text-decoration: none; font-weight: 500;
+    }
+    .rtb .rt-art .rt-hash a:hover { border-color: var(--g); }
+    .rtb .rt-author {
+      margin: 36px 0 0; padding: 22px 24px; border-radius: 18px; background: #fffaf3;
+      border: 1.5px solid #f3c98b; display: flex; flex-direction: column; gap: 14px;
+    }
+    .rtb .rt-ah { display: flex; align-items: center; gap: 16px; }
+    .rtb .rt-an { flex: 1; min-width: 0; }
+    .rtb .rt-nm { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rtb .rt-author img {
+      flex: none; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; object-position: top;
+      border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(245,158,11,.25);
+    }
+    .rtb .rt-tags span {
+      display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      color: #8a5a12; background: #fbe7c6; border-radius: 6px; padding: 3px 8px; margin: 0 6px 6px 0;
+    }
+    .rtb .rt-author h4 { font-family: Georgia, serif; margin: 2px 0; font-size: 22px; color: var(--ink); font-weight: 700; }
+    .rtb .rt-ho {
+      border: 1px solid #f3c98b; background: #fff; color: #8a5a12; padding: 6px 12px;
+      border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 12px;
+    }
+    .rtb .rt-art .rt-ho { text-decoration: none; color: #8a5a12; font-weight: 700; }
+    .rtb .rt-ab p { margin: 0 0 8px; font-size: 14.5px; }
+    .rtb .rt-ab p:last-child { margin-bottom: 0; }
+    .rtb .rt-ab strong { color: #b45309; }
+
+    /* Thông tin nhanh (.rt-qk) */
+    .rtb .rt-sapo { font-style: italic; color: #ffc46b; font-size: 17px; margin: 0 0 10px; }
+    .rtb .rt-qk {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 0 0 26px;
+    }
+    .rtb .rt-qi { display: flex; gap: 10px; align-items: center; }
+    .rtb .rt-ic {
+      flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--o2); border-radius: 10px; font-size: 18px;
+    }
+    .rtb .rt-qi small { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--o); font-weight: 700; letter-spacing: .04em; }
+    .rtb .rt-qi b { display: block; font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .rtb .rt-grid { grid-template-columns: 1fr; }
+      .rtb .rt-side { position: static; }
+      .rtb .rt-hero h1 { font-size: 30px; }
+      .rtb .rt-art .rt-toc ol { columns: 1; }
+      .rtb .rt-hero:before { background: linear-gradient(180deg, rgba(5,20,17,.55), rgba(5,20,17,.92)); }
+      .rtb .rt-art table { display: block; overflow-x: auto; }
+      .rtb .rt-art .productBox { flex-direction: column; align-items: stretch; }
+      .rtb .rt-art .productBox img { width: 100%; height: 170px; }
+      .rtb .rt-art .productBox_content_info_button { margin-left: 0; }
+      .rtb .rt-wrap, .rtb .rt-in { padding-left: 16px; padding-right: 16px; }
+      .rtb .rt-art h2 { font-size: 23px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/ui-controls.css">
+  <link rel="stylesheet" href="/assets/footer.css">
+</head>
+<body class="antialiased">
+
+  <!-- =====================================================================
+       1. THANH ĐIỀU KHIỂN STAGING (Chuyển 2 trang + Sitemap & Checklist)
+       ===================================================================== -->
+  <div class="bg-slate-900 text-white border-b border-slate-700 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Staging (Noindex)
+        </span>
+        <span class="hidden xl:inline text-slate-400">Bản xem thử giao diện Blog &amp; Bài viết (WPCode):</span>
+      </div>
+
+      <!-- Chuyển 2 trang chính -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-800 p-1 rounded-lg border border-slate-700">
+        <button
+          id="nav-btn-hub"
+          type="button"
+          onclick="switchView('hub')"
+          class="px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] bg-[#1e6b5d] text-white"
+          aria-pressed="true"
+        >
+          1. Danh mục Cùng đọc (/cung-doc/)
+        </button>
+        <button
+          id="nav-btn-article"
+          type="button"
+          onclick="switchView('article', 'sun-phuquoc-airways-uu-dai-20-ve-may-bay-ahmedabad-an-do')"
+          class="px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] text-slate-300 hover:text-white"
+          aria-pressed="false"
+        >
+          2. Chi tiết bài viết (.rtb)
+        </button>
+      </div>
+
+      <!-- Sitemap & Nghiệm thu -->
+      <button
+        type="button"
+        onclick="openAuditModal()"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-medium transition min-h-[36px]"
+      >
+        <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-400"></i>
+        <span>Sitemap &amp; Nghiệm thu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. HEADER THEME MONATHEME (Giữ nguyên menu & hotline gốc)
+       ===================================================================== -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-[1180px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#top" onclick="switchView('hub'); return false;" class="flex items-center gap-2.5 min-h-[44px] shrink-0" aria-label="Rooty Trip Phú Quốc">
+        <div class="w-9 h-9 rounded-xl bg-[#1e6b5d] flex items-center justify-center text-white font-extrabold text-lg">
+          R
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-[#1e6b5d] block leading-none">Rooty Trip</span>
+          <span class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">Phú Quốc</span>
+        </div>
+      </a>
+
+      <nav aria-label="Menu chính" class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-700">
+        <a href="#top" onclick="switchView('hub'); return false;" class="hover:text-[#1e6b5d] py-2">Trang chủ</a>
+        <a href="#top" onclick="switchView('hub'); return false;" class="hover:text-[#1e6b5d] py-2">Tour Phú Quốc</a>
+        <a href="#top" onclick="switchView('hub'); return false;" class="hover:text-[#1e6b5d] py-2">Vé tham quan</a>
+        <a href="#top" onclick="switchView('hub'); return false;" class="hover:text-[#1e6b5d] py-2">Thuê xe</a>
+        <a href="#top" onclick="switchView('hub'); return false;" class="text-[#1e6b5d] font-bold border-b-2 border-[#1e6b5d] py-2" aria-current="page">Cùng đọc</a>
+        <a href="#footer-contact" class="hover:text-[#1e6b5d] py-2">Liên hệ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="tel:0886068886" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 hover:border-[#1e6b5d] text-slate-800 text-xs sm:text-sm font-semibold min-h-[40px]">
+          <i data-lucide="phone" class="w-4 h-4 text-[#1e6b5d]"></i>
+          <span>0886 068 886</span>
+        </a>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Mở menu"
+          class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav-drawer" aria-label="Menu di động" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1">
+      <a href="#top" onclick="switchView('hub'); toggleMobileMenu(); return false;" class="block px-3 py-2 rounded-lg text-sm text-slate-700">Trang chủ</a>
+      <a href="#top" onclick="switchView('hub'); toggleMobileMenu(); return false;" class="block px-3 py-2 rounded-lg text-sm text-slate-700">Tour Phú Quốc</a>
+      <a href="#top" onclick="switchView('hub'); toggleMobileMenu(); return false;" class="block px-3 py-2 rounded-lg text-sm text-slate-700">Vé tham quan</a>
+      <a href="#top" onclick="switchView('hub'); toggleMobileMenu(); return false;" class="block px-3 py-2 rounded-lg text-sm font-bold text-[#1e6b5d] bg-[#e9f3f0]">Cùng đọc</a>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       TRANG 1: DANH MỤC BLOG / CÙNG ĐỌC (.rtl - BỐ CỤC FITTOUR.VN/BLOG)
+       ===================================================================== -->
+  <div id="view-hub" class="rtl">
+    <section class="rtl-hero">
+      <div class="rtl-in">
+        <!-- Breadcrumb trùng BreadcrumbList Rank Math -->
+        <div class="rtl-crumb">
+          <a href="#top" onclick="switchView('hub'); return false;">Trang chủ</a> › Cùng đọc
+        </div>
+
+        <!-- H1 duy nhất -->
+        <h1>Cùng đọc</h1>
+        <p class="rtl-sub">
+          Kinh nghiệm thực tế, điểm đến, ăn uống và mẹo đi tour Phú Quốc do hướng dẫn viên Rooty Trip chia sẻ.
+        </p>
+
+        <!-- Thanh tìm kiếm bo tròn (.rtl-tim) có nút Tìm xanh #1e6b5d lồng bên trong -->
+        <form class="rtl-tim" onsubmit="event.preventDefault(); filterHubArticles();">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            id="rtl-search-input"
+            oninput="filterHubArticles()"
+            placeholder="Tìm bài viết, điểm đến, cẩm nang..."
+            aria-label="Tìm bài viết, điểm đến, cẩm nang"
+          />
+          <button type="submit">Tìm</button>
+        </form>
+
+        <!-- Hàng chip lọc chuyên mục (.rtl-cm) có số lượng bài -->
+        <nav class="rtl-cm" aria-label="Chuyên mục cẩm nang">
+          <a href="#top" data-cat="all" onclick="setHubCategory('all'); return false;" class="on">
+            Tất cả
+          </a>
+          <a href="#top" data-cat="vui-choi-phu-quoc" onclick="setHubCategory('vui-choi-phu-quoc'); return false;">
+            Vui chơi Phú Quốc <span>86</span>
+          </a>
+          <a href="#top" data-cat="tin-moi" onclick="setHubCategory('tin-moi'); return false;">
+            Tin mới <span>62</span>
+          </a>
+          <a href="#top" data-cat="kinh-nghiem-phu-quoc" onclick="setHubCategory('kinh-nghiem-phu-quoc'); return false;">
+            Kinh nghiệm Phú Quốc <span>48</span>
+          </a>
+          <a href="#top" data-cat="am-thuc-luu-tru" onclick="setHubCategory('am-thuc-luu-tru'); return false;">
+            Ẩm thực &amp; Lưu trú <span>34</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <div class="rtl-wrap">
+      <!-- Dòng thông báo kết quả tìm kiếm (.rtl-kq) -->
+      <p id="rtl-kq" class="rtl-kq hidden"></p>
+
+      <!-- Lưới 3 cột (.rtl-grid): ảnh 16/9 bo góc 16px + H2 xanh đậm + mô tả 3 dòng (không bọc card trắng) -->
+      <div id="rtl-grid" class="rtl-grid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Trạng thái rỗng -->
+      <p id="rtl-trong" class="rtl-trong hidden">
+        Chưa có bài phù hợp. Thử từ khoá khác hoặc chọn «Tất cả».
+      </p>
+
+      <!-- Nút Xem thêm bài (.rtl-more) bo tròn ở dưới cùng -->
+      <a
+        id="rtl-more"
+        href="#more"
+        rel="next"
+        onclick="loadMoreHubArticles(event)"
+        class="rtl-more"
+      >
+        Xem thêm bài
+      </a>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TRANG 2: CHI TIẾT BÀI VIẾT (.rtb - HERO ẢNH ĐẠI DIỆN FULL-BLEED)
+       ===================================================================== -->
+  <div id="view-article" class="rtb hidden">
+    <!-- Hero ảnh đại diện của bài làm hình nền full-bleed phủ gradient tối bên trái, sáng bên phải -->
+    <section
+      id="rtb-hero"
+      class="rt-hero"
+      style="background-image:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=85')"
+    >
+      <div class="rt-in">
+        <div class="rt-box">
+          <div class="rt-crumb">
+            <a href="#top" onclick="switchView('hub'); return false;">Trang chủ</a> ›
+            <a id="rtb-crumb-cat" href="#top" onclick="switchView('hub'); return false;">Tin mới</a>
+          </div>
+          <h1 id="rtb-h1">Sun PhuQuoc Airways ưu đãi 20% vé máy bay đến Ahmedabad, Ấn Độ</h1>
+          <p id="rtb-sapo" class="rt-sapo hidden"></p>
+          <p id="rtb-intro" class="rt-intro hidden"></p>
+          <div class="rt-meta">
+            <img
+              id="rtb-author-avatar"
+              class="rt-av"
+              src="https://placehold.co/100x100/1e6b5d/FFFFFF?text=RT"
+              onerror="this.src='https://placehold.co/100x100/1e6b5d/FFFFFF?text=RT'"
+              alt="Rooty Trip"
+            />
+            <a id="rtb-author-name" href="#author-box">Rooty Trip</a>
+            <span class="rt-tick" title="Tác giả đã xác minh">✔</span>
+            <span class="rt-pill">🗓 Ngày đăng: <span id="rtb-date">20/10/2026</span></span>
+            <span class="rt-pill">↻ Cập nhật: <span id="rtb-updated">20/10/2026</span></span>
+            <span class="rt-rt">👁 <span id="rtb-views">96</span> lượt xem</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thân bài 2 cột (.rt-grid: 1fr và thanh bên dính .rt-side 320px) -->
+    <div class="rt-wrap">
+      <div class="rt-grid">
+        <!-- CỘT TRÁI: NỘI DUNG BÀI VIẾT -->
+        <main>
+          <article class="rt-art">
+            <!-- Khối Thông tin nhanh (.rt-qk) -->
+            <div id="rtb-qk" class="rt-qk">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Mục lục bài viết (.rt-toc) 2 cột đánh dấu '+' màu cam #e65c00 -->
+            <details class="rt-toc" open>
+              <summary><span class="rt-ct">Mục lục bài viết</span></summary>
+              <ol id="rtb-toc-list">
+                <!-- Rendered by JS -->
+              </ol>
+            </details>
+
+            <!-- Nội dung chi tiết bài viết (H2 viền trái cam, productBox gọn 1 hàng, bảng so sánh, blockquote) -->
+            <div id="rtb-body">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Hộp Nguồn và thời điểm số liệu (.rt-src) -->
+            <section class="rt-src">
+              <h2>Nguồn và thời điểm số liệu</h2>
+              <ul>
+                <li>Bảng giá niêm yết Sun World Hon Thom Nature Park, VinWonders &amp; Vinpearl Safari Phú Quốc áp dụng tháng 12/2026.</li>
+                <li>Khảo sát thực địa tuyến cano 3 đảo An Thới và lịch vận hành cáp treo từ đội ngũ điều hành Rooty Trip.</li>
+                <li id="rtb-src-updated">Nội dung bài viết của Rooty Trip, cập nhật 20/10/2026.</li>
+              </ul>
+              <p class="rt-note">
+                Giá và lịch trình có thể thay đổi theo mùa và điều kiện thời tiết; kiểm tra lại với Rooty Trip trước khi đặt.
+              </p>
+            </section>
+
+            <!-- Khối Chuỗi cẩm nang (.rt-chuoi) màu cam nhạt -->
+            <div class="rt-chuoi">
+              <div>
+                <b id="rtb-chuoi-cat">Tin mới</b>
+                <span>Điểm đến, kinh nghiệm và mẹo đi tour do hướng dẫn viên Rooty Trip chia sẻ.</span>
+              </div>
+              <a href="#top" onclick="switchView('hub'); return false;">Xem tất cả bài viết →</a>
+            </div>
+
+            <!-- #Từ khoá nổi bật (.rt-hash) -->
+            <div id="rtb-hash" class="rt-hash">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Thẻ tác giả viền vàng nhạt #fffaf3 (.rt-author) -->
+            <div id="author-box" class="rt-author">
+              <div class="rt-ah">
+                <img
+                  id="rtb-box-avatar"
+                  src="https://placehold.co/140x140/1e6b5d/FFFFFF?text=RT"
+                  onerror="this.src='https://placehold.co/140x140/1e6b5d/FFFFFF?text=RT'"
+                  alt="Rooty Trip"
+                />
+                <div class="rt-an">
+                  <div id="rtb-box-tags" class="rt-tags">
+                    <span>Rooty Trip Phú Quốc</span>
+                  </div>
+                  <div class="rt-nm">
+                    <h4 id="rtb-box-name">Rooty Trip</h4>
+                    <a class="rt-ho" href="#top" onclick="switchView('hub'); return false;">Xem hồ sơ</a>
+                  </div>
+                </div>
+              </div>
+              <div id="rtb-box-bio" class="rt-ab">
+                <p>Bài viết của đội ngũ biên tập &amp; điều hành tour <strong>Rooty Trip Phú Quốc</strong>, cập nhật thông tin đường bay, giá vé tham quan và cẩm nang du lịch đảo Ngọc mới nhất.</p>
+              </div>
+            </div>
+          </article>
+        </main>
+
+        <!-- CỘT PHẢI DÍNH (.rt-side 320px) -->
+        <aside class="rt-side">
+          <!-- 1. Thẻ Tour Rooty Trip (.rt-tour) -->
+          <div class="rt-card rt-tour">
+            <span class="rt-badge">Tour Rooty Trip</span>
+            <h4 id="rtb-side-tour-title">Combo Phú Quốc 4N3Đ Trọn Gói Khách Sạn &amp; Tour Đảo</h4>
+            <div id="rtb-side-tour-price" class="rt-gia">Từ 3.290.000đ/người</div>
+            <button
+              type="button"
+              onclick="openConsultModal(document.getElementById('rtb-side-tour-title').textContent)"
+              class="rt-btn"
+            >
+              Xem lịch trình chi tiết
+            </button>
+          </div>
+
+          <!-- 2. Cùng chuyên mục có thumbnail 76x56 (.rt-lq) -->
+          <div class="rt-card rt-lq">
+            <span class="rt-ct">Cùng chuyên mục</span>
+            <div id="rtb-related-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Tư vấn lịch trình Phú Quốc (.rt-tv) -->
+          <div class="rt-card rt-tv">
+            <span class="rt-ct">Tư vấn lịch trình Phú Quốc</span>
+            <p>Liên hệ Rooty Trip để được gợi ý lịch trình và báo giá theo ngày đi.</p>
+            <a class="rt-btn" href="tel:0886068886">Hotline: 0886 068 886</a>
+          </div>
+
+          <!-- 4. Chia sẻ cẩm nang Facebook/TikTok/Copy (.rt-share) -->
+          <div class="rt-card">
+          <!-- 4. Chia sẻ cẩm nang Facebook/TikTok (.rt-share) -->
+          <div class="rt-card">
+            <span class="rt-ct">Chia sẻ cẩm nang</span>
+            <div class="rt-share">
+              <a class="rt-fb" href="https://www.facebook.com/rootytripphuquoc" target="_blank" rel="noopener">Facebook</a>
+              <a class="rt-tt" href="https://www.tiktok.com/@rootytrip.official" target="_blank" rel="noopener">TikTok</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL TƯ VẤN LỊCH TRÌNH & ĐẶT VÉ / TOUR (Kiểm thử luồng end-to-end)
+       ===================================================================== -->
+  <div
+    id="consult-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="consult-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-center justify-center"
+  >
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-[#1e6b5d] text-white flex items-center justify-between">
+        <div>
+          <h2 id="consult-modal-title" class="font-extrabold text-base sm:text-lg">Tư vấn lịch trình &amp; Báo giá</h2>
+          <p class="text-xs text-emerald-100">Đội ngũ Rooty Trip Phú Quốc hỗ trợ 08:00 – 22:00</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeConsultModal()"
+          aria-label="Đóng cửa sổ"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="consult-form" onsubmit="submitConsultForm(event)" novalidate class="p-5 space-y-3.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <span class="text-slate-500 block">Dịch vụ / Lịch trình quan tâm:</span>
+          <strong id="consult-topic" class="text-slate-900 text-sm">Tour Cano 3 Đảo &amp; Cáp Treo Hòn Thơm</strong>
+        </div>
+
+        <div>
+          <label for="consult-name" class="block text-xs font-bold text-slate-700 mb-1">Họ và tên *</label>
+          <input
+            type="text"
+            id="consult-name"
+            placeholder="Ví dụ: Nguyễn Minh Anh"
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="consult-phone" class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại / Zalo *</label>
+          <input
+            type="tel"
+            id="consult-phone"
+            placeholder="Ví dụ: 0912345678"
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="consult-date" class="block text-xs font-bold text-slate-700 mb-1">Ngày dự kiến đi &amp; số khách</label>
+          <input
+            type="text"
+            id="consult-date"
+            placeholder="Ví dụ: 20/12/2026 - 4 người lớn"
+            class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+
+        <p id="consult-error" class="hidden text-xs text-red-600 font-semibold" role="alert"></p>
+
+        <button
+          type="submit"
+          id="btn-submit-consult"
+          class="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[#e65c00] hover:bg-[#cc5200] text-white font-bold text-sm shadow-sm transition"
+        >
+          Gửi yêu cầu nhận lịch trình &amp; báo giá
+        </button>
+      </form>
+
+      <div id="consult-success" class="hidden p-6 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-extrabold text-lg text-slate-900">Đã gửi yêu cầu thành công!</h3>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Chuyên viên Rooty Trip sẽ liên hệ Zalo/SĐT <strong id="consult-confirm-phone" class="text-slate-900"></strong> trong 15 phút.
+        </p>
+        <button
+          type="button"
+          onclick="closeConsultModal()"
+          class="w-full min-h-[44px] px-5 py-2 rounded-xl bg-[#1e6b5d] text-white font-bold text-sm"
+        >
+          Quay lại bài viết
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL SITEMAP & BÁO CÁO NGHIỆM THU
+       ===================================================================== -->
+  <div
+    id="audit-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="audit-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-center justify-center"
+  >
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h2 id="audit-modal-title" class="font-bold text-base sm:text-lg">Sitemap &amp; Đối chiếu Giao diện Blog / Bài viết (WPCode)</h2>
+          <p class="text-xs text-slate-300">Khớp 100% class CSS &amp; cấu trúc HTML trong hệ thống Rooty Trip</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeAuditModal()"
+          aria-label="Đóng"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs sm:text-sm">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-mono text-xs space-y-1 text-slate-700">
+          <p>https://rootytrip.com/</p>
+          <p class="pl-4 text-[#1e6b5d] font-bold">├── /cung-doc/ [Trang 1: Danh mục Blog .rtl — 9 bài chính + 3 bài Xem thêm]</p>
+          <p class="pl-4 text-[#1e6b5d] font-bold">└── /{slug-bai-viet}/ [Trang 2: Chi tiết bài .rtb — Hero ảnh nền full-bleed + 2 cột 1fr / 320px]</p>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 font-bold text-slate-700">
+              <tr>
+                <th class="p-3">Thành phần giao diện</th>
+                <th class="p-3">Class WPCode</th>
+                <th class="p-3">Trạng thái nghiệm thu</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3 font-semibold">Hero &amp; Tìm kiếm Blog</td>
+                <td class="p-3 font-mono text-xs">.rtl-hero, .rtl-tim, .rtl-cm</td>
+                <td class="p-3 text-emerald-700 font-semibold">Đã khớp nền #f8fafc, H1 #1e6b5d (44px), thanh tìm kiếm bo tròn + chip chuyên mục.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Lưới bài viết Cùng đọc</td>
+                <td class="p-3 font-mono text-xs">.rtl-grid, .rtl-card, .rtl-more</td>
+                <td class="p-3 text-emerald-700 font-semibold">Ảnh 16/9 bo góc 16px, tiêu đề H2 xanh đậm hover cam, mô tả 3 dòng (không bọc card trắng) + nút Xem thêm bài.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Hero Chi tiết bài viết</td>
+                <td class="p-3 font-mono text-xs">.rtb .rt-hero, .rt-meta</td>
+                <td class="p-3 text-emerald-700 font-semibold">Ảnh đại diện bài làm hình nền full-bleed phủ lớp gradient tối từ trái sang phải, không chèn thêm ảnh bên dưới.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Mục lục &amp; Hộp Tour trong bài</td>
+                <td class="p-3 font-mono text-xs">.rt-toc, .productBox</td>
+                <td class="p-3 text-emerald-700 font-semibold">Mục lục 2 cột dấu '+' cam, productBox gọn 1 hàng nền gradient xanh #1e6b5d → #155447.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Kết nối dữ liệu</td>
+                <td class="p-3 font-mono text-xs">Staging Demo</td>
+                <td class="p-3 text-amber-700 font-semibold">Giao diện &amp; cấu trúc HTML/CSS chuẩn production; form tư vấn đang mô phỏng phản hồi tức thì.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeAuditModal()" class="min-h-[40px] px-5 py-2 rounded-xl bg-[#1e6b5d] text-white font-bold text-xs sm:text-sm">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER THEME MONATHEME
+       ===================================================================== -->
+  <footer class="rt-site-footer" id="footer-contact"><div class="split">
+ <div class="L">
+  <a class="logo" href="/"><img src="https://rootytrip.com/wp-content/uploads/2026/03/logo-cong-ty-rooty-trip-phu-quoc-trang.png" alt="Rooty Trip"></a>
+  <div><h3>Liên hệ Rooty Trip</h3><div class="ct">
+<p><span class="lb">Đặt tour / Combo / Vé tham quan</span><br><a class="tel" href="tel:0886068886">0886 068 886</a> <i>Phú Quốc</i> <span class="sep">|</span> <a class="tel" href="tel:0933555222">0933 555 222</a> <i>TP.HCM</i></p>
+<p><span class="lb">Trung tâm CSKH – Góp ý / phản ánh</span><br><a class="tel" href="tel:0339062222">0339 06 2222</a> <i>Zalo / WhatsApp</i></p>
+<p><span class="lb">Đối tác lữ hành – Đại lý</span><br><a class="tel" href="tel:0936828328">0936 828 328</a></p>
+<p><span class="lb">Email công ty</span><br><a class="mail" href="mailto:sales@rootytrip.com">sales@rootytrip.com</a></p>
+<p class="addr addr-hq"><b>Trụ sở:</b> 191 Trần Hưng Đạo, Khu phố Cửa Lấp, Đặc khu Phú Quốc, An Giang</p>
+<p class="addr addr-hcm"><b>Chi nhánh TP.HCM:</b> Tầng 5, Lite The Gateway, 132 Ngô Tất Tố, P. Thạnh Mỹ Tây</p>
+<p class="support-hours"><b>Giờ hỗ trợ:</b> 7:30 – 21:00 hàng ngày</p>
+</div></div>
+ </div>
+ <div class="R">
+  <div><h3>Rooty Trip Phú Quốc</h3><ul class="menu">
+<li><a href="https://rootytrip.com/ve-rooty-trip/">Giới thiệu Rooty Trip</a></li>
+<li><a href="https://rootytrip.com/con-nguoi-rooty-trip/">Con người Rooty</a></li>
+<li><a href="https://rootytrip.com/review-khach-hang/">Review khách hàng</a></li>
+<li><a href="https://rootytrip.com/hop-tac/">Hợp tác</a></li>
+<li><a href="https://rootytrip.com/tuyen-dung/">Tuyển dụng</a></li>
+<li><a href="https://rootytrip.com/chinh-sach-thanh-toan-hoan-huy/">Chính sách thanh toán &amp; hoàn hủy</a></li>
+<li><a href="https://rootytrip.com/chinh-sach-bao-mat/">Chính sách bảo mật thông tin</a></li>
+<li><a href="https://rootytrip.com/lien-he/">Liên hệ</a></li>
+</ul></div>
+  <div><h3>Kết nối với chúng tôi</h3><div class="soc">
+<a class="fb" href="https://m.me/rootytripphuquoc" target="_blank" rel="noopener" aria-label="Facebook"><svg viewbox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8h3.2z"></path></svg></a>
+<a class="tt" href="https://www.tiktok.com/@rootytrip.official" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><svg viewbox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z"></path></svg></a>
+<a class="ta" href="https://www.tripadvisor.com.vn/Attraction_Review-g469418-d12848148-Reviews-Rooty_Trip-Phu_Quoc_Island_Kien_Giang_Province.html" target="_blank" rel="noopener" aria-label="TripAdvisor"><svg viewbox="0 0 24 24"><path d="M12 6.5c-2.3 0-4.4.6-6.2 1.7H2l1.7 1.9A5 5 0 1 0 12 15.6a5 5 0 1 0 8.3-5.5L22 8.2h-3.8A11.6 11.6 0 0 0 12 6.5zM7 16.6a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm10 0a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zM7 11.6a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm10 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM12 8.2c1.3 0 2.6.3 3.7.8A5 5 0 0 0 12 13.5 5 5 0 0 0 8.3 9c1.1-.5 2.4-.8 3.7-.8z"></path></svg></a>
+<a class="za" href="https://zalo.me/0886068886" target="_blank" rel="noopener" aria-label="Zalo"><svg viewbox="0 0 24 24"><path d="M12 2C6.5 2 2 5.9 2 10.7c0 2.6 1.3 4.9 3.4 6.5-.1 1.2-.6 2.9-1.4 4.1 2.2-.3 4-1.3 5-2 .9.2 1.9.3 3 .3 5.5 0 10-3.9 10-8.7S17.5 2 12 2zm-4.6 6.2h4.2v.9l-2.9 3.9h2.9v1H7.2v-.9l2.9-3.9H7.4v-1zm5.2 2.1c1 0 1.8.8 1.8 1.9s-.8 1.9-1.8 1.9c-.5 0-.9-.2-1.1-.5v.4h-1V7.9h1v2.8c.2-.3.6-.4 1.1-.4zm3.9 0c1.1 0 1.9.8 1.9 1.9s-.8 1.9-1.9 1.9-1.9-.8-1.9-1.9.8-1.9 1.9-1.9zm-3.9.9c-.5 0-.9.4-.9 1s.4 1 .9 1 .9-.4.9-1-.4-1-.9-1zm3.9 0c-.5 0-.9.4-.9 1s.4 1 .9 1 .9-.4.9-1-.4-1-.9-1z"></path></svg></a>
+<a class="wa" href="https://wa.me/84886068886" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewbox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"></path></svg></a>
+<a class="yt" href="https://www.youtube.com/@RootyTripPh%C3%BAQu%E1%BB%91c" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg viewbox="0 0 24 24"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2C1.1 8.9 1.1 12 1.1 12s0 3.1.4 4.8a2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM9.8 15.1V8.9l5.6 3.1-5.6 3.1z"></path></svg></a>
+</div><div class="payrow"><p>Chúng tôi chấp nhận thanh toán bằng: <b>tiền mặt – chuyển khoản – cà thẻ</b></p><div class="tiles"><span title="Visa"><img src="/assets/footer/visa.png" alt="Visa" loading="lazy"></span><span title="Mastercard"><img src="/assets/footer/mastercard.png" alt="Mastercard" loading="lazy"></span><span title="JCB"><img src="/assets/footer/jcb.png" alt="JCB" loading="lazy"></span><span title="American Express"><img src="/assets/footer/amex.png" alt="American Express" loading="lazy"></span><span title="ATM nội địa"><img src="/assets/footer/atm.png" alt="ATM nội địa" loading="lazy"></span><span title="Thanh toán không tiếp xúc"><img src="/assets/footer/tap-to-pay.png" alt="Thanh toán không tiếp xúc" loading="lazy"></span><span title="VNPay QR"><img src="/assets/footer/vnpay.png" alt="VNPay QR" loading="lazy"></span><span title="OnePay"><img src="/assets/footer/onepay.png" alt="OnePay" loading="lazy"></span></div></div></div>
+  <div class="qrbox"><h3>Quét mã nhanh</h3><div class="qrs">
+<figure><img src="/assets/footer/qr-booking.png" alt="QR đặt tour Zalo" loading="lazy"><figcaption>Đặt tour<small>Zalo 0886 068 886</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-support.png" alt="QR CSKH Rooty Trip" loading="lazy"><figcaption>Góp ý · CSKH<small>Zalo 0339 06 2222</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-payment.png" alt="QR chuyển khoản Vietcombank" loading="lazy"><figcaption>Thanh toán<small>Chuyển khoản Vietcombank</small></figcaption></figure>
+<figure><img src="/assets/footer/qr-company.png" alt="QR hồ sơ năng lực Rooty Trip" loading="lazy"><figcaption>Hồ sơ năng lực<small>Profile Rooty Trip</small></figcaption></figure>
+</div></div>
+<div class="companybox legal">
+<p class="co">Công ty Cổ phần Rooty Trip Phú Quốc</p>
+<p class="legal-main">Lữ hành quốc tế &amp; nội địa · GP số 91-041/2023/TCDL-GP LHQT</p>
+<p class="legal-main">MSDN 1702144879 do Sở KH&amp;ĐT Kiên Giang cấp ngày 09/11/2018</p>
+<p class="legal-main">Đại diện pháp luật ông Phạm Quang Hậu</p>
+<div class="badges"><a href="https://online.gov.vn/nen-tang/c445f812-e2a9-4c84-8817-c4fcc2fe5e35" target="_blank" rel="noopener"><img src="https://rootytrip.com/wp-content/uploads/2026/09/logo-bo-cong-thuong.png" alt="Đã thông báo Bộ Công Thương" loading="lazy"></a><a href="//www.dmca.com/Protection/Status.aspx?ID=775c14cf-5522-42f7-80a7-d4dfac56cba5" title="DMCA.com Protection Status" class="dmca-badge"><img src="https://images.dmca.com/Badges/dmca_protected_23_120.png?ID=775c14cf-5522-42f7-80a7-d4dfac56cba5" alt="DMCA.com Protection Status"></a><a href="https://tourist.com/p/10580?s=website" target="_blank" rel="noopener noreferrer"><img src="https://badge.tourist.com/badge/10580.svg?variant=featured&amp;theme=dark&amp;msg=offers&amp;lang=en&amp;v=2" alt="Tourist Friendly" loading="lazy"></a></div>
+
+</div></div></div>
+
+<div class="copy"><span class="copy-spacer"></span><span class="copy-text">© 2018–2026 Công ty CP Rooty Trip Phú Quốc. All Rights Reserved.</span></div></footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT: DỮ LIỆU 12 BÀI VIẾT & LOGIC TƯƠNG TÁC (.rtl & .rtb)
+       ===================================================================== -->
+  <script>
+    const AUTHORS = {
+      rooty: {
+        name: 'Rooty Trip',
+        avatar: 'https://placehold.co/140x140/1e6b5d/FFFFFF?text=RT',
+        tags: ['Rooty Trip Phú Quốc'],
+        bioHtml: '<p>Bài viết của đội ngũ biên tập &amp; điều hành tour <strong>Rooty Trip Phú Quốc</strong>, cập nhật thông tin đường bay, giá vé tham quan và cẩm nang du lịch đảo Ngọc mới nhất.</p>'
+      },
+      nguyen: {
+        name: 'Lâm Thành Nguyên',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+        tags: ['Hướng dẫn viên du lịch quốc tế · Rooty Trip', '10 năm dẫn tour · Thẻ HDV quốc tế'],
+        bioHtml: `
+          <p>Hướng dẫn viên du lịch quốc tế tại <strong>Rooty Trip Phú Quốc</strong> với <strong>10 năm dẫn tour</strong>, gắn bó với Rooty Trip từ năm 2018.</p>
+          <p>Am hiểu <strong>các điểm tham quan, hoạt động biển đảo và khám phá thiên nhiên Phú Quốc</strong>. Không chỉ dẫn tour, anh còn chia sẻ kinh nghiệm, thông tin hữu ích và gợi ý lịch trình qua các bài viết trên website Rooty Trip.</p>
+          <p><strong>Kinh nghiệm thực địa:</strong> trực tiếp tổ chức và hướng dẫn các hoạt động biển đảo, khám phá thiên nhiên, đồng hành cùng du khách trong suốt hành trình.</p>
+        `
+      }
+    };
+
+    // 9 bài hiển thị mặc định trên Trang 1 (/cung-doc/)
+    const BLOG_POSTS = [
+      {
+        slug: 'sun-phuquoc-airways-uu-dai-20-ve-may-bay-ahmedabad-an-do',
+        url: 'https://rootytrip.com/sun-phuquoc-airways-uu-dai-20-ve-may-bay-ahmedabad-an-do/',
+        catSlug: 'tin-moi',
+        catName: 'Tin mới',
+        authorKey: 'rooty',
+        title: 'Sun PhuQuoc Airways ưu đãi 20% vé máy bay đến Ahmedabad, Ấn Độ',
+        excerpt: 'Chương trình ưu đãi giảm 20% giá vé chặng bay kết nối Phú Quốc và Ahmedabad (Ấn Độ) áp dụng cho giai đoạn mở bán mới, kèm chính sách hành lý linh hoạt.',
+        sapo: '',
+        intro: '',
+        date: '20/10/2026',
+        updated: '20/10/2026',
+        views: '96',
+        img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '✈️', label: 'Mức ưu đãi', value: 'Giảm 20% giá vé cơ bản' },
+          { icon: '🌏', label: 'Đường bay', value: 'Phú Quốc ↔ Ahmedabad (Ấn Độ)' },
+          { icon: '🗓', label: 'Cập nhật tin', value: '20/10/2026' },
+          { icon: '🎟️', label: 'Hỗ trợ đặt gói', value: 'Combo bay + phòng + tour đảo' }
+        ],
+        sideTour: {
+          title: 'Combo Phú Quốc 4N3Đ Trọn Gói Khách Sạn & Tour Đảo',
+          price: 'Từ 3.290.000đ/người'
+        },
+        tags: ['Sun PhuQuoc Airways', 'Tin mới', 'Vé máy bay Phú Quốc', 'Du lịch Phú Quốc'],
+        toc: [
+          { id: 'chi-tiet-uu-dai-20-1', level: 2, text: 'Chi tiết chương trình ưu đãi 20% vé máy bay đến Ahmedabad' },
+          { id: 'thoi-gian-ap-dung-2', level: 2, text: 'Thời gian đặt vé và giai đoạn khởi hành áp dụng' },
+          { id: 'goi-y-lich-trinh-ket-hop-3', level: 2, text: 'Gợi ý dịch vụ mặt đất tại Phú Quốc cho du khách quốc tế' }
+        ],
+        bodyHtml: `
+          <p>Đường bay thẳng kết nối đảo Ngọc Phú Quốc với thành phố Ahmedabad (Ấn Độ) mở ra lựa chọn di chuyển thuận tiện hơn cho du khách hai chiều, đi kèm chương trình ưu đãi giảm 20% giá vé từ <strong>Sun PhuQuoc Airways</strong>.</p>
+
+          <h2 id="chi-tiet-uu-dai-20-1">Chi tiết chương trình ưu đãi 20% vé máy bay đến Ahmedabad</h2>
+          <ul>
+            <li><strong>Mức giảm trực tiếp:</strong> Giảm 20% giá vé cơ bản (chưa bao gồm thuế, phí sân bay) trên các chuyến bay thẳng khai thác chặng Phú Quốc – Ahmedabad và chiều ngược lại.</li>
+            <li><strong>Hạng vé áp dụng:</strong> Áp dụng cho hạng Phổ thông Tiêu chuẩn và Phổ thông Linh hoạt khi đặt sớm trong khung thời gian khuyến mãi.</li>
+            <li><strong>Tiện ích đi kèm:</strong> Hỗ trợ chọn trước chỗ ngồi và nâng gói hành lý ký gửi ưu đãi ngay lúc xuất vé.</li>
+          </ul>
+
+          <blockquote>
+            <p><strong>Lưu ý từ Rooty Trip:</strong> Số lượng ghế ưu đãi 20% được phân bổ giới hạn trên mỗi chuyến bay. Hành khách nên hoàn tất xuất vé sớm và kiểm tra kỹ thời hạn hộ chiếu (tối thiểu 6 tháng) cùng quy định thị thực nhập cảnh trước giờ khởi hành.</p>
+          </blockquote>
+
+          <h2 id="thoi-gian-ap-dung-2">Thời gian đặt vé và giai đoạn khởi hành áp dụng</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng mục</th>
+                <th>Thông tin áp dụng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Chặng bay áp dụng</strong></td>
+                <td>Phú Quốc (PQC) ↔ Ahmedabad (AMD), Ấn Độ</td>
+              </tr>
+              <tr>
+                <td><strong>Mức ưu đãi</strong></td>
+                <td><strong>Giảm 20% giá vé cơ bản</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Điều kiện đổi lịch</strong></td>
+                <td>Theo điều kiện hạng vé tại thời điểm xuất vé</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 id="goi-y-lich-trinh-ket-hop-3">Gợi ý dịch vụ mặt đất tại Phú Quốc cho du khách quốc tế</h2>
+          <p>Bên cạnh vé máy bay, du khách đến Phú Quốc có thể đặt trước vé tham quan Sun World Hòn Thơm, show Kiss of the Sea và xe riêng đưa đón sân bay trọn gói để tối ưu lịch trình.</p>
+
+          <div class="productBox">
+            <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=400&q=80" alt="Vé Cáp Treo Hòn Thơm Khứ Hồi" />
+            <div class="productBox_content">
+              <div class="productBox_content_title">Vé Cáp Treo Hòn Thơm Khứ Hồi (Tặng vé Cầu Hôn)</div>
+              <div class="productBox_content_info">
+                <div class="productBox_content_info_price">Từ 850.000 đ</div>
+                <div class="productBox_content_info_day">1/2 ngày · Vé QR</div>
+                <div class="productBox_content_info_button">
+                  <a href="#dat-ve" onclick="openConsultModal('Vé Cáp Treo Hòn Thơm Khứ Hồi'); return false;">Xem thêm!</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        slug: 'lich-trinh-di-du-lich-phu-quoc-3-ngay-2-dem',
+        url: 'https://rootytrip.com/lich-trinh-di-du-lich-phu-quoc/',
+        catSlug: 'kinh-nghiem-phu-quoc',
+        catName: 'Kinh nghiệm Phú Quốc',
+        authorKey: 'nguyen',
+        title: 'Lịch trình đi du lịch Phú Quốc 3 ngày 2 đêm tự túc tiết kiệm',
+        excerpt: 'Cách sắp xếp lịch trình tham quan Nam đảo, Bắc đảo và Dương Đông hợp lý theo từng ngày, tránh đi ngược đường và tối ưu ngân sách cho gia đình.',
+        sapo: 'Gợi ý cách chia cung đường Nam đảo – Bắc đảo – Dương Đông khoa học giúp tiết kiệm thời gian di chuyển và tối ưu chi phí vé tham quan.',
+        intro: 'Tổng hợp lịch trình thực tế 3 ngày 2 đêm tại Phú Quốc do hướng dẫn viên quốc tế Rooty Trip trực tiếp thiết kế, cập nhật bảng giá vé và giờ tàu xe mới nhất.',
+        date: '18/11/2026',
+        updated: '04/12/2026',
+        views: '15.420',
+        img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🗓', label: 'Thời gian đẹp', value: '3 ngày 2 đêm (3N2Đ)' },
+          { icon: '☀️', label: 'Mùa lý tưởng', value: 'Tháng 11 – Tháng 4' },
+          { icon: '💰', label: 'Chi phí dự kiến', value: 'Từ 3,5 triệu/người' },
+          { icon: '🧭', label: 'Cung đường chuẩn', value: '1 ngày Nam · 1 ngày Bắc' }
+        ],
+        sideTour: {
+          title: 'Tour Cano 3 Đảo & Cáp Treo Hòn Thơm Trọn Gói',
+          price: 'Từ 1.150.000đ/người'
+        },
+        tags: ['Lịch trình Phú Quốc', 'Du lịch tự túc', 'Cáp treo Hòn Thơm', 'VinWonders Phú Quốc', 'Nam đảo'],
+        toc: [
+          { id: 'nen-di-3n2d-hay-4n3d-1', level: 2, text: 'Nên đi Phú Quốc 3N2Đ vào thời gian nào đẹp nhất?' },
+          { id: 'goi-y-lich-trinh-3n2d-2', level: 2, text: 'Gợi ý lịch trình Phú Quốc 3N2Đ chuẩn nhất' },
+          { id: 'ngay-1-duong-dong-2-1', level: 3, text: 'Ngày 1: Dương Đông – Sunset Sanato – Chợ đêm' },
+          { id: 'ngay-2-nam-dao-2-2', level: 3, text: 'Ngày 2: Nam đảo – Cáp treo Hòn Thơm – Sunset Town' },
+          { id: 'ngay-3-bac-dao-2-3', level: 3, text: 'Ngày 3: Bắc đảo – Vinpearl Safari – VinWonders' },
+          { id: 'luu-y-thuc-te-tu-hdv-4', level: 2, text: 'Lưu ý thực tế từ hướng dẫn viên Rooty Trip' }
+        ],
+        bodyHtml: `
+          <p>Phú Quốc trải dài gần 50 km từ Bắc xuống Nam. Rất nhiều du khách tự túc lần đầu thường mắc lỗi đặt vé VinWonders buổi sáng ở Bắc đảo rồi buổi chiều lại chạy xuống Sunset Town ở Nam đảo, mất gần 2 giờ ngồi xe. Dưới đây là lịch trình đã được đội ngũ HDV Rooty Trip tối ưu cho hàng nghìn đoàn khách.</p>
+
+          <h2 id="nen-di-3n2d-hay-4n3d-1">Nên đi Phú Quốc 3N2Đ vào thời gian nào đẹp nhất?</h2>
+          <p><strong>Mùa khô (tháng 11 – tháng 4)</strong> có nắng vàng, biển lặng ở bờ Tây và quần đảo An Thới, cực kỳ lý tưởng cho lịch trình <strong>3 ngày 2 đêm</strong> đi trọn các điểm nổi bật nhất tại Nam đảo và Bắc đảo.</p>
+
+          <blockquote>
+            <p><strong>Mẹo của HDV Lâm Thành Nguyên:</strong> Luôn gom các điểm tham quan theo cụm địa lý — dành trọn 1 ngày cho Nam đảo (Hòn Thơm – Cầu Hôn – Show tối) và 1 ngày cho Bắc đảo (Safari – VinWonders – Grand World) để không tốn chi phí taxi chạy dọc đảo.</p>
+          </blockquote>
+
+          <h2 id="goi-y-lich-trinh-3n2d-2">Gợi ý lịch trình Phú Quốc 3N2Đ chuẩn nhất</h2>
+          <h3 id="ngay-1-duong-dong-2-1">Ngày 1: Dương Đông – Sunset Sanato – Chợ đêm</h3>
+          <ul>
+            <li><strong>Trưa:</strong> Đáp sân bay Phú Quốc, ăn trưa bún quậy Kiến Xây hoặc gỏi cá trích tại khu vực Dương Đông, nhận phòng khách sạn.</li>
+            <li><strong>Chiều (16:00):</strong> Ghé Sunset Sanato Beach Club (Bãi Trường) hoặc Dinh Cậu đón hoàng hôn trên biển.</li>
+            <li><strong>Tối:</strong> Dạo chợ đêm Phú Quốc, thưởng thức hải sản nướng và kem cuộn.</li>
+          </ul>
+
+          <h3 id="ngay-2-nam-dao-2-2">Ngày 2: Nam đảo – Cáp treo Hòn Thơm – Sunset Town</h3>
+          <ul>
+            <li><strong>Sáng (08:30):</strong> Di chuyển xuống cảng An Thới đi tour cano 3 đảo hoặc lên thẳng Ga Ánh Dương đi cáp treo Hòn Thơm.</li>
+            <li><strong>Trưa &amp; Chiều:</strong> Vui chơi công viên nước Aquatopia, Exotica Park trên đảo Hòn Thơm. Về lại Ga Ánh Dương chuyến 16:30.</li>
+            <li><strong>Tối (19:30):</strong> Dạo Cầu Hôn (được tặng kèm khi mua vé cáp treo) và xem show pháo hoa <em>Symphony of the Sea</em> hoặc <em>Kiss of the Sea</em>.</li>
+          </ul>
+
+          <div class="productBox">
+            <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=400&q=80" alt="Vé Cáp Treo Hòn Thơm Khứ Hồi" />
+            <div class="productBox_content">
+              <div class="productBox_content_title">Vé Cáp Treo Hòn Thơm Khứ Hồi (Tặng vé Cầu Hôn)</div>
+              <div class="productBox_content_info">
+                <div class="productBox_content_info_price">Từ 850.000 đ</div>
+                <div class="productBox_content_info_day">1/2 ngày · Vé QR</div>
+                <div class="productBox_content_info_button">
+                  <a href="#dat-ve" onclick="openConsultModal('Vé Cáp Treo Hòn Thơm Khứ Hồi'); return false;">Xem thêm!</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 id="ngay-3-bac-dao-2-3">Ngày 3: Bắc đảo – Vinpearl Safari – VinWonders</h3>
+          <ul>
+            <li><strong>Sáng (09:00):</strong> Tham quan vườn thú bán hoang dã Vinpearl Safari (nên đi xe bus vào khu thú trước 10:30 khi thú hoạt động mạnh).</li>
+            <li><strong>Chiều (13:00):</strong> Sang VinWonders vui chơi thủy cung Cung điện Hải Vương và các trò chơi trong nhà trước khi ra sân bay.</li>
+          </ul>
+
+          <h2 id="luu-y-thuc-te-tu-hdv-4">Lưu ý thực tế từ hướng dẫn viên Rooty Trip</h2>
+          <ul>
+            <li>Chọn khách sạn tại trung tâm Dương Đông (trục Trần Hưng Đạo) để thuận tiện đi cả Nam đảo lẫn Bắc đảo và đón xe bus điện VinBus miễn phí.</li>
+            <li>Đặt trước vé QR cáp treo Hòn Thơm và combo VinWonders + Safari qua <a href="#dat-ve" onclick="openConsultModal('Combo Vé Vui Chơi Phú Quốc'); return false;">Rooty Trip</a> để quét mã thẳng qua cổng không phải xếp hàng.</li>
+          </ul>
+        `
+      },
+      {
+        slug: 'gia-ve-cap-treo-hon-thom-phu-quoc',
+        url: 'https://rootytrip.com/cap-treo-hon-thom-kinh-nghiem-di/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'nguyen',
+        title: 'Giá vé cáp treo Hòn Thơm Phú Quốc cập nhật mới nhất',
+        excerpt: 'Cập nhật bảng giá vé cáp treo Hòn Thơm 2 chiều (850.000 đ người lớn, 700.000 đ trẻ em), lịch vận hành 3 chuyến/ngày, ưu đãi tặng vé Cầu Hôn và buffet trưa Mango.',
+        sapo: 'Bảng giá vé niêm yết Sun World Hòn Thơm 12/2026 kèm quy định chiều cao trẻ em và mẹo chọn chuyến cáp đẹp nhất.',
+        intro: 'Thông tin đầy đủ về giá vé cáp treo Hòn Thơm 2 chiều, combo buffet trưa nhà hàng Mango và lịch chạy cáp mới nhất.',
+        date: '28/10/2026',
+        updated: '04/12/2026',
+        views: '14.120',
+        img: 'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🎟️', label: 'Giá vé 2 chiều', value: '850.000đ NL · 700.000đ TE' },
+          { icon: '🚡', label: 'Lịch vận hành', value: '3 chuyến/ngày (15–30 phút)' },
+          { icon: '🎁', label: 'Quà tặng kèm', value: 'Vé Cầu Hôn + 1 đồ uống' },
+          { icon: '📏', label: 'Trẻ dưới 1m', value: 'Miễn phí hoàn toàn' }
+        ],
+        sideTour: {
+          title: 'Vé Cáp Treo Hòn Thơm 2 Chiều (Tặng Vé Cầu Hôn)',
+          price: 'Từ 850.000đ/người'
+        },
+        tags: ['Cáp treo Hòn Thơm', 'Aquatopia', 'Cầu Hôn', 'Nam đảo'],
+        toc: [
+          { id: 'bang-gia-cap-treo-1', level: 2, text: 'Bảng giá vé cáp treo Hòn Thơm cập nhật 12/2026' },
+          { id: 'lich-van-hanh-cap-treo-2', level: 2, text: 'Lịch vận hành 3 chuyến mỗi ngày & kinh nghiệm đi' }
+        ],
+        bodyHtml: `
+          <p>Tuyến cáp treo 3 dây vượt biển dài 7.899,9 m đưa du khách băng qua làn nước xanh ngọc của quần đảo An Thới tới đảo Hòn Thơm, bao gồm vui chơi không giới hạn tại công viên nước Aquatopia và Exotica Park.</p>
+          <h2 id="bang-gia-cap-treo-1">Bảng giá vé cáp treo Hòn Thơm cập nhật 12/2026</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Loại vé</th>
+                <th>Người lớn (≥ 1,4m)</th>
+                <th>Trẻ em (1m – dưới 1,4m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vé cáp treo Hòn Thơm 2 chiều</strong></td>
+                <td><strong>850.000 đ</strong></td>
+                <td><strong>700.000 đ</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Combo Cáp treo + Buffet trưa Mango</strong></td>
+                <td><strong>1.150.000 đ</strong></td>
+                <td><strong>900.000 đ</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <h2 id="lich-van-hanh-cap-treo-2">Lịch vận hành 3 chuyến mỗi ngày &amp; kinh nghiệm đi</h2>
+          <p>Cáp treo chạy <strong>3 chuyến/ngày</strong>. Bạn nên đi chuyến sáng khoảng 09:00 để nắng chiếu đẹp nhất và quay về Ga Ánh Dương chuyến 16:30 để kịp ngắm hoàng hôn tại Cầu Hôn.</p>
+          <div class="productBox">
+            <img src="https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=400&q=80" alt="Vé Cáp Treo Hòn Thơm Khứ Hồi" />
+            <div class="productBox_content">
+              <div class="productBox_content_title">Vé Cáp Treo Hòn Thơm Khứ Hồi (Mã QR quét thẳng cổng)</div>
+              <div class="productBox_content_info">
+                <div class="productBox_content_info_price">Từ 850.000 đ</div>
+                <div class="productBox_content_info_day">1/2 ngày · Nam đảo</div>
+                <div class="productBox_content_info_button">
+                  <a href="#dat-ve" onclick="openConsultModal('Vé Cáp Treo Hòn Thơm Khứ Hồi'); return false;">Xem thêm!</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        slug: 'review-vinwonders-vinpearl-safari-phu-quoc',
+        url: 'https://rootytrip.com/vinpearl-safari-phu-quoc-kinh-nghiem/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'nguyen',
+        title: 'Review VinWonders & Vinpearl Safari Phú Quốc cho gia đình có trẻ nhỏ',
+        excerpt: 'Lịch trình kết hợp Vinpearl Safari buổi sáng và VinWonders buổi chiều bằng combo 1 ngày giá 1.500.000 đ, cùng các khu trò chơi phù hợp cho bé.',
+        sapo: 'Cách đi trọn hai công viên lớn nhất Bắc đảo Phú Quốc trong 1 ngày cho gia đình có trẻ nhỏ.',
+        intro: 'Kinh nghiệm chọn khung giờ đi xe bus Safari, xem show nàng tiên cá ở Cung điện Hải Vương và đặt vé combo tiết kiệm.',
+        date: '10/10/2026',
+        updated: '28/11/2026',
+        views: '11.840',
+        img: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🕘', label: 'Giờ mở cửa', value: 'Safari 09:00 · VinWonders 09:00' },
+          { icon: '🦁', label: 'Quy mô Safari', value: 'Hơn 150 loài động vật' },
+          { icon: '🐠', label: 'VinWonders', value: 'Thủy cung Cung điện Hải Vương' },
+          { icon: '🎟️', label: 'Combo 1 ngày', value: '1.500.000đ NL · 1.120.000đ TE' }
+        ],
+        sideTour: {
+          title: 'Combo Vé VinWonders + Vinpearl Safari Phú Quốc 1 Ngày',
+          price: 'Từ 1.500.000đ/người'
+        },
+        tags: ['VinWonders Phú Quốc', 'Vinpearl Safari', 'Bắc đảo', 'Gia đình'],
+        toc: [
+          { id: 'buoi-sang-safari-1', level: 2, text: 'Buổi sáng tại Vinpearl Safari (09:00 – 12:00)' },
+          { id: 'buoi-chieu-vinwonders-2', level: 2, text: 'Buổi chiều vui chơi tại VinWonders (13:00 – 18:30)' }
+        ],
+        bodyHtml: `
+          <p>Ở Bắc đảo Phú Quốc, gia đình có trẻ nhỏ thường chọn đi <strong>Vinpearl Safari</strong> buổi sáng rồi sang <strong>VinWonders</strong> buổi chiều bằng combo 2 công viên 1 ngày (giá 1.500.000 đ người lớn, 1.120.000 đ trẻ em).</p>
+          <h2 id="buoi-sang-safari-1">Buổi sáng tại Vinpearl Safari (09:00 – 12:00)</h2>
+          <p>Bạn nên có mặt tại cổng lúc <strong>09:00 sáng</strong> khi thời tiết còn mát mẻ, các loài thú ra ngoài kiếm ăn và năng động nhất khi xe bus chuyên dụng "nhốt người thả thú" đi qua.</p>
+          <h2 id="buoi-chieu-vinwonders-2">Buổi chiều vui chơi tại VinWonders (13:00 – 18:30)</h2>
+          <ul>
+            <li><strong>Cung điện Hải Vương:</strong> Thủy cung hình rùa đồi mồi khổng lồ với show nàng tiên cá lúc 14:00.</li>
+            <li><strong>Thế giới diệu kỳ &amp; Làng bí mật:</strong> Khu trò chơi nhẹ nhàng, an toàn cho các bé dưới 1,4m.</li>
+          </ul>
+          <div class="productBox">
+            <img src="https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=400&q=80" alt="Combo VinWonders và Safari" />
+            <div class="productBox_content">
+              <div class="productBox_content_title">Combo Vé VinWonders + Vinpearl Safari Phú Quốc 1 Ngày</div>
+              <div class="productBox_content_info">
+                <div class="productBox_content_info_price">Từ 1.500.000 đ</div>
+                <div class="productBox_content_info_day">1 ngày · Bắc đảo</div>
+                <div class="productBox_content_info_button">
+                  <a href="#dat-ve" onclick="openConsultModal('Combo VinWonders + Safari 1 Ngày'); return false;">Xem thêm!</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        slug: 'show-kiss-of-the-sea-symphony-of-the-sea-sunset-town',
+        url: 'https://rootytrip.com/show-kiss-of-the-sea-phu-quoc/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'rooty',
+        title: 'Show Kiss Of The Sea & Symphony of the Sea: Nên xem show nào ở Sunset Town?',
+        excerpt: 'So sánh khung giờ diễn, giá vé, hiệu ứng pháo hoa và trải nghiệm thực tế của hai show buổi tối đình đám nhất tại Thị trấn Hoàng Hôn Nam đảo Phú Quốc.',
+        sapo: 'Bảng so sánh chi tiết giờ diễn, giá vé và trải nghiệm của Kiss of the Sea và Symphony of the Sea tại Sunset Town.',
+        intro: 'Giúp bạn chọn đúng show diễn buổi tối phù hợp với lịch trình tham quan Nam đảo Phú Quốc.',
+        date: '19/10/2026',
+        updated: '01/12/2026',
+        views: '9.540',
+        img: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🌊', label: 'Symphony of the Sea', value: '19:30 – 20:05 · Giá 700.000đ' },
+          { icon: '🔥', label: 'Kiss of the Sea', value: '21:00 – 21:30 · Nghỉ thứ 3' },
+          { icon: '🎆', label: 'Pháo hoa kết màn', value: 'Cả 2 show đều có pháo hoa' },
+          { icon: '🎁', label: 'Ưu đãi vé', value: 'Tặng vé Cầu Hôn' }
+        ],
+        sideTour: {
+          title: 'Vé Show Symphony of the Sea / Kiss of the Sea',
+          price: 'Từ 700.000đ/người'
+        },
+        tags: ['Kiss of the Sea', 'Symphony of the Sea', 'Sunset Town', 'Show tối'],
+        toc: [
+          { id: 'so-sanh-hai-show-1', level: 2, text: 'So sánh nhanh Symphony of the Sea và Kiss of the Sea' },
+          { id: 'nen-chon-show-nao-2', level: 2, text: 'Nên chọn xem show nào cho lịch trình của bạn?' }
+        ],
+        bodyHtml: `
+          <p>Tại Thị trấn Hoàng Hôn (Sunset Town) ở Nam đảo, du khách có hai lựa chọn show diễn nghệ thuật trên mặt biển đặc sắc vào mỗi buổi tối.</p>
+          <h2 id="so-sanh-hai-show-1">So sánh nhanh Symphony of the Sea và Kiss of the Sea</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th>Symphony of the Sea</th>
+                <th>Kiss of the Sea</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Khung giờ diễn</strong></td>
+                <td>19:30 – 20:05 hằng ngày</td>
+                <td>21:00 – 21:30 (nghỉ thứ 3)</td>
+              </tr>
+              <tr>
+                <td><strong>Giá vé khán đài</strong></td>
+                <td><strong>700.000 đ</strong> (NL &amp; TE bằng giá)</td>
+                <td><strong>1.000.000 đ</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Điểm nhấn nghệ thuật</strong></td>
+                <td>Jetski, Flyboard, pháo hoa &amp; pháo nước</td>
+                <td>Sân khấu đa phương tiện nước, lửa, laser &amp; pháo hoa</td>
+              </tr>
+            </tbody>
+          </table>
+          <h2 id="nen-chon-show-nao-2">Nên chọn xem show nào cho lịch trình của bạn?</h2>
+          <p>Nếu bạn đi cáp treo Hòn Thơm ban ngày và muốn xem show sớm để về nghỉ ngơi, hãy chọn <strong>Symphony of the Sea (19:30)</strong>. Nếu muốn thưởng thức trọn vẹn vở diễn cốt truyện kết hợp nhạc nước và pháo hoa hoành tráng, hãy chọn <strong>Kiss of the Sea (21:00)</strong>.</p>
+        `
+      },
+      {
+        slug: 'top-10-quan-hai-san-tuoi-ngon-duong-dong-phu-quoc',
+        url: 'https://rootytrip.com/an-gi-o-phu-quoc-top-quan-ngon/',
+        catSlug: 'am-thuc-luu-tru',
+        catName: 'Ẩm thực & Lưu trú',
+        authorKey: 'nguyen',
+        title: 'Top 10 quán hải sản tươi ngon giá hợp lý ở Dương Đông Phú Quốc',
+        excerpt: 'Danh sách quán hải sản tươi sống niêm yết giá công khai, bún quậy, bún kèn và gỏi cá trích chuẩn vị bản địa ngay trung tâm thị trấn Dương Đông.',
+        sapo: 'Gợi ý 10 địa chỉ ăn hải sản tươi sống niêm yết giá rõ ràng ở Dương Đông từ hướng dẫn viên bản địa Rooty Trip.',
+        intro: 'Tổng hợp các quán hải sản và đặc sản Phú Quốc ngon bổ rẻ gần trục đường Trần Hưng Đạo và chợ đêm Dương Đông.',
+        date: '14/10/2026',
+        updated: '01/12/2026',
+        views: '10.350',
+        img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🦞', label: 'Hải sản tươi sống', value: 'Bắt tại bể, cân ký tại chỗ' },
+          { icon: '🍜', label: 'Đặc sản địa phương', value: 'Bún quậy, Gỏi cá trích' },
+          { icon: '💵', label: 'Chi phí trung bình', value: '150.000 – 350.000đ/người' },
+          { icon: '📍', label: 'Khu vực', value: 'Trung tâm Dương Đông' }
+        ],
+        sideTour: {
+          title: 'Tour Đông Đảo & Làng Chài Hàm Ninh',
+          price: 'Từ 450.000đ/người'
+        },
+        tags: ['Ẩm thực Phú Quốc', 'Hải sản Dương Đông', 'Bún quậy', 'Gỏi cá trích'],
+        toc: [
+          { id: 'quan-hai-san-duong-dong-1', level: 2, text: 'Các quán hải sản tươi sống niêm yết giá tại Dương Đông' },
+          { id: 'dac-san-phai-thu-2', level: 2, text: 'Món đặc sản bản địa nhất định phải thử' }
+        ],
+        bodyHtml: `
+          <p>Khu vực trung tâm Dương Đông tập trung nhiều quán hải sản tươi sống đánh bắt trong ngày với mức giá niêm yết minh bạch, thuận tiện di chuyển từ các khách sạn dọc đường Trần Hưng Đạo.</p>
+          <h2 id="quan-hai-san-duong-dong-1">Các quán hải sản tươi sống niêm yết giá tại Dương Đông</h2>
+          <ul>
+            <li><strong>Hải sản Xin Chào (66 Trần Hưng Đạo):</strong> View sát biển ngắm hoàng hôn, thực đơn niêm yết giá rõ ràng.</li>
+            <li><strong>Ốc Nga (Đường 30/4):</strong> Quán bình dân quen thuộc của người dân địa phương, các món ốc nướng mỡ hành và ghẹ hấp rất tươi.</li>
+          </ul>
+          <h2 id="dac-san-phai-thu-2">Món đặc sản bản địa nhất định phải thử</h2>
+          <p>Đừng bỏ qua món <strong>Gỏi cá trích</strong> cuốn bánh tráng rau rừng cùng dừa nạo và bát <strong>Bún quậy Kiến Xây</strong> nóng hổi ngay gần Dinh Cậu.</p>
+        `
+      },
+      {
+        slug: 'kinh-nghiem-di-tour-4-dao-phu-quoc-bang-cano',
+        url: 'https://rootytrip.com/tour-cano-3-dao-phu-quoc-co-gi/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'nguyen',
+        title: 'Kinh nghiệm đi tour 4 đảo Phú Quốc bằng cano từ A–Z',
+        excerpt: 'Chi tiết hải trình qua Hòn Móng Tay, Hòn Gầm Ghì, Hòn Mây Rút và Hòn Thơm, thời gian đón trả, dịch vụ lặn ngắm san hô và chụp flycam miễn phí.',
+        sapo: 'Toàn bộ kinh nghiệm chuẩn bị đồ đạc, chống say sóng và chọn lịch trình cano 4 đảo Nam Phú Quốc trọn gói.',
+        intro: 'Hướng dẫn chi tiết từ A–Z khi tham gia tour cano 4 đảo quần đảo An Thới do đội ngũ HDV Rooty Trip trực tiếp điều hành.',
+        date: '05/10/2026',
+        updated: '29/11/2026',
+        views: '13.450',
+        img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🚤', label: 'Phương tiện', value: 'Cano cao tốc đời mới' },
+          { icon: '🤿', label: 'Hoạt động', value: 'Lặn san hô + Quay Flycam' },
+          { icon: '🦞', label: 'Bữa trưa', value: 'Hải sản 8 món trên đảo' },
+          { icon: '🚐', label: 'Đưa đón', value: 'Tận sảnh khách sạn' }
+        ],
+        sideTour: {
+          title: 'Tour Cano 4 Đảo & Cáp Treo Hòn Thơm Trọn Gói',
+          price: 'Từ 1.150.000đ/người'
+        },
+        tags: ['Tour 4 đảo', 'Cano Phú Quốc', 'Lặn ngắm san hô', 'Nam đảo'],
+        toc: [
+          { id: 'bon-hon-dao-dep-nhat-1', level: 2, text: '4 hòn đảo đẹp nhất trong hải trình An Thới' },
+          { id: 'chuan-bi-khi-di-cano-2', level: 2, text: 'Cần chuẩn bị gì khi đi tour cano đảo?' }
+        ],
+        bodyHtml: `
+          <p>Tour cano 4 đảo Nam Phú Quốc là trải nghiệm được yêu thích nhất khi đến đảo Ngọc, đưa bạn khám phá những bãi biển hoang sơ và rạn san hô tự nhiên ở quần đảo An Thới.</p>
+          <h2 id="bon-hon-dao-dep-nhat-1">4 hòn đảo đẹp nhất trong hải trình An Thới</h2>
+          <ul>
+            <li><strong>Hòn Gầm Ghì:</strong> Vương quốc san hô tầng nông với độ sâu chỉ 1–3 m, rất dễ ngắm san hô bằng kính lặn ống thở.</li>
+            <li><strong>Hòn Mây Rút Trong &amp; Hòn Móng Tay:</strong> Bãi cát trắng mịn, nước trong xanh ngọc bích, ê-kíp Rooty Trip hỗ trợ chụp ảnh và quay flycam miễn phí.</li>
+            <li><strong>Đảo Hòn Thơm:</strong> Vui chơi công viên nước Aquatopia và đi cáp treo vượt biển trở về Ga Ánh Dương.</li>
+          </ul>
+          <h2 id="chuan-bi-khi-di-cano-2">Cần chuẩn bị gì khi đi tour cano đảo?</h2>
+          <p>Bạn chỉ cần mang đồ bơi, khăn tắm khách sạn, kem chống nắng và dép kẹp; toàn bộ áo phao, kính lặn, ống thở đã được trang bị sẵn trên cano.</p>
+        `
+      },
+      {
+        slug: 'cau-hon-phu-quoc-kiss-bridge-gia-ve-gio-mo-cua',
+        url: 'https://rootytrip.com/cau-hon-phu-quoc-kiss-bridge/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'rooty',
+        title: 'Cầu Hôn Phú Quốc (Kiss Bridge): Giờ mở cửa, giá vé và góc chụp đẹp nhất',
+        excerpt: 'Khám phá biểu tượng kiến trúc mới tại Sunset Town với khoảng cách 30 cm giữa hai nhánh cầu, khung giờ đón hoàng hôn 16:00–17:30 và cách nhận vé miễn phí.',
+        sapo: 'Thông tin giờ mở cửa, cách nhận vé Cầu Hôn miễn phí khi mua vé cáp treo và góc chụp ảnh hoàng hôn đẹp nhất.',
+        intro: 'Cập nhật quy định tham quan Cầu Hôn Phú Quốc (Kiss Bridge) mới nhất tại Thị trấn Hoàng Hôn Nam đảo.',
+        date: '02/11/2026',
+        updated: '03/12/2026',
+        views: '8.760',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🕖', label: 'Giờ tham quan', value: '07:00 – 17:30 & sau 20:15' },
+          { icon: '🌅', label: 'Giờ chụp đẹp nhất', value: '16:00 – 17:30 (Hoàng hôn)' },
+          { icon: '🎁', label: 'Cách nhận vé tặng', value: 'Mua vé Cáp treo / Symphony' },
+          { icon: '📏', label: 'Trẻ dưới 1m', value: 'Miễn phí vào cổng' }
+        ],
+        sideTour: {
+          title: 'Vé Cáp Treo Hòn Thơm (Đã Tặng Kèm Vé Cầu Hôn)',
+          price: 'Từ 850.000đ/người'
+        },
+        tags: ['Cầu Hôn Phú Quốc', 'Kiss Bridge', 'Sunset Town', 'Check-in Phú Quốc'],
+        toc: [
+          { id: 'gio-mo-cua-cau-hon-1', level: 2, text: 'Giờ mở cửa Cầu Hôn Phú Quốc & lưu ý khung giờ' },
+          { id: 'goc-chup-anh-dep-2', level: 2, text: 'Góc chụp ảnh hoàng hôn đẹp nhất trên Cầu Hôn' }
+        ],
+        bodyHtml: `
+          <p>Lấy cảm hứng từ câu chuyện Ngưu Lang – Chức Nữ, <strong>Cầu Hôn (Kiss Bridge)</strong> gồm hai nhánh cầu vươn ra biển, cách nhau đúng 30 cm — vừa đủ cho một cái chạm tay hay một nụ hôn lãng mạn dưới ánh hoàng hôn.</p>
+          <h2 id="gio-mo-cua-cau-hon-1">Giờ mở cửa Cầu Hôn Phú Quốc &amp; lưu ý khung giờ</h2>
+          <p>Vé vào Cầu Hôn áp dụng khung giờ tham quan từ <strong>07:00 đến trước 17:30</strong> hoặc <strong>sau 20:15</strong>. Đặc biệt, khi mua vé Cáp treo Hòn Thơm hoặc show Symphony of the Sea tại Rooty Trip, bạn được <strong>tặng kèm vé tham quan Cầu Hôn</strong>.</p>
+          <h2 id="goc-chup-anh-dep-2">Góc chụp ảnh hoàng hôn đẹp nhất trên Cầu Hôn</h2>
+          <p>Khung giờ vàng từ <strong>16:30 – 17:20</strong> là lúc mặt trời lặn dần xuống ngay chính giữa khe hở hai nhánh cầu, tạo nên khung hình ngược sáng ấn tượng.</p>
+        `
+      },
+      {
+        slug: 'sunset-sanato-beach-club-gia-ve-kinh-nghiem',
+        url: 'https://rootytrip.com/sunset-sanato-beach-club/',
+        catSlug: 'am-thuc-luu-tru',
+        catName: 'Ẩm thực & Lưu trú',
+        authorKey: 'rooty',
+        title: 'Sunset Sanato Beach Club: Giá vé cổng và kinh nghiệm ngắm hoàng hôn',
+        excerpt: 'Cập nhật giá vé vào cổng Sunset Sanato Bãi Trường (đã bao gồm hồ bơi miễn phí), các tiểu cảnh tượng nghệ thuật trên biển và khung giờ check-in lý tưởng.',
+        sapo: 'Kinh nghiệm săn hoàng hôn tại bãi biển Bãi Trường với các biểu tượng Cổng Trời và đàn sứa nghệ thuật.',
+        intro: 'Thông tin giá vé cổng, tiện ích hồ bơi và mẹo chụp ảnh đẹp tại Sunset Sanato Beach Club Phú Quốc.',
+        date: '25/10/2026',
+        updated: '25/11/2026',
+        views: '7.490',
+        img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🏖️', label: 'Vị trí', value: 'Bãi Trường, Dương Tơ' },
+          { icon: '🏊', label: 'Tiện ích kèm vé', value: 'Tắm biển & hồ bơi miễn phí' },
+          { icon: '🌅', label: 'Giờ đẹp nhất', value: '16:30 – 18:00 hằng ngày' },
+          { icon: '🚕', label: 'Khoảng cách', value: 'Cách sân bay chỉ 10 phút xe' }
+        ],
+        sideTour: {
+          title: 'Combo Vé Sunset Sanato + Xe Đưa Đón Hoàng Hôn',
+          price: 'Từ 250.000đ/người'
+        },
+        tags: ['Sunset Sanato', 'Bãi Trường', 'Ngắm hoàng hôn Phú Quốc'],
+        toc: [
+          { id: 'co-gi-tai-sunset-sanato-1', level: 2, text: 'Sunset Sanato Beach Club có gì hấp dẫn?' },
+          { id: 'kinh-nghiem-di-sunset-sanato-2', level: 2, text: 'Kinh nghiệm đi Sunset Sanato chụp ảnh đẹp' }
+        ],
+        bodyHtml: `
+          <p>Nằm ngay khu vực Bãi Trường chỉ cách sân bay Phú Quốc khoảng 10 phút di chuyển, <strong>Sunset Sanato Beach Club</strong> là tọa độ ngắm hoàng hôn nổi tiếng bậc nhất trên đảo.</p>
+          <h2 id="co-gi-tai-sunset-sanato-1">Sunset Sanato Beach Club có gì hấp dẫn?</h2>
+          <ul>
+            <li><strong>Tiểu cảnh nghệ thuật trên biển:</strong> Cổng Trời The Gate Keeper, đàn sứa bay, cầu gỗ hướng biển và tượng người khổng lồ.</li>
+            <li><strong>Hồ bơi &amp; bãi biển riêng:</strong> Vé vào cổng đã bao gồm quyền sử dụng khu vực tắm biển và hồ bơi miễn phí.</li>
+          </ul>
+          <h2 id="kinh-nghiem-di-sunset-sanato-2">Kinh nghiệm đi Sunset Sanato chụp ảnh đẹp</h2>
+          <p>Bạn nên đến từ lúc <strong>16:30</strong> để có ánh nắng chiều dịu nhẹ, thoải mái check-in trước khi mặt trời lặn hẳn lúc 17:45.</p>
+        `
+      }
+    ];
+
+    // 3 bài bổ sung khi bấm nút "Xem thêm bài" (.rtl-more)
+    const EXTRA_POSTS = [
+      {
+        slug: 'grand-world-phu-quoc-co-gi-choi',
+        url: 'https://rootytrip.com/grand-world-phu-quoc-co-gi-choi/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'rooty',
+        title: 'Grand World Phú Quốc Có Gì Chơi? Lịch Biểu Diễn & Giá Vé 2026',
+        excerpt: 'Khám phá Thành phố không ngủ ở Bắc đảo: lịch diễn show Tinh Hoa Việt Nam (300.000 đ), Sắc màu Venice miễn phí, giá vé chèo thuyền Gondola và Bảo tàng Gấu.',
+        sapo: 'Tổng hợp toàn bộ điểm check-in miễn phí và lịch biểu diễn các show thực cảnh buổi tối tại Grand World Phú Quốc.',
+        intro: 'Cập nhật lịch diễn mới nhất tháng 12/2026 tại Grand World Phú Quốc để bạn sắp xếp khung giờ tham quan hợp lý nhất.',
+        date: '12/11/2026',
+        updated: '30/11/2026',
+        views: '11.240',
+        img: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🎫', label: 'Vé vào cổng', value: 'Miễn phí 24/7' },
+          { icon: '🎭', label: 'Tinh Hoa Việt Nam', value: '20:15 – 21:00 hằng đêm' },
+          { icon: '🌊', label: 'Sắc màu Venice', value: '21:30 (Miễn phí)' },
+          { icon: '📍', label: 'Khu vực', value: 'Gành Dầu, Bắc đảo' }
+        ],
+        sideTour: {
+          title: 'Vé Show Tinh Hoa Việt Nam (Grand World)',
+          price: 'Từ 300.000đ/người'
+        },
+        tags: ['Grand World', 'Vui chơi Phú Quốc', 'Bắc đảo', 'Show tối'],
+        toc: [
+          { id: 'diem-check-in-mien-phi-1', level: 2, text: 'Các điểm check-in miễn phí tại Grand World' },
+          { id: 'lich-bieu-dien-show-2', level: 2, text: 'Lịch biểu diễn các show buổi tối' }
+        ],
+        bodyHtml: `
+          <p>Nằm trong quần thể Phú Quốc United Center ở Bắc đảo, Grand World hoạt động suốt 24/7 với kiến trúc kênh đào Venice rực rỡ ánh đèn.</p>
+          <h2 id="diem-check-in-mien-phi-1">Các điểm check-in miễn phí tại Grand World</h2>
+          <ul>
+            <li><strong>Huyền thoại Tre:</strong> Công trình làm từ hơn 42.000 cây tre tầm vông ngay cổng chào.</li>
+            <li><strong>Kênh đào Venice:</strong> Khung giờ chụp ảnh đẹp nhất từ 17:00 – 18:00 khi hoàng hôn buông xuống.</li>
+          </ul>
+          <h2 id="lich-bieu-dien-show-2">Lịch biểu diễn các show buổi tối</h2>
+          <p>Buổi tối có hai chương trình nổi bật: <strong>Big Show Tinh Hoa Việt Nam</strong> (20:15–21:00, giá vé 300.000 đ người lớn) và <strong>Show nhạc nước Sắc màu Venice</strong> lúc 21:30 hoàn toàn miễn phí.</p>
+        `
+      },
+      {
+        slug: 'di-bo-duoi-day-bien-seawalker-phu-quoc',
+        url: 'https://rootytrip.com/di-bo-duoi-day-bien-seawalker/',
+        catSlug: 'vui-choi-phu-quoc',
+        catName: 'Vui chơi Phú Quốc',
+        authorKey: 'nguyen',
+        title: 'Trải Nghiệm Đi Bộ Dưới Đáy Biển Seawalker Phú Quốc: Giá Vé & Lưu Ý',
+        excerpt: 'Khám phá công viên san hô Namaste không cần biết bơi với mũ lặn cung cấp oxy chuyên dụng, đi bộ dưới đáy biển 10–20 phút giá từ 1.250.000 đ.',
+        sapo: 'Trải nghiệm chạm tay vào đàn cá và rạn san hô tự nhiên dưới đáy biển An Thới mà không cần biết bơi.',
+        intro: 'Thông tin giá vé các gói Seawalker Phú Quốc và điều kiện độ tuổi tham gia an toàn.',
+        date: '08/11/2026',
+        updated: '26/11/2026',
+        views: '6.980',
+        img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🤿', label: 'Yêu cầu bơi lội', value: 'Không cần biết bơi' },
+          { icon: '⏱️', label: 'Thời gian dưới biển', value: '10 – 20 phút tùy gói' },
+          { icon: '💵', label: 'Giá trải nghiệm', value: 'Từ 1.250.000đ (từ 4 tuổi)' },
+          { icon: '📍', label: 'Khu vực', value: 'Công viên san hô Nam đảo' }
+        ],
+        sideTour: {
+          title: 'Vé Đi Bộ Dưới Đáy Biển Seawalker Phú Quốc',
+          price: 'Từ 1.250.000đ/người'
+        },
+        tags: ['Seawalker', 'Đi bộ dưới đáy biển', 'Nam đảo'],
+        toc: [
+          { id: 'seawalker-la-gi-1', level: 2, text: 'Đi bộ dưới đáy biển Seawalker hoạt động như thế nào?' },
+          { id: 'dieu-kien-tham-gia-2', level: 2, text: 'Điều kiện độ tuổi & sức khỏe khi tham gia' }
+        ],
+        bodyHtml: `
+          <p>Seawalker sử dụng chiếc mũ lặn đặc biệt bơm oxy liên tục giúp bạn thở bình thường như trên cạn, giữ khô ráo toàn bộ phần đầu và khuôn mặt khi bước đi dưới đáy biển.</p>
+          <h2 id="seawalker-la-gi-1">Đi bộ dưới đáy biển Seawalker hoạt động như thế nào?</h2>
+          <p>Mỗi du khách luôn có 1 huấn luyện viên lặn chuyên nghiệp đi kèm 1-1 suốt hành trình 10–20 phút dưới đáy biển để đảm bảo an toàn tuyệt đối.</p>
+          <h2 id="dieu-kien-tham-gia-2">Điều kiện độ tuổi &amp; sức khỏe khi tham gia</h2>
+          <p>Trẻ em từ 4 tuổi trở lên và người lớn tuổi có sức khỏe bình thường đều có thể tham gia trải nghiệm độc đáo này.</p>
+        `
+      },
+      {
+        slug: 'gia-thue-xe-o-to-phu-quoc',
+        url: 'https://rootytrip.com/gia-thue-xe-o-to-phu-quoc/',
+        catSlug: 'tin-moi',
+        catName: 'Tin mới',
+        authorKey: 'rooty',
+        title: 'Bảng Giá Thuê Xe Ô Tô Phú Quốc Có Tài Xế & Tự Lái Mới Nhất 2026',
+        excerpt: 'Cập nhật giá thuê xe 4 chỗ, 7 chỗ, 16 chỗ đưa đón sân bay và tham quan trọn ngày Nam đảo, Bắc đảo từ đội xe Rooty Trip.',
+        sapo: 'Bảng giá thuê xe du lịch đời mới có tài xế bản địa rành đường, không phát sinh chi phí ẩn.',
+        intro: 'Tham khảo giá thuê xe đưa đón sân bay và thuê xe trọn ngày đi Nam đảo, Bắc đảo cập nhật mới nhất tại Phú Quốc.',
+        date: '22/10/2026',
+        updated: '12/11/2026',
+        views: '6.840',
+        img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1600&q=85',
+        quickFacts: [
+          { icon: '🛬', label: 'Đón tiễn sân bay', value: 'Từ 200.000đ/lượt' },
+          { icon: '🚐', label: 'Xe 7 chỗ trọn ngày', value: '900.000 – 1.100.000đ' },
+          { icon: '👨‍✈️', label: 'Tài xế bản địa', value: 'Đã gồm xăng & bến bãi' },
+          { icon: '📞', label: 'Đặt xe nhanh', value: 'Hotline 0886 068 886' }
+        ],
+        sideTour: {
+          title: 'Thuê Xe Riêng 7 Chỗ / 16 Chỗ Có Tài Xế Phú Quốc',
+          price: 'Từ 900.000đ/ngày'
+        },
+        tags: ['Thuê xe Phú Quốc', 'Tin mới', 'Di chuyển Phú Quốc'],
+        toc: [
+          { id: 'bang-gia-thue-xe-1', level: 2, text: 'Bảng giá thuê xe có tài xế theo tuyến phổ biến' },
+          { id: 'kinh-nghiem-dat-xe-2', level: 2, text: 'Kinh nghiệm đặt xe du lịch Phú Quốc không phát sinh' }
+        ],
+        bodyHtml: `
+          <p>Thuê xe riêng có tài xế là phương án thoải mái và tiết kiệm nhất cho gia đình có trẻ nhỏ hoặc nhóm từ 4 khách trở lên tại Phú Quốc.</p>
+          <h2 id="bang-gia-thue-xe-1">Bảng giá thuê xe có tài xế theo tuyến phổ biến</h2>
+          <ul>
+            <li><strong>Đón / tiễn sân bay Phú Quốc ↔ Dương Đông:</strong> 200.000 đ (xe 4 chỗ) · 250.000 đ (xe 7 chỗ).</li>
+            <li><strong>Tuyến Nam đảo trọn ngày:</strong> 900.000 đ (xe 7 chỗ) · 1.300.000 đ (xe 16 chỗ).</li>
+            <li><strong>Tuyến Bắc đảo trọn ngày:</strong> 1.100.000 đ (xe 7 chỗ) · 1.500.000 đ (xe 16 chỗ).</li>
+          </ul>
+          <h2 id="kinh-nghiem-dat-xe-2">Kinh nghiệm đặt xe du lịch Phú Quốc không phát sinh</h2>
+          <p>Xác nhận rõ giờ đón và các điểm tham quan ngay khi đặt xe. Giá tại Rooty Trip đã bao gồm xăng dầu, phí bến bãi và lương tài xế.</p>
+        `
+      }
+    ];
+
+    // Trạng thái ứng dụng
+    const state = {
+      view: 'hub', // 'hub' | 'article'
+      category: 'all',
+      search: '',
+      expandedMore: false,
+      activeSlug: 'sun-phuquoc-airways-uu-dai-20-ve-may-bay-ahmedabad-an-do',
+      submitting: false
+    };
+
+    function getAllPosts() {
+      return state.expandedMore ? [...BLOG_POSTS, ...EXTRA_POSTS] : [...BLOG_POSTS];
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const btn = document.getElementById('mobile-menu-btn');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    // =========================================================================
+    // TRANG 1 (.rtl): RENDER & LỌC LƯỚI BÀI VIẾT CÙNG ĐỌC
+    // =========================================================================
+    function setHubCategory(catSlug) {
+      state.category = catSlug;
+      document.querySelectorAll('.rtl-cm a').forEach(link => {
+        if (link.dataset.cat === catSlug) {
+          link.classList.add('on');
+        } else {
+          link.classList.remove('on');
+        }
+      });
+      renderHubGrid();
+    }
+
+    function filterHubArticles() {
+      state.search = document.getElementById('rtl-search-input').value.trim();
+      renderHubGrid();
+    }
+
+    function loadMoreHubArticles(e) {
+      if (e) e.preventDefault();
+      if (state.expandedMore) return;
+      const moreBtn = document.getElementById('rtl-more');
+      moreBtn.classList.add('dang');
+      moreBtn.textContent = 'Đang tải thêm bài...';
+      setTimeout(() => {
+        state.expandedMore = true;
+        moreBtn.classList.remove('dang');
+        renderHubGrid();
+      }, 250);
+    }
+
+    function renderHubGrid() {
+      const grid = document.getElementById('rtl-grid');
+      const kqEl = document.getElementById('rtl-kq');
+      const emptyEl = document.getElementById('rtl-trong');
+      const moreBtn = document.getElementById('rtl-more');
+
+      const q = state.search.toLowerCase();
+      const filtered = getAllPosts().filter(post => {
+        const matchCat = state.category === 'all' || post.catSlug === state.category;
+        const matchText = !q ||
+          post.title.toLowerCase().includes(q) ||
+          post.excerpt.toLowerCase().includes(q) ||
+          post.catName.toLowerCase().includes(q) ||
+          post.tags.some(t => t.toLowerCase().includes(q));
+        return matchCat && matchText;
+      });
+
+      if (state.search) {
+        kqEl.textContent = `Kết quả cho «${state.search}»: ${filtered.length}`;
+        kqEl.classList.remove('hidden');
+      } else {
+        kqEl.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        moreBtn.style.display = 'none';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = filtered.map(post => `
+        <a class="rtl-card" href="#${post.slug}" onclick="switchView('article', '${post.slug}'); return false;">
+          <span class="rtl-img" style="background-image:url('${post.img}')"></span>
+          <h2>${post.title}</h2>
+          <p>${post.excerpt}</p>
+        </a>
+      `).join('');
+
+      moreBtn.style.display = state.expandedMore ? 'none' : 'block';
+      moreBtn.textContent = 'Xem thêm bài';
+    }
+
+    // Chuyển đổi giữa Trang 1 (.rtl) và Trang 2 (.rtb)
+    function switchView(viewName, slug) {
+      state.view = viewName;
+      const viewHub = document.getElementById('view-hub');
+      const viewArticle = document.getElementById('view-article');
+      const btnHub = document.getElementById('nav-btn-hub');
+      const btnArticle = document.getElementById('nav-btn-article');
+
+      if (viewName === 'hub') {
+        viewHub.classList.remove('hidden');
+        viewArticle.classList.add('hidden');
+
+        btnHub.className = 'px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] bg-[#1e6b5d] text-white';
+        btnHub.setAttribute('aria-pressed', 'true');
+        btnArticle.className = 'px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] text-slate-300 hover:text-white';
+        btnArticle.setAttribute('aria-pressed', 'false');
+
+        document.title = 'Cẩm nang du lịch Phú Quốc | Rooty Trip';
+        document.getElementById('seo-canonical').setAttribute('href', 'https://rootytrip.com/cung-doc/');
+        renderHubGrid();
+      } else {
+        if (slug) state.activeSlug = slug;
+        viewHub.classList.add('hidden');
+        viewArticle.classList.remove('hidden');
+
+        btnArticle.className = 'px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] bg-[#1e6b5d] text-white';
+        btnArticle.setAttribute('aria-pressed', 'true');
+        btnHub.className = 'px-2.5 sm:px-3 py-1.5 rounded-md font-semibold transition text-xs sm:text-sm min-h-[36px] text-slate-300 hover:text-white';
+        btnHub.setAttribute('aria-pressed', 'false');
+
+        renderArticleDetail();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TRANG 2 (.rtb): HIỂN THỊ CHI TIẾT BÀI VIẾT (HERO FULL-BLEED BANNER)
+    // =========================================================================
+    function renderArticleDetail() {
+      const pool = [...BLOG_POSTS, ...EXTRA_POSTS];
+      const post = pool.find(p => p.slug === state.activeSlug) || pool[0];
+      const author = AUTHORS[post.authorKey] || AUTHORS.rooty;
+
+      document.title = `${post.title} | Rooty Trip`;
+      document.getElementById('seo-desc').setAttribute('content', post.excerpt);
+      document.getElementById('seo-canonical').setAttribute('href', post.url);
+
+      // Dùng ảnh đại diện của bài làm background-image full-bleed cho .rt-hero
+      const heroEl = document.getElementById('rtb-hero');
+      heroEl.style.backgroundImage = `url('${post.img}')`;
+
+      document.getElementById('rtb-crumb-cat').textContent = post.catName;
+      document.getElementById('rtb-h1').textContent = post.title;
+
+      const sapoEl = document.getElementById('rtb-sapo');
+      if (post.sapo) {
+        sapoEl.textContent = post.sapo;
+        sapoEl.classList.remove('hidden');
+      } else {
+        sapoEl.classList.add('hidden');
+      }
+
+      const introEl = document.getElementById('rtb-intro');
+      if (post.intro) {
+        introEl.textContent = post.intro;
+        introEl.classList.remove('hidden');
+      } else {
+        introEl.classList.add('hidden');
+      }
+
+      document.getElementById('rtb-author-avatar').src = author.avatar;
+      document.getElementById('rtb-author-avatar').alt = author.name;
+      document.getElementById('rtb-author-name').textContent = author.name;
+      document.getElementById('rtb-date').textContent = post.date;
+      document.getElementById('rtb-updated').textContent = post.updated;
+      document.getElementById('rtb-views').textContent = post.views;
+
+      // Cập nhật hộp tác giả cuối bài khớp với tác giả của bài đang mở
+      document.getElementById('rtb-box-avatar').src = author.avatar;
+      document.getElementById('rtb-box-avatar').alt = author.name;
+      document.getElementById('rtb-box-name').textContent = author.name;
+      document.getElementById('rtb-box-tags').innerHTML = author.tags.map(t => `<span>${t}</span>`).join('');
+      document.getElementById('rtb-box-bio').innerHTML = author.bioHtml;
+
+      // Khối Thông tin nhanh (.rt-qk)
+      document.getElementById('rtb-qk').innerHTML = post.quickFacts.map(item => `
+        <div class="rt-qi">
+          <span class="rt-ic">${item.icon}</span>
+          <div>
+            <small>${item.label}</small>
+            <b>${item.value}</b>
+          </div>
+        </div>
+      `).join('');
+
+      // Mục lục 2 cột đánh dấu '+' cam (.rt-toc)
+      document.getElementById('rtb-toc-list').innerHTML = post.toc.map(item => `
+        <li class="rt-l${item.level}">
+          <a href="#${item.id}">${item.text}</a>
+        </li>
+      `).join('');
+
+      // Thân bài HTML
+      document.getElementById('rtb-body').innerHTML = post.bodyHtml;
+
+      // Nguồn & Chuỗi cẩm nang & Hashtags
+      document.getElementById('rtb-src-updated').textContent = `Nội dung bài viết của Rooty Trip, cập nhật ${post.updated}.`;
+      document.getElementById('rtb-chuoi-cat').textContent = post.catName;
+      document.getElementById('rtb-hash').innerHTML = `<span>Từ khoá nổi bật</span>` + post.tags.map(tag => `
+        <a href="#top" onclick="setHubFromTag('${tag}'); return false;">#${tag}</a>
+      `).join('');
+
+      // Cột phải dính: Thẻ Tour Rooty Trip (.rt-tour)
+      document.getElementById('rtb-side-tour-title').textContent = post.sideTour.title;
+      document.getElementById('rtb-side-tour-price').textContent = post.sideTour.price;
+
+      // Cột phải dính: Cùng chuyên mục (.rt-lq) có thumbnail 76x56
+      const sameCat = pool.filter(p => p.slug !== post.slug && p.catSlug === post.catSlug);
+      const others = pool.filter(p => p.slug !== post.slug && p.catSlug !== post.catSlug);
+      const related = [...sameCat, ...others].slice(0, 4);
+      document.getElementById('rtb-related-list').innerHTML = related.map(rel => `
+        <a href="#top" onclick="switchView('article', '${rel.slug}'); return false;">
+          <span class="rt-th" style="background-image:url('${rel.img}')"></span>
+          <span>${rel.title}</span>
+        </a>
+      `).join('');
+    }
+
+    function setHubFromTag(tagText) {
+      switchView('hub');
+      document.getElementById('rtl-search-input').value = tagText;
+      filterHubArticles();
+    }
+
+    // =========================================================================
+    // MODAL TƯ VẤN & NGHIỆM THU
+    // =========================================================================
+    function openConsultModal(topic) {
+      document.getElementById('consult-topic').textContent = topic || 'Tư vấn lịch trình Phú Quốc';
+      document.getElementById('consult-error').classList.add('hidden');
+      document.getElementById('consult-form').classList.remove('hidden');
+      document.getElementById('consult-success').classList.add('hidden');
+      document.getElementById('consult-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConsultModal() {
+      document.getElementById('consult-modal').classList.add('hidden');
+    }
+
+    function submitConsultForm(e) {
+      e.preventDefault();
+      if (state.submitting) return;
+
+      const errEl = document.getElementById('consult-error');
+      errEl.classList.add('hidden');
+
+      const name = document.getElementById('consult-name').value.trim();
+      const phone = document.getElementById('consult-phone').value.trim().replace(/\s+/g, '');
+
+      if (name.length < 2) {
+        errEl.textContent = 'Vui lòng nhập họ và tên của bạn.';
+        errEl.classList.remove('hidden');
+        document.getElementById('consult-name').focus();
+        return;
+      }
+      if (!/^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(phone)) {
+        errEl.textContent = 'Vui lòng nhập số điện thoại / Zalo hợp lệ (10 chữ số).';
+        errEl.classList.remove('hidden');
+        document.getElementById('consult-phone').focus();
+        return;
+      }
+
+      state.submitting = true;
+      const btn = document.getElementById('btn-submit-consult');
+      btn.disabled = true;
+      btn.textContent = 'Đang gửi yêu cầu...';
+
+      setTimeout(() => {
+        state.submitting = false;
+        btn.disabled = false;
+        btn.textContent = 'Gửi yêu cầu nhận lịch trình & báo giá';
+        document.getElementById('consult-confirm-phone').textContent = phone;
+        document.getElementById('consult-form').classList.add('hidden');
+        document.getElementById('consult-success').classList.remove('hidden');
+        lucide.createIcons();
+      }, 550);
+    }
+
+    function openAuditModal() {
+      document.getElementById('audit-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAuditModal() {
+      document.getElementById('audit-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConsultModal();
+        closeAuditModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHubGrid();
+      renderArticleDetail();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6d5a966a-58af-4929-9d95-99d194311ded" data-app-host="app.netlify.com" data-account-tier="free"></script>
