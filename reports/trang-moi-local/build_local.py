@@ -9,6 +9,7 @@ Chạy: python -X utf8 reports/trang-moi-local/build_local.py → reports/trang-
 import json
 import re
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).parent
 SRC = ROOT / '_nguon'
@@ -26,15 +27,15 @@ VANG, VANG_DAM, VANG_NHAT = '#fcd34d', '#e5b733', '#fdf8e7'
 NEN_TOI = '#122226'
 MAU = {}
 for _ds, _m in (
-    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8 #1b4d3e #32685b #369388', BAC_HA),  # #1b4d3e: nút bg-brand trang Combo/Tour trọn gói
-    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5 #12352b #254f45', BAC_HA_DAM),
+    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8 #1b4d3e #32685b #369388 #389683 #2a9986', BAC_HA),  # #1b4d3e: nút bg-brand trang Combo/Tour trọn gói
+    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5 #12352b #254f45 #065749 #143c34 #cb1f30', BAC_HA_DAM),  # #065749, #143c34: xanh đậm theme web cũ
     ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5 #e8faf4', BAC_HA_NHAT),
-    ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0 #bdeedf', BAC_HA_VIEN),
-    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79 #e11d48', HONG_CAM),  # giá tiền (kể cả text-rose-600) → cam
+    ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0 #bdeedf #91f2cf', BAC_HA_VIEN),
+    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79 #e11d48 #f26a1b #f6732a #f05123 #ff6900 #fe3333', HONG_CAM),  # giá tiền (kể cả text-rose-600) → cam
     ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c #ef7462', HONG_CAM_DAM),
     ('#fff3eb #fff1e6 #fff1e5 #fff7ed #fff1f2 #fef2f2', HONG_CAM_NHAT),
     ('#fcd9bd #ffe0c2 #f6cdc7 #fed7aa #fecdd3', HONG_CAM_VIEN),
-    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c #ecc353 #e5be4b', VANG),
+    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c #ecc353 #e5be4b #fde800 #ecb903 #f89500', VANG),  # #fde800…: vàng theme web cũ
     ('#d97706 #ca8a04 #b45309 #b8860b #92400e #d9ad3a #c9a232', VANG_DAM),
     ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a #fbf3da', VANG_NHAT),
     # xanh rêu / xanh đá đậm (nền banner, tiêu đề đậm) → nền tối
@@ -51,7 +52,7 @@ SUA_CHU = [
     ('📍 Văn phòng Phú Quốc: 191 Trần Hưng Đạo, Dương Đông', '📍 Văn phòng: 191 Trần Hưng Đạo, KP Cửa Lấp, Đặc khu Phú Quốc'),
     ('Suối Mây, Dương Tơ, TP. Phú Quốc, Kiên Giang', '191 Trần Hưng Đạo, KP Cửa Lấp, Đặc khu Phú Quốc, An Giang'),
     ('0983.267.889', '088.606.8886'), ('0983267889', '0886068886'), ('0983xxxxxx', '09xxxxxxxx'),
-    ('0339062222', '0886068886'), ('0339 062 222', '088.606.8886'), ('0933555222', '0886068886'),
+    ('0339062222', '0886068886'), ('0339 062 222', '088.606.8886'), ('0339 06 2222', '088.606.8886'), ('0933555222', '0886068886'),
     ('0933 555 222', '088.606.8886'), ('0936828328', '0886068886'), ('0936 828 328', '088.606.8886'),
     (' (24/7)', ''), ('Hotline / Zalo 24/7', 'Hotline / Zalo'), ('Xử Lý Sự Cố 24/7', 'Xử Lý Sự Cố Tại Chỗ'),
     ('Hỗ trợ bản địa 24/7', 'Hỗ trợ bản địa'), ('Rooty Trip 24/7.', 'Rooty Trip.'), ('Phú Quốc 24/7', 'Phú Quốc'),
@@ -181,10 +182,11 @@ SUA_CHU = [
     # Chi tiết tour: HDV ngoại ngữ theo wiki 02.1 (Anh 500.000 · Trung 1.000.000 · Hàn 1.200.000 /ngày); bỏ hotline cũ
     ('HDV Tiếng Trung (+500.000đ / ngày)', 'HDV Tiếng Trung (+1.000.000đ / ngày)'), ('HDV Tiếng Hàn (+500.000đ / ngày)', 'HDV Tiếng Hàn (+1.200.000đ / ngày)'),
     ("'Hotline Phú Quốc: 0886 068 886 · TP.HCM: 0933 555 222 (08:00 – 22:00)'", "'Hotline / Zalo: 088.606.8886'"),
-    ('Thanh toán trọn gói 100%', 'Đặt cọc tối thiểu 30%'),
+    # Chị Hân 11/12/2026: bỏ câu đặt cọc 30% (chưa có nguồn chính sách cọc)
+    ('Chính sách: Thanh toán trọn gói 100% (Đã gồm VAT 8%) · ', 'Chính sách: Đã gồm VAT 8% · '),
     ('Nhóm 1: Lặn biển &amp; Seawalker (Giảm 20%)', 'Đi bộ dưới đáy biển Seawalker (giá vé, một giá mọi khách)'),
     ('7. Chi tiết thanh toán trọn gói (100%)', '7. Tạm tính giá tour'),
-    ('Đã bao gồm VAT 8% · Thanh toán 100%, không nhận cọc', 'Đã gồm VAT 8% · Đặt cọc tối thiểu 30%, còn lại thanh toán đầu tour'),
+    ('Đã bao gồm VAT 8% · Thanh toán 100%, không nhận cọc', 'Đã gồm VAT 8%'),
     ('<span>Thanh toán ngay (100%)</span>', '<span>Gửi yêu cầu đặt tour</span>'),
     ('Hủy miễn phí trước <strong>22h00 ngày N-1</strong> · Hoàn tiền 100% nếu thời tiết xấu', 'Hủy miễn phí trước <strong>22h00 ngày trước ngày đi</strong>'),
     ('THANH TOÁN TRỌN GÓI 100% · ĐÃ GỒM VAT 8%', 'GỬI YÊU CẦU ĐẶT TOUR · ĐÃ GỒM VAT 8%'),
@@ -427,11 +429,11 @@ def header_mau():
     html = html.replace('href="#sec-footer" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-footer"')
     # Chị Hân 11/12/2026: thêm «Về Rooty Trip» + «Liên hệ» lên thanh menu (trang đang chạy trên web)
     html = html.replace('<a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>',
-                        '<a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>\n        <a href="https://rootytrip.com/ve-rooty-trip/">Về Rooty Trip</a>\n'
-                        '        <a href="https://rootytrip.com/lien-he/">Liên hệ</a>', 1)
+                        '<a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>\n        <a href="/ve-rooty-trip/">Về Rooty Trip</a>\n'
+                        '        <a href="/lien-he/">Liên hệ</a>', 1)
     html = html.replace('<a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>',
-                        '<a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>\n          <a href="https://rootytrip.com/ve-rooty-trip/">🏡 Về Rooty Trip</a>', 1)
-    html = html.replace('<a href="/trang-chu/#sec-footer">📍 Liên hệ &amp; Pháp lý</a>', '<a href="https://rootytrip.com/lien-he/">📍 Liên hệ</a>', 1)
+                        '<a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>\n          <a href="/ve-rooty-trip/">🏡 Về Rooty Trip</a>', 1)
+    html = html.replace('<a href="/trang-chu/#sec-footer">📍 Liên hệ &amp; Pháp lý</a>', '<a href="/lien-he/">📍 Liên hệ</a>', 1)
     # Nút «Tư vấn ngay»: trang có khung tư vấn của mẫu (trang chủ) thì mở khung, trang khác gọi hotline
     html = re.sub(r'onclick="openQuickModal\(([^"]*)\)"',
                   lambda m: 'onclick="if (typeof openQuickModal === \'function\') openQuickModal(' + m.group(1) + '); else location.href = \'tel:0886068886\';"', html)
@@ -559,11 +561,35 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     html = re.sub(r'<title>.*?</title>', f'<title>{tieu_de} (bản local)</title>', html, count=1, flags=re.S)
     ra = ROOT / ten / 'index.html'
     ra.parent.mkdir(parents=True, exist_ok=True)
-    ra.write_text(html, encoding='utf-8')
+    ra.write_text(theme_local(html), encoding='utf-8')
     print(ra.relative_to(ROOT), len(html), 'ký tự · CSS', len(css))
 
 
 HEADER = doi_mau(header_mau())
+
+# Theme web (header/footer, trang thông tin): CSS tải từ rootytrip.com về _nguon/theme, đổi sang bộ màu mới, đặt tại đúng đường dẫn
+# trên bản local (/template/css/…, /wp-content/themes/monatheme/…) để màu đồng nhất với trang mới (chị Hân 11/12/2026)
+THEME = ['template/css/style.css', 'template/css/responsive.css', 'template/css/backdoor.css',
+         'wp-content/themes/monatheme/css/mona-custom.css', 'wp-content/themes/monatheme/style.css',
+         'wp-content/plugins/mona-filter-login/css/style.css']
+for _t in THEME:
+    _css = (SRC / 'theme' / _t.replace('/', '_')).read_text(encoding='utf-8', errors='ignore')
+    _goc = 'https://rootytrip.com/' + _t.rsplit('/', 1)[0] + '/'
+    _css = re.sub(r'url\((["\']?)(?!data:|https?:|//)([^)"\']+)\1\)',
+                  lambda m: 'url(' + m.group(1) + (('https://rootytrip.com' + m.group(2)) if m.group(2).startswith('/') else urljoin(_goc, m.group(2))) + m.group(1) + ')', _css)
+    (ROOT / _t).parent.mkdir(parents=True, exist_ok=True)
+    (ROOT / _t).write_text(doi_mau(_css), encoding='utf-8')
+
+# Trang thông tin dựng local (menu chung + màu đồng nhất); link tới các trang này trong mọi trang → đường dẫn local
+TRANG_TT = ['ve-rooty-trip', 'lien-he', 'con-nguoi-rooty-trip', 'review-khach-hang', 'hop-tac-truyen-thong', 'tuyen-dung',
+            'chinh-sach-thanh-toan-hoan-huy', 'chinh-sach-bao-mat', 'cung-doc']
+
+
+def theme_local(html):
+    for _t in THEME:
+        html = re.sub(r'(?:https:)?//rootytrip\.com/' + re.escape(_t) + r'(?:\?[^"\']*)?', '/' + _t, html)
+    return re.sub(r'(<a\b[^>]*\bhref=")https://rootytrip\.com/(' + '|'.join(TRANG_TT) + r')/"', r'\1/\2/"', html)
+
 lam('tour-doan-phu-quoc', 'doan', '/tour-doan-phu-quoc/', 'Tour Doanh Nghiệp Phú Quốc',
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n')
 lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Quốc',
@@ -603,7 +629,7 @@ def ghep_menu(html, them_dau=''):
     d = html.index('<header class="header ')
     c = html.index('</header>', d) + len('</header>')
     font = ('<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">\n')
-    return html[:d] + font + doi_mau(them_dau) + HEADER + html[c:]
+    return theme_local(html[:d] + font + doi_mau(them_dau) + HEADER + html[c:])
 
 
 # Banner danh mục vé theo khung banner chung (Tour trong ngày / Tour trọn gói / Combo — chị Hân 11/12/2026):
@@ -657,8 +683,18 @@ cd = re.sub(r'((?:href|src|srcset|data-src|data-lazy-src)=")(/(?!/)[^"]*)(")', l
 (ROOT / 'cung-doc').mkdir(exist_ok=True)
 # bộ màu 11/12/2026: tiêu đề bài xanh rêu, rê chuột / nhấn vàng (thay cam)
 cd = cd.replace('.rtl{--dk:#1e6b5d;--o:#e65c00;', '.rtl{--dk:' + BAC_HA + ';--o:' + VANG + ';')
-(ROOT / 'cung-doc' / 'index.html').write_text(ghep_menu(cd), encoding='utf-8')
+(ROOT / 'cung-doc' / 'index.html').write_text(ghep_menu(doi_mau(cd)), encoding='utf-8')
 print('cung-doc/index.html')
+
+# Trang thông tin (Về Rooty Trip, Liên hệ, Con người, Review khách hàng, Hợp tác, Tuyển dụng, Chính sách hoàn hủy, Bảo mật):
+# bản chụp trang đang chạy (_nguon/sp/<slug>.html, lấy 11/12/2026), menu chung của trang mới, màu đồng nhất (chị Hân 11/12/2026)
+for _slug in TRANG_TT[:-1]:
+    _h = (SRC / 'sp' / f'{_slug}.html').read_text(encoding='utf-8')
+    _h = re.sub(r'((?:href|src|srcset|data-src|data-lazy-src)=")(/(?!/)[^"]*)(")', lambda m: m.group(1) + 'https://rootytrip.com' + m.group(2) + m.group(3), _h)
+    (ROOT / _slug).mkdir(exist_ok=True)
+    # liên hệ chuẩn + gỡ cam kết không nguồn như các trang mới (SUA_CHU)
+    (ROOT / _slug / 'index.html').write_text(ghep_menu(sua_chu(doi_mau(_h))), encoding='utf-8')
+    print(_slug + '/index.html')
 
 (ROOT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Trang mới — bản local</title>'
                                  '<style>body{font:16px system-ui;margin:32px}a{color:#0d9488}</style>'
@@ -669,5 +705,6 @@ print('cung-doc/index.html')
                                  '<li>Chi tiết tour trong ngày:<ul>' + ''.join(f'<li><a href="san-pham/{s}/">{t["name"]}</a></li>' for s, t in TOUR_NGAY.items()) + '</ul></li>'
                                  '<li><a href="tour-doan-phu-quoc/">Tour đoàn (/tour-doan-phu-quoc/)</a></li>'
                                  '<li><a href="ve-tham-quan/">Vé tham quan (/ve-tham-quan/ — bản chụp giao diện vé mới)</a></li>'
+                                 '<li>Trang thông tin: ' + ' · '.join(f'<a href="{x}/">{x}</a>' for x in TRANG_TT[:-1]) + '</li>'
                                  '<li><a href="cung-doc/">Cùng đọc (/cung-doc/ — trang blog đang chạy)</a></li>'
                                  '<li><a href="dich-vu/">Dịch vụ (/dich-vu/ — trang mới)</a></li></ul>', encoding='utf-8')
