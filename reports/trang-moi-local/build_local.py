@@ -25,8 +25,8 @@ VANG, VANG_DAM, VANG_NHAT = '#ecc353', '#d9ad3a', '#fbf3da'
 NEN_TOI = '#122226'
 MAU = {}
 for _ds, _m in (
-    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8', BAC_HA),
-    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5', BAC_HA_DAM),
+    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8 #1b4d3e', BAC_HA),  # #1b4d3e: nút bg-brand trang Combo/Tour trọn gói
+    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5 #12352b', BAC_HA_DAM),
     ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5', BAC_HA_NHAT),
     ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0', BAC_HA_VIEN),
     ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79', HONG_CAM),  # #e11d48 giữ: màu giá (chị Hân 11/12)
@@ -37,7 +37,7 @@ for _ds, _m in (
     ('#d97706 #ca8a04 #b45309 #b8860b #92400e', VANG_DAM),
     ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a', VANG_NHAT),
     # xanh rêu / xanh đá đậm (nền banner, tiêu đề đậm) → nền tối
-    ('#122e26 #0a1d18 #123b45 #0c2830 #1e3f37 #142b26 #1b4d3e #12443b #103e36 #12382e #18362f #21463d #12352b #13232b #2a564b '
+    ('#122e26 #0a1d18 #123b45 #0c2830 #1e3f37 #142b26 #12443b #103e36 #12382e #18362f #21463d #13232b #2a564b '
      '#6b4e00 #78350f #1e3a8a #1d4ed8 #0369a1 #005b7f #0284c7', NEN_TOI),
 ):
     for _h in _ds.split():
@@ -615,6 +615,8 @@ for f in sorted(VE.glob('*.html')):
 cd = (SRC / 'sp' / 'cung-doc.html').read_text(encoding='utf-8')
 cd = re.sub(r'((?:href|src|srcset|data-src|data-lazy-src)=")(/(?!/)[^"]*)(")', lambda m: m.group(1) + 'https://rootytrip.com' + m.group(2) + m.group(3), cd)
 (ROOT / 'cung-doc').mkdir(exist_ok=True)
+# bộ màu 11/12/2026: tiêu đề bài xanh rêu, rê chuột / nhấn vàng (thay cam)
+cd = cd.replace('.rtl{--dk:#1e6b5d;--o:#e65c00;', '.rtl{--dk:' + BAC_HA + ';--o:' + VANG + ';')
 (ROOT / 'cung-doc' / 'index.html').write_text(ghep_menu(cd), encoding='utf-8')
 print('cung-doc/index.html')
 
