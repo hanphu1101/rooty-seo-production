@@ -72,3 +72,5 @@
 .rt-ticket-catalog .rt-card:is(:hover, :focus-visible) .rt-card-cta {
   background: #31827b !important; color: #fff !important; border-color: #31827b !important;
 }
+/* Trang Dịch vụ: bỏ thanh tab «Tổng quan · Khách sạn & Resort · Vé máy bay · Thuê xe» (chị Hân 11/12/2026) — vào từng mục bằng menu xổ «Dịch vụ» */
+.rt-v2 header:has(.nav-tab) { display: none !important; }
