@@ -1855,6 +1855,10 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 .rt-q.cam .rt-q-nhan { color: #c2503a; }
 /* Chi tiết Tour trọn gói / Combo: bỏ phần khách sạn trong khung đặt (tóm tắt khách sạn từng đêm) */
 .rt-v2 div:has(> #td-sb-nights-summary), .rt-v2 div:has(> #cd-sb-nights-summary) { display: none !important; }
+/* Khung ảnh chi tiết Tour trọn gói / Combo / Tour trong ngày: nền trắng (không lộ dải xanh dưới ảnh), cột ảnh nhỏ cao bằng ảnh lớn */
+.rt-v2 .grid:has(> div > #td-main-img), .rt-v2 .grid:has(> div > #cd-main-img), .rt-v2 .grid:has(> div [class*="phóng to"]) { background: #fff !important; }
+.rt-v2 .grid:has(> div > #td-main-img) > div, .rt-v2 .grid:has(> div > #cd-main-img) > div { background-color: #fff; }
+@media (min-width: 640px) { .rt-v2 .grid:has(> div > #td-main-img) > .grid, .rt-v2 .grid:has(> div > #cd-main-img) > .grid { height: 460px !important; } }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
