@@ -11,8 +11,8 @@
   --rt-dk-2: #122226;
   --rt-soft: #edf5f3;
   --rt-tint: #f3fbf9;
-  --rt-o: #f58b79;   /* hồng cam — bộ màu 11/12/2026 */
-  --rt-o-2: #ef7462;
+  --rt-o: #ecc353;   /* vàng (thay cam) — bộ màu 11/12/2026 */
+  --rt-o-2: #d9ad3a;
   --rt-gia: #e11d48;   /* giá: đỏ hồng (chị Hân 11/12/2026) */
   --rt-ink: #122226;
   --rt-muted: #5b6b70;
@@ -498,7 +498,7 @@
 
 .rt-ticket-detail .rt-pack h3 { font-size: 17px; line-height: 1.35; margin: 0; }
 
-.rt-ticket-detail .rt-pack-tag { font-size: 12px; font-weight: 700; color: var(--rt-o-2); background: #fff4e8; border: 1px solid #fbd0c7; border-radius: 6px; padding: 2px 8px; }
+.rt-ticket-detail .rt-pack-tag { font-size: 12px; font-weight: 700; color: var(--rt-o-2); background: #fff4e8; border: 1px solid #f3e1a6; border-radius: 6px; padding: 2px 8px; }
 
 .rt-ticket-detail .rt-pack-sum { margin: 0 0 8px; font-size: 14px; color: #475451; }
 
@@ -600,7 +600,7 @@
 
 .rt-ticket-detail .rt-date-note { font-size: 13px; color: var(--rt-muted); margin: 8px 0 0; }
 
-.rt-ticket-detail .rt-date-note.is-err { color: #ef7462; font-weight: 700; }
+.rt-ticket-detail .rt-date-note.is-err { color: #d9ad3a; font-weight: 700; }
 
 .rt-ticket-detail .rt-pack-price .rt-lich { color: var(--rt-dk-2); font-weight: 700; font-size: 12.5px; }
 
@@ -719,7 +719,7 @@
 .rt-ticket-detail :is(.rt-price-cta small, .rt-specs small) {
   text-transform: uppercase; letter-spacing: .03em; font-size: 11.5px;
 }
-.rt-ticket-detail .rt-pack-tag { background: #fdecea; border-color: #fbd0c7; }
+.rt-ticket-detail .rt-pack-tag { background: #fdecea; border-color: #f3e1a6; }
 
 /* ---------- Tô màu cụm từ trong tiêu đề ---------- */
 .rt-ticket-catalog .rt-to-ngoc, .rt-ticket-detail .rt-to-ngoc { color: var(--rt-dk); }

@@ -14,12 +14,13 @@ ROOT = Path(__file__).parent
 SRC = ROOT / '_nguon'
 SCOPE = '.rt-v2'
 
-# Bộ màu (chị Hân chốt 11/12/2026, thay bộ 09/12): 3 màu chủ đạo xanh rêu #32685b · hồng cam #f58b79 · vàng #ecc353,
+# Bộ màu (chị Hân chốt 11/12/2026, thay bộ 09/12): màu chủ đạo xanh rêu #32685b · vàng #ecc353 (cả chỗ cam cũ),
 # nền tối #122226. Mọi màu khác của demo / Tailwind (xanh ngọc, cam, đỏ giá, vàng hổ phách, xanh rêu đậm…) quy về bộ này.
 # Giá tiền: đỏ hồng #e11d48 (chị Hân 11/12). Chữ trên nút nền sáng tự chuyển màu tối, giá tự đổi màu (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
 # Màu xanh: xanh rêu #32685b của nút «Đặt tour ngay» (chị Hân 11/12/2026, thay xanh bạc hà #62dbb8)
 BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#32685b', '#254f45', '#edf5f3', '#c2ddd6'
-HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#f58b79', '#ef7462', '#fff0ec', '#fbd0c7'
+# Màu cam / hồng cam → vàng #ecc353 (chị Hân 11/12/2026, thay hồng cam #f58b79)
+HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#ecc353', '#d9ad3a', '#fbf3da', '#f3e1a6'
 VANG, VANG_DAM, VANG_NHAT = '#ecc353', '#d9ad3a', '#fbf3da'
 NEN_TOI = '#122226'
 MAU = {}
@@ -28,8 +29,8 @@ for _ds, _m in (
     ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5', BAC_HA_DAM),
     ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5', BAC_HA_NHAT),
     ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0', BAC_HA_VIEN),
-    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e', HONG_CAM),  # #e11d48 giữ: màu giá (chị Hân 11/12)
-    ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c', HONG_CAM_DAM),
+    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79', HONG_CAM),  # #e11d48 giữ: màu giá (chị Hân 11/12)
+    ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c #ef7462', HONG_CAM_DAM),
     ('#fff3eb #fff1e6 #fff1e5 #fff7ed #fff1f2 #fef2f2', HONG_CAM_NHAT),
     ('#fcd9bd #ffe0c2 #f6cdc7 #fed7aa #fecdd3', HONG_CAM_VIEN),
     ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c', VANG),

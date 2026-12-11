@@ -1,8 +1,8 @@
-/* Bộ màu 11/12/2026: nút / nhãn nền hồng cam, vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
- * Chữ trắng (hoặc gần trắng) nằm trên nền 2 màu này → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
+ * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[245, 139, 121], [239, 116, 98], [236, 195, 83], [217, 173, 58]];
+  var SANG = [[236, 195, 83], [217, 173, 58]];
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function gan(c) {
@@ -23,7 +23,7 @@
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu hồng cam → đỏ hồng #e11d48 như giá thẻ combo
+      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu vàng (chỗ cam cũ) → đỏ hồng #e11d48 như giá thẻ combo
       if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#e11d48', 'important'); el.dataset.rtChuToi = '1'; return; }
       if (!c || c[0] + c[1] + c[2] < 690) return;
       var b = nen(el);

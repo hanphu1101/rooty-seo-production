@@ -1655,10 +1655,10 @@ body > h2.popup-form-title { display: none !important; }
       --brand-deep: #122226;
       --brand-soft: #edf5f3;
       --brand-border: #c2ddd6;
-      --brand-accent: #f58b79;
-      --brand-accent-hover: #ef7462;
-      --brand-cream: #fff0ec;
-      --brand-cream-border: #fbd0c7;
+      --brand-accent: #ecc353;
+      --brand-accent-hover: #d9ad3a;
+      --brand-cream: #fbf3da;
+      --brand-cream-border: #f3e1a6;
       --ink-title: #0F172A;
       --ink-body: #475569;
       --ink-muted: #64748B;
@@ -2089,7 +2089,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ['park', 'Công viên chủ đề & Safari (' + demLoai('park') + ')'], ['show', 'Show & pháo hoa (' + demLoai('show') + ')'],
         ['bien', 'Biển & check-in (' + demLoai('bien') + ')']].filter(function (o) { return !/\(0\)$/.test(o[1]); });
       return {
-        nut: 'Tìm Vé Ngay →', mau: '#f58b79', dich: '.rt-ticket-catalog .rt-grid',
+        nut: 'Tìm Vé Ngay →', mau: '#ecc353', dich: '.rt-ticket-catalog .rt-grid',
         o1: ['📍', 'Khu vực', [['all', 'Tất cả (' + ve.length + ' vé)'], ['nam', 'Nam Đảo (' + demKhu('nam') + ')'],
           ['bac', 'Bắc Đảo (' + demKhu('bac') + ')'], ['show', 'Show buổi tối (' + demKhu('show') + ')']]],
         o2: ['🎟️', 'Loại hình', o2],
@@ -2156,11 +2156,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
-/* Bộ màu 11/12/2026: nút / nhãn nền hồng cam, vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
- * Chữ trắng (hoặc gần trắng) nằm trên nền 2 màu này → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
+ * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[245, 139, 121], [239, 116, 98], [236, 195, 83], [217, 173, 58]];
+  var SANG = [[236, 195, 83], [217, 173, 58]];
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function gan(c) {
@@ -2181,7 +2181,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu hồng cam → đỏ hồng #e11d48 như giá thẻ combo
+      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu vàng (chỗ cam cũ) → đỏ hồng #e11d48 như giá thẻ combo
       if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#e11d48', 'important'); el.dataset.rtChuToi = '1'; return; }
       if (!c || c[0] + c[1] + c[2] < 690) return;
       var b = nen(el);
@@ -2214,10 +2214,10 @@ document.addEventListener('DOMContentLoaded', function () {
       --brand-deep: #122226;
       --brand-soft: #edf5f3;
       --brand-border: #c2ddd6;
-      --brand-accent: #f58b79;
-      --brand-accent-hover: #ef7462;
-      --brand-cream: #fff0ec;
-      --brand-cream-border: #fbd0c7;
+      --brand-accent: #ecc353;
+      --brand-accent-hover: #d9ad3a;
+      --brand-cream: #fbf3da;
+      --brand-cream-border: #f3e1a6;
       --ink-title: #0F172A;
       --ink-body: #475569;
       --ink-muted: #64748B;
@@ -2534,7 +2534,7 @@ document.addEventListener('DOMContentLoaded', function () {
       font-weight: 600;
       font-size: clamp(20px, 2.5vw, 29.6px);
       line-height: 1.3;
-      color: #fbd0c7;
+      color: #f3e1a6;
       margin-top: 8px;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
     }.rt-v2 .hero-desc{
@@ -2676,7 +2676,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }.rt-v2 .hero-progress-bar{
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--brand-accent), #fbd0c7);
+      background: linear-gradient(90deg, var(--brand-accent), #f3e1a6);
     }.rt-v2 .quick-services-section{
       position: relative;
       z-index: 15;
@@ -3460,7 +3460,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 .rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
 .rt-v2 .hero-carousel .hero-content-wrap { height: auto; }
-.rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #fbd0c7; }
+.rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #f3e1a6; }
 .rt-v2 .card-thumb.rt-tron { background: #122226; overflow: hidden; position: relative; }
 .rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }
 .rt-v2 .card-thumb.rt-tron .rt-anh { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -3689,8 +3689,8 @@ document.addEventListener('DOMContentLoaded', function () {
         <defs>
           <path id="sealCirclePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
         </defs>
-        <circle cx="50" cy="50" r="46" fill="rgba(18,34,38,0.55)" stroke="rgba(251,208,199,0.55)" stroke-width="1" />
-        <text fill="#fbd0c7" font-size="8.2" font-weight="700" letter-spacing="2.1">
+        <circle cx="50" cy="50" r="46" fill="rgba(18,34,38,0.55)" stroke="rgba(243,225,166,0.55)" stroke-width="1" />
+        <text fill="#f3e1a6" font-size="8.2" font-weight="700" letter-spacing="2.1">
           <textPath href="#sealCirclePath">• ROOTY TRIP PHU QUOC • LOCAL EXPERT </textPath>
         </text>
         <text x="50" y="54" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="14">RT</text>
@@ -4350,7 +4350,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="group-tour-media">
           <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80" alt="Đoàn khách doanh nghiệp Team Building Phú Quốc Rooty Trip" onerror="this.style.display='none'" />
           <div class="group-tour-caption">
-            <strong style="color:#fbd0c7;display:block;">Tour đoàn doanh nghiệp &amp; gia đình</strong>
+            <strong style="color:#f3e1a6;display:block;">Tour đoàn doanh nghiệp &amp; gia đình</strong>
             <span style="color:#E2E8F0;font-size:11px;">Tổ chức MICE, Team Building bãi biển &amp; Gala Dinner trọn gói tại Phú Quốc</span>
           </div>
         </div>
@@ -4707,7 +4707,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
     var PRESS_LOGOS = [
       {
         name: 'VnExpress',
-        svg: '<svg viewBox="0 0 150 38"><rect x="4" y="7" width="24" height="24" rx="6" fill="#ef7462"/><text x="16" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">V</text><text x="35" y="24" fill="#ef7462" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="15.5">VnExpress</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="4" y="7" width="24" height="24" rx="6" fill="#d9ad3a"/><text x="16" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">V</text><text x="35" y="24" fill="#d9ad3a" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="15.5">VnExpress</text></svg>'
       },
       {
         name: 'Báo Thanh Niên',
@@ -4727,7 +4727,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'VietnamNet',
-        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="11" fill="none" stroke="#ef7462" stroke-width="2.4"/><circle cx="16" cy="19" r="4.5" fill="#ef7462"/><text x="34" y="24" fill="#ef7462" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">VietnamNet</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="11" fill="none" stroke="#d9ad3a" stroke-width="2.4"/><circle cx="16" cy="19" r="4.5" fill="#d9ad3a"/><text x="34" y="24" fill="#d9ad3a" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">VietnamNet</text></svg>'
       },
       {
         name: 'Báo Đầu Tư',
@@ -4735,18 +4735,18 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'CafeF',
-        svg: '<svg viewBox="0 0 150 38"><rect x="6" y="7" width="24" height="24" rx="6" fill="#254f45"/><text x="18" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">CF</text><text x="38" y="24" fill="#254f45" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="16">Cafe<tspan fill="#f58b79">F</tspan></text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="6" y="7" width="24" height="24" rx="6" fill="#254f45"/><text x="18" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">CF</text><text x="38" y="24" fill="#254f45" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="16">Cafe<tspan fill="#ecc353">F</tspan></text></svg>'
       },
       {
         name: 'Báo Lao Động',
-        svg: '<svg viewBox="0 0 150 38"><polygon points="16,7 27,28 5,28" fill="#f58b79"/><text x="34" y="24" fill="#f58b79" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">LAO ĐỘNG</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><polygon points="16,7 27,28 5,28" fill="#ecc353"/><text x="34" y="24" fill="#ecc353" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">LAO ĐỘNG</text></svg>'
       }
     ];
 
     var PARTNER_LOGOS = [
       {
         name: 'Sun World Hòn Thơm',
-        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#f58b79"/><circle cx="17" cy="19" r="13" fill="none" stroke="#f58b79" stroke-width="1.5" stroke-dasharray="3 2"/><text x="36" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">SUN WORLD</text><text x="36" y="29" fill="#f58b79" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HÒN THƠM NATURE PARK</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="10" fill="#ecc353"/><circle cx="17" cy="19" r="13" fill="none" stroke="#ecc353" stroke-width="1.5" stroke-dasharray="3 2"/><text x="36" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">SUN WORLD</text><text x="36" y="29" fill="#ecc353" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HÒN THƠM NATURE PARK</text></svg>'
       },
       {
         name: 'Vinpearl & VinWonders',
@@ -4754,7 +4754,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'Routine Hospitality',
-        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="7" fill="#32685b"/><text x="17" y="24" text-anchor="middle" fill="#fbd0c7" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">RH</text><text x="35" y="17" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">ROUTINE</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HOSPITALITY PHÚ QUỐC</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="7" width="24" height="24" rx="7" fill="#32685b"/><text x="17" y="24" text-anchor="middle" fill="#f3e1a6" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13">RH</text><text x="35" y="17" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">ROUTINE</text><text x="35" y="29" fill="#64748B" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">HOSPITALITY PHÚ QUỐC</text></svg>'
       },
       {
         name: 'Vietnam Airlines',
@@ -4770,7 +4770,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'JW Marriott Phu Quoc',
-        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="11" fill="#1E293B"/><text x="17" y="23" text-anchor="middle" fill="#fbd0c7" font-family="Cormorant Garamond,serif" font-weight="700" font-size="12">JW</text><text x="34" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">JW MARRIOTT</text><text x="34" y="29" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">EMERALD BAY RESORT</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><circle cx="17" cy="19" r="11" fill="#1E293B"/><text x="17" y="23" text-anchor="middle" fill="#f3e1a6" font-family="Cormorant Garamond,serif" font-weight="700" font-size="12">JW</text><text x="34" y="17" fill="#0F172A" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">JW MARRIOTT</text><text x="34" y="29" fill="#32685b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">EMERALD BAY RESORT</text></svg>'
       },
       {
         name: 'InterContinental Phu Quoc',
