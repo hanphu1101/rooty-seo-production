@@ -1874,6 +1874,10 @@ body > h2.popup-form-title { display: none !important; }
 }
 @media (max-width: 1339px) { .rt-hdr .desktop-menu { gap: 9px !important; } .rt-hdr .desktop-menu a { font-size: 12px !important; } .rt-hdr .header-actions .btn-hotline { display: none !important; } }
 @media (max-width: 1599px) { .rt-hdr .header-actions .btn-hotline span:last-child { display: none; } }
+/* Chi tiết tour trong ngày: bỏ thanh mục «Giới thiệu & Điểm nhấn · Lịch trình… · Đặt tour ngay» (chị Hân 11/12/2026) */
+.rt-v2 header:has(nav[aria-label="Điều hướng chính"]) { display: none !important; }
+/* Chi tiết Tour trọn gói / Combo: khung ảnh cao hơn */
+@media (min-width: 640px) { .rt-v2 div:has(> #cd-main-img), .rt-v2 div:has(> #td-main-img) { height: 460px !important; } }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -7315,6 +7319,10 @@ document.addEventListener('DOMContentLoaded', function () {
         slots: x.lines.map(function (l) { return { time: '', desc: esc(l) }; }) };
     });
   }
+  // Ảnh sản phẩm trên web lẫn biểu tượng nhỏ 16–24px (2023/10: thoi-gian, tien, sao, dia-diem, a, fghf) → bỏ khỏi khung ảnh
+  TG.tours.concat(TG.combos).forEach(function (p) {
+    p.imgs = p.imgs.filter(function (u) { return !/\/2023\/10\/(thoi-gian|tien|sao|dia-diem|a|fghf)\.jpg$/.test(u); });
+  });
   TOURS.length = 0;
   TG.tours.forEach(function (p, i) {
     var tau = /Vé Tàu/i.test(p.name);
@@ -7358,6 +7366,20 @@ document.addEventListener('DOMContentLoaded', function () {
       while ((n = w.nextNode())) { if (/^\D{0,4}\d+\.\s/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/(\d+)\./, function (_, so) { return (so - 1) + '.'; }); break; } }
     });
   }
+  // Chị Hân 11/12/2026: trang chi tiết Tour trọn gói & Combo bỏ mục «Phân bổ khách sạn lưu trú theo từng đêm»; đánh lại số các mục sau
+  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {
+    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];
+    if (!bo) return;
+    var muc = bo.closest('section');
+    muc.style.display = 'none';
+    var sau = false;
+    document.querySelectorAll(trang + ' section h2').forEach(function (h) {
+      if (h === bo) { sau = true; return; }
+      if (!sau) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { if (/^\D{0,4}\d+\.\s/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/(\d+)\./, function (_, so) { return (so - 1) + '.'; }); break; } }
+    });
+  });
   // Chọn ngày đi bằng ô ngày trong khung đặt tour (thay cho lịch)
   var oNgay = document.getElementById('td-sb-date');
   if (oNgay) {

@@ -62,6 +62,10 @@
         slots: x.lines.map(function (l) { return { time: '', desc: esc(l) }; }) };
     });
   }
+  // Ảnh sản phẩm trên web lẫn biểu tượng nhỏ 16–24px (2023/10: thoi-gian, tien, sao, dia-diem, a, fghf) → bỏ khỏi khung ảnh
+  TG.tours.concat(TG.combos).forEach(function (p) {
+    p.imgs = p.imgs.filter(function (u) { return !/\/2023\/10\/(thoi-gian|tien|sao|dia-diem|a|fghf)\.jpg$/.test(u); });
+  });
   TOURS.length = 0;
   TG.tours.forEach(function (p, i) {
     var tau = /Vé Tàu/i.test(p.name);
@@ -105,6 +109,20 @@
       while ((n = w.nextNode())) { if (/^\D{0,4}\d+\.\s/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/(\d+)\./, function (_, so) { return (so - 1) + '.'; }); break; } }
     });
   }
+  // Chị Hân 11/12/2026: trang chi tiết Tour trọn gói & Combo bỏ mục «Phân bổ khách sạn lưu trú theo từng đêm»; đánh lại số các mục sau
+  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {
+    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];
+    if (!bo) return;
+    var muc = bo.closest('section');
+    muc.style.display = 'none';
+    var sau = false;
+    document.querySelectorAll(trang + ' section h2').forEach(function (h) {
+      if (h === bo) { sau = true; return; }
+      if (!sau) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { if (/^\D{0,4}\d+\.\s/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/(\d+)\./, function (_, so) { return (so - 1) + '.'; }); break; } }
+    });
+  });
   // Chọn ngày đi bằng ô ngày trong khung đặt tour (thay cho lịch)
   var oNgay = document.getElementById('td-sb-date');
   if (oNgay) {

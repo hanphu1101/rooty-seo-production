@@ -2085,6 +2085,10 @@ body > h2.popup-form-title { display: none !important; }
 }
 @media (max-width: 1339px) { .rt-hdr .desktop-menu { gap: 9px !important; } .rt-hdr .desktop-menu a { font-size: 12px !important; } .rt-hdr .header-actions .btn-hotline { display: none !important; } }
 @media (max-width: 1599px) { .rt-hdr .header-actions .btn-hotline span:last-child { display: none; } }
+/* Chi tiết tour trong ngày: bỏ thanh mục «Giới thiệu & Điểm nhấn · Lịch trình… · Đặt tour ngay» (chị Hân 11/12/2026) */
+.rt-v2 header:has(nav[aria-label="Điều hướng chính"]) { display: none !important; }
+/* Chi tiết Tour trọn gói / Combo: khung ảnh cao hơn */
+@media (min-width: 640px) { .rt-v2 div:has(> #cd-main-img), .rt-v2 div:has(> #td-main-img) { height: 460px !important; } }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
