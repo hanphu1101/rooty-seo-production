@@ -24,9 +24,9 @@
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): hồng cam / cam san hô #ee826c — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
-      if (c && !el.children.length && GIA.test(el.textContent) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
-          !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#ee826c', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Giá tiền (chị Hân 11/12/2026): hồng cam đậm #e05a44 (đậm hơn #ee826c, chị Hân 11/12) — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
+      if (c && !el.children.length && (GIA.test(el.textContent) || /^Liên hệ$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
+          !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#e05a44', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Chữ màu cam (không phải giá) → vàng #fcd34d
       if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#fcd34d', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
