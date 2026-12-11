@@ -84,3 +84,8 @@
 .rt-bc-nay { color: #31827b; font-weight: 600; }
 /* Vé tham quan: breadcrumb đã ra thanh riêng → ẩn dòng breadcrumb trong banner */
 .rt-co-bc .rt-ticket-catalog .rt-banner-1 .rt-crumb { display: none; }
+/* Nút viên thuốc danh mục con (Tất cả · 3N2Đ · 4N3Đ) cạnh dòng «Hiển thị N …» — trỏ về URL danh mục con có sẵn */
+.rt-pill-dm { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt-pill-dm a { padding: 6px 14px; border-radius: 999px; border: 1px solid #c9e1de; background: #fff; color: #31827b; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+.rt-pill-dm a:hover { background: #eef6f5; }
+.rt-pill-dm a.on { background: #31827b; border-color: #31827b; color: #fff; }

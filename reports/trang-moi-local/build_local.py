@@ -400,11 +400,12 @@ def header_mau():
     html = (hdr + '\n' + ngan).replace('class="container nav-main"', 'class="rt-hdr-wrap nav-main"')
     # Chị Hân 11/12/2026: bỏ mục «Tour đảo 3D» (chưa dựng)
     html = re.sub(r'\s*<a href="/tour-3-dao-3d/"[^>]*>[^<]*</a>', '', html)
-    # Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm — giữ URL gốc, chỉ thêm ?thoi-luong=… (thanh tìm kiếm chung đọc và lọc sẵn)
+    # Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm — trỏ về URL danh mục con có sẵn (thanh tìm kiếm chung đọc đường dẫn và lọc sẵn)
     # Menu xổ «Dịch vụ»: Khách sạn & Resort · Vé máy bay · Thuê xe (chị Hân 11/12/2026) — /dich-vu/#… mở đúng mục (unified-search.js)
     MENU_CON = {
-        'package': [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}#tour-catalog', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
-        'combo': [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}#combo-catalog', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
+        # URL danh mục con có sẵn trên web (giữ nguyên slug để bảo toàn SEO, chị Hân 11/12/2026)
+        'package': [(f'/tour-phu-quoc-tron-goi/{k}/', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
+        'combo': [(f'/combo-du-lich-phu-quoc/{k}/', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
         'services': [('/dich-vu/#khach-san', 'Khách sạn & Resort'), ('/dich-vu/#ve-may-bay', 'Vé máy bay'), ('/dich-vu/#thue-xe', 'Thuê xe')],
     }
     for nav, ten in (('package', 'Tour trọn gói'), ('combo', 'Combo Phú Quốc'), ('services', 'Dịch vụ')):
@@ -415,6 +416,8 @@ def header_mau():
         # menu điện thoại: mục con thụt vào ngay dưới mục cha
         html = re.sub(r'(<a href="[^"]*" data-locale-nav="%s">(?!%s<)[^<]*</a>)' % (nav, ten),
                       lambda m: m.group(1) + ''.join(f'\n          <a href="{u}" class="rt-nav-con">↳ {t}</a>' for u, t in con), html, count=1)
+    # Mục cha trỏ về URL danh mục thật trên web
+    html = html.replace('href="/combo-du-lich-phu-quoc/#tour-catalog"', 'href="/tour-phu-quoc-tron-goi/"').replace('href="/combo-du-lich-phu-quoc/#combo-catalog"', 'href="/combo-du-lich-phu-quoc/"')
     html = html.replace('id="mobile-drawer"', 'id="rt-hdr-drawer"').replace('toggleMobileDrawer(', 'rtHdrDrawer(')
     html = html.replace('href="#top" class="brand-logo"', 'href="/" class="brand-logo"')
     html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
@@ -553,6 +556,20 @@ lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham 
     '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">\n', 'shell-home.html')
 tach_demo('combo', 'combo-du-lich-phu-quoc.demo.html')
 lam('combo-du-lich-phu-quoc', 'combo', '/combo-du-lich-phu-quoc/', 'Tour Trọn Gói & Combo Phú Quốc', '', 'shell-combo-du-lich-phu-quoc.html')
+# URL danh mục thật + danh mục con có sẵn trên web (chị Hân 11/12/2026): bản local cùng trang Tour trọn gói & Combo,
+# mỗi URL canonical về chính nó, tiêu đề như trang web đang chạy; JS mở đúng danh mục + chọn sẵn thời lượng theo đường dẫn
+_cb = (ROOT / 'combo-du-lich-phu-quoc' / 'index.html').read_text(encoding='utf-8')
+for _duong, _tieu in (('tour-phu-quoc-tron-goi', 'Tour Phú Quốc Trọn Gói 2026 - Giá Tốt, Lịch Trình Hoàn Hảo!'),
+                      ('tour-phu-quoc-tron-goi/3n2d', 'Tour Phú Quốc 3 Ngày 2 Đêm Trọn Gói: Top Bán Chạy 2026'),
+                      ('tour-phu-quoc-tron-goi/4n3d', 'Tour Phú Quốc 4 Ngày 3 Đêm Trọn Gói – Đi Đủ Điểm Hot'),
+                      ('combo-du-lich-phu-quoc/3n2d', 'Combo Phú Quốc 3 Ngày 2 Đêm: Resort + Vé Vui Chơi 2026'),
+                      ('combo-du-lich-phu-quoc/4n3d', 'Combo Phú Quốc 4 Ngày 3 Đêm – Resort + Vé Vui Chơi')):
+    _h = _cb.replace('<link rel="canonical" href="https://rootytrip.com/combo-du-lich-phu-quoc/" />',
+                     f'<link rel="canonical" href="https://rootytrip.com/{_duong}/" />')
+    _h = re.sub(r'<title>.*?</title>', f'<title>{_tieu} (bản local)</title>', _h, count=1, flags=re.S)
+    (ROOT / _duong).mkdir(parents=True, exist_ok=True)
+    (ROOT / _duong / 'index.html').write_text(_h, encoding='utf-8')
+    print(_duong + '/index.html')
 tach_demo('chitiet', 'chi-tiet-tour.demo.html')
 TOUR_NGAY = json.loads((SRC / 'tour-ngay.json').read_text(encoding='utf-8'))
 lam('chi-tiet-tour', 'chitiet', '/san-pham/tour-cano-3-dao-phu-quoc/', 'Tour 3 Đảo Phú Quốc', '', 'sp-tour-3-dao.html',

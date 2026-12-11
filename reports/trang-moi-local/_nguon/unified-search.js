@@ -138,10 +138,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var cfg;
     try { cfg = TRANG[p](); } catch (e) { return; }  // trang thiếu dữ liệu → giữ khung tìm cũ
     var id = 'usb' + (++so);
-    var co2 = cfg.o2[2].some(function (v) { return v[0] === thamTL; });
+    // URL danh mục con có sẵn trên web (/tour-phu-quoc-tron-goi/3n2d/, /combo-du-lich-phu-quoc/4n3d/…) → chọn sẵn thời lượng đúng loại trang
+    var tlNay = thamTL, mp = location.pathname.match(/^\/(tour-phu-quoc-tron-goi|combo-du-lich-phu-quoc)\/(2n1d|3n2d|4n3d)\//);
+    if (mp && (mp[1] === 'tour-phu-quoc-tron-goi') === (p === 'tour-tron-goi')) tlNay = TL[mp[2]];
+    else if (mp) tlNay = '';
+    var co2 = cfg.o2[2].some(function (v) { return v[0] === tlNay; });
     [].forEach.call(khung.children, function (c) { c.classList.add('rt-usb-cu'); });
     khung.insertAdjacentHTML('afterbegin', '<div class="rt-usb" data-page="' + p + '" role="search" style="--usb-nut:' + cfg.mau + '">' +
-      o(id + '-1', cfg.o1, 'all') + o(id + '-2', cfg.o2, co2 ? thamTL : 'all') +
+      o(id + '-1', cfg.o1, 'all') + o(id + '-2', cfg.o2, co2 ? tlNay : 'all') +
       '<div class="rt-usb-o"><label for="' + id + '-3"><span aria-hidden="true">' + cfg.o3[0] + '</span> ' + cfg.o3[1] + '</label>' +
       '<input id="' + id + '-3" type="search" autocomplete="off" placeholder="' + cfg.o3[2] + '"></div>' +
       '<button type="button" class="rt-usb-nut">' + cfg.nut + '</button></div>');
@@ -232,10 +236,10 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (/^\/ve-tham-quan\/(index\.html)?$/.test(p)) {
       var ve = document.querySelector('.rt-ticket-catalog');
       if (ve) { dat(ve, [CHU, ['Vé tham quan']]); document.documentElement.classList.add('rt-co-bc'); }
-    } else if (/^\/combo-du-lich-phu-quoc\//.test(p) && v2) {
+    } else if (/^\/(combo-du-lich-phu-quoc|tour-phu-quoc-tron-goi)\//.test(p) && v2) {
       var theoMuc = function () {
-        var m = (location.hash.slice(1).split('/')[0]) || 'tour-catalog';
-        var TG = ['Tour trọn gói', '/combo-du-lich-phu-quoc/#tour-catalog'], CB = ['Combo Phú Quốc', '/combo-du-lich-phu-quoc/#combo-catalog'];
+        var m = (location.hash.slice(1).split('/')[0]) || (/^\/tour-phu-quoc-tron-goi\//.test(p) ? 'tour-catalog' : 'combo-catalog');
+        var TG = ['Tour trọn gói', '/tour-phu-quoc-tron-goi/'], CB = ['Combo Phú Quốc', '/combo-du-lich-phu-quoc/'];
         var ds = m === 'combo-catalog' ? [CHU, [CB[0]]] : m === 'tour-detail' ? [CHU, TG, [(window.activeTour || {}).title || 'Chi tiết tour']]
           : m === 'combo-detail' ? [CHU, CB, [(window.activeCombo || {}).title || 'Chi tiết combo']] : [CHU, [TG[0]]];
         try { if (m === 'tour-detail' && typeof activeTour !== 'undefined') ds[2][0] = activeTour.title; } catch (e) {}
@@ -251,5 +255,38 @@ document.addEventListener('DOMContentLoaded', function () {
         window.switchPage = function () { var r = cu.apply(this, arguments); setTimeout(theoMuc, 50); return r; };
       }
     }
+  });
+})();
+
+/* Tour trọn gói / Combo: giữ nguyên URL danh mục con có sẵn trên web (chị Hân 11/12/2026, bảo toàn thứ hạng SEO):
+ * /tour-phu-quoc-tron-goi/ · /3n2d/ · /4n3d/ và /combo-du-lich-phu-quoc/ · /3n2d/ · /4n3d/ (combo không có /2n1d/).
+ * Dòng «Hiển thị N …»: bỏ dòng hướng dẫn bên phải, thay bằng nút viên thuốc Tất cả · 3N2Đ · 4N3Đ trỏ thẳng về các URL đó;
+ * vào URL nào thì nút đó sáng (#31827b). Vào URL không có #… thì mở đúng danh mục theo đường dẫn. */
+(function () {
+  var DM = [
+    { goc: '/tour-phu-quoc-tron-goi/', ten: 'Tour Phú Quốc', dem: 'tourCatalogCount', trang: 'tour-catalog' },
+    { goc: '/combo-du-lich-phu-quoc/', ten: 'Combo Phú Quốc', dem: 'comboCatalogCount', trang: 'combo-catalog' }
+  ];
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!document.getElementById('tourCatalogCount')) return;
+    var path = location.pathname.replace(/index\.html$/, '');
+    DM.forEach(function (d) {
+      // combo.js mở trang theo #… (mặc định Tour trọn gói) ở DOMContentLoaded sau đoạn này → bọc showLinkedPage: không có # thì mở danh mục theo đường dẫn
+      if (path.indexOf(d.goc) === 0 && typeof showLinkedPage === 'function') {
+        var cu = showLinkedPage;
+        window.showLinkedPage = function () { if (!location.hash) switchPage(d.trang, false); else cu(); };
+      }
+      var hang = document.getElementById(d.dem).parentElement.parentElement;
+      var phai = hang.children[1];
+      if (!phai) return;
+      var con = [['Tất cả', d.goc], [d.ten + ' 3N2Đ', d.goc + '3n2d/'], [d.ten + ' 4N3Đ', d.goc + '4n3d/']];
+      var nav = document.createElement('nav');
+      nav.className = 'rt-pill-dm';
+      nav.setAttribute('aria-label', 'Lọc theo thời lượng');
+      nav.innerHTML = con.map(function (x) {
+        return '<a href="' + x[1] + '"' + (path === x[1] ? ' class="on" aria-current="page"' : '') + '>' + x[0] + '</a>';
+      }).join('');
+      phai.replaceWith(nav);
+    });
   });
 })();
