@@ -291,3 +291,38 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 })();
+
+/* Vé tham quan: nút viên thuốc Tất cả · Vé Nam Đảo · Vé Bắc Đảo bên trái dòng «Hiển thị N / N vé» như Tour trọn gói / Combo
+ * (chị Hân 11/12/2026). Bấm nút = chọn Ô «Khu vực» trên thanh tìm kiếm và lọc ngay; đổi Ô «Khu vực» thì nút sáng theo. */
+document.addEventListener('DOMContentLoaded', function () {
+  var dem = document.querySelector('.rt-ticket-catalog .rt-count');
+  var o1 = document.querySelector('.rt-usb[data-page="ve-tham-quan"] select');
+  if (!dem || !o1) return;
+  var hang = document.createElement('div');
+  hang.className = 'rt-ve-hang';
+  var nav = document.createElement('nav');
+  nav.className = 'rt-pill-dm';
+  nav.setAttribute('aria-label', 'Lọc theo khu vực');
+  nav.innerHTML = [['all', 'Tất cả'], ['nam', 'Vé Nam Đảo'], ['bac', 'Vé Bắc Đảo']].map(function (x) {
+    return '<a href="#" data-khu="' + x[0] + '">' + x[1] + '</a>';
+  }).join('');
+  dem.parentNode.insertBefore(hang, dem);
+  hang.appendChild(nav);
+  hang.appendChild(dem);
+  function sang() {
+    nav.querySelectorAll('a').forEach(function (a) {
+      var on = a.dataset.khu === o1.value;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-khu]');
+    if (!a) return;
+    e.preventDefault();
+    o1.value = a.dataset.khu;
+    o1.dispatchEvent(new Event('change'));
+  });
+  o1.addEventListener('change', sang);
+  sang();
+});

@@ -92,3 +92,6 @@
 .rt-pill-dm a.on { background: #31827b; border-color: #31827b; color: #fff; }
 /* Vé tham quan: dòng «Hiển thị N / N vé» cách thanh tìm kiếm 32px như các trang danh mục khác */
 .rt-ticket-catalog .rt-count { margin-top: 30px !important; }
+/* Vé tham quan: hàng nút Tất cả / Nam Đảo / Bắc Đảo + «Hiển thị N / N vé» */
+.rt-ticket-catalog .rt-ve-hang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 30px 0 18px; }
+.rt-ticket-catalog .rt-ve-hang .rt-count { margin: 0 !important; }
