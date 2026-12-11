@@ -30,13 +30,13 @@ document.addEventListener('DOMContentLoaded', function () {
       var sang = ds.filter(function (t) { return t.timeCategory === 'morning'; }), chieu = ds.filter(function (t) { return t.timeCategory === 'afternoon'; });
       return {
         nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tours-grid',
-        o1: ['🧭', 'Tuyến khu vực', [['all', 'Tất cả Phú Quốc (' + ds.length + ' tour)'],
-          ['nam-dao', 'Tuyến Nam Đảo – Cano 4 đảo, Hòn Thơm (' + dem(ds, function (t) { return t.regionKey === 'nam-dao'; }) + ')'],
-          ['bac-dao', 'Tuyến Bắc Đảo – Rạch Vẹm, VinWonders (' + dem(ds, function (t) { return t.regionKey === 'bac-dao'; }) + ')']]],
+        o1: ['🧭', 'Tuyến khu vực', [['all', 'Tất cả (' + ds.length + ' tour)'],
+          ['nam-dao', 'Nam Đảo – 4 đảo, Hòn Thơm (' + dem(ds, function (t) { return t.regionKey === 'nam-dao'; }) + ')'],
+          ['bac-dao', 'Bắc Đảo – Rạch Vẹm, VinWonders (' + dem(ds, function (t) { return t.regionKey === 'bac-dao'; }) + ')']]],
         o2: ['🕒', 'Thời gian khởi hành', [['all', 'Mọi khung giờ'],
-          ['morning', 'Buổi sáng (đón ' + khoang(sang) + ') · ' + sang.length + ' tour'],
-          ['afternoon', 'Chiều – tối (đón ' + khoang(chieu) + ') · ' + chieu.length + ' tour']]],
-        o3: ['🔍', 'Từ khóa', 'VD: Cano 4 đảo, Rạch Vẹm, Sunset Town'],
+          ['morning', 'Sáng ' + khoang(sang) + ' (' + sang.length + ')'],
+          ['afternoon', 'Chiều – tối ' + khoang(chieu) + ' (' + chieu.length + ')']]],
+        o3: ['🔍', 'Từ khóa', 'VD: 4 đảo, Rạch Vẹm'],
         loc: function (a, b, kw) {
           currentRegion = a;
           currentTimeFilter = b;
@@ -47,17 +47,17 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     'tour-tron-goi': function () {
       var ds = TOURS;
-      var TEN = { 'Phú Quốc': 'Đón tại Phú Quốc – land tour', 'Rạch Giá / Hà Tiên': 'Từ Rạch Giá / Hà Tiên – kèm vé tàu' };
+      var TEN = { 'Phú Quốc': 'Đón tại Phú Quốc', 'Rạch Giá / Hà Tiên': 'Rạch Giá / Hà Tiên (vé tàu)' };
       var di = ds.map(function (t) { return t.origin; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
       return {
         nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tourCatalogGrid',
         o1: ['📍', 'Điểm khởi hành', [['all', 'Tất cả (' + ds.length + ' tour)']].concat(di.map(function (x) {
           return [x, (TEN[x] || x) + ' (' + dem(ds, function (t) { return t.origin === x; }) + ')'];
         }))],
-        o2: ['🗓️', 'Thời lượng', [['all', 'Tất cả (3N2Đ, 4N3Đ)'],
-          ['3N2Đ', '3 Ngày 2 Đêm (3N2Đ) · ' + dem(ds, function (t) { return t.duration === '3N2Đ'; }) + ' tour'],
-          ['4N3Đ', '4 Ngày 3 Đêm (4N3Đ) · ' + dem(ds, function (t) { return t.duration === '4N3Đ'; }) + ' tour']]],
-        o3: ['🔍', 'Từ khóa', 'Tên hoặc mã tour, VD: CT7, CT10'],
+        o2: ['🗓️', 'Thời lượng', [['all', 'Tất cả thời lượng'],
+          ['3N2Đ', '3 Ngày 2 Đêm (' + dem(ds, function (t) { return t.duration === '3N2Đ'; }) + ')'],
+          ['4N3Đ', '4 Ngày 3 Đêm (' + dem(ds, function (t) { return t.duration === '4N3Đ'; }) + ')']]],
+        o3: ['🔍', 'Từ khóa', 'Tên hoặc mã tour, VD: CT7'],
         loc: function (a, b, kw) {
           document.getElementById('tourOriginSelect').value = a;
           document.getElementById('tourSearchInput').value = kw;
@@ -70,12 +70,12 @@ document.addEventListener('DOMContentLoaded', function () {
       return {
         nut: 'Tìm Combo Ngay →', mau: '#0D9488', dich: '#comboCatalogGrid',
         o1: ['🏨', 'Khu vực ở', [['all', 'Tất cả (' + ds.length + ' combo)'],
-          ['Nam Đảo', 'Nam Đảo – An Thới, Địa Trung Hải (' + dem(ds, function (c) { return c.area === 'Nam Đảo'; }) + ')'],
-          ['Bắc Đảo', 'Bắc Đảo – Grand World, Vinpearl (' + dem(ds, function (c) { return c.area === 'Bắc Đảo'; }) + ')']]],
-        o2: ['🌙', 'Số đêm lưu trú', [['all', 'Tất cả (2N1Đ, 3N2Đ, 4N3Đ)']].concat(['2N1Đ', '3N2Đ', '4N3Đ'].map(function (d) {
-          return [d, d.charAt(0) + ' Ngày ' + d.charAt(2) + ' Đêm (' + d + ') · ' + dem(ds, function (c) { return c.duration === d; }) + ' combo'];
+          ['Nam Đảo', 'Nam Đảo – Địa Trung Hải (' + dem(ds, function (c) { return c.area === 'Nam Đảo'; }) + ')'],
+          ['Bắc Đảo', 'Bắc Đảo – Grand World (' + dem(ds, function (c) { return c.area === 'Bắc Đảo'; }) + ')']]],
+        o2: ['🌙', 'Số đêm lưu trú', [['all', 'Tất cả số đêm']].concat(['2N1Đ', '3N2Đ', '4N3Đ'].map(function (d) {
+          return [d, d.charAt(0) + ' Ngày ' + d.charAt(2) + ' Đêm (' + dem(ds, function (c) { return c.duration === d; }) + ')'];
         }))],
-        o3: ['🔍', 'Từ khóa', 'Tên khách sạn, VD: Wyndham, Vinpearl'],
+        o3: ['🔍', 'Từ khóa', 'VD: Wyndham, Vinpearl'],
         loc: function (a, b, kw) {
           comboAreaFilter = a;
           comboDurFilter = b;
@@ -93,15 +93,15 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       var demKhu = function (k) { return dem(ve, function (v) { return v.khu.indexOf(k) >= 0; }); };
       var demLoai = function (k) { return dem(ve, function (v) { return v.loai === k; }); };
-      var o2 = [['all', 'Tất cả loại vé'], ['cap', 'Cáp treo Hòn Thơm & Aquatopia (' + demLoai('cap') + ')'],
-        ['park', 'Công viên chủ đề & Safari (' + demLoai('park') + ')'], ['show', 'Vé show nghệ thuật & pháo hoa (' + demLoai('show') + ')'],
-        ['bien', 'Biển & check-in – Seawalker, Cầu Hôn, Sanato (' + demLoai('bien') + ')']].filter(function (o) { return !/\(0\)$/.test(o[1]); });
+      var o2 = [['all', 'Tất cả loại vé'], ['cap', 'Cáp treo Hòn Thơm (' + demLoai('cap') + ')'],
+        ['park', 'Công viên chủ đề & Safari (' + demLoai('park') + ')'], ['show', 'Show & pháo hoa (' + demLoai('show') + ')'],
+        ['bien', 'Biển & check-in (' + demLoai('bien') + ')']].filter(function (o) { return !/\(0\)$/.test(o[1]); });
       return {
         nut: 'Tìm Vé Ngay →', mau: '#F97316', dich: '.rt-ticket-catalog .rt-grid',
-        o1: ['📍', 'Khu vực', [['all', 'Tất cả (' + ve.length + ' vé)'], ['nam', 'Nam Đảo – Hòn Thơm, Cầu Hôn (' + demKhu('nam') + ')'],
-          ['bac', 'Bắc Đảo – VinWonders, Safari (' + demKhu('bac') + ')'], ['show', 'Show diễn buổi tối (' + demKhu('show') + ')']]],
+        o1: ['📍', 'Khu vực', [['all', 'Tất cả (' + ve.length + ' vé)'], ['nam', 'Nam Đảo (' + demKhu('nam') + ')'],
+          ['bac', 'Bắc Đảo (' + demKhu('bac') + ')'], ['show', 'Show buổi tối (' + demKhu('show') + ')']]],
         o2: ['🎟️', 'Loại hình', o2],
-        o3: ['🔍', 'Từ khóa', 'VD: Hòn Thơm, Kiss of the Sea'],
+        o3: ['🔍', 'Từ khóa', 'VD: Hòn Thơm, Safari'],
         loc: function (a, b, kw) {
           var k = chuan(kw), n = 0;
           ve.forEach(function (v) {
