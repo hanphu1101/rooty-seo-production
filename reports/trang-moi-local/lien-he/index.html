@@ -2451,6 +2451,36 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 header:has(nav[aria-label="Điều hướng chính"]) { display: none !important; }
 /* Chi tiết Tour trọn gói / Combo: khung ảnh cao hơn */
 @media (min-width: 640px) { .rt-v2 div:has(> #cd-main-img), .rt-v2 div:has(> #td-main-img) { height: 460px !important; } }
+/* Lịch trình từng ngày (Tour trọn gói): thẻ NGÀY + nhãn bữa ăn + dòng thời gian (chị Hân 11/12/2026) */
+.rt-v2 #td-itinerary-list { gap: 14px; }
+.rt-v2 #td-itinerary-list .td-day-box { border: 1px solid #e2e8f0 !important; border-radius: 16px !important; background: #fff; }
+.rt-v2 #td-itinerary-list .td-day-box > button { background: #fff !important; flex-direction: column; align-items: flex-start !important; gap: 8px !important; padding: 16px 18px 12px !important; }
+.rt-v2 #td-itinerary-list .td-day-box > button > div > span:first-child { background: #275b4f !important; color: #fff !important; border-radius: 8px; padding: 5px 11px; font-size: 13px; letter-spacing: .02em; }
+.rt-v2 #td-itinerary-list .td-day-box > button > div > span:last-child { font-size: 16px !important; font-weight: 800; color: #0f172a; }
+.rt-v2 #td-itinerary-list .td-day-box > button > span { background: #fdf8e7 !important; color: #4a3800 !important; border: 1px solid #f3e1a6; }
+.rt-v2 #td-itinerary-list .td-day-body { border-top: 1px solid #f1f5f9 !important; padding: 14px 18px 18px 22px !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div { border-left: 2px solid #e2e8f0 !important; padding-left: 20px !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > span { background: #fcd34d !important; width: 11px !important; height: 11px !important; left: -26.5px !important; top: 5px !important; box-shadow: 0 0 0 4px #fff; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:first-of-type { font-size: 13.5px !important; color: #31827b !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:last-of-type { font-size: 15px !important; color: #334155 !important; line-height: 1.6 !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:first-of-type:empty { display: none; }
+.rt-v2 .rt-it-sub { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.rt-v2 .rt-it-sub li { margin: 3px 0; }
+.rt-v2 .rt-it-sub li::marker { color: #31827b; }
+/* 4 ô điểm nổi bật đầu trang chi tiết Tour trọn gói / Combo */
+.rt-v2 .rt-q4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px !important; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+@media (max-width: 1023px) { .rt-v2 .rt-q4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .rt-v2 .rt-q4 { grid-template-columns: minmax(0, 1fr); } }
+.rt-v2 .rt-q { border: 1px solid #c9e1de; background: #fff; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.rt-v2 .rt-q-nhan { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #31827b; margin-bottom: 4px; }
+.rt-v2 .rt-q-noi { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.4; overflow-wrap: anywhere; }
+.rt-v2 .rt-q-phu { font-size: 11.5px; font-style: italic; color: #64748b; margin-top: 3px; }
+.rt-v2 .rt-q.vang { background: #fdf8e7; border-color: #fcd34d; }
+.rt-v2 .rt-q.vang .rt-q-nhan { color: #8a6a00; }
+.rt-v2 .rt-q.cam { background: #fdf1ee; border-color: #ee826c; }
+.rt-v2 .rt-q.cam .rt-q-nhan { color: #c2503a; }
+/* Chi tiết Tour trọn gói / Combo: bỏ phần khách sạn trong khung đặt (tóm tắt khách sạn từng đêm) */
+.rt-v2 div:has(> #td-sb-nights-summary), .rt-v2 div:has(> #cd-sb-nights-summary) { display: none !important; }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">

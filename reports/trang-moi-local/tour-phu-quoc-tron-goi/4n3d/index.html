@@ -1878,6 +1878,36 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 header:has(nav[aria-label="Điều hướng chính"]) { display: none !important; }
 /* Chi tiết Tour trọn gói / Combo: khung ảnh cao hơn */
 @media (min-width: 640px) { .rt-v2 div:has(> #cd-main-img), .rt-v2 div:has(> #td-main-img) { height: 460px !important; } }
+/* Lịch trình từng ngày (Tour trọn gói): thẻ NGÀY + nhãn bữa ăn + dòng thời gian (chị Hân 11/12/2026) */
+.rt-v2 #td-itinerary-list { gap: 14px; }
+.rt-v2 #td-itinerary-list .td-day-box { border: 1px solid #e2e8f0 !important; border-radius: 16px !important; background: #fff; }
+.rt-v2 #td-itinerary-list .td-day-box > button { background: #fff !important; flex-direction: column; align-items: flex-start !important; gap: 8px !important; padding: 16px 18px 12px !important; }
+.rt-v2 #td-itinerary-list .td-day-box > button > div > span:first-child { background: #275b4f !important; color: #fff !important; border-radius: 8px; padding: 5px 11px; font-size: 13px; letter-spacing: .02em; }
+.rt-v2 #td-itinerary-list .td-day-box > button > div > span:last-child { font-size: 16px !important; font-weight: 800; color: #0f172a; }
+.rt-v2 #td-itinerary-list .td-day-box > button > span { background: #fdf8e7 !important; color: #4a3800 !important; border: 1px solid #f3e1a6; }
+.rt-v2 #td-itinerary-list .td-day-body { border-top: 1px solid #f1f5f9 !important; padding: 14px 18px 18px 22px !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div { border-left: 2px solid #e2e8f0 !important; padding-left: 20px !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > span { background: #fcd34d !important; width: 11px !important; height: 11px !important; left: -26.5px !important; top: 5px !important; box-shadow: 0 0 0 4px #fff; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:first-of-type { font-size: 13.5px !important; color: #31827b !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:last-of-type { font-size: 15px !important; color: #334155 !important; line-height: 1.6 !important; }
+.rt-v2 #td-itinerary-list .td-day-body > div > div > div:first-of-type:empty { display: none; }
+.rt-v2 .rt-it-sub { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.rt-v2 .rt-it-sub li { margin: 3px 0; }
+.rt-v2 .rt-it-sub li::marker { color: #31827b; }
+/* 4 ô điểm nổi bật đầu trang chi tiết Tour trọn gói / Combo */
+.rt-v2 .rt-q4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px !important; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+@media (max-width: 1023px) { .rt-v2 .rt-q4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .rt-v2 .rt-q4 { grid-template-columns: minmax(0, 1fr); } }
+.rt-v2 .rt-q { border: 1px solid #c9e1de; background: #fff; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.rt-v2 .rt-q-nhan { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #31827b; margin-bottom: 4px; }
+.rt-v2 .rt-q-noi { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.4; overflow-wrap: anywhere; }
+.rt-v2 .rt-q-phu { font-size: 11.5px; font-style: italic; color: #64748b; margin-top: 3px; }
+.rt-v2 .rt-q.vang { background: #fdf8e7; border-color: #fcd34d; }
+.rt-v2 .rt-q.vang .rt-q-nhan { color: #8a6a00; }
+.rt-v2 .rt-q.cam { background: #fdf1ee; border-color: #ee826c; }
+.rt-v2 .rt-q.cam .rt-q-nhan { color: #c2503a; }
+/* Chi tiết Tour trọn gói / Combo: bỏ phần khách sạn trong khung đặt (tóm tắt khách sạn từng đêm) */
+.rt-v2 div:has(> #td-sb-nights-summary), .rt-v2 div:has(> #cd-sb-nights-summary) { display: none !important; }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -7311,12 +7341,41 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---- Tour trọn gói ---- */
+  /* Lịch trình từng ngày (chị Hân 11/12/2026, kiểu thẻ NGÀY + dòng thời gian): gộp dòng «Tham quan:» + các điểm ngắn
+   * bên dưới thành một mục có danh sách; dòng mở đầu bằng giờ (08:30 – 11:30) hoặc buổi (Buổi trưa, Chiều, Tối…) thành nhãn giờ;
+   * ngày chỉ ghi «Ngày 1:» thì lấy dòng đầu làm tiêu đề, «Ăn uống: …» làm nhãn bữa ăn, bỏ dòng «Khách sạn: …» / «Lịch trình chi tiết…» */
+  function moc(l) {
+    var m = l.match(/^(\d{1,2}[:h]\d{2}(?:\s*[–-]\s*\d{1,2}[:h]\d{2})?)\s*[:–-]?\s*(.*)$/);
+    if (m) return { time: m[1].replace(/h/, ':').replace(/\s*[–-]\s*/, ' – '), desc: m[2] };
+    m = l.match(/^(Buổi sáng|Buổi trưa|Buổi chiều|Buổi tối|Sáng|Trưa|Chiều|Tối|Sau bữa tối|Sau đó)\b[,:]?\s*(.*)$/i);
+    if (m && m[2]) return { time: m[1].charAt(0).toUpperCase() + m[1].slice(1), desc: m[2].charAt(0).toUpperCase() + m[2].slice(1) };
+    return { time: '', desc: l };
+  }
   function nhieuNgay(p) {
     if (!p.days.length) return [{ day: 'LỊCH TRÌNH', title: 'Xem lịch trình chi tiết trên trang tour', meals: 'Theo chương trình', slots: [{ time: '', desc: '<a href="' + esc(p.url) + '" class="text-brand font-bold underline">Mở trang tour trên rootytrip.com →</a>' }] }];
     return p.days.filter(function (x) { return /^Ngày\s*\d/i.test(x.title); }).map(function (x, i) {
-      var an = (x.title.match(/\(([^)]*)\)\s*$/) || [])[1] || 'Theo chương trình';
-      return { day: 'NGÀY ' + (i + 1), title: esc(x.title.replace(/^Ngày\s*\d+\s*[:–-]\s*/i, '').replace(/\s*\([^)]*\)\s*$/, '')), meals: esc(an),
-        slots: x.lines.map(function (l) { return { time: '', desc: esc(l) }; }) };
+      var an = (x.title.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
+      var ten = x.title.replace(/^Ngày\s*\d+\s*[:–-]?\s*/i, '').replace(/\s*\([^)]*\)\s*$/, '');
+      var dong = x.lines.map(function (l) { return l.replace(/^[–\-•]\s*/, '').replace(/\s+([.,:])/g, '$1').trim(); }).filter(Boolean);
+      if (!ten && dong.length) ten = dong.shift();
+      var slots = [], dau = null;
+      dong.forEach(function (l) {
+        var mAn = l.match(/^Ăn uống\s*:\s*(.+)$/i);
+        if (mAn) { an = an || mAn[1]; return; }
+        if (/^(Khách sạn\s*:|Lịch trình chi tiết)/i.test(l)) return;
+        var ngan = l.length <= 70 && !/[.!]$/.test(l);
+        if (dau && (ngan || /^[^:]{2,40}:\s/.test(l))) { dau.sub.push(l); return; }
+        var m = moc(l);
+        dau = /:$/.test(l) ? { time: m.time, desc: m.desc.replace(/:$/, ''), sub: [] } : null;
+        slots.push(dau || { time: m.time, desc: m.desc, sub: [] });
+      });
+      return { day: 'NGÀY ' + (i + 1), title: esc(ten), meals: esc(an || 'Theo chương trình'),
+        slots: slots.map(function (s) {
+          return { time: esc(s.time), desc: esc(s.desc) + (s.sub.length ? '<ul class="rt-it-sub">' + s.sub.map(function (x) {
+            var k = x.match(/^([^:]{2,40}):\s(.+)$/);
+            return '<li>' + (k ? '<strong>' + esc(k[1]) + ':</strong> ' + esc(k[2]) : esc(x)) + '</li>';
+          }).join('') + '</ul>' : '') };
+        }) };
     });
   }
   // Ảnh sản phẩm trên web lẫn biểu tượng nhỏ 16–24px (2023/10: thoi-gian, tien, sao, dia-diem, a, fghf) → bỏ khỏi khung ảnh
@@ -7396,10 +7455,48 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   var lichCu = renderTourCalendar;
   window.renderTourCalendar = function () { giaTheoKhach(); lichCu(); };
+  /* 4 ô điểm nổi bật đầu trang chi tiết Tour trọn gói / Combo (chị Hân 11/12/2026): Lịch trình & lưu trú · Trải nghiệm nổi bật ·
+   * Đặc quyền Rooty Trip · Đưa đón & hỗ trợ. Nội dung lấy từ dữ liệu từng tour trên web (tên, điểm nổi bật, lịch trình);
+   * dữ liệu có khối p.quick {luu_tru, trai_nghiem, dac_quyen, dua_don} (ô nhập trong trang quản trị khi lên web) thì dùng khối đó.
+   * Không tự đặt quyền lợi: tour không ghi quà tặng thì ô 3 ghi dịch vụ Rooty thật (tư vấn, báo giá miễn phí). */
+  function oNhanh(o, ds) {
+    var luoi = o && o.closest('.grid');
+    if (!luoi) return;
+    // giữ khối cũ (ẩn) vì hàm vẽ trang của mẫu còn ghi vào các ô trong đó; khối mới đặt ngay sau
+    luoi.style.display = 'none';
+    var moi = luoi.nextElementSibling;
+    if (!moi || !moi.classList.contains('rt-q4')) { moi = document.createElement('div'); moi.className = 'rt-q4 mb-5'; luoi.after(moi); }
+    moi.innerHTML = ds.map(function (x) {
+      return '<div class="rt-q ' + x[0] + '"><div class="rt-q-nhan">' + x[1] + '</div><div class="rt-q-noi">' + esc(x[2]) + '</div>' +
+        (x[3] ? '<div class="rt-q-phu">' + esc(x[3]) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function quick(p, loai) {
+    var Q = p.quick || {};
+    var chu = [p.title].concat(p.tags || [], (p.days || []).reduce(function (a, d) { return a.concat(d.title, d.lines || []); }, [])).join(' \n ');
+    var dong = chu.split(' \n ');
+    var tim = function (re) { return dong.filter(function (x) { return re.test(x); })[0]; };
+    var ks = (tim(/^Khách sạn\s*:/i) || '').replace(/^Khách sạn\s*:\s*/i, '');
+    if (!ks && loai === 'combo') ks = ((p.title.match(/(?:Tại|ở)\s+(.+)$/i) || [])[1] || '').replace(/\s*[–-].*$/, '');
+    var tl = p.duration || '';
+    var luu = Q.luu_tru || (tl + ' · ' + (ks || (p.hotel && /Chưa gồm/.test(p.hotel) ? 'Chưa gồm khách sạn · Rooty báo giá phòng' : 'Khách sạn theo chương trình')));
+    var tn = Q.trai_nghiem || (p.tags || []).filter(function (x) { return !/^(Khách sạn|Căn hộ|Phòng)/i.test(x); }).slice(0, 2).join(' · ') || 'Xem lịch trình chi tiết';
+    var dongQua = tim(/(^|\s)Tặng\s|Flycam|quay phim|chụp ảnh miễn phí|miễn phí chụp/i) || '';
+    if (/flycam/i.test(dongQua) && !/^\W*Tặng/i.test(dongQua)) dongQua = 'Chụp ảnh & quay Flycam trong tour';
+    var qua = Q.dac_quyen || dongQua.replace(/^[–\-•✓]\s*/, '') || 'Rooty tư vấn lịch trình & báo giá miễn phí';
+    var don = tim(/đón.*(sân bay|bến tàu|cảng)|(sân bay|bến tàu).*đón/i), hdv = tim(/HDV|hướng dẫn viên/i);
+    var dd = Q.dua_don || ((don ? 'Đón tiễn sân bay/bến tàu' : 'Đưa đón theo chương trình') + (hdv ? ' · HDV đi cùng' : ''));
+    return [['', '⏱️ LỊCH TRÌNH &amp; LƯU TRÚ', luu.length > 70 ? luu.slice(0, 68) + '…' : luu],
+      ['', '✨ TRẢI NGHIỆM NỔI BẬT', tn],
+      ['vang', '🎁 ĐẶC QUYỀN ROOTY TRIP', qua.length > 70 ? qua.slice(0, 68) + '…' : qua],
+      ['cam', '🚐 ĐƯA ĐÓN &amp; HỖ TRỢ', dd, 'Hỗ trợ báo giá vé máy bay / tàu']];
+  }
   var chiTietCu = renderTourDetail;
   window.renderTourDetail = function () {
     chiTietCu();
     var q = document.getElementById('td-qua'); if (q) q.textContent = activeTour.tags[0] || 'Theo lịch trình tour';
+    var tg = TG.tours.filter(function (x) { return x.url === activeTour.url; })[0] || {};
+    oNhanh(document.getElementById('td-spec-dur'), quick({ title: activeTour.title, tags: activeTour.tags, days: tg.days, duration: activeTour.duration, hotel: activeTour.hotel, quick: tg.quick }, 'tour'));
   };
   var tourCu = updateTourStickyBox;
   window.updateTourStickyBox = function () {
@@ -7442,6 +7539,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var im = document.getElementById('cd-main-img'); if (im && c.img) im.src = c.img;
     g('cd-img-caption', c.title);
     g('cd-qua', c.tags[0] || 'Theo chương trình combo');
+    var cg = TG.combos.filter(function (x) { return x.url === c.url; })[0] || {};
+    oNhanh(document.getElementById('cd-qua'), quick({ title: c.title, tags: c.tags, days: cg.days, duration: c.duration, quick: cg.quick }, 'combo'));
   };
 
   /* ---- Gửi yêu cầu: không hứa «15 phút», không mã tiếp nhận ---- */
