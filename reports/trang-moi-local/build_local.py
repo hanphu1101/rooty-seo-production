@@ -15,7 +15,7 @@ SRC = ROOT / '_nguon'
 SCOPE = '.rt-v2'
 
 # Bộ màu (chị Hân chốt 11/12/2026, bản cuối): xanh ngọc trầm #31827b (hover #266862, nền nhạt #eef6f5) cho chữ nhấn, nút,
-# tiêu đề, tab lọc đang chọn; vàng #f59e0b cho nhãn thẻ & sao; cam #f97316 cho giá tiền & nút chốt đặt; nền banner tối #122226.
+# tiêu đề, tab lọc đang chọn; vàng #f59e0b cho nhãn thẻ & sao; cam #f97316 cho nút chốt đặt; giá tiền hồng cam #ee826c (chu-toi.js); nền banner tối #122226.
 # Mọi màu khác của demo / Tailwind (xanh ngọc, xanh rêu, đỏ giá, vàng nhạt…) quy về bộ này. Chữ trên nền vàng tự chuyển màu tối,
 # giá tự đổi sang cam, H1/H2 nền sáng sang xanh (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
 BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#31827b', '#266862', '#eef6f5', '#c9e1de'

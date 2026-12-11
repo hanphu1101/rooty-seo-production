@@ -2292,8 +2292,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): giá luôn màu cam #f97316 — chữ giá đang màu vàng → cam
-      if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#f97316', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Giá tiền (chị Hân 11/12/2026): hồng cam / cam san hô #ee826c — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
+      if (c && !el.children.length && GIA.test(el.textContent) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
+          !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#ee826c', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
       if (c && /^H[12]$/.test(el.tagName) && c[0] + c[1] + c[2] < 200 && !el.closest('article, .rt-card, [class*="card"]')) {
         var nh = nen(el);
@@ -2581,7 +2582,7 @@ document.addEventListener('DOMContentLoaded', function () {
   --rt-tint: #f3fbf9;
   --rt-o: #f97316;   /* cam — giá & nút chốt đặt (bộ màu 11/12/2026) */
   --rt-o-2: #ea580c;
-  --rt-gia: #f97316;   /* giá: cam (bộ màu 11/12/2026 bản cuối) */
+  --rt-gia: #ee826c;   /* giá: hồng cam / cam san hô (chị Hân 11/12/2026) */
   --rt-ink: #122226;
   --rt-muted: #5b6b70;
   --rt-line: #dce9e6;
