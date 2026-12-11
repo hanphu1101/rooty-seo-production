@@ -64,12 +64,13 @@
    đi giữa các mục bằng menu chung + nút trên thẻ */
 .rt-v2 header:has(.nav-pill) { display: none !important; }
 /* Nút trên thẻ tour / combo / vé: nhạt (nền xanh nhạt, chữ xanh), rê chuột thì đậm xanh chữ trắng (chị Hân 11/12/2026) */
-.rt-v2 :is(.btn-card, .btn-book), .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button, .rt-ticket-catalog .rt-card-cta {
+.rt-v2 :is(.btn-card, .btn-book), .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button, .rt-ticket-catalog .rt-card-cta,
+.rt-v2 button.px-4.rounded-xl.bg-brand-green.inline-flex.shadow-sm {
   background: #eef6f5 !important; color: #31827b !important; border: 1px solid #c9e1de !important; box-shadow: none !important;
   transition: background .2s, color .2s, border-color .2s;
 }
 .rt-v2 :is(.btn-card, .btn-book):hover, .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button:hover,
-.rt-ticket-catalog .rt-card:is(:hover, :focus-visible) .rt-card-cta {
+.rt-ticket-catalog .rt-card:is(:hover, :focus-visible) .rt-card-cta, .rt-v2 button.px-4.rounded-xl.bg-brand-green.inline-flex.shadow-sm:hover {
   background: #31827b !important; color: #fff !important; border-color: #31827b !important;
 }
 /* Trang Dịch vụ: bỏ thanh tab «Tổng quan · Khách sạn & Resort · Vé máy bay · Thuê xe» (chị Hân 11/12/2026) — vào từng mục bằng menu xổ «Dịch vụ» */

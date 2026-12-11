@@ -286,7 +286,8 @@ document.addEventListener('DOMContentLoaded', function () {
       nav.innerHTML = con.map(function (x) {
         return '<a href="' + x[1] + '"' + (path === x[1] ? ' class="on" aria-current="page"' : '') + '>' + x[0] + '</a>';
       }).join('');
-      phai.replaceWith(nav);
+      phai.remove();
+      hang.insertBefore(nav, hang.firstChild);  // nút viên thuốc bên trái, «Hiển thị N …» bên phải (chị Hân 11/12/2026)
     });
   });
 })();

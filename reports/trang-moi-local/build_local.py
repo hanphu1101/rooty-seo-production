@@ -408,7 +408,8 @@ def header_mau():
         'combo': [(f'/combo-du-lich-phu-quoc/{k}/', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
         'services': [('/dich-vu/#khach-san', 'Khách sạn & Resort'), ('/dich-vu/#ve-may-bay', 'Vé máy bay'), ('/dich-vu/#thue-xe', 'Thuê xe')],
     }
-    for nav, ten in (('package', 'Tour trọn gói'), ('combo', 'Combo Phú Quốc'), ('services', 'Dịch vụ')):
+    # Chị Hân 11/12/2026: bỏ menu xổ Tour trọn gói / Combo (đã có nút viên thuốc Tất cả · 3N2Đ · 4N3Đ trên trang), giữ menu xổ Dịch vụ
+    for nav, ten in (('services', 'Dịch vụ'),):
         con = MENU_CON[nav]
         html = re.sub(r'(<a href="[^"]*" data-locale-nav="%s">%s</a>)' % (nav, ten),
                       lambda m: '<div class="rt-menu-xo">' + m.group(1) + '<div class="rt-menu-con">' +

@@ -2025,12 +2025,13 @@ body > h2.popup-form-title { display: none !important; }
    đi giữa các mục bằng menu chung + nút trên thẻ */
 .rt-v2 header:has(.nav-pill) { display: none !important; }
 /* Nút trên thẻ tour / combo / vé: nhạt (nền xanh nhạt, chữ xanh), rê chuột thì đậm xanh chữ trắng (chị Hân 11/12/2026) */
-.rt-v2 :is(.btn-card, .btn-book), .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button, .rt-ticket-catalog .rt-card-cta {
+.rt-v2 :is(.btn-card, .btn-book), .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button, .rt-ticket-catalog .rt-card-cta,
+.rt-v2 button.px-4.rounded-xl.bg-brand-green.inline-flex.shadow-sm {
   background: #eef6f5 !important; color: #31827b !important; border: 1px solid #c9e1de !important; box-shadow: none !important;
   transition: background .2s, color .2s, border-color .2s;
 }
 .rt-v2 :is(.btn-card, .btn-book):hover, .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) article button:hover,
-.rt-ticket-catalog .rt-card:is(:hover, :focus-visible) .rt-card-cta {
+.rt-ticket-catalog .rt-card:is(:hover, :focus-visible) .rt-card-cta, .rt-v2 button.px-4.rounded-xl.bg-brand-green.inline-flex.shadow-sm:hover {
   background: #31827b !important; color: #fff !important; border-color: #31827b !important;
 }
 /* Trang Dịch vụ: bỏ thanh tab «Tổng quan · Khách sạn & Resort · Vé máy bay · Thuê xe» (chị Hân 11/12/2026) — vào từng mục bằng menu xổ «Dịch vụ» */
@@ -2068,8 +2069,8 @@ body > h2.popup-form-title { display: none !important; }
 
       <nav class="desktop-menu" aria-label="Menu điều hướng chính">
         <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">Tour trong ngày</a>
-        <div class="rt-menu-xo"><a href="/tour-phu-quoc-tron-goi/" data-locale-nav="package">Tour trọn gói</a><div class="rt-menu-con"><a href="/tour-phu-quoc-tron-goi/3n2d/">3 Ngày 2 Đêm</a><a href="/tour-phu-quoc-tron-goi/4n3d/">4 Ngày 3 Đêm</a></div></div>
-        <div class="rt-menu-xo"><a href="/combo-du-lich-phu-quoc/" data-locale-nav="combo">Combo Phú Quốc</a><div class="rt-menu-con"><a href="/combo-du-lich-phu-quoc/3n2d/">3 Ngày 2 Đêm</a><a href="/combo-du-lich-phu-quoc/4n3d/">4 Ngày 3 Đêm</a></div></div>
+        <a href="/tour-phu-quoc-tron-goi/" data-locale-nav="package">Tour trọn gói</a>
+        <a href="/combo-du-lich-phu-quoc/" data-locale-nav="combo">Combo Phú Quốc</a>
         <a href="/ve-tham-quan/" data-locale-nav="tickets">Vé tham quan</a>
         <a href="/tour-doan-phu-quoc/" data-locale-nav="group">Tour đoàn</a>
         <div class="rt-menu-xo"><a href="/dich-vu/" data-locale-nav="services">Dịch vụ</a><div class="rt-menu-con"><a href="/dich-vu/#khach-san">Khách sạn & Resort</a><a href="/dich-vu/#ve-may-bay">Vé máy bay</a><a href="/dich-vu/#thue-xe">Thuê xe</a></div></div>
@@ -2098,11 +2099,7 @@ body > h2.popup-form-title { display: none !important; }
         <nav class="mobile-nav-list">
           <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">🚤 Tour trong ngày</a>
           <a href="/tour-phu-quoc-tron-goi/" data-locale-nav="package">🧳 Tour trọn gói</a>
-          <a href="/tour-phu-quoc-tron-goi/3n2d/" class="rt-nav-con">↳ 3 Ngày 2 Đêm</a>
-          <a href="/tour-phu-quoc-tron-goi/4n3d/" class="rt-nav-con">↳ 4 Ngày 3 Đêm</a>
           <a href="/combo-du-lich-phu-quoc/" data-locale-nav="combo">🏝️ Combo Phú Quốc</a>
-          <a href="/combo-du-lich-phu-quoc/3n2d/" class="rt-nav-con">↳ 3 Ngày 2 Đêm</a>
-          <a href="/combo-du-lich-phu-quoc/4n3d/" class="rt-nav-con">↳ 4 Ngày 3 Đêm</a>
           <a href="/ve-tham-quan/" data-locale-nav="tickets">🎟️ Vé tham quan chính hãng</a>
           <a href="/tour-doan-phu-quoc/" data-locale-nav="group">🤝 Tour đoàn &amp; Tour riêng</a>
           <a href="/trang-chu/#sec-review">⭐ Review, Báo chí &amp; Đối tác</a>
@@ -2432,7 +2429,8 @@ document.addEventListener('DOMContentLoaded', function () {
       nav.innerHTML = con.map(function (x) {
         return '<a href="' + x[1] + '"' + (path === x[1] ? ' class="on" aria-current="page"' : '') + '>' + x[0] + '</a>';
       }).join('');
-      phai.replaceWith(nav);
+      phai.remove();
+      hang.insertBefore(nav, hang.firstChild);  // nút viên thuốc bên trái, «Hiển thị N …» bên phải (chị Hân 11/12/2026)
     });
   });
 })();
@@ -2463,7 +2461,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
       // Giá tiền (chị Hân 11/12/2026): hồng cam đậm #e05a44 (đậm hơn #ee826c, chị Hân 11/12) — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
-      if (c && !el.children.length && (GIA.test(el.textContent) || /^Liên hệ$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
+      if (c && !el.children.length && (GIA.test(el.textContent) || /^Liên hệ( báo giá)?$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
           !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#e05a44', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Chữ màu cam (không phải giá) → vàng #fcd34d
       if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#fcd34d', 'important'); el.dataset.rtChuToi = '1'; return; }
@@ -2934,7 +2932,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-ticket-catalog .rt-card-img img { width: 100%; height: 100%; object-fit: cover; }
 
 .rt-ticket-catalog .rt-badge {
-  position: absolute; left: 10px; top: 10px;
+  position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px);   /* góc dưới: không đè nhãn «Bán chạy…» ở góc trên phải (chị Hân 11/12/2026) */
   background: rgba(23, 32, 29, .78); color: #fff;
   font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
 }
