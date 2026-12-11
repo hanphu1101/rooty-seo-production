@@ -415,7 +415,20 @@ def header_mau():
           "    [].forEach.call(h.querySelectorAll('*'), function (e) { if (!e.children.length && /^Hotline/i.test(e.textContent.trim())) { var o = e.closest('a, button, [class*=\"rounded\"]'); if (o && o !== h) o.style.display = 'none'; } });\n"
           "    if (chinh && getComputedStyle(h).position === 'sticky') h.style.top = chinh.offsetHeight + 'px';\n"
           "  });\n"
+          # Khung tìm kiếm của banner (Tour trong ngày, Tour trọn gói, Combo, Vé tham quan) nằm như khung 5 lối tắt ở trang chủ:
+          # ra ngoài banner, đè lên mép dưới banner (chị Hân 11/12/2026)
+          "  document.querySelectorAll('.rt-banner-1').forEach(function (b) {\n"
+          "    var t = b.querySelector('.rt-b1-search');\n"
+          "    if (!t) return;\n"
+          "    var o = document.createElement('div');\n"
+          "    o.className = 'rt-b1-ngoai rt-banner-1';\n"
+          "    o.appendChild(t);\n"
+          "    b.after(o);\n"
+          "  });\n"
           "});\n")
+    css += ('\n.rt-banner-1.rt-b1-ngoai { background: none !important; padding: 0 20px !important; margin: -34px auto 0 !important; max-width: 1240px; position: relative; z-index: 15; color: #1e293b !important; }'
+            '\n.rt-banner-1.rt-b1-ngoai .rt-b1-search { margin-top: 0; border: 1px solid #e2e8f0; border-radius: 24px; }'
+            '\n@media (max-width: 640px) { .rt-banner-1.rt-b1-ngoai { margin-top: -26px !important; padding: 0 12px !important; } }\n')
     return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
             f'<script>{js}</script>\n')
 

@@ -2106,6 +2106,10 @@ body > h2.popup-form-title { display: none !important; }
       background-color: var(--brand-soft);
       color: var(--brand-primary);
     }.rt-hdr .site-header :is(.btn-hotline, .rt-hdr .btn-consult){ white-space: nowrap; }
+.rt-banner-1.rt-b1-ngoai { background: none !important; padding: 0 20px !important; margin: -34px auto 0 !important; max-width: 1240px; position: relative; z-index: 15; color: #1e293b !important; }
+.rt-banner-1.rt-b1-ngoai .rt-b1-search { margin-top: 0; border: 1px solid #e2e8f0; border-radius: 24px; }
+@media (max-width: 640px) { .rt-banner-1.rt-b1-ngoai { margin-top: -26px !important; padding: 0 12px !important; } }
+
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
 <header class="site-header">
@@ -2182,6 +2186,14 @@ document.addEventListener('DOMContentLoaded', function () {
     h.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.style.display = 'none'; });
     [].forEach.call(h.querySelectorAll('*'), function (e) { if (!e.children.length && /^Hotline/i.test(e.textContent.trim())) { var o = e.closest('a, button, [class*="rounded"]'); if (o && o !== h) o.style.display = 'none'; } });
     if (chinh && getComputedStyle(h).position === 'sticky') h.style.top = chinh.offsetHeight + 'px';
+  });
+  document.querySelectorAll('.rt-banner-1').forEach(function (b) {
+    var t = b.querySelector('.rt-b1-search');
+    if (!t) return;
+    var o = document.createElement('div');
+    o.className = 'rt-b1-ngoai rt-banner-1';
+    o.appendChild(t);
+    b.after(o);
   });
 });
 </script>
