@@ -1,5 +1,5 @@
 /* Rooty · Thanh tìm kiếm dùng chung (UnifiedSearchBar) — 3 ô + 1 nút, nằm đè mép dưới banner 4 trang danh mục
- * (Tour trong ngày, Tour trọn gói, Combo, Vé tham quan). Mỗi trang đổi nhãn, danh sách lọc, màu nút theo pageType.
+ * (Tour trong ngày, Tour trọn gói, Combo, Vé tham quan). Mỗi trang đổi nhãn, danh sách lọc theo pageType; nút «Tìm … Ngay» màu cam #f97316 ở mọi trang (chị Hân 11/12/2026).
  * Danh sách lọc + số đếm lấy từ dữ liệu thật của trang (không có tour/combo/vé nào thì không có mục lọc đó).
  * Bộ lọc cũ của mẫu (trong banner và thanh lọc bên dưới) ẩn đi, thanh mới điều khiển chúng → không lặp bộ lọc.
  * ?thoi-luong=3n2d|4n3d (menu xổ Tour trọn gói / Combo) → chọn sẵn Ô 2 và lọc ngay, URL gốc + canonical giữ nguyên.
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var ds = TOURS_DATA;
       var sang = ds.filter(function (t) { return t.timeCategory === 'morning'; }), chieu = ds.filter(function (t) { return t.timeCategory === 'afternoon'; });
       return {
-        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tours-grid',
+        nut: 'Tìm Tour Ngay →', mau: '#F97316', dich: '#tours-grid',
         o1: ['🧭', 'Tuyến khu vực', [['all', 'Tất cả (' + ds.length + ' tour)'],
           ['nam-dao', 'Nam Đảo – 4 đảo, Hòn Thơm (' + dem(ds, function (t) { return t.regionKey === 'nam-dao'; }) + ')'],
           ['bac-dao', 'Bắc Đảo – Rạch Vẹm, VinWonders (' + dem(ds, function (t) { return t.regionKey === 'bac-dao'; }) + ')']]],
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var TEN = { 'Phú Quốc': 'Đón tại Phú Quốc', 'Rạch Giá / Hà Tiên': 'Rạch Giá / Hà Tiên (vé tàu)' };
       var di = ds.map(function (t) { return t.origin; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
       return {
-        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tourCatalogGrid',
+        nut: 'Tìm Tour Ngay →', mau: '#F97316', dich: '#tourCatalogGrid',
         o1: ['📍', 'Điểm khởi hành', [['all', 'Tất cả (' + ds.length + ' tour)']].concat(di.map(function (x) {
           return [x, (TEN[x] || x) + ' (' + dem(ds, function (t) { return t.origin === x; }) + ')'];
         }))],
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     'combo': function () {
       var ds = COMBOS;
       return {
-        nut: 'Tìm Combo Ngay →', mau: '#0D9488', dich: '#comboCatalogGrid',
+        nut: 'Tìm Combo Ngay →', mau: '#F97316', dich: '#comboCatalogGrid',
         o1: ['🏨', 'Khu vực ở', [['all', 'Tất cả (' + ds.length + ' combo)'],
           ['Nam Đảo', 'Nam Đảo – Địa Trung Hải (' + dem(ds, function (c) { return c.area === 'Nam Đảo'; }) + ')'],
           ['Bắc Đảo', 'Bắc Đảo – Grand World (' + dem(ds, function (c) { return c.area === 'Bắc Đảo'; }) + ')']]],
@@ -195,4 +195,61 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(mo, 0); });
   window.addEventListener('hashchange', mo);
+})();
+
+/* Breadcrumb «Trang chủ › …» cho các trang danh mục, cùng kiểu thanh breadcrumb trang Dịch vụ (chị Hân 11/12/2026):
+ * Tour trong ngày, Tour trọn gói, Combo (đổi theo mục đang mở, kể cả trang chi tiết), Vé tham quan, Tour đoàn. */
+(function () {
+  function the(ds) {
+    return ds.map(function (x, i) {
+      var cuoi = i === ds.length - 1;
+      return (i ? '<span class="rt-bc-sep" aria-hidden="true">›</span>' : '') +
+        (cuoi ? '<span class="rt-bc-nay" aria-current="page">' + x[0] + '</span>' : '<a href="' + x[1] + '">' + x[0] + '</a>');
+    }).join('');
+  }
+  function dat(cho, ds) {
+    var b = document.getElementById('rt-bc');
+    if (!b) {
+      b = document.createElement('nav');
+      b.id = 'rt-bc';
+      b.className = 'rt-bc';
+      b.setAttribute('aria-label', 'Breadcrumb');
+      cho.parentNode.insertBefore(b, cho);
+    }
+    b.innerHTML = '<div class="rt-bc-wrap">' + the(ds) + '</div>';
+  }
+  var CHU = ['Trang chủ', '/'];
+  document.addEventListener('DOMContentLoaded', function () {
+    var p = location.pathname, v2 = document.querySelector('.rt-v2');
+    // Trang Dịch vụ: «Trang chủ» về trang chủ thật
+    if (/^\/dich-vu\//.test(p)) {
+      var tc = [].filter.call(document.querySelectorAll('.rt-v2 button'), function (x) { return x.textContent.trim() === 'Trang chủ'; })[0];
+      if (tc) tc.onclick = function () { location.href = '/'; };
+      return;
+    }
+    if (/^\/tour-phu-quoc-trong-ngay\//.test(p) && v2) dat(v2, [CHU, ['Tour trong ngày']]);
+    else if (/^\/tour-doan-phu-quoc\//.test(p) && v2) dat(v2, [CHU, ['Tour đoàn']]);
+    else if (/^\/ve-tham-quan\/(index\.html)?$/.test(p)) {
+      var ve = document.querySelector('.rt-ticket-catalog');
+      if (ve) { dat(ve, [CHU, ['Vé tham quan']]); document.documentElement.classList.add('rt-co-bc'); }
+    } else if (/^\/combo-du-lich-phu-quoc\//.test(p) && v2) {
+      var theoMuc = function () {
+        var m = (location.hash.slice(1).split('/')[0]) || 'tour-catalog';
+        var TG = ['Tour trọn gói', '/combo-du-lich-phu-quoc/#tour-catalog'], CB = ['Combo Phú Quốc', '/combo-du-lich-phu-quoc/#combo-catalog'];
+        var ds = m === 'combo-catalog' ? [CHU, [CB[0]]] : m === 'tour-detail' ? [CHU, TG, [(window.activeTour || {}).title || 'Chi tiết tour']]
+          : m === 'combo-detail' ? [CHU, CB, [(window.activeCombo || {}).title || 'Chi tiết combo']] : [CHU, [TG[0]]];
+        try { if (m === 'tour-detail' && typeof activeTour !== 'undefined') ds[2][0] = activeTour.title; } catch (e) {}
+        try { if (m === 'combo-detail' && typeof activeCombo !== 'undefined') ds[2][0] = activeCombo.title; } catch (e) {}
+        dat(v2, ds);
+      };
+      setTimeout(theoMuc, 50);
+      window.addEventListener('hashchange', function () { setTimeout(theoMuc, 50); });
+      window.addEventListener('popstate', function () { setTimeout(theoMuc, 50); });
+      // switchPage đổi hash bằng pushState (không phát hashchange) → bọc lại
+      if (typeof switchPage === 'function') {
+        var cu = switchPage;
+        window.switchPage = function () { var r = cu.apply(this, arguments); setTimeout(theoMuc, 50); return r; };
+      }
+    }
+  });
 })();
