@@ -1851,6 +1851,49 @@ body > h2.popup-form-title { display: none !important; }
 .rt-banner-1.rt-b1-ngoai .rt-b1-search { margin-top: 0; border: 1px solid #e2e8f0; border-radius: 24px; }
 @media (max-width: 640px) { .rt-banner-1.rt-b1-ngoai { margin-top: -26px !important; padding: 0 12px !important; } }
 
+/* Thanh tìm kiếm dùng chung (unified-search.js): 4 cột desktop · 2 cột tablet · 1 cột điện thoại */
+.rt-usb-cu { display: none !important; }
+.rt-usb {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 14px; align-items: end;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-align: left;
+}
+.rt-usb-o { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rt-usb-o label { font-size: 12.5px; font-weight: 700; color: #475569; letter-spacing: .01em; }
+.rt-usb-o label span { color: #F59E0B; }
+.rt-usb-o :is(select, input) {
+  width: 100%; height: 48px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; padding: 0 14px;
+  font: 500 14px/1.2 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-overflow: ellipsis; margin: 0; box-shadow: none;
+}
+.rt-usb-o select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%230D9488' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.rt-usb-o :is(select, input):focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .18); }
+.rt-usb .rt-usb-nut {
+  height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--usb-nut, #0D9488) !important; color: #fff !important; cursor: pointer;
+  font: 800 14.5px/1 'Be Vietnam Pro', system-ui, sans-serif; white-space: nowrap; transition: filter .2s, transform .2s;
+  box-shadow: 0 8px 18px -8px var(--usb-nut, #0D9488);
+}
+.rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
+.rt-usb-nut:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+@media (max-width: 1023px) { .rt-usb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .rt-usb { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rt-usb-nut { width: 100%; }
+}
+/* Bộ lọc của mẫu bên dưới trùng với thanh dùng chung → ẩn (thanh mới điều khiển chúng) */
+#tour-filters, #tour-catalog-filters, #combo-catalog-filters > div > div:first-child { display: none !important; }
+/* Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm (?thoi-luong=…, URL gốc giữ nguyên) */
+.rt-hdr .rt-menu-xo { position: relative; display: flex; align-items: center; }
+.rt-hdr .rt-menu-xo > a::after { content: ' ▾'; font-size: 10px; color: #64748b; }
+.rt-hdr .rt-menu-con {
+  position: absolute; top: 100%; left: -12px; min-width: 190px; padding: 8px; margin-top: 10px; background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 14px; box-shadow: 0 18px 36px -12px rgba(15, 23, 42, .22); display: none; flex-direction: column; z-index: 60;
+}
+.rt-hdr .rt-menu-con::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.rt-hdr .rt-menu-xo:is(:hover, :focus-within) .rt-menu-con { display: flex; }
+.rt-hdr .desktop-menu .rt-menu-con a { padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.rt-hdr .desktop-menu .rt-menu-con a:hover { background: #e6f6f4; color: #0D9488; }
+.rt-hdr .mobile-nav-list a.rt-nav-con { padding-left: 34px; font-size: 13px; font-weight: 600; color: #475569; }
+
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
 <header class="site-header">
@@ -1868,8 +1911,8 @@ body > h2.popup-form-title { display: none !important; }
 
       <nav class="desktop-menu" aria-label="Menu điều hướng chính">
         <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">Tour trong ngày</a>
-        <a href="/combo-du-lich-phu-quoc/#tour-catalog" data-locale-nav="package">Tour trọn gói</a>
-        <a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">Combo Phú Quốc</a>
+        <div class="rt-menu-xo"><a href="/combo-du-lich-phu-quoc/#tour-catalog" data-locale-nav="package">Tour trọn gói</a><div class="rt-menu-con"><a href="/combo-du-lich-phu-quoc/?thoi-luong=3n2d#tour-catalog">3 Ngày 2 Đêm</a><a href="/combo-du-lich-phu-quoc/?thoi-luong=4n3d#tour-catalog">4 Ngày 3 Đêm</a></div></div>
+        <div class="rt-menu-xo"><a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">Combo Phú Quốc</a><div class="rt-menu-con"><a href="/combo-du-lich-phu-quoc/?thoi-luong=3n2d#combo-catalog">3 Ngày 2 Đêm</a><a href="/combo-du-lich-phu-quoc/?thoi-luong=4n3d#combo-catalog">4 Ngày 3 Đêm</a></div></div>
         <a href="/ve-tham-quan/" data-locale-nav="tickets">Vé tham quan</a>
         <a href="/tour-doan-phu-quoc/" data-locale-nav="group">Tour đoàn</a>
         <a href="/dich-vu/" data-locale-nav="services">Dịch vụ</a>
@@ -1898,7 +1941,11 @@ body > h2.popup-form-title { display: none !important; }
         <nav class="mobile-nav-list">
           <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">🚤 Tour trong ngày</a>
           <a href="/combo-du-lich-phu-quoc/#tour-catalog" data-locale-nav="package">🧳 Tour trọn gói</a>
+          <a href="/combo-du-lich-phu-quoc/?thoi-luong=3n2d#tour-catalog" class="rt-nav-con">↳ 3 Ngày 2 Đêm</a>
+          <a href="/combo-du-lich-phu-quoc/?thoi-luong=4n3d#tour-catalog" class="rt-nav-con">↳ 4 Ngày 3 Đêm</a>
           <a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">🏝️ Combo Phú Quốc</a>
+          <a href="/combo-du-lich-phu-quoc/?thoi-luong=3n2d#combo-catalog" class="rt-nav-con">↳ 3 Ngày 2 Đêm</a>
+          <a href="/combo-du-lich-phu-quoc/?thoi-luong=4n3d#combo-catalog" class="rt-nav-con">↳ 4 Ngày 3 Đêm</a>
           <a href="/ve-tham-quan/" data-locale-nav="tickets">🎟️ Vé tham quan chính hãng</a>
           <a href="/tour-doan-phu-quoc/" data-locale-nav="group">🤝 Tour đoàn &amp; Tour riêng</a>
           <a href="/trang-chu/#sec-review">⭐ Review, Báo chí &amp; Đối tác</a>
@@ -1935,6 +1982,172 @@ document.addEventListener('DOMContentLoaded', function () {
     o.className = 'rt-b1-ngoai rt-banner-1';
     o.appendChild(t);
     b.after(o);
+  });
+});
+/* Rooty · Thanh tìm kiếm dùng chung (UnifiedSearchBar) — 3 ô + 1 nút, nằm đè mép dưới banner 4 trang danh mục
+ * (Tour trong ngày, Tour trọn gói, Combo, Vé tham quan). Mỗi trang đổi nhãn, danh sách lọc, màu nút theo pageType.
+ * Danh sách lọc + số đếm lấy từ dữ liệu thật của trang (không có tour/combo/vé nào thì không có mục lọc đó).
+ * Bộ lọc cũ của mẫu (trong banner và thanh lọc bên dưới) ẩn đi, thanh mới điều khiển chúng → không lặp bộ lọc.
+ * ?thoi-luong=3n2d|4n3d (menu xổ Tour trọn gói / Combo) → chọn sẵn Ô 2 và lọc ngay, URL gốc + canonical giữ nguyên.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  var canon = document.querySelector('link[rel="canonical"]');
+  if (canon && /[?#]/.test(canon.getAttribute('href'))) canon.setAttribute('href', canon.getAttribute('href').split(/[?#]/)[0]);
+
+  var TL = { '2n1d': '2N1Đ', '3n2d': '3N2Đ', '4n3d': '4N3Đ' };
+  var thamTL = TL[(new URLSearchParams(location.search).get('thoi-luong') || '').toLowerCase()] || '';
+  function chuan(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim(); }
+  function dem(ds, f) { return ds.filter(f).length; }
+  function gioDau(t) { return (String(t).match(/\d{2}:\d{2}/) || [''])[0]; }
+  function khoang(ds) {  // giờ đón sớm nhất – muộn nhất của một nhóm tour
+    var g = ds.map(function (t) { return gioDau(t.timeText); }).filter(Boolean).sort();
+    return !g.length ? '' : (g[0] === g[g.length - 1] ? g[0] : g[0] + '–' + g[g.length - 1]);
+  }
+  function loaiVe(cat) {
+    if (/cáp treo/i.test(cat)) return 'cap';
+    if (/công viên chủ đề|vườn thú|safari/i.test(cat)) return 'park';
+    if (/show/i.test(cat)) return 'show';
+    return 'bien';
+  }
+
+  var TRANG = {
+    'tour-ngay': function () {
+      var ds = TOURS_DATA;
+      var sang = ds.filter(function (t) { return t.timeCategory === 'morning'; }), chieu = ds.filter(function (t) { return t.timeCategory === 'afternoon'; });
+      return {
+        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tours-grid',
+        o1: ['🧭', 'Tuyến khu vực', [['all', 'Tất cả Phú Quốc (' + ds.length + ' tour)'],
+          ['nam-dao', 'Tuyến Nam Đảo – Cano 4 đảo, Hòn Thơm (' + dem(ds, function (t) { return t.regionKey === 'nam-dao'; }) + ')'],
+          ['bac-dao', 'Tuyến Bắc Đảo – Rạch Vẹm, VinWonders (' + dem(ds, function (t) { return t.regionKey === 'bac-dao'; }) + ')']]],
+        o2: ['🕒', 'Thời gian khởi hành', [['all', 'Mọi khung giờ'],
+          ['morning', 'Buổi sáng (đón ' + khoang(sang) + ') · ' + sang.length + ' tour'],
+          ['afternoon', 'Chiều – tối (đón ' + khoang(chieu) + ') · ' + chieu.length + ' tour']]],
+        o3: ['🔍', 'Từ khóa', 'VD: Cano 4 đảo, Rạch Vẹm, Sunset Town'],
+        loc: function (a, b, kw) {
+          currentRegion = a;
+          currentTimeFilter = b;
+          document.getElementById('tour-search-input').value = kw;
+          handleFilterChange();
+        }
+      };
+    },
+    'tour-tron-goi': function () {
+      var ds = TOURS;
+      var TEN = { 'Phú Quốc': 'Đón tại Phú Quốc – land tour', 'Rạch Giá / Hà Tiên': 'Từ Rạch Giá / Hà Tiên – kèm vé tàu' };
+      var di = ds.map(function (t) { return t.origin; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      return {
+        nut: 'Tìm Tour Ngay →', mau: '#0D9488', dich: '#tourCatalogGrid',
+        o1: ['📍', 'Điểm khởi hành', [['all', 'Tất cả (' + ds.length + ' tour)']].concat(di.map(function (x) {
+          return [x, (TEN[x] || x) + ' (' + dem(ds, function (t) { return t.origin === x; }) + ')'];
+        }))],
+        o2: ['🗓️', 'Thời lượng', [['all', 'Tất cả (3N2Đ, 4N3Đ)'],
+          ['3N2Đ', '3 Ngày 2 Đêm (3N2Đ) · ' + dem(ds, function (t) { return t.duration === '3N2Đ'; }) + ' tour'],
+          ['4N3Đ', '4 Ngày 3 Đêm (4N3Đ) · ' + dem(ds, function (t) { return t.duration === '4N3Đ'; }) + ' tour']]],
+        o3: ['🔍', 'Từ khóa', 'Tên hoặc mã tour, VD: CT7, CT10'],
+        loc: function (a, b, kw) {
+          document.getElementById('tourOriginSelect').value = a;
+          document.getElementById('tourSearchInput').value = kw;
+          setTourFilter(b);
+        }
+      };
+    },
+    'combo': function () {
+      var ds = COMBOS;
+      return {
+        nut: 'Tìm Combo Ngay →', mau: '#0D9488', dich: '#comboCatalogGrid',
+        o1: ['🏨', 'Khu vực ở', [['all', 'Tất cả (' + ds.length + ' combo)'],
+          ['Nam Đảo', 'Nam Đảo – An Thới, Địa Trung Hải (' + dem(ds, function (c) { return c.area === 'Nam Đảo'; }) + ')'],
+          ['Bắc Đảo', 'Bắc Đảo – Grand World, Vinpearl (' + dem(ds, function (c) { return c.area === 'Bắc Đảo'; }) + ')']]],
+        o2: ['🌙', 'Số đêm lưu trú', [['all', 'Tất cả (2N1Đ, 3N2Đ, 4N3Đ)']].concat(['2N1Đ', '3N2Đ', '4N3Đ'].map(function (d) {
+          return [d, d.charAt(0) + ' Ngày ' + d.charAt(2) + ' Đêm (' + d + ') · ' + dem(ds, function (c) { return c.duration === d; }) + ' combo'];
+        }))],
+        o3: ['🔍', 'Từ khóa', 'Tên khách sạn, VD: Wyndham, Vinpearl'],
+        loc: function (a, b, kw) {
+          comboAreaFilter = a;
+          comboDurFilter = b;
+          comboMood = '';
+          document.getElementById('comboSearchInput').value = kw;
+          renderComboCatalog();
+        }
+      };
+    },
+    've-tham-quan': function () {
+      var li = [].slice.call(document.querySelectorAll('.rt-ticket-catalog .rt-grid > li'));
+      var ve = li.map(function (x) {
+        var cat = (x.querySelector('.rt-cat') || {}).textContent || '';
+        return { el: x, khu: (x.dataset.tags || '').split(/\s+/), loai: loaiVe(cat), ten: chuan((x.dataset.name || '') + ' ' + x.textContent) };
+      });
+      var demKhu = function (k) { return dem(ve, function (v) { return v.khu.indexOf(k) >= 0; }); };
+      var demLoai = function (k) { return dem(ve, function (v) { return v.loai === k; }); };
+      var o2 = [['all', 'Tất cả loại vé'], ['cap', 'Cáp treo Hòn Thơm & Aquatopia (' + demLoai('cap') + ')'],
+        ['park', 'Công viên chủ đề & Safari (' + demLoai('park') + ')'], ['show', 'Vé show nghệ thuật & pháo hoa (' + demLoai('show') + ')'],
+        ['bien', 'Biển & check-in – Seawalker, Cầu Hôn, Sanato (' + demLoai('bien') + ')']].filter(function (o) { return !/\(0\)$/.test(o[1]); });
+      return {
+        nut: 'Tìm Vé Ngay →', mau: '#F97316', dich: '.rt-ticket-catalog .rt-grid',
+        o1: ['📍', 'Khu vực', [['all', 'Tất cả (' + ve.length + ' vé)'], ['nam', 'Nam Đảo – Hòn Thơm, Cầu Hôn (' + demKhu('nam') + ')'],
+          ['bac', 'Bắc Đảo – VinWonders, Safari (' + demKhu('bac') + ')'], ['show', 'Show diễn buổi tối (' + demKhu('show') + ')']]],
+        o2: ['🎟️', 'Loại hình', o2],
+        o3: ['🔍', 'Từ khóa', 'VD: Hòn Thơm, Kiss of the Sea'],
+        loc: function (a, b, kw) {
+          var k = chuan(kw), n = 0;
+          ve.forEach(function (v) {
+            var ok = (a === 'all' || v.khu.indexOf(a) >= 0) && (b === 'all' || v.loai === b) && (!k || v.ten.indexOf(k) >= 0);
+            v.el.style.display = ok ? '' : 'none';
+            if (ok) n++;
+          });
+          var c = document.querySelector('.rt-ticket-catalog .rt-count');
+          if (c) c.textContent = n ? 'Hiển thị ' + n + ' / ' + ve.length + ' vé' : 'Chưa có vé phù hợp — thử đổi khu vực, loại hình hoặc từ khóa.';
+        }
+      };
+    }
+  };
+
+  function loaiTrang(khung) {
+    if (khung.closest('.rt-ticket-catalog')) return 've-tham-quan';
+    if (khung.closest('#page-tour-catalog')) return 'tour-tron-goi';
+    if (khung.closest('#page-combo-catalog')) return 'combo';
+    if (typeof TOURS_DATA !== 'undefined' && document.getElementById('tours-grid')) return 'tour-ngay';
+    return '';
+  }
+
+  function o(id, x, chon) {
+    return '<div class="rt-usb-o"><label for="' + id + '"><span aria-hidden="true">' + x[0] + '</span> ' + x[1] + '</label>' +
+      '<select id="' + id + '">' + x[2].map(function (v) {
+        return '<option value="' + v[0] + '"' + (v[0] === chon ? ' selected' : '') + '>' + v[1] + '</option>';
+      }).join('') + '</select></div>';
+  }
+
+  var so = 0;
+  document.querySelectorAll('.rt-b1-search').forEach(function (khung) {
+    var p = loaiTrang(khung);
+    if (!p) return;
+    var cfg;
+    try { cfg = TRANG[p](); } catch (e) { return; }  // trang thiếu dữ liệu → giữ khung tìm cũ
+    var id = 'usb' + (++so);
+    var co2 = cfg.o2[2].some(function (v) { return v[0] === thamTL; });
+    [].forEach.call(khung.children, function (c) { c.classList.add('rt-usb-cu'); });
+    khung.insertAdjacentHTML('afterbegin', '<div class="rt-usb" data-page="' + p + '" role="search" style="--usb-nut:' + cfg.mau + '">' +
+      o(id + '-1', cfg.o1, 'all') + o(id + '-2', cfg.o2, co2 ? thamTL : 'all') +
+      '<div class="rt-usb-o"><label for="' + id + '-3"><span aria-hidden="true">' + cfg.o3[0] + '</span> ' + cfg.o3[1] + '</label>' +
+      '<input id="' + id + '-3" type="search" autocomplete="off" placeholder="' + cfg.o3[2] + '"></div>' +
+      '<button type="button" class="rt-usb-nut">' + cfg.nut + '</button></div>');
+    var o1 = document.getElementById(id + '-1'), o2 = document.getElementById(id + '-2'), o3 = document.getElementById(id + '-3');
+    function loc() { cfg.loc(o1.value, o2.value, o3.value.trim()); }
+    function xuong() {
+      var d = document.querySelector(cfg.dich);
+      if (d) { d.style.scrollMarginTop = '96px'; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+    o1.addEventListener('change', loc);
+    o2.addEventListener('change', loc);
+    o3.addEventListener('input', loc);
+    o3.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loc(); xuong(); } });
+    khung.querySelector('.rt-usb-nut').addEventListener('click', function () { loc(); xuong(); });
+    if (p === 'tour-ngay' && typeof resetFilters === 'function') {
+      // nút «Xoá bộ lọc» khi không có tour → đưa thanh về mặc định
+      var cu = resetFilters;
+      window.resetFilters = function () { o1.value = 'all'; o2.value = 'all'; o3.value = ''; cu(); };
+    }
+    if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
 </script>

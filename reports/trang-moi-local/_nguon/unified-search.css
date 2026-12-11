@@ -1,0 +1,42 @@
+/* Thanh tìm kiếm dùng chung (unified-search.js): 4 cột desktop · 2 cột tablet · 1 cột điện thoại */
+.rt-usb-cu { display: none !important; }
+.rt-usb {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 14px; align-items: end;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-align: left;
+}
+.rt-usb-o { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rt-usb-o label { font-size: 12.5px; font-weight: 700; color: #475569; letter-spacing: .01em; }
+.rt-usb-o label span { color: #F59E0B; }
+.rt-usb-o :is(select, input) {
+  width: 100%; height: 48px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; padding: 0 14px;
+  font: 500 14px/1.2 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-overflow: ellipsis; margin: 0; box-shadow: none;
+}
+.rt-usb-o select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%230D9488' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.rt-usb-o :is(select, input):focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .18); }
+.rt-usb .rt-usb-nut {
+  height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--usb-nut, #0D9488) !important; color: #fff !important; cursor: pointer;
+  font: 800 14.5px/1 'Be Vietnam Pro', system-ui, sans-serif; white-space: nowrap; transition: filter .2s, transform .2s;
+  box-shadow: 0 8px 18px -8px var(--usb-nut, #0D9488);
+}
+.rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
+.rt-usb-nut:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+@media (max-width: 1023px) { .rt-usb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .rt-usb { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rt-usb-nut { width: 100%; }
+}
+/* Bộ lọc của mẫu bên dưới trùng với thanh dùng chung → ẩn (thanh mới điều khiển chúng) */
+#tour-filters, #tour-catalog-filters, #combo-catalog-filters > div > div:first-child { display: none !important; }
+/* Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm (?thoi-luong=…, URL gốc giữ nguyên) */
+.rt-hdr .rt-menu-xo { position: relative; display: flex; align-items: center; }
+.rt-hdr .rt-menu-xo > a::after { content: ' ▾'; font-size: 10px; color: #64748b; }
+.rt-hdr .rt-menu-con {
+  position: absolute; top: 100%; left: -12px; min-width: 190px; padding: 8px; margin-top: 10px; background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 14px; box-shadow: 0 18px 36px -12px rgba(15, 23, 42, .22); display: none; flex-direction: column; z-index: 60;
+}
+.rt-hdr .rt-menu-con::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.rt-hdr .rt-menu-xo:is(:hover, :focus-within) .rt-menu-con { display: flex; }
+.rt-hdr .desktop-menu .rt-menu-con a { padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.rt-hdr .desktop-menu .rt-menu-con a:hover { background: #e6f6f4; color: #0D9488; }
+.rt-hdr .mobile-nav-list a.rt-nav-con { padding-left: 34px; font-size: 13px; font-weight: 600; color: #475569; }

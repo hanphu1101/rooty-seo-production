@@ -379,6 +379,16 @@ def header_mau():
     html = (hdr + '\n' + ngan).replace('class="container nav-main"', 'class="rt-hdr-wrap nav-main"')
     # Chị Hân 11/12/2026: bỏ mục «Tour đảo 3D» (chưa dựng)
     html = re.sub(r'\s*<a href="/tour-3-dao-3d/"[^>]*>[^<]*</a>', '', html)
+    # Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm — giữ URL gốc, chỉ thêm ?thoi-luong=… (thanh tìm kiếm chung đọc và lọc sẵn)
+    for nav, ten in (('package', 'Tour trọn gói'), ('combo', 'Combo Phú Quốc')):
+        hash_ = '#tour-catalog' if nav == 'package' else '#combo-catalog'
+        con = [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}{hash_}', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))]
+        html = re.sub(r'(<a href="[^"]*" data-locale-nav="%s">%s</a>)' % (nav, ten),
+                      lambda m: '<div class="rt-menu-xo">' + m.group(1) + '<div class="rt-menu-con">' +
+                      ''.join(f'<a href="{u}">{t}</a>' for u, t in con) + '</div></div>', html, count=1)
+        # menu điện thoại: mục con thụt vào ngay dưới mục cha
+        html = re.sub(r'(<a href="[^"]*" data-locale-nav="%s">(?!%s<)[^<]*</a>)' % (nav, ten),
+                      lambda m: m.group(1) + ''.join(f'\n          <a href="{u}" class="rt-nav-con">↳ {t}</a>' for u, t in con), html, count=1)
     html = html.replace('id="mobile-drawer"', 'id="rt-hdr-drawer"').replace('toggleMobileDrawer(', 'rtHdrDrawer(')
     html = html.replace('href="#top" class="brand-logo"', 'href="/" class="brand-logo"')
     html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
@@ -429,6 +439,9 @@ def header_mau():
     css += ('\n.rt-banner-1.rt-b1-ngoai { background: none !important; padding: 0 20px !important; margin: -34px auto 0 !important; max-width: 1240px; position: relative; z-index: 15; color: #1e293b !important; }'
             '\n.rt-banner-1.rt-b1-ngoai .rt-b1-search { margin-top: 0; border: 1px solid #e2e8f0; border-radius: 24px; }'
             '\n@media (max-width: 640px) { .rt-banner-1.rt-b1-ngoai { margin-top: -26px !important; padding: 0 12px !important; } }\n')
+    # Thanh tìm kiếm dùng chung 3 ô + nút (chị Hân 11/12/2026) — chạy sau khi khung tìm đã ra ngoài banner
+    css += '\n' + (SRC / 'unified-search.css').read_text(encoding='utf-8')
+    js += (SRC / 'unified-search.js').read_text(encoding='utf-8')
     return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
             f'<script>{js}</script>\n')
 
