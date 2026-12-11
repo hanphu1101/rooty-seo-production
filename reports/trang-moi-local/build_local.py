@@ -26,6 +26,8 @@ MAU = {
 
 # Liên hệ chuẩn + gỡ cam kết không có nguồn (CLAUDE.md 30/11 & 08/12/2026)
 SUA_CHU = [
+    # Thanh trên cùng của header mẫu: địa chỉ chuẩn (CLAUDE.md)
+    ('📍 Văn phòng Phú Quốc: 191 Trần Hưng Đạo, Dương Đông', '📍 Văn phòng: 191 Trần Hưng Đạo, KP Cửa Lấp, Đặc khu Phú Quốc'),
     ('Suối Mây, Dương Tơ, TP. Phú Quốc, Kiên Giang', '191 Trần Hưng Đạo, KP Cửa Lấp, Đặc khu Phú Quốc, An Giang'),
     ('0983.267.889', '088.606.8886'), ('0983267889', '0886068886'), ('0983xxxxxx', '09xxxxxxxx'),
     ('0339062222', '0886068886'), ('0339 062 222', '088.606.8886'), ('0933555222', '0886068886'),
@@ -266,10 +268,12 @@ AN_THEM = {
         '.rt-v2 .rt-tron > span, .rt-v2 .rt-tron > div { z-index: 2; }\n'
     ),
     'home': (
-        # Bố cục đúng mẫu demo; header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
-        '.rt-v2 .hero-content { padding-top: 84px; }\n'
+        # Bố cục đúng mẫu demo; dùng thanh menu của mẫu (HEADER_MAU)
         # Theme đặt .container cao 100% → khối chữ banner bị kéo cao hết banner và dồn lên sát menu; trả về cao tự nhiên để chữ nằm giữa banner như mẫu
         '.rt-v2 .hero-carousel .hero-content-wrap { height: auto; }\n'
+        # Header mẫu: nút gọi / tư vấn không xuống dòng; thanh trên bỏ ô chọn ngôn ngữ của mẫu (bản local chỉ tiếng Việt)
+        '.rt-v2 .site-header :is(.btn-hotline, .btn-consult) { white-space: nowrap; }\n'
+        '.rt-v2 .topbar-right > span, .rt-v2 .topbar-right .rt-locale-menu { display: none; }\n'
         # Dòng chữ nghiêng dưới tiêu đề: chữ có chân nghiêng, màu kem như mẫu (chị Hân 11/12/2026)
         ".rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #FCD9BD; }\n"
         # Ảnh tour / combo trên web là ảnh vuông có chữ in sẵn: giữ khung ngang của mẫu nhưng hiện trọn ảnh (nền mờ cùng ảnh)
@@ -368,6 +372,9 @@ def tach_demo(ma, file_demo):
     (SRC / f'{ma}.js').write_text('\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S)), encoding='utf-8')
 
 
+HEADER_MAU = {'home'}  # trang hiện thanh menu của mẫu thay header theme
+
+
 def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=None):
     css = (SRC / f'{ma}.css').read_text(encoding='utf-8')
     tw = SRC / f'{ma}.tw.css'
@@ -414,8 +421,9 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     cuoi = shell.index('<footer class="RT o3c">')
     an = (f'{SCOPE} > div.bg-rooty-ocean:first-child, {SCOPE} > div:first-child.text-xs, {SCOPE} #navbar, {SCOPE} .rt-site-footer,'
           f'{SCOPE} > .fixed.bottom-5.right-5, {SCOPE} > header > div:first-child.bg-brand-green,'
-          f'{SCOPE} button[onclick^="openBannerMediaModal"], {SCOPE} .site-header, {SCOPE} #mobile-drawer, {SCOPE} .btn-hero-video'
-          f' {{ display: none !important; }}\n'
+          f'{SCOPE} button[onclick^="openBannerMediaModal"], {SCOPE} .btn-hero-video'
+          + ('' if ma in HEADER_MAU else f', {SCOPE} .site-header, {SCOPE} #mobile-drawer')
+          + f' {{ display: none !important; }}\n'
           # Thanh mục Dịch vụ của demo: không dính đầu trang (header theme đã sticky) → nằm ngay dưới header theme
           f'{SCOPE} > header.sticky {{ position: relative; z-index: 5; }}\n'
           f'{SCOPE} {{ font-family: "Be Vietnam Pro", system-ui, sans-serif; }}\n'
@@ -425,7 +433,12 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
             + them_link +
             f'<style id="rt-v2-css">\n{css}\n{an}</style>\n<div class="rt-v2">\n{body}\n</div>\n'
             f'<script id="rt-v2-js">\n{js}\n</script>\n')
-    html = shell[:dau] + khoi + shell[cuoi:]
+    if ma in HEADER_MAU:
+        # Trang dùng thanh menu của mẫu (chị Hân 11/12/2026): bỏ header theme, hiện header + menu điện thoại của mẫu
+        dau0 = shell.index('<header class="header ')
+        html = shell[:dau0] + khoi + shell[cuoi:]
+    else:
+        html = shell[:dau] + khoi + shell[cuoi:]
     html = re.sub(r'<title>.*?</title>', f'<title>{tieu_de} (bản local)</title>', html, count=1, flags=re.S)
     ra = ROOT / ten / 'index.html'
     ra.parent.mkdir(parents=True, exist_ok=True)
