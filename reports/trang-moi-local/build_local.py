@@ -425,6 +425,13 @@ def header_mau():
     html = html.replace('<a href="tel:0886068886" class="btn-hotline">', '<a href="tel:0886068886" class="btn-hotline" aria-label="Gọi hotline 0886 068 886">', 1)
     html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
     html = html.replace('href="#sec-footer" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-footer"')
+    # Chị Hân 11/12/2026: thêm «Về Rooty Trip» + «Liên hệ» lên thanh menu (trang đang chạy trên web)
+    html = html.replace('<a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>',
+                        '<a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>\n        <a href="https://rootytrip.com/ve-rooty-trip/">Về Rooty Trip</a>\n'
+                        '        <a href="https://rootytrip.com/lien-he/">Liên hệ</a>', 1)
+    html = html.replace('<a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>',
+                        '<a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>\n          <a href="https://rootytrip.com/ve-rooty-trip/">🏡 Về Rooty Trip</a>', 1)
+    html = html.replace('<a href="/trang-chu/#sec-footer">📍 Liên hệ &amp; Pháp lý</a>', '<a href="https://rootytrip.com/lien-he/">📍 Liên hệ</a>', 1)
     # Nút «Tư vấn ngay»: trang có khung tư vấn của mẫu (trang chủ) thì mở khung, trang khác gọi hotline
     html = re.sub(r'onclick="openQuickModal\(([^"]*)\)"',
                   lambda m: 'onclick="if (typeof openQuickModal === \'function\') openQuickModal(' + m.group(1) + '); else location.href = \'tel:0886068886\';"', html)

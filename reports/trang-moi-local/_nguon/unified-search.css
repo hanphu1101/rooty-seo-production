@@ -126,3 +126,11 @@
 .rt-hdr #rt-hdr-drawer .rt-tt-menu { left: 0; right: auto; top: auto; bottom: calc(100% + 8px); }
 /* Thanh menu chật khi có thêm VI / VND: màn 1024–1399px chỉ hiện biểu tượng 📞 ở nút hotline (số vẫn đọc được qua aria / bấm gọi) */
 @media (max-width: 1399px) { .rt-hdr .header-actions .btn-hotline span:last-child { display: none; } .rt-hdr .rt-tt-nut span { display: none; } .rt-hdr .rt-tt-nut { padding: 7px 9px; } }
+/* Menu 9 mục (thêm Về Rooty Trip, Liên hệ): màn 1240–1499px chữ menu nhỏ lại, khoảng cách hẹp để không tràn */
+@media (max-width: 1699px) {
+  .rt-hdr .desktop-menu { gap: 11px !important; }
+  .rt-hdr .desktop-menu a { font-size: 12.5px !important; }
+  .rt-hdr .brand-sub { display: none; }
+}
+@media (max-width: 1339px) { .rt-hdr .desktop-menu { gap: 9px !important; } .rt-hdr .desktop-menu a { font-size: 12px !important; } .rt-hdr .header-actions .btn-hotline { display: none !important; } }
+@media (max-width: 1599px) { .rt-hdr .header-actions .btn-hotline span:last-child { display: none; } }
