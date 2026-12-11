@@ -8138,6 +8138,9 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       var vung = PICKUP_ZONES[bookingState.pickupKey] || PICKUP_ZONES['std-main'];
       var ks = (document.getElementById('bk-pickup-hotel').value || '').trim();
       var diemDon = vung.group === 'self' ? 'Tự túc đến ' + NOI_TU_TUC : (ks ? ks + ' · ' : '') + vung.label;
+      // Mã đơn ngắn làm nội dung chuyển khoản: hệ thống đối soát tiền về theo mã này (trên web: mã đơn của theme)
+      var MA_DON = 'RT' + String(Math.floor(100000 + Math.random() * 900000));
+      var chep = function (v) { return '<button type="button" class="rt-chep shrink-0 px-2 py-0.5 rounded-md border border-surface-line text-[10.5px] font-bold text-brand-primary" data-v="' + v + '">Chép</button>'; };
       var dong = function (a, b) { return '<div class="flex justify-between gap-3 py-1.5 border-b border-dashed border-surface-line"><span class="text-ink-muted">' + a + '</span><strong class="text-right text-ink">' + b + '</strong></div>'; };
       var the = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['amex', 'American Express'], ['atm-noi-dia', 'ATM nội địa']]
         .map(function (x) { return '<img src="' + WEB + 'footer-' + x[0] + '.png" alt="' + x[1] + '" class="h-5 w-auto">'; }).join('');
@@ -8153,11 +8156,17 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         '<input type="radio" name="rt-pt" value="onepay" class="mt-1"><div class="space-y-1.5"><div><strong class="text-ink">OnePay</strong> ' +
         '<span class="text-brand-primary font-semibold">3% service fee: +3%</span></div><div class="flex flex-wrap items-center gap-1.5">' + the + '</div></div></label>' +
         '<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-surface-line cursor-pointer">' +
-        '<input type="radio" name="rt-pt" value="ck" checked class="mt-1"><div class="space-y-2 w-full"><strong class="text-ink">Chuyển khoản ngân hàng</strong>' +
-        '<p class="text-ink-body">Để hoàn tất đặt tour, bạn vui lòng thực hiện chuyển khoản vào tài khoản ngân hàng bên dưới của chúng tôi với nội dung là Tên + SĐT + Ngày đi.</p>' +
-        '<div class="rounded-xl border border-surface-line overflow-hidden"><div class="px-3 py-1.5 bg-surface-alt font-heading font-bold text-ink">Thông tin chuyển khoản</div>' +
-        '<div class="p-3 space-y-1"><div><strong>Ngân hàng:</strong> Vietcombank – VCB, Phu Quoc branch</div><div><strong>Tên tài khoản:</strong> CTY CP ROOTY TRIP PHU QUOC</div>' +
-        '<div><strong>Số tài khoản:</strong> 1055 03 9999</div><div><strong>Nội dung:</strong> ' + esc(name + ' ' + sdt + ' ' + ngay) + '</div></div></div></div></label>' +
+        '<input type="radio" name="rt-pt" value="ck" checked class="mt-1"><div class="space-y-2 w-full"><strong class="text-ink">Chuyển khoản nhanh · quét mã VietQR</strong> ' +
+        '<span class="text-brand-primary font-semibold">tự xác nhận khi tiền về</span>' +
+        '<p class="text-ink-body">Mở app ngân hàng bất kỳ, quét mã: số tài khoản, số tiền và nội dung đã điền sẵn — bạn chỉ cần bấm chuyển.</p>' +
+        '<div class="flex flex-col sm:flex-row gap-3 items-center rounded-xl border border-surface-line p-3">' +
+        '<img id="rt-vietqr" src="https://img.vietqr.io/image/970436-1055039999-compact2.png?amount=' + goc + '&addInfo=' + MA_DON + '&accountName=' + encodeURIComponent('CTY CP ROOTY TRIP PHU QUOC') + '" alt="Mã VietQR chuyển khoản Vietcombank Rooty Trip" class="w-44 h-auto rounded-lg">' +
+        '<div class="space-y-1 w-full">' +
+        '<div><strong>Ngân hàng:</strong> Vietcombank – VCB, Phu Quoc branch</div><div><strong>Tên tài khoản:</strong> CTY CP ROOTY TRIP PHU QUOC</div>' +
+        '<div class="flex items-center justify-between gap-2"><span><strong>Số tài khoản:</strong> 1055 03 9999</span>' + chep('1055039999') + '</div>' +
+        '<div class="flex items-center justify-between gap-2"><span><strong>Số tiền:</strong> ' + goc.toLocaleString('vi-VN') + 'đ</span>' + chep(String(goc)) + '</div>' +
+        '<div class="flex items-center justify-between gap-2"><span><strong>Nội dung:</strong> <span class="text-brand-accent font-bold">' + MA_DON + '</span></span>' + chep(MA_DON) + '</div>' +
+        '</div></div></div></label>' +
         '<div class="p-3.5 rounded-2xl border border-dashed border-brand-primary space-y-1">' +
         '<div class="font-heading font-extrabold text-sm text-brand-primary uppercase">Tóm tắt thông tin đặt tour</div>' +
         '<div class="font-heading font-bold text-brand-primary pb-1">' + esc(T.name) + '</div>' +
@@ -8178,10 +8187,29 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         });
       });
       // Bản local không có cổng thanh toán; trên web nút này đi theo luồng thanh toán của theme (như trang vé tham quan)
+      ok.querySelectorAll('.rt-chep').forEach(function (b) {
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          try { navigator.clipboard.writeText(b.dataset.v); } catch (x) {}
+          b.textContent = 'Đã chép';
+        });
+      });
       ok.querySelector('#btn-pay-booking').addEventListener('click', function () {
         var op = ok.querySelector('input[name="rt-pt"]:checked').value === 'onepay';
-        showToast(op ? 'Bản xem thử trên máy: trên web, nút này chuyển sang cổng OnePay của Rooty Trip.'
-          : 'Đã ghi nhận — vui lòng chuyển khoản theo thông tin trên; Rooty Trip xác nhận khi nhận tiền.');
+        if (op) { showToast('Bản xem thử trên máy: trên web, nút này chuyển sang cổng OnePay của Rooty Trip.'); return; }
+        // Chờ tiền về: trên web, dịch vụ đối soát ngân hàng (SePay / PayOS…) báo về khi có giao dịch đúng mã đơn + số tiền → trang tự chuyển «Đã thanh toán»
+        this.style.display = 'none';
+        this.insertAdjacentHTML('afterend', '<div id="rt-cho" class="p-3.5 rounded-2xl bg-brand-cream border border-brand-creamBorder space-y-2 text-center">' +
+          '<div class="font-heading font-extrabold text-brand-accent">⏳ Đang chờ tiền về tài khoản Rooty Trip…</div>' +
+          '<p class="text-ink-body">Chuyển khoản xong, trang này tự báo «Đã thanh toán» sau vài giây và gửi xác nhận qua email / Zalo. Bạn không cần gửi ảnh chụp màn hình.</p>' +
+          '<button type="button" id="rt-gia-lap" class="px-3 py-2 rounded-xl border-2 border-dashed border-brand-primary text-brand-primary font-heading font-bold text-[11px]">Bản mẫu: bấm để giả lập «ngân hàng báo tiền về»</button></div>');
+        ok.querySelector('#rt-gia-lap').addEventListener('click', function () {
+          ok.querySelector('#rt-cho').outerHTML = '<div class="p-4 rounded-2xl bg-brand-soft border border-brand-border space-y-1.5 text-center">' +
+            '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-primary text-white font-heading font-bold text-[11px]">✓ ĐÃ NHẬN THANH TOÁN</div>' +
+            '<div class="font-heading font-extrabold text-base text-ink">' + goc.toLocaleString('vi-VN') + 'đ · mã đơn ' + MA_DON + '</div>' +
+            '<p class="text-ink-body">Tour đã được giữ chỗ. Rooty Trip gửi xác nhận và thông tin đón qua email ' + esc(mail || '') + ' và Zalo ' + esc(sdt) + '.</p></div>';
+          showToast('Đã nhận thanh toán — mã đơn ' + MA_DON);
+        });
       });
     }
     form.classList.add('hidden');
