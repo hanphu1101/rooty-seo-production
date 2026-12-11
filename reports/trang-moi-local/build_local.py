@@ -20,7 +20,8 @@ SCOPE = '.rt-v2'
 # giá tự đổi sang cam, H1/H2 nền sáng sang xanh (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
 BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#31827b', '#266862', '#eef6f5', '#c9e1de'
 HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#f97316', '#ea580c', '#fff7ed', '#fed7aa'
-VANG, VANG_DAM, VANG_NHAT = '#f59e0b', '#d97706', '#fef3c7'
+# Vàng nghệ / vàng mù tạt #e5be4b (nền nhạt #fdf8e7, chữ trên nền vàng #4a3800) — chị Hân 11/12/2026, thay #f59e0b
+VANG, VANG_DAM, VANG_NHAT = '#e5be4b', '#c9a232', '#fdf8e7'
 NEN_TOI = '#122226'
 MAU = {}
 for _ds, _m in (

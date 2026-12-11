@@ -1967,7 +1967,7 @@ body > h2.popup-form-title { display: none !important; }
 }
 .rt-usb-o { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rt-usb-o label { font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: .01em; }
-.rt-usb-o label span { color: #f59e0b; }
+.rt-usb-o label span { color: #e5be4b; }
 .rt-usb-o :is(select, input) {
   width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 0 12px;
   font: 500 13px/1.2 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-overflow: ellipsis; margin: 0; box-shadow: none;
@@ -1981,7 +1981,7 @@ body > h2.popup-form-title { display: none !important; }
   box-shadow: 0 8px 18px -8px var(--usb-nut, #31827b);
 }
 .rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
-.rt-usb-nut:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.rt-usb-nut:focus-visible { outline: 3px solid #e5be4b; outline-offset: 2px; }
 @media (max-width: 1023px) { .rt-usb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .rt-usb { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -2266,15 +2266,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
-/* Bộ màu 11/12/2026: nút / nhãn nền vàng #f59e0b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng #e5be4b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[245, 158, 11], [217, 119, 6]];
+  var SANG = [[229, 190, 75], [201, 162, 50]];
+  var CAM = [[249, 115, 22], [234, 88, 12]];  // chữ màu cam → vàng nghệ #e5be4b (chị Hân 11/12/2026)
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
-  function gan(c) {
-    return SANG.some(function (x) { return Math.abs(x[0] - c[0]) + Math.abs(x[1] - c[1]) + Math.abs(x[2] - c[2]) < 45; });
+  function gan(c, ds) {
+    return (ds || SANG).some(function (x) { return Math.abs(x[0] - c[0]) + Math.abs(x[1] - c[1]) + Math.abs(x[2] - c[2]) < 45; });
   }
   function nen(el) {
     for (; el && el.nodeType === 1; el = el.parentElement) {
@@ -2294,6 +2295,8 @@ document.addEventListener('DOMContentLoaded', function () {
       // Giá tiền (chị Hân 11/12/2026): hồng cam / cam san hô #ee826c — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
       if (c && !el.children.length && GIA.test(el.textContent) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
           !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#ee826c', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Chữ màu cam (không phải giá) → vàng nghệ #e5be4b
+      if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#e5be4b', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
       if (c && /^H[12]$/.test(el.tagName) && c[0] + c[1] + c[2] < 200 && !el.closest('article, .rt-card, [class*="card"]')) {
         var nh = nen(el);
@@ -2301,7 +2304,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (!c || c[0] + c[1] + c[2] < 690) return;
       var b = nen(el);
-      if (b && gan(b)) { el.style.setProperty('color', '#122226', 'important'); el.dataset.rtChuToi = '1'; }
+      if (b && gan(b)) { el.style.setProperty('color', '#4a3800', 'important'); el.dataset.rtChuToi = '1'; }
     });
   }
   var cho = [], hen = 0;
@@ -2627,7 +2630,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-ticket-detail .rt-crumb a:hover { color: var(--rt-dk); }
 
 .rt-ticket-catalog .rt-check,
-.rt-ticket-detail .rt-check { background: #fef3c7; padding: 0 4px; border-radius: 4px; font-size: .9em; }
+.rt-ticket-detail .rt-check { background: #fdf8e7; padding: 0 4px; border-radius: 4px; font-size: .9em; }
 
 /* ============ TRANG DANH MỤC ============ */
 
@@ -2773,7 +2776,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-ticket-catalog .rt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
 
 .rt-ticket-catalog .rt-tag {
-  background: #fef3c7; color: #122226; font-size: 13px; font-weight: 600;
+  background: #fdf8e7; color: #4a3800; font-size: 13px; font-weight: 600;
   padding: 2px 7px; border-radius: 4px; line-height: 1.4;
 }
 
@@ -2784,7 +2787,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 .rt-ticket-catalog .rt-hot {
   position: absolute; right: 10px; top: 10px;
-  background: #f59e0b; color: #122226; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  background: #e5be4b; color: #4a3800; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
 }
 
 .rt-ticket-catalog .rt-cat { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #33464c; }
@@ -2992,7 +2995,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
-.rt-ticket-detail .rt-rating { background: #fef3c7; color: #d97706; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+.rt-ticket-detail .rt-rating { background: #fdf8e7; color: #c9a232; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
 
 .rt-ticket-detail .rt-muted { color: var(--rt-muted); font-weight: 600; }
 
@@ -3294,10 +3297,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ---------- Tô màu cụm từ trong tiêu đề ---------- */
 .rt-ticket-catalog .rt-to-ngoc, .rt-ticket-detail .rt-to-ngoc { color: var(--rt-dk); }
-.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #d97706; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
+.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #c9a232; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
 /* Trên banner nền tối: tô chữ trực tiếp như mẫu */
 .rt-ticket-catalog .rt-hero .rt-to-ngoc { color: #31827b; }
-.rt-ticket-catalog .rt-hero .rt-to-vang { color: #f59e0b; }
+.rt-ticket-catalog .rt-hero .rt-to-vang { color: #e5be4b; }
 
 /* ---------- Banner danh mục kiểu «Tour trong ngày» (chị Hân 10/12/2026) ----------
    Nền xanh ngọc chuyển màu, chữ bên trái, 3 ảnh banner xếp ghép bên phải (1 ảnh lớn + 2 ảnh nhỏ) thay cho ảnh nền chuyển động. */
@@ -3320,7 +3323,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .rt-ticket-catalog .rt-hero-bg:nth-of-type(3) { grid-column: 3; grid-row: 2; }
 .rt-ticket-catalog .rt-hero-bg:only-of-type { grid-column: 2 / 4; }
 .rt-ticket-catalog .rt-hero h1 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.22; font-weight: 800; }
-.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #f59e0b; }
+.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #e5be4b; }
 .rt-ticket-catalog .rt-lead { color: rgba(255, 255, 255, .88); line-height: 1.65; }
 @media (max-width: 900px) {
   .rt-ticket-catalog .rt-hero {

@@ -1859,7 +1859,7 @@ body > h2.popup-form-title { display: none !important; }
 }
 .rt-usb-o { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rt-usb-o label { font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: .01em; }
-.rt-usb-o label span { color: #f59e0b; }
+.rt-usb-o label span { color: #e5be4b; }
 .rt-usb-o :is(select, input) {
   width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 0 12px;
   font: 500 13px/1.2 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-overflow: ellipsis; margin: 0; box-shadow: none;
@@ -1873,7 +1873,7 @@ body > h2.popup-form-title { display: none !important; }
   box-shadow: 0 8px 18px -8px var(--usb-nut, #31827b);
 }
 .rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
-.rt-usb-nut:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.rt-usb-nut:focus-visible { outline: 3px solid #e5be4b; outline-offset: 2px; }
 @media (max-width: 1023px) { .rt-usb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .rt-usb { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -2158,15 +2158,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
-/* Bộ màu 11/12/2026: nút / nhãn nền vàng #f59e0b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng #e5be4b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[245, 158, 11], [217, 119, 6]];
+  var SANG = [[229, 190, 75], [201, 162, 50]];
+  var CAM = [[249, 115, 22], [234, 88, 12]];  // chữ màu cam → vàng nghệ #e5be4b (chị Hân 11/12/2026)
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
-  function gan(c) {
-    return SANG.some(function (x) { return Math.abs(x[0] - c[0]) + Math.abs(x[1] - c[1]) + Math.abs(x[2] - c[2]) < 45; });
+  function gan(c, ds) {
+    return (ds || SANG).some(function (x) { return Math.abs(x[0] - c[0]) + Math.abs(x[1] - c[1]) + Math.abs(x[2] - c[2]) < 45; });
   }
   function nen(el) {
     for (; el && el.nodeType === 1; el = el.parentElement) {
@@ -2186,6 +2187,8 @@ document.addEventListener('DOMContentLoaded', function () {
       // Giá tiền (chị Hân 11/12/2026): hồng cam / cam san hô #ee826c — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
       if (c && !el.children.length && GIA.test(el.textContent) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
           !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#ee826c', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Chữ màu cam (không phải giá) → vàng nghệ #e5be4b
+      if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#e5be4b', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
       if (c && /^H[12]$/.test(el.tagName) && c[0] + c[1] + c[2] < 200 && !el.closest('article, .rt-card, [class*="card"]')) {
         var nh = nen(el);
@@ -2193,7 +2196,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (!c || c[0] + c[1] + c[2] < 690) return;
       var b = nen(el);
-      if (b && gan(b)) { el.style.setProperty('color', '#122226', 'important'); el.dataset.rtChuToi = '1'; }
+      if (b && gan(b)) { el.style.setProperty('color', '#4a3800', 'important'); el.dataset.rtChuToi = '1'; }
     });
   }
   var cho = [], hen = 0;
@@ -4410,7 +4413,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#f59e0b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span style="color:#e5be4b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
               <span class="source-pill">Google Maps 5.0</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
@@ -4430,7 +4433,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#f59e0b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span style="color:#e5be4b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
               <span class="source-pill" style="background:var(--brand-soft);color:var(--brand-primary);">Tripadvisor 5.0</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
@@ -4450,7 +4453,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <article class="review-card">
           <div>
             <div class="review-top">
-              <span style="color:#f59e0b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
+              <span style="color:#e5be4b;font-weight:800;font-size:13px;">★★★★★ <strong style="color:var(--ink-title);">5.0</strong></span>
               <span class="source-pill" style="background:#EFF6FF;color:#122226;">Facebook Review</span>
             </div>
             <p class="card-text" style="margin-top:12px;font-size:13.5px;">
@@ -4719,7 +4722,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'Báo Thanh Niên',
-        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="12" fill="#005BAA"/><path d="M11 21 L16 12 L21 21 Z" fill="#f59e0b"/><text x="34" y="24" fill="#005BAA" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13.5" letter-spacing="0.4">THANH NIÊN</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><circle cx="16" cy="19" r="12" fill="#005BAA"/><path d="M11 21 L16 12 L21 21 Z" fill="#e5be4b"/><text x="34" y="24" fill="#005BAA" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13.5" letter-spacing="0.4">THANH NIÊN</text></svg>'
       },
       {
         name: 'Báo Tuổi Trẻ',
@@ -4739,7 +4742,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'Báo Đầu Tư',
-        svg: '<svg viewBox="0 0 150 38"><rect x="5" y="8" width="22" height="22" rx="4" fill="#122226"/><path d="M10 24 L15 17 L18 20 L23 13" stroke="#f59e0b" stroke-width="2.2" fill="none"/><text x="34" y="24" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">BÁO ĐẦU TƯ</text></svg>'
+        svg: '<svg viewBox="0 0 150 38"><rect x="5" y="8" width="22" height="22" rx="4" fill="#122226"/><path d="M10 24 L15 17 L18 20 L23 13" stroke="#e5be4b" stroke-width="2.2" fill="none"/><text x="34" y="24" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14">BÁO ĐẦU TƯ</text></svg>'
       },
       {
         name: 'CafeF',
@@ -4758,7 +4761,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'Vinpearl & VinWonders',
-        svg: '<svg viewBox="0 0 160 38"><polygon points="17,8 27,27 7,27" fill="#122226"/><polygon points="17,14 23,27 11,27" fill="#f59e0b"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">VINPEARL</text><text x="34" y="29" fill="#31827b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">VINWONDERS &amp; SAFARI</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><polygon points="17,8 27,27 7,27" fill="#122226"/><polygon points="17,14 23,27 11,27" fill="#e5be4b"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5">VINPEARL</text><text x="34" y="29" fill="#31827b" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9.5">VINWONDERS &amp; SAFARI</text></svg>'
       },
       {
         name: 'Routine Hospitality',
@@ -4766,11 +4769,11 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       },
       {
         name: 'Vietnam Airlines',
-        svg: '<svg viewBox="0 0 160 38"><ellipse cx="17" cy="19" rx="11" ry="7" fill="#122226"/><path d="M11 20 Q17 12 23 20" stroke="#f59e0b" stroke-width="2.2" fill="none"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">VIETNAM AIRLINES</text><text x="34" y="29" fill="#d97706" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">GOLDEN LOTUS PARTNER</text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><ellipse cx="17" cy="19" rx="11" ry="7" fill="#122226"/><path d="M11 20 Q17 12 23 20" stroke="#e5be4b" stroke-width="2.2" fill="none"/><text x="34" y="17" fill="#122226" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11">VIETNAM AIRLINES</text><text x="34" y="29" fill="#c9a232" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9">GOLDEN LOTUS PARTNER</text></svg>'
       },
       {
         name: 'Vietjet Air',
-        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="8" width="24" height="22" rx="6" fill="#f97316"/><path d="M10 15 L17 24 L24 14" stroke="#f59e0b" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="36" y="23" fill="#f97316" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">Vietjet<tspan fill="#d97706">Air</tspan></text></svg>'
+        svg: '<svg viewBox="0 0 160 38"><rect x="5" y="8" width="24" height="22" rx="6" fill="#f97316"/><path d="M10 15 L17 24 L24 14" stroke="#e5be4b" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="36" y="23" fill="#f97316" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14.5">Vietjet<tspan fill="#c9a232">Air</tspan></text></svg>'
       },
       {
         name: 'Bamboo Airways',
@@ -7551,7 +7554,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
   if (rv && G) rv.innerHTML = G.reviews.map(function (r) {
     var tat = r.name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(-2).toUpperCase();
     return '<article class="review-card"><div><div class="review-top">' +
-      '<span style="color:#f59e0b;font-weight:800;font-size:13px;">' + '★'.repeat(r.stars) + ' <strong style="color:var(--ink-title);">' + r.stars + '.0</strong></span>' +
+      '<span style="color:#e5be4b;font-weight:800;font-size:13px;">' + '★'.repeat(r.stars) + ' <strong style="color:var(--ink-title);">' + r.stars + '.0</strong></span>' +
       '<span class="source-pill">Google Maps</span></div>' +
       '<p class="card-text" style="margin-top:12px;font-size:13.5px;">“' + esc(r.text) + '”</p></div>' +
       '<div class="review-author"><div class="avatar-circle">' + esc(tat) + '</div><div>' +
