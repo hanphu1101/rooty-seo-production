@@ -268,6 +268,10 @@ AN_THEM = {
     'home': (
         # Bố cục đúng mẫu demo; header theme trong suốt nằm đè banner (như trang chủ đang chạy) → chừa chỗ cho header
         '.rt-v2 .hero-content { padding-top: 84px; }\n'
+        # Theme đặt .container cao 100% → khối chữ banner bị kéo cao hết banner và dồn lên sát menu; trả về cao tự nhiên để chữ nằm giữa banner như mẫu
+        '.rt-v2 .hero-carousel .hero-content-wrap { height: auto; }\n'
+        # Dòng chữ nghiêng dưới tiêu đề: chữ có chân nghiêng, màu kem như mẫu (chị Hân 11/12/2026)
+        ".rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #FCD9BD; }\n"
         # Ảnh tour / combo trên web là ảnh vuông có chữ in sẵn: giữ khung ngang của mẫu nhưng hiện trọn ảnh (nền mờ cùng ảnh)
         '.rt-v2 .card-thumb.rt-tron { background: #0c2830; overflow: hidden; position: relative; }\n'
         '.rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;'
@@ -434,7 +438,8 @@ lam('tour-doan-phu-quoc', 'doan', '/tour-doan-phu-quoc/', 'Tour Doanh Nghiệp P
 lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Quốc',
     '<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>\n')
 tach_demo('home', 'home.demo.html')
-lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan', '', 'shell-home.html')
+lam('trang-chu', 'home', '/', 'Rooty Trip Phú Quốc – Tour, Combo, Vé Tham Quan',
+    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">\n', 'shell-home.html')
 tach_demo('combo', 'combo-du-lich-phu-quoc.demo.html')
 lam('combo-du-lich-phu-quoc', 'combo', '/combo-du-lich-phu-quoc/', 'Tour Trọn Gói & Combo Phú Quốc', '', 'shell-combo-du-lich-phu-quoc.html')
 tach_demo('chitiet', 'chi-tiet-tour.demo.html')
