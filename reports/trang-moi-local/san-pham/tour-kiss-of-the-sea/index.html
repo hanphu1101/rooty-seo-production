@@ -8107,6 +8107,10 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       var iso = (document.getElementById('bk-date') || {}).value || '';
       var ngay = iso ? iso.split('-').reverse().join('/') : '';
       var xung = document.getElementById('cust-title').value, mail = document.getElementById('cust-email').value.trim();
+      // Điểm đón: khu vực đã chọn + khách sạn / địa chỉ khách nhập (tự túc → điểm hẹn)
+      var vung = PICKUP_ZONES[bookingState.pickupKey] || PICKUP_ZONES['std-main'];
+      var ks = (document.getElementById('bk-pickup-hotel').value || '').trim();
+      var diemDon = vung.group === 'self' ? 'Tự túc đến ' + NOI_TU_TUC : (ks ? ks + ' · ' : '') + vung.label;
       var dong = function (a, b) { return '<div class="flex justify-between gap-3 py-1.5 border-b border-dashed border-surface-line"><span class="text-ink-muted">' + a + '</span><strong class="text-right text-ink">' + b + '</strong></div>'; };
       var the = [['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['amex', 'American Express'], ['atm-noi-dia', 'ATM nội địa']]
         .map(function (x) { return '<img src="' + WEB + 'footer-' + x[0] + '.png" alt="' + x[1] + '" class="h-5 w-auto">'; }).join('');
@@ -8115,7 +8119,8 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         '<div class="p-3.5 rounded-2xl bg-white border border-surface-line grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">' +
         '<div><strong>Tên người đặt:</strong> ' + esc(name) + '</div><div><strong>Danh xưng:</strong> ' + esc(xung) + '</div>' +
         '<div><strong>Email:</strong> ' + esc(mail || '—') + '</div><div><strong>Số điện thoại:</strong> ' + esc(sdt) + '</div>' +
-        '<div><strong>Ngày khởi hành:</strong> ' + esc(ngay) + '</div></div>' +
+        '<div><strong>Ngày khởi hành:</strong> ' + esc(ngay) + '</div>' +
+        '<div style="grid-column:1/-1"><strong>Điểm đón:</strong> ' + esc(diemDon) + '</div></div>' +
         '<div class="font-heading font-bold text-ink">Chọn phương thức thanh toán của bạn:</div>' +
         '<label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-surface-line cursor-pointer">' +
         '<input type="radio" name="rt-pt" value="onepay" class="mt-1"><div class="space-y-1.5"><div><strong class="text-ink">OnePay</strong> ' +
