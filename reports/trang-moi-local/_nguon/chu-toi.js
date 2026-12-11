@@ -2,8 +2,8 @@
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[229, 190, 75], [201, 162, 50]];
-  var CAM = [[249, 115, 22], [234, 88, 12]];  // chữ màu cam → vàng nghệ #e5be4b (chị Hân 11/12/2026)
+  var SANG = [[252, 211, 77], [229, 183, 51]];
+  var CAM = [[249, 115, 22], [234, 88, 12]];  // chữ màu cam → vàng #fcd34d (chị Hân 11/12/2026)
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function gan(c, ds) {
@@ -27,8 +27,8 @@
       // Giá tiền (chị Hân 11/12/2026): hồng cam / cam san hô #ee826c — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
       if (c && !el.children.length && GIA.test(el.textContent) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
           !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#ee826c', 'important'); el.dataset.rtChuToi = '1'; return; }
-      // Chữ màu cam (không phải giá) → vàng nghệ #e5be4b
-      if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#e5be4b', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Chữ màu cam (không phải giá) → vàng #fcd34d
+      if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#fcd34d', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
       if (c && /^H[12]$/.test(el.tagName) && c[0] + c[1] + c[2] < 200 && !el.closest('article, .rt-card, [class*="card"]')) {
         var nh = nen(el);

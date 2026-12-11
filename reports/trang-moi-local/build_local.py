@@ -21,7 +21,8 @@ SCOPE = '.rt-v2'
 BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#31827b', '#266862', '#eef6f5', '#c9e1de'
 HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#f97316', '#ea580c', '#fff7ed', '#fed7aa'
 # Vàng nghệ / vàng mù tạt #e5be4b (nền nhạt #fdf8e7, chữ trên nền vàng #4a3800) — chị Hân 11/12/2026, thay #f59e0b
-VANG, VANG_DAM, VANG_NHAT = '#e5be4b', '#c9a232', '#fdf8e7'
+# Vàng thống nhất theo trang Dịch vụ: #fcd34d (amber-300) — chị Hân 11/12/2026, thay #e5be4b
+VANG, VANG_DAM, VANG_NHAT = '#fcd34d', '#e5b733', '#fdf8e7'
 NEN_TOI = '#122226'
 MAU = {}
 for _ds, _m in (
@@ -33,8 +34,8 @@ for _ds, _m in (
     ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c #ef7462', HONG_CAM_DAM),
     ('#fff3eb #fff1e6 #fff1e5 #fff7ed #fff1f2 #fef2f2', HONG_CAM_NHAT),
     ('#fcd9bd #ffe0c2 #f6cdc7 #fed7aa #fecdd3', HONG_CAM_VIEN),
-    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c #ecc353', VANG),
-    ('#d97706 #ca8a04 #b45309 #b8860b #92400e #d9ad3a', VANG_DAM),
+    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c #ecc353 #e5be4b', VANG),
+    ('#d97706 #ca8a04 #b45309 #b8860b #92400e #d9ad3a #c9a232', VANG_DAM),
     ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a #fbf3da', VANG_NHAT),
     # xanh rêu / xanh đá đậm (nền banner, tiêu đề đậm) → nền tối
     ('#122e26 #0a1d18 #123b45 #0c2830 #1e3f37 #142b26 #12443b #103e36 #12382e #18362f #21463d #13232b #2a564b '

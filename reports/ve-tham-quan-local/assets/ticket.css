@@ -213,7 +213,7 @@
 
 .rt-ticket-catalog .rt-hot {
   position: absolute; right: 10px; top: 10px;
-  background: #e5be4b; color: #4a3800; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  background: #fcd34d; color: #4a3800; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
 }
 
 .rt-ticket-catalog .rt-cat { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #33464c; }
@@ -421,7 +421,7 @@
 
 .rt-ticket-detail .rt-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
-.rt-ticket-detail .rt-rating { background: #fdf8e7; color: #c9a232; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+.rt-ticket-detail .rt-rating { background: #fdf8e7; color: #e5b733; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
 
 .rt-ticket-detail .rt-muted { color: var(--rt-muted); font-weight: 600; }
 
@@ -723,10 +723,10 @@
 
 /* ---------- Tô màu cụm từ trong tiêu đề ---------- */
 .rt-ticket-catalog .rt-to-ngoc, .rt-ticket-detail .rt-to-ngoc { color: var(--rt-dk); }
-.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #c9a232; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
+.rt-ticket-catalog .rt-to-vang, .rt-ticket-detail .rt-to-vang { color: #e5b733; }   /* vàng đậm: đọc rõ trên nền trắng (bỏ vệt bút dạ theo ý chị Hân) */
 /* Trên banner nền tối: tô chữ trực tiếp như mẫu */
 .rt-ticket-catalog .rt-hero .rt-to-ngoc { color: #31827b; }
-.rt-ticket-catalog .rt-hero .rt-to-vang { color: #e5be4b; }
+.rt-ticket-catalog .rt-hero .rt-to-vang { color: #fcd34d; }
 
 /* ---------- Banner danh mục kiểu «Tour trong ngày» (chị Hân 10/12/2026) ----------
    Nền xanh ngọc chuyển màu, chữ bên trái, 3 ảnh banner xếp ghép bên phải (1 ảnh lớn + 2 ảnh nhỏ) thay cho ảnh nền chuyển động. */
@@ -749,7 +749,7 @@
 .rt-ticket-catalog .rt-hero-bg:nth-of-type(3) { grid-column: 3; grid-row: 2; }
 .rt-ticket-catalog .rt-hero-bg:only-of-type { grid-column: 2 / 4; }
 .rt-ticket-catalog .rt-hero h1 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.22; font-weight: 800; }
-.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #e5be4b; }
+.rt-ticket-catalog .rt-hero .rt-to-ngoc, .rt-ticket-catalog .rt-hero .rt-to-vang { color: #fcd34d; }
 .rt-ticket-catalog .rt-lead { color: rgba(255, 255, 255, .88); line-height: 1.65; }
 @media (max-width: 900px) {
   .rt-ticket-catalog .rt-hero {
