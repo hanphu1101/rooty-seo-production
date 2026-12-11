@@ -226,16 +226,28 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('DOMContentLoaded', function () {
     var p = location.pathname, v2 = document.querySelector('.rt-v2');
     // Trang Dịch vụ: «Trang chủ» về trang chủ thật
-    if (/^\/dich-vu\//.test(p)) {
+    if (/^\/dich-vu\//.test(p) && v2) {
+      // Dịch vụ: thanh breadcrumb chung thay thanh riêng của trang (bỏ «Tiền tệ tham khảo» — đã có chọn tiền trên menu); thêm mục đang mở
       var tc = [].filter.call(document.querySelectorAll('.rt-v2 button'), function (x) { return x.textContent.trim() === 'Trang chủ'; })[0];
-      if (tc) tc.onclick = function () { location.href = '/'; };
+      var cuDv = tc && tc.closest('.bg-white.border-b');
+      if (cuDv) cuDv.style.display = 'none';
+      var TEN = { hotels: ['Khách sạn & Resort', '#khach-san'], flights: ['Vé máy bay', '#ve-may-bay'], vehicles: ['Thuê xe', '#thue-xe'] };
+      var dvMuc = function () {
+        var v = typeof state !== 'undefined' && state.currentView, t = TEN[v];
+        dat(v2, t ? [CHU, ['Dịch vụ', '/dich-vu/'], [t[0]]] : [CHU, ['Dịch vụ']]);
+      };
+      dvMuc();
+      if (typeof navigateTo === 'function') {
+        var cuNav = navigateTo;
+        window.navigateTo = function () { var r = cuNav.apply(this, arguments); dvMuc(); return r; };
+      }
       return;
     }
     if (/^\/tour-phu-quoc-trong-ngay\//.test(p) && v2) dat(v2, [CHU, ['Tour trong ngày']]);
     else if (/^\/tour-doan-phu-quoc\//.test(p) && v2) dat(v2, [CHU, ['Tour đoàn']]);
     else if (/^\/cung-doc\//.test(p) && document.querySelector('.rtl')) {
       // Cùng đọc: thanh breadcrumb chung thay dòng breadcrumb riêng của trang blog
-      dat(document.querySelector('.rtl'), [CHU, ['Cẩm nang du lịch Phú Quốc']]);
+      dat(document.querySelector('.rtl'), [CHU, ['Cùng đọc']]);
       var cu = document.querySelector('.rtl-crumb'); if (cu) cu.style.display = 'none';
     }
     else if (/^\/ve-tham-quan\/(index\.html)?$/.test(p)) {

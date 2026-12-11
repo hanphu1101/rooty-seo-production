@@ -66,8 +66,8 @@
       return '<a role="menuitem" href="' + x[2] + '"' + (x[0] === 'VI' ? ' class="on"' : '') + '><b>' + x[0] + '</b> ' + x[1] + '</a>';
     }).join('');
     var tt = Object.keys(TY_GIA).map(function (m) {
-      return '<a role="menuitem" href="#" data-tien="' + m + '"' + (m === tien ? ' class="on"' : '') + '><b>' + m + '</b> ' + KY[m] +
-        (m === 'VND' ? '' : '<small>1 ' + m + ' = ' + TY_GIA[m].toLocaleString('vi-VN') + '₫</small>') + '</a>';
+      // chị Hân 11/12/2026: bỏ dòng tỷ giá «1 USD = …₫» trong menu
+      return '<a role="menuitem" href="#" data-tien="' + m + '"' + (m === tien ? ' class="on"' : '') + '><b>' + m + '</b> ' + KY[m] + '</a>';
     }).join('') + '<p class="rt-tt-ghi">Giá ngoại tệ là quy đổi tham khảo; đặt và thanh toán bằng VND.</p>';
     var html = '<div class="rt-tt-cum">' + khoi('ngon-ngu', 'VI', '🌐', nn) + khoi('tien', tien, KY[tien], tt) + '</div>';
     var hd = document.querySelector('.rt-hdr .header-actions');
