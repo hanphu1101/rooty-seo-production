@@ -514,7 +514,13 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     if them.exists():
         # Phần thay demo bằng dữ liệu thật (khách sạn từ wiki; trang chủ: tour/vé/combo/báo chí từ rootytrip.com)
         ks = (SRC / 'khach-san.json').read_text(encoding='utf-8').replace('</', '<\\/')
-        tc = (SRC / 'trang-chu.json').read_text(encoding='utf-8').replace('</', '<\\/')
+        _tc = json.loads((SRC / 'trang-chu.json').read_text(encoding='utf-8'))
+        # Đánh giá thêm (nguyên văn, Google Maps) cho khung kéo ngang ở trang chủ (chị Hân 11/12/2026)
+        _them = SRC / 'danh-gia-them.json'
+        if _them.exists() and _tc.get('google'):
+            _ten = {r['name'] for r in _tc['google']['reviews']}
+            _tc['google']['reviews'] += [r for r in json.loads(_them.read_text(encoding='utf-8'))['reviews'] if r['name'] not in _ten]
+        tc = json.dumps(_tc, ensure_ascii=False).replace('</', '<\\/')
         js += '\n' + them.read_text(encoding='utf-8').replace('/*KS*/[]', ks).replace('/*DATA*/{}', tc)
         if tour:
             # Chi tiết tour trong ngày: dữ liệu riêng của tour (tour-ngay.json, lay_tour_ngay.py)

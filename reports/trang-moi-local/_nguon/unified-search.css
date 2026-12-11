@@ -95,3 +95,13 @@
 /* Vé tham quan: hàng nút Tất cả / Nam Đảo / Bắc Đảo + «Hiển thị N / N vé» */
 .rt-ticket-catalog .rt-ve-hang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 30px 0 18px; }
 .rt-ticket-catalog .rt-ve-hang .rt-count { margin: 0 !important; }
+/* Trang chủ: khung đánh giá kéo ngang */
+.rt-v2 #sec-review .rt-rv-keo { display: flex !important; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; cursor: grab; }
+.rt-v2 #sec-review .rt-rv-keo::-webkit-scrollbar { display: none; }
+.rt-v2 #sec-review .rt-rv-keo.dang-keo { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.rt-v2 #sec-review .rt-rv-keo > .review-card { flex: 0 0 calc((100% - 40px) / 3); scroll-snap-align: start; }
+@media (max-width: 1023px) { .rt-v2 #sec-review .rt-rv-keo > .review-card { flex-basis: calc((100% - 20px) / 2); } }
+@media (max-width: 640px) { .rt-v2 #sec-review .rt-rv-keo > .review-card { flex-basis: 86%; } }
+.rt-v2 #sec-review .rt-rv-nut { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.rt-v2 #sec-review .rt-rv-nut button { width: 40px; height: 40px; border-radius: 999px; border: 1px solid #c9e1de; background: #fff; color: #31827b; font-size: 22px; line-height: 1; cursor: pointer; }
+.rt-v2 #sec-review .rt-rv-nut button:hover { background: #31827b; color: #fff; border-color: #31827b; }

@@ -68,6 +68,21 @@
       '<strong style="display:block;font-size:13.5px;color:var(--ink-title);">' + esc(r.name) + '</strong>' +
       '<span style="font-size:11.5px;color:var(--ink-muted);">' + esc((r.tour ? r.tour + ' · ' : '') + 'Google Maps, ' + r.time) + '</span></div></div></article>';
   }).join('');
+  /* Khung đánh giá kéo ngang (chị Hân 11/12/2026): kéo chuột / vuốt / bấm mũi tên để xem thêm */
+  if (rv && G && G.reviews.length > 3) {
+    rv.classList.add('rt-rv-keo');
+    var dk = document.createElement('div');
+    dk.className = 'rt-rv-nut';
+    dk.innerHTML = '<button type="button" aria-label="Đánh giá trước">‹</button><button type="button" aria-label="Đánh giá tiếp">›</button>';
+    rv.after(dk);
+    var buoc = function () { var c = rv.querySelector('.review-card'); return c ? c.offsetWidth + 20 : 320; };
+    dk.children[0].onclick = function () { rv.scrollBy({ left: -buoc(), behavior: 'smooth' }); };
+    dk.children[1].onclick = function () { rv.scrollBy({ left: buoc(), behavior: 'smooth' }); };
+    var keo = null;
+    rv.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; keo = { x: e.clientX, l: rv.scrollLeft }; rv.classList.add('dang-keo'); });
+    window.addEventListener('pointermove', function (e) { if (keo) rv.scrollLeft = keo.l - (e.clientX - keo.x); });
+    window.addEventListener('pointerup', function () { if (keo) { rv.classList.remove('dang-keo'); keo = null; } });
+  }
   if (G) {
     var pill = $('#sec-review .section-pill'), tit = $('#sec-review .section-title');
     if (pill) pill.textContent = '⭐ ĐÁNH GIÁ TRÊN GOOGLE MAPS';

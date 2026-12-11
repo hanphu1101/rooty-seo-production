@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 /* Breadcrumb «Trang chủ › …» cho các trang danh mục, cùng kiểu thanh breadcrumb trang Dịch vụ (chị Hân 11/12/2026):
- * Tour trong ngày, Tour trọn gói, Combo (đổi theo mục đang mở, kể cả trang chi tiết), Vé tham quan, Tour đoàn. */
+ * Tour trong ngày, Tour trọn gói, Combo (đổi theo mục đang mở, kể cả trang chi tiết), Vé tham quan, Tour đoàn, Cùng đọc. */
 (function () {
   function the(ds) {
     return ds.map(function (x, i) {
@@ -233,6 +233,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (/^\/tour-phu-quoc-trong-ngay\//.test(p) && v2) dat(v2, [CHU, ['Tour trong ngày']]);
     else if (/^\/tour-doan-phu-quoc\//.test(p) && v2) dat(v2, [CHU, ['Tour đoàn']]);
+    else if (/^\/cung-doc\//.test(p) && document.querySelector('.rtl')) {
+      // Cùng đọc: thanh breadcrumb chung thay dòng breadcrumb riêng của trang blog
+      dat(document.querySelector('.rtl'), [CHU, ['Cẩm nang du lịch Phú Quốc']]);
+      var cu = document.querySelector('.rtl-crumb'); if (cu) cu.style.display = 'none';
+    }
     else if (/^\/ve-tham-quan\/(index\.html)?$/.test(p)) {
       var ve = document.querySelector('.rt-ticket-catalog');
       if (ve) { dat(ve, [CHU, ['Vé tham quan']]); document.documentElement.classList.add('rt-co-bc'); }
