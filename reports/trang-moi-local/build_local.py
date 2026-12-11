@@ -268,12 +268,9 @@ AN_THEM = {
         '.rt-v2 .rt-tron > span, .rt-v2 .rt-tron > div { z-index: 2; }\n'
     ),
     'home': (
-        # Bố cục đúng mẫu demo; dùng thanh menu của mẫu (HEADER_MAU)
+        # Bố cục đúng mẫu demo; thanh menu mẫu dùng chung (header_mau)
         # Theme đặt .container cao 100% → khối chữ banner bị kéo cao hết banner và dồn lên sát menu; trả về cao tự nhiên để chữ nằm giữa banner như mẫu
         '.rt-v2 .hero-carousel .hero-content-wrap { height: auto; }\n'
-        # Header mẫu: nút gọi / tư vấn không xuống dòng; thanh trên bỏ ô chọn ngôn ngữ của mẫu (bản local chỉ tiếng Việt)
-        '.rt-v2 .site-header :is(.btn-hotline, .btn-consult) { white-space: nowrap; }\n'
-        '.rt-v2 .topbar-right > span, .rt-v2 .topbar-right .rt-locale-menu { display: none; }\n'
         # Dòng chữ nghiêng dưới tiêu đề: chữ có chân nghiêng, màu kem như mẫu (chị Hân 11/12/2026)
         ".rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #FCD9BD; }\n"
         # Ảnh tour / combo trên web là ảnh vuông có chữ in sẵn: giữ khung ngang của mẫu nhưng hiện trọn ảnh (nền mờ cùng ảnh)
@@ -372,7 +369,55 @@ def tach_demo(ma, file_demo):
     (SRC / f'{ma}.js').write_text('\n'.join(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S)), encoding='utf-8')
 
 
-HEADER_MAU = {'home'}  # trang hiện thanh menu của mẫu thay header theme
+def header_mau():
+    """Thanh menu + menu điện thoại của mẫu (trang chủ demo) cho MỌI trang mới (chị Hân 11/12/2026), bỏ thanh văn phòng trên cùng.
+    Đặt trong khung .rt-hdr riêng (ngoài .rt-v2) → CSS header không đụng CSS từng trang."""
+    b = (SRC / 'home.body.html').read_text(encoding='utf-8')
+    hdr = re.search(r'<header class="site-header">.*?</header>', b, re.S).group(0)
+    hdr = re.sub(r'\s*<div class="topbar">.*?(?=<div class="container nav-main">)', '\n    ', hdr, count=1, flags=re.S)
+    ngan = re.search(r'<div id="mobile-drawer".*?(?=\s*<!-- =+ -->)', b, re.S).group(0)
+    html = (hdr + '\n' + ngan).replace('class="container nav-main"', 'class="rt-hdr-wrap nav-main"')
+    html = html.replace('id="mobile-drawer"', 'id="rt-hdr-drawer"').replace('toggleMobileDrawer(', 'rtHdrDrawer(')
+    html = html.replace('href="#top" class="brand-logo"', 'href="/" class="brand-logo"')
+    html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
+    html = html.replace('href="#sec-footer" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-footer"')
+    # Nút «Tư vấn ngay»: trang có khung tư vấn của mẫu (trang chủ) thì mở khung, trang khác gọi hotline
+    html = re.sub(r'onclick="openQuickModal\(([^"]*)\)"',
+                  lambda m: 'onclick="if (typeof openQuickModal === \'function\') openQuickModal(' + m.group(1) + '); else location.href = \'tel:0886068886\';"', html)
+    html = re.sub(r"font-family:\s*'Plus Jakarta Sans'[^;\"]*", "font-family:'Be Vietnam Pro',sans-serif", html)
+    c = (SRC / 'home.css').read_text(encoding='utf-8')
+    bien = re.search(r':root\s*\{(.*?)\}', c, re.S).group(1)
+    phan = c[c.index('2. HEADER CỐ ĐỊNH'): c.index('/* ====', c.index('3. HERO BANNER') - 400)]
+    phan = phan[phan.index('*/') + 2:]
+    css = ('.rt-hdr {' + bien + '}\n'
+           '.rt-hdr, .rt-hdr * { box-sizing: border-box; }\n'
+           '.rt-hdr a { text-decoration: none; color: inherit; }\n'
+           '.rt-hdr button { font-family: inherit; cursor: pointer; border: none; background: none; }\n'
+           '.rt-hdr .rt-hdr-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }\n'
+           '@media (min-width: 640px) { .rt-hdr .rt-hdr-wrap { padding: 0 24px; } }\n' + phan +
+           '\n.site-header :is(.btn-hotline, .btn-consult) { white-space: nowrap; }\n')
+    css = css.replace('Plus Jakarta Sans', 'Be Vietnam Pro')
+    css = doi_mau(scope_css(css)).replace(SCOPE + ' .rt-hdr', '.rt-hdr').replace(SCOPE + ' ', '.rt-hdr ').replace('.rt-hdr .rt-hdr', '.rt-hdr')
+    css = css.replace('.rt-hdr .rt-hdr-wrap', '.rt-hdr .rt-hdr-wrap')
+    js = ("function rtHdrDrawer(mo) { var d = document.getElementById('rt-hdr-drawer'); if (d) d.classList.toggle('open', !!mo); }\n"
+          # Thanh phụ của từng trang mẫu (Combo, Chi tiết tour, Dịch vụ) có logo + hotline riêng → ẩn phần trùng với thanh menu chung,
+          # giữ các tab / mục của trang; thanh phụ dính ngay dưới thanh menu chung
+          "document.addEventListener('DOMContentLoaded', function () {\n"
+          "  var chinh = document.querySelector('.rt-hdr .site-header');\n"
+          "  document.querySelectorAll('.rt-v2 header').forEach(function (h) {\n"
+          "    if (h.classList.contains('site-header') || getComputedStyle(h).display === 'none') return;\n"
+          "    var la = [].filter.call(h.querySelectorAll('*'), function (e) { return !e.children.length && /rooty trip/i.test(e.textContent); })[0];\n"
+          "    while (la && la !== h && !/^(A|BUTTON)$/.test(la.tagName)) la = la.parentElement;\n"
+          "    if (la && la !== h) la.style.display = 'none';\n"
+          "    h.querySelectorAll('a[href^=\"tel:\"]').forEach(function (a) { a.style.display = 'none'; });\n"
+          "    [].forEach.call(h.querySelectorAll('*'), function (e) { if (!e.children.length && /^Hotline/i.test(e.textContent.trim())) { var o = e.closest('a, button, [class*=\"rounded\"]'); if (o && o !== h) o.style.display = 'none'; } });\n"
+          "    if (chinh && getComputedStyle(h).position === 'sticky') h.style.top = chinh.offsetHeight + 'px';\n"
+          "  });\n"
+          "});\n")
+    return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
+            f'<script>{js}</script>\n')
+
+
 
 
 def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=None):
@@ -422,7 +467,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     an = (f'{SCOPE} > div.bg-rooty-ocean:first-child, {SCOPE} > div:first-child.text-xs, {SCOPE} #navbar, {SCOPE} .rt-site-footer,'
           f'{SCOPE} > .fixed.bottom-5.right-5, {SCOPE} > header > div:first-child.bg-brand-green,'
           f'{SCOPE} button[onclick^="openBannerMediaModal"], {SCOPE} .btn-hero-video'
-          + ('' if ma in HEADER_MAU else f', {SCOPE} .site-header, {SCOPE} #mobile-drawer')
+          + f', {SCOPE} .site-header, {SCOPE} #mobile-drawer'
           + f' {{ display: none !important; }}\n'
           # Thanh mục Dịch vụ của demo: không dính đầu trang (header theme đã sticky) → nằm ngay dưới header theme
           f'{SCOPE} > header.sticky {{ position: relative; z-index: 5; }}\n'
@@ -433,12 +478,9 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
             + them_link +
             f'<style id="rt-v2-css">\n{css}\n{an}</style>\n<div class="rt-v2">\n{body}\n</div>\n'
             f'<script id="rt-v2-js">\n{js}\n</script>\n')
-    if ma in HEADER_MAU:
-        # Trang dùng thanh menu của mẫu (chị Hân 11/12/2026): bỏ header theme, hiện header + menu điện thoại của mẫu
-        dau0 = shell.index('<header class="header ')
-        html = shell[:dau0] + khoi + shell[cuoi:]
-    else:
-        html = shell[:dau] + khoi + shell[cuoi:]
+    # Mọi trang dùng thanh menu của mẫu (chị Hân 11/12/2026): bỏ header theme, chèn header + menu điện thoại của mẫu
+    dau0 = shell.index('<header class="header ')
+    html = shell[:dau0] + HEADER + khoi + shell[cuoi:]
     html = re.sub(r'<title>.*?</title>', f'<title>{tieu_de} (bản local)</title>', html, count=1, flags=re.S)
     ra = ROOT / ten / 'index.html'
     ra.parent.mkdir(parents=True, exist_ok=True)
@@ -446,6 +488,7 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     print(ra.relative_to(ROOT), len(html), 'ký tự · CSS', len(css))
 
 
+HEADER = header_mau()
 lam('tour-doan-phu-quoc', 'doan', '/tour-doan-phu-quoc/', 'Tour Doanh Nghiệp Phú Quốc',
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n')
 lam('dich-vu', 'dichvu', '/dich-vu/', 'Dịch Vụ Du Lịch Rooty Trip Phú Quốc',

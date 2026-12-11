@@ -1647,7 +1647,288 @@ body > h2.popup-form-title { display: none !important; }
 <body data-cmplz=1 class="home wp-singular page-template page-template-page-template page-template-home-template-new page-template-page-templatehome-template-new-php page page-id-15651 wp-theme-monatheme desktop-detect theme-monatheme woocommerce-no-js elementor-default elementor-kit-757 elementor-page elementor-page-15651">
 
 
-    
+    <style id="rt-hdr-css">
+.rt-hdr{
+      --brand-primary: #0d9488;
+      --brand-hover: #0f766e;
+      --brand-dark: #0c2830;
+      --brand-deep: #123b45;
+      --brand-soft: #e6f6f4;
+      --brand-border: #bfe6e0;
+      --brand-accent: #f97316;
+      --brand-accent-hover: #ea580c;
+      --brand-cream: #FFF1E5;
+      --brand-cream-border: #FCD9BD;
+      --ink-title: #0F172A;
+      --ink-body: #475569;
+      --ink-muted: #64748B;
+      --line: #E2E8F0;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 22px 44px -12px rgba(10, 29, 24, 0.22);
+    }.rt-hdr, .rt-hdr *{ box-sizing: border-box; }.rt-hdr a{ text-decoration: none; color: inherit; }.rt-hdr button{ font-family: inherit; cursor: pointer; border: none; background: none; }.rt-hdr-wrap{ width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }@media (min-width: 640px){.rt-hdr-wrap{ padding: 0 24px; }}.rt-hdr .site-header{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }.rt-hdr .topbar{
+      display: none;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-size: 11.5px;
+    }@media (min-width: 1024px){.rt-hdr .topbar{
+        display: block;
+      }}.rt-hdr .topbar-inner{
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }.rt-hdr .topbar-left{
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: rgba(236, 253, 245, 0.95);
+    }.rt-hdr .topbar-right{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }.rt-hdr .nav-main{
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }.rt-hdr .brand-logo{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }.rt-hdr .brand-mark{
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-hover) 100%);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.28);
+    }.rt-hdr .brand-dot{
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--brand-accent);
+      border: 2px solid #FFFFFF;
+    }.rt-hdr .brand-title{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      color: var(--brand-primary);
+      line-height: 1.1;
+      display: block;
+    }.rt-hdr .brand-sub{
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      display: block;
+    }.rt-hdr .desktop-menu{
+      display: none;
+      align-items: center;
+      gap: clamp(12px, calc(10vw - 112px), 16px);
+    }@media (min-width: 1240px){.rt-hdr .desktop-menu{
+        display: flex;
+      }}.rt-hdr .desktop-menu a{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink-title);
+      transition: color 0.2s;
+      white-space: nowrap;
+    }.rt-hdr .desktop-menu a:hover{
+      color: var(--brand-primary);
+    }.rt-hdr .header-actions{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }.rt-hdr .btn-hotline{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background-color: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-primary);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: all 0.2s;
+    }.rt-hdr .btn-hotline:hover{
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+    }.rt-hdr .btn-consult{
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      box-shadow: 0 6px 16px rgba(50, 104, 91, 0.26);
+      transition: background-color 0.2s, transform 0.2s;
+    }@media (min-width: 640px){.rt-hdr .btn-consult{
+        display: inline-flex;
+      }}.rt-hdr .btn-consult:hover{
+      background-color: var(--brand-hover);
+      transform: translateY(-1px);
+    }.rt-hdr .btn-burger{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background-color: #F8FAFC;
+      font-size: 18px;
+      color: var(--ink-title);
+    }@media (min-width: 1240px){.rt-hdr .btn-burger{
+        display: none;
+      }}.rt-hdr .mobile-drawer{
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(10, 29, 24, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+    }.rt-hdr .mobile-drawer.open{
+      display: block;
+    }.rt-hdr .mobile-drawer-panel{
+      width: 84%;
+      max-width: 320px;
+      height: 100%;
+      background-color: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }.rt-hdr .mobile-nav-list{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 16px;
+    }.rt-hdr .mobile-nav-list a{
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink-title);
+      transition: background-color 0.2s, color 0.2s;
+    }.rt-hdr .mobile-nav-list a:hover{
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+    }.rt-hdr .site-header :is(.btn-hotline, .rt-hdr .btn-consult){ white-space: nowrap; }
+</style>
+<div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
+<header class="site-header">
+    <div class="rt-hdr-wrap nav-main">
+      <a href="/" class="brand-logo">
+        <div class="brand-mark">
+          R
+          <span class="brand-dot"></span>
+        </div>
+        <div>
+          <span class="brand-title">Rooty Trip</span>
+          <span class="brand-sub">Phú Quốc Thổ Địa</span>
+        </div>
+      </a>
+
+      <nav class="desktop-menu" aria-label="Menu điều hướng chính">
+        <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">Tour trong ngày</a>
+        <a href="/tour-3-dao-3d/" data-locale-nav="islands">Tour đảo 3D</a>
+        <a href="/combo-du-lich-phu-quoc/#tour-catalog" data-locale-nav="package">Tour trọn gói</a>
+        <a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">Combo Phú Quốc</a>
+        <a href="/ve-tham-quan/" data-locale-nav="tickets">Vé tham quan</a>
+        <a href="/tour-doan-phu-quoc/" data-locale-nav="group">Tour đoàn</a>
+        <a href="/dich-vu/" data-locale-nav="services">Dịch vụ</a>
+        <a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:0886068886" class="btn-hotline">
+          <span>📞</span>
+          <span>0886 068 886</span>
+        </a>
+        <button type="button" class="btn-consult" onclick="if (typeof openQuickModal === 'function') openQuickModal('Tư Vấn Lịch Trình Phú Quốc Miễn Phí', 'Thổ địa Rooty Trip gợi ý lịch trình, tour đảo & vé vui chơi tiết kiệm nhất theo ngày bay của bạn', 'Tư vấn 1-1', true); else location.href = 'tel:0886068886';">
+          Tư vấn ngay →
+        </button>
+        <button type="button" class="btn-burger" aria-label="Mở menu" onclick="rtHdrDrawer(true)">☰</button>
+      </div>
+    </div>
+  </header>
+<div id="rt-hdr-drawer" class="mobile-drawer" onclick="rtHdrDrawer(false)">
+    <div class="mobile-drawer-panel" onclick="event.stopPropagation()">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line);">
+          <span style="font-family:'Be Vietnam Pro',sans-serif;font-weight:800;font-size:18px;color:var(--brand-primary);">Rooty Trip Phú Quốc</span>
+          <button type="button" onclick="rtHdrDrawer(false)" style="width:32px;height:32px;border-radius:8px;background:#F1F5F9;font-weight:800;">✕</button>
+        </div>
+        <nav class="mobile-nav-list">
+          <a href="/tour-phu-quoc-trong-ngay/" data-locale-nav="day">🚤 Tour trong ngày</a>
+          <a href="/tour-3-dao-3d/" data-locale-nav="islands">🗺️ Tour đảo 3D</a>
+          <a href="/combo-du-lich-phu-quoc/#tour-catalog" data-locale-nav="package">🧳 Tour trọn gói</a>
+          <a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">🏝️ Combo Phú Quốc</a>
+          <a href="/ve-tham-quan/" data-locale-nav="tickets">🎟️ Vé tham quan chính hãng</a>
+          <a href="/tour-doan-phu-quoc/" data-locale-nav="group">🤝 Tour đoàn &amp; Tour riêng</a>
+          <a href="/trang-chu/#sec-review">⭐ Review, Báo chí &amp; Đối tác</a>
+          <a href="/dich-vu/" data-locale-nav="services">🧳 Dịch vụ</a>
+          <a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>
+          <a href="/trang-chu/#sec-footer">📍 Liên hệ &amp; Pháp lý</a>
+        </nav>
+      </div>
+      <div style="padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
+        <div class="rt-locale-menu" data-rooty-locale></div>
+        <a href="tel:0886068886" style="display:block;text-align:center;padding:12px;border-radius:12px;background:var(--brand-primary);color:#fff;font-family:'Be Vietnam Pro',sans-serif;font-weight:800;font-size:13.5px;">
+          📞 Hotline 0886 068 886
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>function rtHdrDrawer(mo) { var d = document.getElementById('rt-hdr-drawer'); if (d) d.classList.toggle('open', !!mo); }
+document.addEventListener('DOMContentLoaded', function () {
+  var chinh = document.querySelector('.rt-hdr .site-header');
+  document.querySelectorAll('.rt-v2 header').forEach(function (h) {
+    if (h.classList.contains('site-header') || getComputedStyle(h).display === 'none') return;
+    var la = [].filter.call(h.querySelectorAll('*'), function (e) { return !e.children.length && /rooty trip/i.test(e.textContent); })[0];
+    while (la && la !== h && !/^(A|BUTTON)$/.test(la.tagName)) la = la.parentElement;
+    if (la && la !== h) la.style.display = 'none';
+    h.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.style.display = 'none'; });
+    [].forEach.call(h.querySelectorAll('*'), function (e) { if (!e.children.length && /^Hotline/i.test(e.textContent.trim())) { var o = e.closest('a, button, [class*="rounded"]'); if (o && o !== h) o.style.display = 'none'; } });
+    if (chinh && getComputedStyle(h).position === 'sticky') h.style.top = chinh.offsetHeight + 'px';
+  });
+});
+</script>
+
 <!-- ===== Trang mới (bản local, demo netlify) ===== -->
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
@@ -2900,13 +3181,11 @@ body > h2.popup-form-title { display: none !important; }
     }.rt-v2 .hidden{
       display: none !important;
     }
-.rt-v2 > div.bg-rooty-ocean:first-child, .rt-v2 > div:first-child.text-xs, .rt-v2 #navbar, .rt-v2 .rt-site-footer,.rt-v2 > .fixed.bottom-5.right-5, .rt-v2 > header > div:first-child.bg-brand-green,.rt-v2 button[onclick^="openBannerMediaModal"], .rt-v2 .btn-hero-video { display: none !important; }
+.rt-v2 > div.bg-rooty-ocean:first-child, .rt-v2 > div:first-child.text-xs, .rt-v2 #navbar, .rt-v2 .rt-site-footer,.rt-v2 > .fixed.bottom-5.right-5, .rt-v2 > header > div:first-child.bg-brand-green,.rt-v2 button[onclick^="openBannerMediaModal"], .rt-v2 .btn-hero-video, .rt-v2 .site-header, .rt-v2 #mobile-drawer { display: none !important; }
 .rt-v2 > header.sticky { position: relative; z-index: 5; }
 .rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 .rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
 .rt-v2 .hero-carousel .hero-content-wrap { height: auto; }
-.rt-v2 .site-header :is(.btn-hotline, .btn-consult) { white-space: nowrap; }
-.rt-v2 .topbar-right > span, .rt-v2 .topbar-right .rt-locale-menu { display: none; }
 .rt-v2 .hero-italic-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; color: #FCD9BD; }
 .rt-v2 .card-thumb.rt-tron { background: #0c2830; overflow: hidden; position: relative; }
 .rt-v2 .card-thumb.rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }
