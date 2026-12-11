@@ -519,12 +519,50 @@ def ghep_menu(html, them_dau=''):
     return html[:d] + font + them_dau + HEADER + html[c:]
 
 
+# Banner danh mục vé theo khung banner chung (Tour trong ngày / Tour trọn gói / Combo — chị Hân 11/12/2026):
+# nhãn + tiêu đề tô vàng + mô tả + 3 ô số liệu bên trái, 3 ảnh ghép bên phải, khung tìm & lọc vé trắng bên dưới
+_b1 = (SRC / 'ngay.css').read_text(encoding='utf-8')
+_b1 = _b1[_b1.index('/* Banner Tour trong ngày */'): _b1.index('/* =====', _b1.index('/* Banner Tour trong ngày */'))]
+VE_BANNER = ('<style id="rt-ve-banner">\n' + _b1.replace('var(--brand-primary)', '#1e6b5d').replace('var(--brand-hover)', '#165247') +
+             '\n.rt-banner-1 .rt-crumb { color: rgba(255,255,255,.8); font-size: 13px; margin: 0 0 12px; }'
+             '\n.rt-banner-1 .rt-crumb a { color: rgba(255,255,255,.8); } .rt-banner-1 .rt-crumb strong { color: #fff; }'
+             '\n.rt-b1-title .rt-to-ngoc, .rt-b1-title .rt-to-vang { color: #f5b942 !important; }'
+             '\n.rt-ticket-catalog .rt-b1-search .rt-filter { margin: 0; position: static; border: 0; box-shadow: none; padding: 0; background: none; }'
+             '\n</style>\n'
+             '<script>\ndocument.addEventListener("DOMContentLoaded", function () {\n'
+             '  var cu = document.querySelector(".rt-ticket-catalog .rt-hero");\n'
+             '  if (!cu) return;\n'
+             '  var h1 = cu.querySelector("h1"), lead = cu.querySelector(".rt-lead"), crumb = cu.querySelector(".rt-crumb");\n'
+             '  var anh = [].slice.call(cu.querySelectorAll(".rt-hero-bg"), 0, 3);\n'
+             '  var so = document.querySelectorAll(".rt-ticket-catalog .rt-grid > li").length;\n'
+             '  // Tiêu đề: tô vàng chữ sau «Vé tham quan» như các banner khác\n'
+             '  var t = h1.innerHTML.replace(/^(Vé tham quan)\\s+(.+)$/i, "$1 <span>$2</span>");\n'
+             '  var b = document.createElement("div");\n'
+             '  b.className = "rt-banner-1";\n'
+             '  b.innerHTML = \'<div class="rt-b1-wrap"><div class="rt-b1-grid"><div>\' + (crumb ? crumb.outerHTML : "") +\n'
+             '    \'<div class="rt-b1-badge">🎟️ ĐẠI LÝ CHÍNH THỨC SUN GROUP &amp; VINGROUP</div>\' +\n'
+             '    \'<h1 class="rt-b1-title">\' + t + \'</h1><p class="rt-b1-desc">\' + lead.innerHTML + \'</p>\' +\n'
+             '    \'<div class="rt-b1-stats"><div class="rt-b1-stat"><strong>\' + so + \'</strong><span>Loại vé đang bán</span></div>\' +\n'
+             '    \'<div class="rt-b1-stat"><strong>QR</strong><span>Nhận vé qua email</span></div>\' +\n'
+             '    \'<div class="rt-b1-stat"><strong>12/2026</strong><span>Giá cập nhật</span></div></div></div>\' +\n'
+             '    \'<div class="rt-b1-collage">\' + anh.map(function (im, i) {\n'
+             '      return \'<button type="button" class="rt-b1-card\' + (i ? "" : " large") + \'" aria-label="Xem vé"><img src="\' + im.getAttribute("src") + \'" alt="\' + (im.getAttribute("alt") || "") + \'">\' +\n'
+             '        \'<span class="rt-b1-hover-cta" aria-hidden="true">Xem vé →</span></button>\';\n'
+             '    }).join("") + \'</div></div><div class="rt-b1-search"></div></div>\';\n'
+             '  var loc = document.querySelector(".rt-ticket-catalog .rt-filter");\n'
+             '  if (loc) b.querySelector(".rt-b1-search").appendChild(loc);\n'
+             '  cu.replaceWith(b);\n'
+             '  b.querySelectorAll(".rt-b1-card").forEach(function (c) { c.addEventListener("click", function () {\n'
+             '    var g = document.querySelector(".rt-ticket-catalog .rt-grid"); if (g) g.scrollIntoView({ behavior: "smooth" }); }); });\n'
+             '});\n</script>\n')
+
 # Vé tham quan: bản chụp giao diện vé mới (ve-tham-quan-local/ban-chup/vi, CSS/JS vé trong máy) → /ve-tham-quan/
 VE = ROOT.parent / 've-tham-quan-local' / 'ban-chup' / 'vi'
 for f in sorted(VE.glob('*.html')):
     ra = ROOT / 've-tham-quan' / f.name
     ra.parent.mkdir(exist_ok=True)
-    ra.write_text(ghep_menu(f.read_text(encoding='utf-8')), encoding='utf-8')
+    h = f.read_text(encoding='utf-8').replace('href="../vi/', 'href="')  # bản chụp để trang ở vi/ → cùng thư mục
+    ra.write_text(ghep_menu(h, VE_BANNER if f.name == 'index.html' else ''), encoding='utf-8')
     print(ra.relative_to(ROOT))
 # Cùng đọc: trang /cung-doc/ đang chạy trên web (giao diện blog mới), lưu ở _nguon/sp/cung-doc.html; link «/…» trỏ về rootytrip.com
 cd = (SRC / 'sp' / 'cung-doc.html').read_text(encoding='utf-8')
