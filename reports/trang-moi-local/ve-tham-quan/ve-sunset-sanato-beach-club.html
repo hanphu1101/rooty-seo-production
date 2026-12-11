@@ -2009,6 +2009,10 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 section[class*="from-brand-greenDark"] > div.absolute[class*="from-brand-greenDark"] { background: linear-gradient(to right, rgba(18, 34, 38, .95), rgba(18, 34, 38, .82), rgba(27, 55, 54, .55)) !important; }
 /* Dòng chữ tuyến điểm trên thẻ tour/combo (in hoa): luôn xanh ngọc trầm #31827b (bộ màu 11/12/2026) */
 .rt-v2 .card-meta, .rt-v2 .card-meta.accent { color: #31827b !important; }
+/* Trang Dịch vụ: khung tìm nằm đè mép dưới banner như các trang danh mục (unified-search.js) */
+.rt-v2 .rt-dv-ngoai { position: relative; z-index: 15; max-width: 1280px; margin: -34px auto 0; padding: 0 16px; }
+@media (min-width: 640px) { .rt-v2 .rt-dv-ngoai { padding: 0 24px; } }
+@media (max-width: 640px) { .rt-v2 .rt-dv-ngoai { margin-top: -26px; padding: 0 12px; } }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -2266,6 +2270,27 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
+
+/* Trang Dịch vụ: khung tìm (Khách sạn / Vé máy bay / Đặt xe) ra ngoài banner, đè lên mép dưới banner như các trang danh mục khác
+ * (chị Hân 11/12/2026, nội dung khung giữ nguyên). Trang vẽ lại nội dung khi đổi mục → làm lại mỗi lần vẽ. */
+(function () {
+  function dua() {
+    document.querySelectorAll('.rt-v2 section[class*="from-brand-greenDark"]').forEach(function (s) {
+      var k = s.querySelector(':scope > .relative > .mt-8.bg-white');
+      if (!k) return;
+      var o = document.createElement('div');
+      o.className = 'rt-dv-ngoai';
+      k.classList.remove('mt-8');
+      o.appendChild(k);
+      s.after(o);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    dua();
+    var app = document.getElementById('appContent');
+    if (app) new MutationObserver(dua).observe(app, { childList: true, subtree: true });
+  });
+})();
 /* Bộ màu 11/12/2026: nút / nhãn nền vàng #e5be4b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */

@@ -164,3 +164,24 @@ document.addEventListener('DOMContentLoaded', function () {
     if (co2) loc();  // vào từ menu xổ (?thoi-luong=…): lọc ngay, không tải lại trang
   });
 });
+
+/* Trang Dịch vụ: khung tìm (Khách sạn / Vé máy bay / Đặt xe) ra ngoài banner, đè lên mép dưới banner như các trang danh mục khác
+ * (chị Hân 11/12/2026, nội dung khung giữ nguyên). Trang vẽ lại nội dung khi đổi mục → làm lại mỗi lần vẽ. */
+(function () {
+  function dua() {
+    document.querySelectorAll('.rt-v2 section[class*="from-brand-greenDark"]').forEach(function (s) {
+      var k = s.querySelector(':scope > .relative > .mt-8.bg-white');
+      if (!k) return;
+      var o = document.createElement('div');
+      o.className = 'rt-dv-ngoai';
+      k.classList.remove('mt-8');
+      o.appendChild(k);
+      s.after(o);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    dua();
+    var app = document.getElementById('appContent');
+    if (app) new MutationObserver(dua).observe(app, { childList: true, subtree: true });
+  });
+})();
