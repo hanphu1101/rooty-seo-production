@@ -14,28 +14,27 @@ ROOT = Path(__file__).parent
 SRC = ROOT / '_nguon'
 SCOPE = '.rt-v2'
 
-# Bộ màu (chị Hân chốt 11/12/2026, thay bộ 09/12): màu chủ đạo xanh rêu #32685b · vàng #ecc353 (cả chỗ cam cũ),
-# nền tối #122226. Mọi màu khác của demo / Tailwind (xanh ngọc, cam, đỏ giá, vàng hổ phách, xanh rêu đậm…) quy về bộ này.
-# Giá tiền: đỏ hồng #e11d48 (chị Hân 11/12). Chữ trên nút nền sáng tự chuyển màu tối, giá tự đổi màu (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
-# Màu xanh: xanh rêu #32685b của nút «Đặt tour ngay» (chị Hân 11/12/2026, thay xanh bạc hà #62dbb8)
-BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#32685b', '#254f45', '#edf5f3', '#c2ddd6'
-# Màu cam / hồng cam → vàng #ecc353 (chị Hân 11/12/2026, thay hồng cam #f58b79)
-HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#ecc353', '#d9ad3a', '#fbf3da', '#f3e1a6'
-VANG, VANG_DAM, VANG_NHAT = '#ecc353', '#d9ad3a', '#fbf3da'
+# Bộ màu (chị Hân chốt 11/12/2026, bản cuối): xanh ngọc trầm #31827b (hover #266862, nền nhạt #eef6f5) cho chữ nhấn, nút,
+# tiêu đề, tab lọc đang chọn; vàng #f59e0b cho nhãn thẻ & sao; cam #f97316 cho giá tiền & nút chốt đặt; nền banner tối #122226.
+# Mọi màu khác của demo / Tailwind (xanh ngọc, xanh rêu, đỏ giá, vàng nhạt…) quy về bộ này. Chữ trên nền vàng tự chuyển màu tối,
+# giá tự đổi sang cam, H1/H2 nền sáng sang xanh (chu-toi.js). Giữ màu logo hãng bay (#005baa, #d71920, #0f6b3e, #f37021).
+BAC_HA, BAC_HA_DAM, BAC_HA_NHAT, BAC_HA_VIEN = '#31827b', '#266862', '#eef6f5', '#c9e1de'
+HONG_CAM, HONG_CAM_DAM, HONG_CAM_NHAT, HONG_CAM_VIEN = '#f97316', '#ea580c', '#fff7ed', '#fed7aa'
+VANG, VANG_DAM, VANG_NHAT = '#f59e0b', '#d97706', '#fef3c7'
 NEN_TOI = '#122226'
 MAU = {}
 for _ds, _m in (
-    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8 #1b4d3e', BAC_HA),  # #1b4d3e: nút bg-brand trang Combo/Tour trọn gói
-    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5 #12352b', BAC_HA_DAM),
-    ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5', BAC_HA_NHAT),
-    ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0', BAC_HA_VIEN),
-    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79', HONG_CAM),  # #e11d48 giữ: màu giá (chị Hân 11/12)
+    ('#32685b #1e6b5d #0d9488 #12a594 #0f8a7c #277d6d #5ed3b4 #86efac #289683 #299683 #2e9d92 #62dbb8 #1b4d3e #32685b #369388', BAC_HA),  # #1b4d3e: nút bg-brand trang Combo/Tour trọn gói
+    ('#254f45 #165247 #0f766e #115e59 #047857 #059669 #15803d #4cc9a5 #12352b #254f45', BAC_HA_DAM),
+    ('#edf5f3 #e6f6f4 #e8f3f1 #e6f6f2 #d1fae5 #ecfdf5 #e8faf4', BAC_HA_NHAT),
+    ('#c2ddd6 #bfe6e0 #cbe9e2 #a7f3d0 #bdeedf', BAC_HA_VIEN),
+    ('#f97316 #e16516 #ff6600 #ea6a5e #dc2626 #ef4444 #f43f5e #f58b79 #e11d48', HONG_CAM),  # giá tiền (kể cả text-rose-600) → cam
     ('#ea580c #e65c00 #c4530e #d4574b #b91c1c #b42318 #9f224e #be123c #ef7462', HONG_CAM_DAM),
     ('#fff3eb #fff1e6 #fff1e5 #fff7ed #fff1f2 #fef2f2', HONG_CAM_NHAT),
     ('#fcd9bd #ffe0c2 #f6cdc7 #fed7aa #fecdd3', HONG_CAM_VIEN),
-    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c', VANG),
-    ('#d97706 #ca8a04 #b45309 #b8860b #92400e', VANG_DAM),
-    ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a', VANG_NHAT),
+    ('#f59e0b #f5b942 #fbbf24 #f2c94c #facc15 #e7b44c #ecc353', VANG),
+    ('#d97706 #ca8a04 #b45309 #b8860b #92400e #d9ad3a', VANG_DAM),
+    ('#fef3c7 #fff4c2 #fbecc0 #fffbeb #fde68a #fbf3da', VANG_NHAT),
     # xanh rêu / xanh đá đậm (nền banner, tiêu đề đậm) → nền tối
     ('#122e26 #0a1d18 #123b45 #0c2830 #1e3f37 #142b26 #12443b #103e36 #12382e #18362f #21463d #13232b #2a564b '
      '#6b4e00 #78350f #1e3a8a #1d4ed8 #0369a1 #005b7f #0284c7', NEN_TOI),

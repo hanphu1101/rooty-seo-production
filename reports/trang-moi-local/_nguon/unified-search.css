@@ -46,3 +46,5 @@
 .rt-banner-1:not(.rt-b1-ngoai) { background: radial-gradient(120% 140% at 85% 0%, #1b3736 0%, #122226 60%) !important; }
 .rt-v2 section[class*="bg-gradient-to"][class*="from-brand-greenDark"] { background: radial-gradient(120% 140% at 85% 0%, #1b3736 0%, #122226 60%) !important; }
 .rt-v2 section[class*="from-brand-greenDark"] > div.absolute[class*="from-brand-greenDark"] { background: linear-gradient(to right, rgba(18, 34, 38, .95), rgba(18, 34, 38, .82), rgba(27, 55, 54, .55)) !important; }
+/* Dòng chữ tuyến điểm trên thẻ tour/combo (in hoa): luôn xanh ngọc trầm #31827b (bộ màu 11/12/2026) */
+.rt-v2 .card-meta, .rt-v2 .card-meta.accent { color: #31827b !important; }

@@ -1,8 +1,8 @@
-/* Bộ màu 11/12/2026: nút / nhãn nền vàng là màu sáng (xanh rêu #32685b giữ chữ trắng) → chữ trắng khó đọc.
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng #f59e0b là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
-  var SANG = [[236, 195, 83], [217, 173, 58]];
+  var SANG = [[245, 158, 11], [217, 119, 6]];
   var GIA = /\d{1,3}([.,]\d{3})+\s*(đ|₫|VND)(?![a-zà-ỹ])/i;
   function so(s) { var m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function gan(c) {
@@ -23,8 +23,13 @@
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): chữ giá đang màu vàng (chỗ cam cũ) → đỏ hồng #e11d48 như giá thẻ combo
-      if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#e11d48', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Giá tiền (chị Hân 11/12/2026): giá luôn màu cam #f97316 — chữ giá đang màu vàng → cam
+      if (c && gan(c) && !el.children.length && GIA.test(el.textContent)) { el.style.setProperty('color', '#f97316', 'important'); el.dataset.rtChuToi = '1'; return; }
+      // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)
+      if (c && /^H[12]$/.test(el.tagName) && c[0] + c[1] + c[2] < 200 && !el.closest('article, .rt-card, [class*="card"]')) {
+        var nh = nen(el);
+        if (!nh || nh[0] + nh[1] + nh[2] > 690) { el.style.setProperty('color', '#31827b', 'important'); el.dataset.rtChuToi = '1'; return; }
+      }
       if (!c || c[0] + c[1] + c[2] < 690) return;
       var b = nen(el);
       if (b && gan(b)) { el.style.setProperty('color', '#122226', 'important'); el.dataset.rtChuToi = '1'; }
