@@ -401,9 +401,14 @@ def header_mau():
     # Chị Hân 11/12/2026: bỏ mục «Tour đảo 3D» (chưa dựng)
     html = re.sub(r'\s*<a href="/tour-3-dao-3d/"[^>]*>[^<]*</a>', '', html)
     # Menu xổ «Tour trọn gói» / «Combo Phú Quốc»: 3 Ngày 2 Đêm · 4 Ngày 3 Đêm — giữ URL gốc, chỉ thêm ?thoi-luong=… (thanh tìm kiếm chung đọc và lọc sẵn)
-    for nav, ten in (('package', 'Tour trọn gói'), ('combo', 'Combo Phú Quốc')):
-        hash_ = '#tour-catalog' if nav == 'package' else '#combo-catalog'
-        con = [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}{hash_}', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))]
+    # Menu xổ «Dịch vụ»: Khách sạn & Resort · Vé máy bay · Thuê xe (chị Hân 11/12/2026) — /dich-vu/#… mở đúng mục (unified-search.js)
+    MENU_CON = {
+        'package': [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}#tour-catalog', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
+        'combo': [(f'/combo-du-lich-phu-quoc/?thoi-luong={k}#combo-catalog', t) for k, t in (('3n2d', '3 Ngày 2 Đêm'), ('4n3d', '4 Ngày 3 Đêm'))],
+        'services': [('/dich-vu/#khach-san', 'Khách sạn & Resort'), ('/dich-vu/#ve-may-bay', 'Vé máy bay'), ('/dich-vu/#thue-xe', 'Thuê xe')],
+    }
+    for nav, ten in (('package', 'Tour trọn gói'), ('combo', 'Combo Phú Quốc'), ('services', 'Dịch vụ')):
+        con = MENU_CON[nav]
         html = re.sub(r'(<a href="[^"]*" data-locale-nav="%s">%s</a>)' % (nav, ten),
                       lambda m: '<div class="rt-menu-xo">' + m.group(1) + '<div class="rt-menu-con">' +
                       ''.join(f'<a href="{u}">{t}</a>' for u, t in con) + '</div></div>', html, count=1)

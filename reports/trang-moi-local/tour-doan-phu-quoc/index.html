@@ -1777,7 +1777,7 @@ body > h2.popup-form-title { display: none !important; }
         <div class="rt-menu-xo"><a href="/combo-du-lich-phu-quoc/#combo-catalog" data-locale-nav="combo">Combo Phú Quốc</a><div class="rt-menu-con"><a href="/combo-du-lich-phu-quoc/?thoi-luong=3n2d#combo-catalog">3 Ngày 2 Đêm</a><a href="/combo-du-lich-phu-quoc/?thoi-luong=4n3d#combo-catalog">4 Ngày 3 Đêm</a></div></div>
         <a href="/ve-tham-quan/" data-locale-nav="tickets">Vé tham quan</a>
         <a href="/tour-doan-phu-quoc/" data-locale-nav="group">Tour đoàn</a>
-        <a href="/dich-vu/" data-locale-nav="services">Dịch vụ</a>
+        <div class="rt-menu-xo"><a href="/dich-vu/" data-locale-nav="services">Dịch vụ</a><div class="rt-menu-con"><a href="/dich-vu/#khach-san">Khách sạn & Resort</a><a href="/dich-vu/#ve-may-bay">Vé máy bay</a><a href="/dich-vu/#thue-xe">Thuê xe</a></div></div>
         <a href="/cung-doc/" data-locale-nav="blog">Cùng đọc</a>
       </nav>
 
@@ -1812,6 +1812,9 @@ body > h2.popup-form-title { display: none !important; }
           <a href="/tour-doan-phu-quoc/" data-locale-nav="group">🤝 Tour đoàn &amp; Tour riêng</a>
           <a href="/trang-chu/#sec-review">⭐ Review, Báo chí &amp; Đối tác</a>
           <a href="/dich-vu/" data-locale-nav="services">🧳 Dịch vụ</a>
+          <a href="/dich-vu/#khach-san" class="rt-nav-con">↳ Khách sạn & Resort</a>
+          <a href="/dich-vu/#ve-may-bay" class="rt-nav-con">↳ Vé máy bay</a>
+          <a href="/dich-vu/#thue-xe" class="rt-nav-con">↳ Thuê xe</a>
           <a href="/cung-doc/" data-locale-nav="blog">📖 Cùng đọc</a>
           <a href="/trang-chu/#sec-footer">📍 Liên hệ &amp; Pháp lý</a>
         </nav>
@@ -2032,6 +2035,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var app = document.getElementById('appContent');
     if (app) new MutationObserver(dua).observe(app, { childList: true, subtree: true });
   });
+})();
+
+/* Trang Dịch vụ: /dich-vu/#khach-san · #ve-may-bay · #thue-xe (menu xổ «Dịch vụ») mở đúng mục, kể cả khi bấm menu ngay trên trang */
+(function () {
+  var MUC = { 'khach-san': 'hotels', 've-may-bay': 'flights', 'thue-xe': 'vehicles' };
+  function mo() {
+    var v = MUC[location.hash.slice(1)];
+    if (v && typeof navigateTo === 'function') { navigateTo(v); window.scrollTo(0, 0); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(mo, 0); });
+  window.addEventListener('hashchange', mo);
 })();
 /* Bộ màu 11/12/2026: nút / nhãn nền vàng #fcd34d là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).

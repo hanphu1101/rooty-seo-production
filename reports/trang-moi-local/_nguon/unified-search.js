@@ -185,3 +185,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (app) new MutationObserver(dua).observe(app, { childList: true, subtree: true });
   });
 })();
+
+/* Trang Dịch vụ: /dich-vu/#khach-san · #ve-may-bay · #thue-xe (menu xổ «Dịch vụ») mở đúng mục, kể cả khi bấm menu ngay trên trang */
+(function () {
+  var MUC = { 'khach-san': 'hotels', 've-may-bay': 'flights', 'thue-xe': 'vehicles' };
+  function mo() {
+    var v = MUC[location.hash.slice(1)];
+    if (v && typeof navigateTo === 'function') { navigateTo(v); window.scrollTo(0, 0); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(mo, 0); });
+  window.addEventListener('hashchange', mo);
+})();
