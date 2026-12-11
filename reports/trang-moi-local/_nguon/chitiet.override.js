@@ -46,6 +46,9 @@
     ];
   }
 
+  // Chị Hân 11/12/2026: giờ chốt đặt online cài trong trang quản trị, bên ngoài không hiển thị
+  T.policy = T.policy.filter(function (p) { return p[0] !== 'Chốt đặt online'; });
+
   /* ---- Bảng giá & quy tắc ---- */
   SEAWALKER_SERVICES.length = 0;
   if (CANO_AT) {
@@ -133,7 +136,8 @@
   va('openPaymentModal', [
     ["'Tour Ghép (G4)' : 'Tour Riêng VIP (V4)'", "'Tour ghép (" + MAG + ")' : 'Tour riêng (" + MAV + ")'"],
     ["'📍 Điểm đón: Tự túc tập trung tại Cảng An Thới (09:00)'", "'📍 Điểm đón: tự túc đến " + NOI_TU_TUC + "'"],
-    ['hoặc gọi 0886 068 886', 'hoặc gọi 088.606.8886']
+    ['hoặc gọi 0886 068 886', 'hoặc gọi 088.606.8886'],
+    ['Ngày khởi hành này đã khóa đặt online sau ${cmsState.tier1.cutoffHour}h00 ngày N-1. Vui lòng chọn ngày khác', 'Ngày khởi hành này không còn nhận đặt online. Vui lòng chọn ngày khác']
   ]);
   var noteGhep = XN ? '✓ Giá theo trang tour · Rooty Trip xác nhận chỗ và giá khi nhận yêu cầu.'
     : C.g1 === C.g5 ? '✓ ' + MAG + ': Ưu đãi ' + k(C.g1) + '/vé.' : null;
@@ -354,7 +358,7 @@
         '<span class="text-brand-primary font-semibold">tự xác nhận khi tiền về</span>' +
         '<p class="text-ink-body">Mở app ngân hàng bất kỳ, quét mã: số tài khoản, số tiền và nội dung đã điền sẵn — bạn chỉ cần bấm chuyển.</p>' +
         '<div class="flex flex-col sm:flex-row gap-3 items-center rounded-xl border border-surface-line p-3">' +
-        '<img id="rt-vietqr" src="https://img.vietqr.io/image/970436-1055039999-compact2.png?amount=' + goc + '&addInfo=' + MA_DON + '&accountName=' + encodeURIComponent('CTY CP ROOTY TRIP PHU QUOC') + '" alt="Mã VietQR chuyển khoản Vietcombank Rooty Trip" class="w-44 h-auto rounded-lg">' +
+        '<img id="rt-vietqr" src="https://img.vietqr.io/image/970436-1055039999-compact2.png?amount=' + goc + '&addInfo=' + MA_DON + '&accountName=' + encodeURIComponent('CTY CP ROOTY TRIP PHU QUOC') + '" alt="Mã VietQR chuyển khoản Vietcombank Rooty Trip" style="width:130px;height:auto" class="rounded-lg shrink-0">' +
         '<div class="space-y-1 w-full">' +
         '<div><strong>Ngân hàng:</strong> Vietcombank – VCB, Phu Quoc branch</div><div><strong>Tên tài khoản:</strong> CTY CP ROOTY TRIP PHU QUOC</div>' +
         '<div class="flex items-center justify-between gap-2"><span><strong>Số tài khoản:</strong> 1055 03 9999</span>' + chep('1055039999') + '</div>' +
@@ -444,6 +448,17 @@
     a.download = 'lich-trinh-' + C.slug + '-rooty-trip.txt';
     a.click();
   };
+
+  // Ẩn đồng hồ «Giờ VN · Chốt 15h00» và dòng báo giờ chốt dưới ô ngày; khung báo khóa ngày dùng câu chung
+  ['vn-clock-badge', 'topbar-vn-clock'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  var dongChot = document.getElementById('cutoff-status-text'); if (dongChot) dongChot.parentElement.style.display = 'none';
+  var doiNgayCu = handleDateChange;
+  window.handleDateChange = function () {
+    doiNgayCu();
+    var ly = document.getElementById('date-blocked-reason');
+    if (ly) ly.textContent = 'Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.';
+  };
+  handleDateChange();
 
   setBookingMode('group');
   renderWidgetAddons();
