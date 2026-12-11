@@ -1845,6 +1845,27 @@ body > h2.popup-form-title { display: none !important; }
 .rt-v2 #sec-review .rt-rv-nut { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 .rt-v2 #sec-review .rt-rv-nut button { width: 40px; height: 40px; border-radius: 999px; border: 1px solid #c9e1de; background: #fff; color: #31827b; font-size: 22px; line-height: 1; cursor: pointer; }
 .rt-v2 #sec-review .rt-rv-nut button:hover { background: #31827b; color: #fff; border-color: #31827b; }
+/* Chọn ngôn ngữ + tiền tệ trên thanh menu (tien-te.js) */
+.rt-hdr .rt-tt-cum { display: flex; gap: 6px; align-items: center; }
+.rt-hdr .header-actions > .rt-tt-cum { margin-right: 4px; }
+@media (max-width: 1023px) { .rt-hdr .header-actions > .rt-tt-cum { display: none; } }
+.rt-hdr .rt-tt { position: relative; }
+.rt-hdr .rt-tt-nut { display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.rt-hdr .rt-tt-nut i { font-style: normal; color: #31827b; }
+.rt-hdr .rt-tt-nut span { font-size: 9px; color: #94a3b8; }
+.rt-hdr .rt-tt-nut:hover, .rt-hdr .rt-tt.mo .rt-tt-nut { border-color: #31827b; }
+.rt-hdr .rt-tt-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 18px 36px -12px rgba(15,23,42,.22); padding: 6px; z-index: 70; }
+.rt-hdr .rt-tt.mo .rt-tt-menu { display: block; }
+.rt-hdr .rt-tt-menu a { display: flex; align-items: baseline; gap: 6px; padding: 8px 10px; border-radius: 10px; font-size: 13px; color: #334155; }
+.rt-hdr .rt-tt-menu a b { min-width: 34px; color: #0f172a; }
+.rt-hdr .rt-tt-menu a small { margin-left: auto; font-size: 11px; color: #94a3b8; }
+.rt-hdr .rt-tt-menu a:hover { background: #eef6f5; }
+.rt-hdr .rt-tt-menu a.on { background: #eef6f5; color: #31827b; }
+.rt-hdr .rt-tt-menu a.on b { color: #31827b; }
+.rt-hdr .rt-tt-ghi { margin: 4px 6px 2px; padding-top: 6px; border-top: 1px solid #f1f5f9; font-size: 11px; line-height: 1.4; color: #64748b; }
+.rt-hdr #rt-hdr-drawer .rt-tt-menu { left: 0; right: auto; top: auto; bottom: calc(100% + 8px); }
+/* Thanh menu chật khi có thêm VI / VND: màn 1024–1399px chỉ hiện biểu tượng 📞 ở nút hotline (số vẫn đọc được qua aria / bấm gọi) */
+@media (max-width: 1399px) { .rt-hdr .header-actions .btn-hotline span:last-child { display: none; } .rt-hdr .rt-tt-nut span { display: none; } .rt-hdr .rt-tt-nut { padding: 7px 9px; } }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -1872,7 +1893,7 @@ body > h2.popup-form-title { display: none !important; }
       </nav>
 
       <div class="header-actions">
-        <a href="tel:0886068886" class="btn-hotline">
+        <a href="tel:0886068886" class="btn-hotline" aria-label="Gọi hotline 0886 068 886">
           <span>📞</span>
           <span>0886 068 886</span>
         </a>
@@ -2295,7 +2316,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
       // Giá tiền (chị Hân 11/12/2026): hồng cam đậm #e05a44 (đậm hơn #ee826c, chị Hân 11/12) — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
-      if (c && !el.children.length && (GIA.test(el.textContent) || /^Liên hệ( báo giá)?$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
+      if (c && !el.children.length && (GIA.test(el.textContent) || el.hasAttribute('data-rt-goc') || /^Liên hệ( báo giá)?$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
           !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#e05a44', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Chữ màu cam (không phải giá) → vàng #fcd34d
       if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#fcd34d', 'important'); el.dataset.rtChuToi = '1'; return; }
@@ -2320,6 +2341,100 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       if (cho.length && !hen) hen = setTimeout(chay, 300);
     }).observe(document.body, { childList: true, subtree: true, characterData: false, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-selected'] });
+  });
+})();
+/* Chọn ngôn ngữ + tiền tệ trên thanh menu (kiểu routinehospitality.vn — chị Hân 11/12/2026).
+ * Tỷ giá cài đặt (1 ngoại tệ = … VND), chị Hân gửi 11/12/2026: USD 25.500 · KRW 19 · CNY 3.900 · RUB 330 · JPY 160.
+ * Đổi tiền = quy đổi THAM KHẢO trên trang (giá gốc VND giữ trong data-rt-goc); đặt & thanh toán vẫn bằng VND.
+ * Ngôn ngữ: VI là bản này; các thứ tiếng khác trỏ về trang chủ tiếng đó đang chạy trên rootytrip.com (hreflang của web). */
+(function () {
+  var TY_GIA = { VND: 1, USD: 25500, KRW: 19, CNY: 3900, RUB: 330, JPY: 160 };
+  var KY = { VND: '₫', USD: '$', KRW: '₩', CNY: '¥', RUB: '₽', JPY: '¥' };
+  var NGON_NGU = [['VI', 'Tiếng Việt', '/'], ['EN', 'English', 'https://rootytrip.com/en/'], ['KO', '한국어', 'https://rootytrip.com/ko/'],
+    ['RU', 'Русский', 'https://rootytrip.com/ru/'], ['ZH', '中文', 'https://rootytrip.com/zh-hans/'], ['JA', '日本語', 'https://rootytrip.com/ja/']];
+  var GIA = /(\d{1,3}(?:[.,]\d{3})+)\s*(đ|₫|VND)(?![a-zà-ỹ])/gi;
+  var tien = 'VND';
+  try { tien = localStorage.getItem('rt-tien') || 'VND'; } catch (e) {}
+  if (!TY_GIA[tien]) tien = 'VND';
+
+  function dinhDang(vnd, ma) {
+    var v = vnd / TY_GIA[ma];
+    if (ma === 'VND') return Math.round(v).toLocaleString('vi-VN') + '₫';
+    var so = v.toLocaleString('en-US', { maximumFractionDigits: ma === 'USD' ? 2 : 0, minimumFractionDigits: 0 });
+    return ma === 'RUB' ? so + ' ₽' : KY[ma] + so;
+  }
+
+  // Trang mẫu (chi tiết tour, dịch vụ) gọi RootyLocale.money / setCurrency → dùng tỷ giá thật ở trên
+  window.RootyLocale = {
+    currency: tien,
+    rates: TY_GIA,
+    label: function (ma) { ma = ma || tien; return ma + ' (' + KY[ma] + ')'; },
+    money: function (v) { return dinhDang(v, tien); },
+    priceText: function (t) { return t; },
+    setCurrency: function (ma) { chon(ma); }
+  };
+
+  // Đổi mọi chữ giá «1.450.000đ» trên trang; giữ chữ gốc để đổi lại
+  function doi(goc) {
+    if (!goc || !goc.querySelectorAll) return;
+    [goc].concat([].slice.call(goc.querySelectorAll('*'))).forEach(function (el) {
+      if (el.children.length || el.closest('script, style, .rt-tt')) return;
+      var g;
+      GIA.lastIndex = 0;
+      if (GIA.test(el.textContent)) { g = el.textContent; el.setAttribute('data-rt-goc', g); }  // chữ VND mới (cả khi trang vẽ lại tổng tiền)
+      else if ((g = el.getAttribute('data-rt-goc')) === null) return;
+      var moi = tien === 'VND' ? g : g.replace(GIA, function (_, so) { return dinhDang(+so.replace(/[.,]/g, ''), tien); });
+      if (el.textContent !== moi) el.textContent = moi;
+    });
+  }
+
+  function chon(ma) {
+    if (!TY_GIA[ma]) return;
+    tien = ma;
+    window.RootyLocale.currency = ma;
+    try { localStorage.setItem('rt-tien', ma); } catch (e) {}
+    document.querySelectorAll('.rt-tt-nut[data-loai="tien"] b').forEach(function (b) { b.textContent = ma; });
+    document.querySelectorAll('.rt-tt-nut[data-loai="tien"] i').forEach(function (i) { i.textContent = KY[ma]; });
+    document.querySelectorAll('.rt-tt-menu [data-tien]').forEach(function (a) { a.classList.toggle('on', a.dataset.tien === ma); });
+    doi(document.body);
+    if (typeof window.rtSauDoiTien === 'function') window.rtSauDoiTien(ma);
+  }
+
+  function khoi(loai, nhan, ky, ds) {
+    return '<div class="rt-tt">' +
+      '<button type="button" class="rt-tt-nut" data-loai="' + loai + '" aria-haspopup="true" aria-expanded="false"><i>' + ky + '</i> <b>' + nhan + '</b> <span aria-hidden="true">▾</span></button>' +
+      '<div class="rt-tt-menu" role="menu">' + ds + '</div></div>';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var nn = NGON_NGU.map(function (x) {
+      return '<a role="menuitem" href="' + x[2] + '"' + (x[0] === 'VI' ? ' class="on"' : '') + '><b>' + x[0] + '</b> ' + x[1] + '</a>';
+    }).join('');
+    var tt = Object.keys(TY_GIA).map(function (m) {
+      return '<a role="menuitem" href="#" data-tien="' + m + '"' + (m === tien ? ' class="on"' : '') + '><b>' + m + '</b> ' + KY[m] +
+        (m === 'VND' ? '' : '<small>1 ' + m + ' = ' + TY_GIA[m].toLocaleString('vi-VN') + '₫</small>') + '</a>';
+    }).join('') + '<p class="rt-tt-ghi">Giá ngoại tệ là quy đổi tham khảo; đặt và thanh toán bằng VND.</p>';
+    var html = '<div class="rt-tt-cum">' + khoi('ngon-ngu', 'VI', '🌐', nn) + khoi('tien', tien, KY[tien], tt) + '</div>';
+    var hd = document.querySelector('.rt-hdr .header-actions');
+    if (hd) hd.insertAdjacentHTML('afterbegin', html);
+    var dr = document.querySelector('#rt-hdr-drawer .rt-locale-menu');
+    if (dr) { dr.innerHTML = html; dr.style.display = 'block'; }
+
+    document.addEventListener('click', function (e) {
+      var nut = e.target.closest('.rt-tt-nut');
+      var mo = nut && nut.parentElement;
+      document.querySelectorAll('.rt-tt.mo').forEach(function (x) { if (x !== mo) { x.classList.remove('mo'); x.firstChild.setAttribute('aria-expanded', 'false'); } });
+      if (mo) { mo.classList.toggle('mo'); nut.setAttribute('aria-expanded', String(mo.classList.contains('mo'))); return; }
+      var a = e.target.closest('.rt-tt-menu [data-tien]');
+      if (a) { e.preventDefault(); chon(a.dataset.tien); var t = a.closest('.rt-tt'); if (t) t.classList.remove('mo'); }
+    });
+
+    doi(document.body);
+    var cho = [], hen = 0;
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { cho.push(n.nodeType === 1 ? n : m.target); }); });
+      if (!hen) hen = setTimeout(function () { hen = 0; var ds = cho; cho = []; if (tien !== 'VND') ds.forEach(doi); else ds.forEach(function (n) { if (n.querySelectorAll) doi(n); }); }, 150);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
 })();
 </script>

@@ -421,6 +421,8 @@ def header_mau():
     html = html.replace('href="/combo-du-lich-phu-quoc/#tour-catalog"', 'href="/tour-phu-quoc-tron-goi/"').replace('href="/combo-du-lich-phu-quoc/#combo-catalog"', 'href="/combo-du-lich-phu-quoc/"')
     html = html.replace('id="mobile-drawer"', 'id="rt-hdr-drawer"').replace('toggleMobileDrawer(', 'rtHdrDrawer(')
     html = html.replace('href="#top" class="brand-logo"', 'href="/" class="brand-logo"')
+    # Màn 1024–1399px chỉ hiện 📞 ở nút hotline (chỗ cho VI / VND) → giữ tên nút cho trình đọc màn hình
+    html = html.replace('<a href="tel:0886068886" class="btn-hotline">', '<a href="tel:0886068886" class="btn-hotline" aria-label="Gọi hotline 0886 068 886">', 1)
     html = html.replace('href="#sec-review" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-review"')
     html = html.replace('href="#sec-footer" onclick="rtHdrDrawer(false)"', 'href="/trang-chu/#sec-footer"')
     # Nút «Tư vấn ngay»: trang có khung tư vấn của mẫu (trang chủ) thì mở khung, trang khác gọi hotline
@@ -473,6 +475,7 @@ def header_mau():
     css += '\n' + (SRC / 'unified-search.css').read_text(encoding='utf-8')
     js += (SRC / 'unified-search.js').read_text(encoding='utf-8')
     js += (SRC / 'chu-toi.js').read_text(encoding='utf-8')
+    js += (SRC / 'tien-te.js').read_text(encoding='utf-8')  # chọn ngôn ngữ + tiền tệ trên thanh menu
     return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
             f'<script>{js}</script>\n')
 
