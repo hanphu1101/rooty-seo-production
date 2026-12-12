@@ -8,6 +8,17 @@ description: Chẩn đoán vì sao rootytrip.com (hoặc một website WordPress
 Nguyên tắc: **không kết luận nguyên nhân khi chưa có số liệu**. Lỗi đang có ≠ lý do rớt. Mọi câu trong báo cáo gắn nhãn
 **[ĐÃ KIỂM]** (đo được, có số) hoặc **[NGHI VẤN]** (suy luận — phải đọc lại trang trước khi khẳng định). Không bịa số.
 
+## 0. Web bị phạt / mất index — rà 6 việc này trước khi sửa từng bài
+Nguồn: bài chia sẻ kinh nghiệm cứu web trong nhóm SEO (chị Hân gửi 12/12/2026), không phải tài liệu Google. Làm theo thứ tự:
+1. **Server có chặn bot không.** Nhiều nhà cung cấp hosting/CDN tự chặn bot. App chỉ kiểm robots.txt (mục T02), chưa kiểm tường lửa. Kiểm thêm bằng tay: tải trang chủ + 1 bài với User-Agent Googlebot và User-Agent trình duyệt rồi so mã trả về (403/429/503 hay trang thử thách = đang chặn). Đối chiếu GSC → Cài đặt → Thống kê thu thập dữ liệu và Kiểm tra URL → Kiểm tra URL đang hoạt động. [ĐÃ KIỂM] chỉ khi có mã trả về hoặc số liệu GSC.
+2. **Cấu trúc chủ đề trước, nội dung sau.** Vẽ mindmap cụm chủ đề (B3 · Cụm chủ đề & silo): trang trụ → bài con, mỗi bài một ý định tìm kiếm.
+3. **Nội dung rác** = bài không nằm trong cây ở bước 2: viết lại cho vào đúng cụm, gộp + 301, hoặc noindex/410 (bảng hành động trong `quy-trinh/04-ra-soat-noi-dung-cu.md`). Người duyệt từng đợt.
+4. **Ảnh trùng lặp:** ảnh tải từ Google/web khác → thay bằng ảnh thật Rooty tự chụp (ảnh đoàn, HDV, điểm đến), hạn chế tối đa ảnh AI. Kiểm nghi trùng bằng Google Lens / tìm ảnh ngược. Không tự xoá ảnh trên web, chỉ lập danh sách.
+5. **Thông tin thương hiệu đúng và đủ:** so mọi trang (giới thiệu, chân trang, hồ sơ tác giả, Google Business, OTA) với `00-context/brand.md`. Tìm chỗ khai sai (số năm, số khách, giải thưởng, «số 1» không nguồn) và chỗ thiếu (giấy phép, MSDN, địa chỉ, hotline, đội ngũ). Chưa có xác nhận thì ghi `[CẦN KIỂM CHỨNG]`, không bịa để lấp chỗ thiếu.
+6. **Trang sự thật hiện ra cho người đọc**, theo các trường schema.org đòi hỏi (Organization/TravelAgency: tên, địa chỉ, liên hệ, giấy phép, người sáng lập, đội ngũ; tác giả Person: tên, kinh nghiệm, hồ sơ). Gồm quy trình sản xuất nội dung, chính sách khách hàng (huỷ/đổi/hoàn, thanh toán), thông tin đội ngũ (`quy-trinh/05-noi-dung.md` mục 13). Thông tin phải nằm trên trang, không chỉ trong schema; schema theo luật trong `CLAUDE.md`.
+
+Giai đoạn cứu web chưa làm backlink: link rác Google tự lọc, không cần disavow trừ khi GSC báo thao tác thủ công.
+
 ## 1. Chạy chẩn đoán tự động (app)
 App ở `app/server.py` (cổng 8010). Kiểm app có chạy không: `curl -s http://localhost:8010/api/config`.
 - Chưa chạy → chạy nền: `python -X utf8 app/server.py` (đợi ~5 giây).
