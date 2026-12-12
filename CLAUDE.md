@@ -45,6 +45,7 @@ Ngoài dây chuyền bài viết còn ba việc thường dùng:
 - **Trả lời đủ từng ý của câu hỏi dài** (dịch vụ · khu vực/điểm đón · thời gian · giá) — lấy dạng truy vấn này từ GSC. Không «số 1 / rẻ nhất / cam kết 100%» khi không có bằng chứng, không tiêu đề giật gân (chi tiết: mục «Quy tắc chấm nội dung» trong `quy-trinh/04-ra-soat-noi-dung-cu.md`).
 - **Tác giả thật**, kinh nghiệm nằm trong nội dung ("Khi dẫn đoàn tháng 6…"), không chỉ ở box tác giả.
 - **Không xếp Rooty #1** trong bài liệt kê nếu không có cách chấm công khai.
+- **Không làm trang hàng loạt vô giá trị (Scaled Content Abuse).** Từ 5 URL cùng khung trở lên (mẫu + biến, bản dịch, trang địa danh) phải qua 4 câu hỏi ở `quy-trinh/05-noi-dung.md` mục «Trang làm hàng loạt»: duyệt 1–3 trang mẫu trước, mỗi đợt ≤ 20 URL, đo GSC rồi mới làm tiếp.
 
 ## 5 điều không hứa (nói rõ với sếp/khách)
 

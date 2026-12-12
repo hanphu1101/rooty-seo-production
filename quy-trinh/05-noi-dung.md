@@ -26,4 +26,20 @@ Kiểm `nghien-cuu/content-audit.csv` trước. Đã có bài cùng chủ đề 
 Đánh dấu "Đã đăng" trên bảng theo dõi, ghi link. Lên lịch onpage (+10–15 ngày, SOP 06) và liên kết nội bộ (+15–30 ngày, SOP 07).
 
 ## Bài giá / lịch trình
-Cập nhật thật mỗi ~30 ngày hoặc khi giá đổi. Cấm chỉ đổi năm trên tiêu đề.
+Sửa trong 24–48 giờ khi đội điều hành báo đổi giá, giờ, lịch show, lịch trình; rà lại 3–6 tháng/lần trước mùa cao điểm (chị Hân chốt 12/12/2026). Cấm chỉ đổi năm trên tiêu đề.
+
+## Trang làm hàng loạt — chống «Scaled Content Abuse»
+Google không cấm AI viết. Google phạt việc **sản xuất nhiều trang để thao túng thứ hạng mà không thêm giá trị cho người đọc**, dù người hay máy làm. Nguồn chính thức:
+- [Chính sách spam · Scaled content abuse](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content)
+- [Dùng AI tạo sinh để làm nội dung](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)
+- [Nội dung hữu ích, ưu tiên người dùng](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
+
+Áp cho mọi việc tạo từ 5 URL trở lên theo cùng một khung: mẫu + biến (khu vực, khách sạn, điểm đón, vé), bản dịch 5–6 ngôn ngữ, trang đích theo địa danh. Trước khi làm, phải qua 4 câu hỏi:
+1. **Từng URL có lý do tồn tại riêng không?** Mỗi trang phải có dữ kiện chỉ trang đó có: giá, giờ, điểm đón, ảnh, lời HDV về đúng nơi đó. Nếu bỏ tên địa danh đi mà hai trang gần như giống nhau → không làm, gộp thành một trang.
+2. **Có người tìm thật không?** Mỗi URL gắn với một truy vấn có lượt tìm (GSC, Keyword Planner) hoặc có khách hỏi thật. Không tạo trang chỉ để phủ từ khoá.
+3. **Dữ liệu có thật không?** Biến lấy từ wiki bán hàng hoặc trang sản phẩm, không để AI điền đoán. Thiếu dữ liệu thì trang đó chưa đăng.
+4. **Có người duyệt không?** Làm trước 1–3 trang mẫu, chị Hân duyệt, rồi mới nhân rộng. Mỗi đợt đăng tối đa 20 URL, theo dõi GSC (hiển thị, tình trạng lập chỉ mục) 2–4 tuần rồi mới làm đợt sau.
+
+Bản dịch: dịch có bản địa hoá (giá, liên hệ, lời HDV đúng ngôn ngữ, ghi chú dịch theo mẫu trong `CLAUDE.md`). Bản dịch quá ngắn hay chỉ dịch máy thì để `noindex` hoặc chưa đăng; bộ quét đã bắt lỗi này ở loại «Đa ngôn ngữ».
+
+Tự động hoá một quy trình tốt thì nhân rộng giá trị; tự động hoá quy trình sai thì nhân rộng sai lầm. Đợt nào làm sụt hiển thị → dừng ngay, không đăng tiếp.
