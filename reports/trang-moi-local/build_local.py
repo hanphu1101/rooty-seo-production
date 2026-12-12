@@ -585,7 +585,32 @@ TRANG_TT = ['ve-rooty-trip', 'lien-he', 'con-nguoi-rooty-trip', 'review-khach-ha
             'chinh-sach-thanh-toan-hoan-huy', 'chinh-sach-bao-mat', 'cung-doc']
 
 
+# Footer web (giữ bố cục cũ, chị Hân 12/12/2026): liên hệ chuẩn (CLAUDE.md) — chỉ hotline/Zalo/WhatsApp 088.606.8886 và cskh@rootytrip.com;
+# bỏ số TP.HCM 0933 555 222, CSKH 0339 06 2222, đối tác 0936 828 328, email sales@ và ô mã QR Zalo CSKH cũ
+SUA_FOOTER = [
+    (r'(<a class="tel" href="tel:0886068886">0886 068 886</a>\s*)<i>Phú Quốc</i>\s*<span class="sep">\|</span>\s*<a class="tel" href="tel:0933555222">0933 555 222</a>\s*<i>TP\.HCM</i>',
+     r'\1<i>Hotline · Zalo · WhatsApp</i>'),
+    (r'<p>\s*<span class="lb">Trung tâm CSKH[^<]*</span>\s*<br>\s*<a class="tel" href="tel:0339062222">[^<]*</a>\s*<i>[^<]*</i>\s*</p>\s*', ''),
+    (r'<p>\s*<span class="lb">Đối tác lữ hành[^<]*</span>\s*<br>\s*<a class="tel" href="tel:0936828328">[^<]*</a>\s*</p>\s*', ''),
+    (r'<span class="lb">Email công ty</span>(\s*<br>\s*)<a class="mail" href="mailto:sales@rootytrip\.com">sales@rootytrip\.com</a>',
+     r'<span class="lb">Email</span>\1<a class="mail" href="mailto:cskh@rootytrip.com">cskh@rootytrip.com</a>'),
+    (r'<figure>(?:(?!</figure>).)*?footer-qr-cskh-zalo(?:(?!</figure>).)*?</figure>\s*', ''),
+]
+
+
+def sua_footer(html):
+    i = html.rfind('<footer')
+    if i < 0:
+        return html
+    j = html.find('</footer>', i)
+    f = html[i:j]
+    for a, b in SUA_FOOTER:
+        f = re.sub(a, b, f, flags=re.S)
+    return html[:i] + f + html[j:]
+
+
 def theme_local(html):
+    html = sua_footer(html)
     for _t in THEME:
         html = re.sub(r'(?:https:)?//rootytrip\.com/' + re.escape(_t) + r'(?:\?[^"\']*)?', '/' + _t, html)
     return re.sub(r'(<a\b[^>]*\bhref=")https://rootytrip\.com/(' + '|'.join(TRANG_TT) + r')/"', r'\1/\2/"', html)
