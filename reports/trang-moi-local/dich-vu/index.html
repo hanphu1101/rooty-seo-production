@@ -7011,7 +7011,9 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
 ];
   HOTELS_DATA.length = 0;
   KS.forEach(function (h) { HOTELS_DATA.push(h); });
-  state.hotelFilters = { area: 'ALL', starType: 'ALL', maxPriceVND: 0, amenity: 'ALL' };
+  state.hotelFilters = { area: 'ALL', starType: 'ALL', maxPriceVND: 0, amenity: 'ALL', ten: '' };
+  // tìm theo tên / địa chỉ, gõ không dấu cũng được (chị Hân 12/12/2026)
+  function khongDau(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim(); }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
@@ -7026,6 +7028,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       if (f.area !== 'ALL' && h.area !== f.area) return false;
       if (f.starType !== 'ALL' && h.starType !== f.starType) return false;
       if (f.amenity !== 'ALL' && h.amenities.indexOf(f.amenity) < 0) return false;
+      if (f.ten && khongDau(h.name + ' ' + (h.address || '') + ' ' + h.area).indexOf(khongDau(f.ten)) < 0) return false;
       return true;
     }).sort(function (a, b) { return (b.top - a.top) || (b.stars - a.stars); });
   }
@@ -7077,7 +7080,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
           '<h1 class="text-2xl sm:text-3xl font-extrabold">Khách Sạn & Resort Phú Quốc</h1>' +
           '<p class="text-sm text-emerald-100 mt-1 max-w-2xl">Chọn khách sạn và gửi yêu cầu: Rooty Trip kiểm tra phòng trống, báo giá theo ngày ở và hạng phòng, rồi mới xác nhận đặt phòng.</p></div>' +
           '<div class="flex items-center gap-2 text-xs bg-white/15 backdrop-blur border border-white/20 text-white px-4 py-3 rounded-2xl shrink-0"><i data-lucide="info" class="w-4 h-4 text-amber-300 shrink-0"></i>' +
-          '<span>Đang hiển thị <strong>' + ds.length + '</strong> / ' + HOTELS_DATA.length + ' khách sạn</span></div></div>' +
+          '<span>Đang hiển thị <strong id="rt-ks-dem">' + ds.length + '</strong> / ' + HOTELS_DATA.length + ' khách sạn</span></div></div>' +
           '<div class="mt-5 pt-4 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar"><span class="text-xs font-bold text-emerald-200 shrink-0 mr-1">Khu vực:</span>' +
           KHU.map(function (a) {
             return '<button onclick="updateHotelFilter(\'area\', \'' + a + '\')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ' +
@@ -7086,17 +7089,33 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><aside class="lg:col-span-3 space-y-5"><div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">' +
         '<div class="flex items-center justify-between border-b border-slate-100 pb-3"><h2 class="font-extrabold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-green"></i> Bộ Lọc Tìm Kiếm</h2>' +
         '<button onclick="resetHotelFilters()" class="text-xs font-semibold text-brand-orange hover:underline">Đặt lại</button></div>' +
+        '<div><label for="rt-ks-ten" class="block text-xs font-bold text-slate-700 mb-2">Tìm tên khách sạn</label>' +
+        '<div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>' +
+        '<input id="rt-ks-ten" type="search" autocomplete="off" value="' + esc(f.ten || '') + '" oninput="rtTimKS(this.value)" placeholder="VD: Wyndham, Sol, Vinpearl…" ' +
+        'class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-xs focus:outline-none focus:border-brand-green"></div></div>' +
         '<div><label class="block text-xs font-bold text-slate-700 mb-2">Hạng sao & loại hình</label><div class="space-y-1.5">' + radio('starTypeFilter', HANG, f.starType, 'starType', 'Tất cả') + '</div></div>' +
         '<div class="pt-3 border-t border-slate-100"><label class="block text-xs font-bold text-slate-700 mb-2">Tiện ích</label><div class="space-y-1.5">' + radio('amenityFilter', TIEN_ICH, f.amenity, 'amenity', 'Tất cả tiện ích') + '</div></div>' +
-      '</div></aside><div class="lg:col-span-9 space-y-5">' +
-      (ds.length ? ds.map(theKS).join('') :
-        '<div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3"><h3 class="text-lg font-bold text-slate-800">Không có khách sạn khớp bộ lọc</h3>' +
-        '<button onclick="resetHotelFilters()" class="px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Xem tất cả khách sạn</button></div>') +
+      '</div></aside><div id="rt-ks-ds" class="lg:col-span-9 space-y-5">' + dsHtml(ds) +
       '</div></div></div>';
   };
 
+  function dsHtml(ds) {
+    return ds.length ? ds.map(theKS).join('') :
+      '<div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3"><h3 class="text-lg font-bold text-slate-800">Không có khách sạn khớp bộ lọc</h3>' +
+      '<p class="text-xs text-slate-500">Chưa thấy khách sạn bạn cần? Gửi yêu cầu, Rooty Trip báo giá khách sạn theo tên bạn muốn.</p>' +
+      '<button onclick="resetHotelFilters()" class="px-4 py-2 rounded-xl bg-brand-green text-white text-xs font-bold">Xem tất cả khách sạn</button></div>';
+  }
+  // Gõ tên: chỉ vẽ lại danh sách (không vẽ lại cả trang → ô nhập không mất con trỏ)
+  window.rtTimKS = function (v) {
+    state.hotelFilters.ten = v;
+    var ds = locKS(), khung = document.getElementById('rt-ks-ds'), dem = document.getElementById('rt-ks-dem');
+    if (khung) khung.innerHTML = dsHtml(ds);
+    if (dem) dem.textContent = ds.length;
+    if (window.lucide && lucide.createIcons) lucide.createIcons();
+  };
+
   window.resetHotelFilters = function () {
-    state.hotelFilters = { area: 'ALL', starType: 'ALL', maxPriceVND: 0, amenity: 'ALL' };
+    state.hotelFilters = { area: 'ALL', starType: 'ALL', maxPriceVND: 0, amenity: 'ALL', ten: '' };
     renderApp();
   };
 
