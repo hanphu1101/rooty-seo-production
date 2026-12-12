@@ -30,6 +30,8 @@ KINDS = {
     "Lạc chủ đề": ("NGHI VẤN", "Tiêu đề/slug không gắn Phú Quốc hay địa danh trên đảo. Người đọc lại — có bài thật ra ở Phú Quốc mà tên không ghi."),
     "Thiếu trải nghiệm": ("NGHI VẤN", "Bài ≥ 1.500 từ mà không có dấu hiệu trải nghiệm thật nào (HDV, đoàn khách, «chúng tôi đã»…). Người đọc lại để xác nhận."),
     "Thương mại": ("NGHI VẤN", "Mật độ link tới trang tour/vé ≥ 2/1.000 từ hoặc ≥ 5 câu kêu gọi đặt. Không phải lỗi chắc chắn."),
+    "Nói quá": ("NGHI VẤN", "Có câu khẳng định không kèm bằng chứng (số 1, rẻ nhất, uy tín nhất, cam kết 100%, best price…) hoặc tiêu đề giật gân (sốc, gây bão…). Người đọc lại: có nguồn chứng minh thì giữ."),
+    "Mở bài dài": ("NGHI VẤN", "Hơn 300 từ trước H2 đầu tiên — phần trả lời/giá bị đẩy xuống dưới. Người đọc lại: 100–150 từ đầu đã trả lời thẳng câu hỏi chính chưa."),
 }
 
 PQ_PLACES = ["phu quoc", "phuquoc", "an thoi", "duong dong", "ham ninh", "ganh dau", "cua can", "bai thom", "hon thom", "hon mong tay",
@@ -43,6 +45,10 @@ EXP_VI = re.compile(r"\b(chúng tôi|chúng mình|team rooty|hdv|hướng dẫn 
                     r"kinh nghiệm thực tế|thực tế cho thấy|lần (gần nhất|trước)|mình đã|tôi đã|đã từng đi|tự chụp|ảnh: rooty|mẹo)\b", re.I)
 EXP_EN = re.compile(r"\b(we|our (guide|team|tour|guests|customers)|rooty trip|tour guide|in our experience|i (visited|went|tried)|tip:|tips)\b", re.I)
 CTA = re.compile(r"đặt ngay|đặt tour|đặt vé|đặt phòng|liên hệ ngay|gọi ngay|book now|booking now|inbox|nhắn zalo|đặt combo|예약|забронировать|立即预订", re.I)
+# khẳng định tuyệt đối không có bằng chứng — «đại lý chính thức Sun Group/Vingroup» là thật (chị Hân xác nhận 08/12/2026) nên không bắt
+OVERCLAIM = re.compile(r"(?<![\w])(số 1|số một|#1|no\.? ?1|number one|uy tín nhất|rẻ nhất|giá tốt nhất|giá rẻ nhất|dịch vụ tốt nhất|tốt nhất (?:thị trường|việt nam|phú quốc)|"
+                       r"cam kết 100 ?%|hoàn (?:tiền )?100 ?%|100 ?% hài lòng|bảo đảm giá|đảm bảo giá thấp|chính chủ|best price|lowest price|cheapest|guaranteed)(?![\w])", re.I)
+CLICKBAIT = re.compile(r"(?<![\w])(sốc|gây sốt|gây bão|choáng|chấn động|không thể bỏ lỡ|bí mật|siêu rẻ|rẻ bất ngờ|hot nhất|must[- ]see|you won't believe)(?![\w])", re.I)
 HOTEL = re.compile(r"\b(khach-san|resort|homestay|nghi-duong|hotel|villa)\b")
 SLUG_STOP = set("phu quoc o tai va cua cho voi nhung cac gi nao the la co khong nhat moi 2024 2025 2026 2027 review kinh nghiem du lich "
                 "chi tiet top dep the gioi viet nam in the of and to a for best guide what how is are".split())
@@ -230,6 +236,18 @@ def scan(site, product_paths=None, today=None, say=lambda m: None, check_status=
         per_k = round(len(prod) / max(n, 1) * 1000, 1) if unit == "từ" else 0
         if (unit == "từ" and n >= 300 and per_k >= 2) or cta >= 5:
             add("Thương mại", p, f"NN: {p['lang']} · Link tới tour/vé: {len(prod)} · Câu kêu gọi đặt: {cta} · Số từ: {n} · Link/1.000 từ: {per_k}")
+        # 9 · nói quá / tiêu đề giật gân
+        over = list(dict.fromkeys(m.group(0).lower() for m in OVERCLAIM.finditer(shown + " " + text)))
+        bait = list(dict.fromkeys(m.group(0).lower() for m in CLICKBAIT.finditer(shown)))
+        if over or bait:
+            add("Nói quá", p, f"NN: {p['lang']} · Câu khẳng định: {', '.join(over[:8]) or '—'} · Tiêu đề giật gân: {', '.join(bait) or '—'} · Tiêu đề: {shown[:120]}")
+        # 10 · mở bài dài (chỉ đo bài có H2)
+        if unit == "từ" and re.search(r"<h2[\s>]", p["html"], re.I):
+            head = re.split(r"<h2[\s>]", p["html"], 1, flags=re.I)[0]
+            head = re.sub(r"<div id=\"ez-toc-container\".*?</nav>\s*</div>|<nav\b.*?</nav>", " ", head, flags=re.I | re.S)  # bỏ mục lục tự động
+            intro, _ = size_of(text_of(head), p["lang"])
+            if intro > 300:
+                add("Mở bài dài", p, f"NN: {p['lang']} · Số từ trước H2 đầu: {intro} · Số từ: {n}")
     # 4 · trùng từ khoá (theo ngôn ngữ)
     groups = defaultdict(list)
     for p in posts:

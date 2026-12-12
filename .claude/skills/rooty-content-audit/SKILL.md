@@ -12,6 +12,7 @@ Làm theo `quy-trinh/04-ra-soat-noi-dung-cu.md`.
 3. **Gán hành động** theo bảng và quy tắc trong SOP. Mỗi dòng phải có `ly_do` một câu. Gộp → ghi `url_dich_301` là bài mạnh nhất.
 4. **Ăn thịt từ khoá:** nếu có file xuất truy vấn × trang, tìm truy vấn có ≥ 2 URL Rooty → đề xuất gộp.
 5. **Chủ đề lệch:** bài ngoài du lịch Phú Quốc/Kiên Giang/miền Tây → đánh dấu xem xét.
+5b. **Chấm theo đợt spam 12/2026** (mục «Quy tắc chấm nội dung» trong SOP): làm mới giả (chỉ đổi ngày/năm), nói quá (số 1, rẻ nhất, cam kết 100% không bằng chứng, tiêu đề giật gân), mở bài dài trước giá/câu trả lời, thiếu ý của truy vấn dài (dịch vụ · khu vực · thời gian · giá), bảng giá không phải giá hiện tại. Ghi vào `ly_do`.
 6. Ghi `nghien-cuu/content-audit.csv` (UTF-8 có BOM để mở Excel không lỗi font) + tóm tắt `reports/content-audit-<ngày>.md`: số URL mỗi hành động, đợt 1 (≤ 30 URL ưu tiên cao nhất), danh sách redirect cần tạo.
 7. Bài "Cập nhật" → thêm vào hàng đợi dây chuyền với ghi chú "cập nhật, giữ URL".
 

@@ -11,9 +11,9 @@ import datetime as dt
 
 # điểm nền: mức nặng của từng loại lỗi với thứ hạng (theo chính sách / tài liệu Google; 3 = cao)
 BASE = {"Trùng từ khóa": 3, "Đổi năm giả": 3, "Thiếu trải nghiệm": 2, "Lạc chủ đề": 2, "Tác giả": 1, "Đa ngôn ngữ": 1,
-        "Thương mại": 1, "Link tự thân": 1}
+        "Thương mại": 1, "Link tự thân": 1, "Nói quá": 2, "Mở bài dài": 1}
 # loại đợt → loại lỗi được tăng ưu tiên khi ngày rớt trùng đợt đó
-BOOST = {"Spam update": {"Đổi năm giả": 2, "Trùng từ khóa": 2, "Thiếu trải nghiệm": 1, "Lạc chủ đề": 1, "Thương mại": 1},
+BOOST = {"Spam update": {"Đổi năm giả": 2, "Trùng từ khóa": 2, "Thiếu trải nghiệm": 1, "Lạc chủ đề": 1, "Thương mại": 1, "Nói quá": 2, "Mở bài dài": 1},
          "Core update": {"Thiếu trải nghiệm": 2, "Lạc chủ đề": 2, "Trùng từ khóa": 1, "Tác giả": 1, "Đổi năm giả": 1},
          "Helpful content": {"Thiếu trải nghiệm": 2, "Lạc chủ đề": 1}}
 WHY = {
@@ -25,6 +25,8 @@ WHY = {
     "Đa ngôn ngữ": "Bài ngoại ngữ quá mỏng, bài đã gộp vẫn Published → rác chỉ mục, ảnh hưởng nhỏ.",
     "Thương mại": "Nhiều link/CTA bán hàng trong bài thông tin → trải nghiệm đọc kém; thường không phải nguyên nhân chính.",
     "Link tự thân": "Link trỏ về chính bài — Google gần như bỏ qua; sửa cho sạch, không kỳ vọng tăng hạng.",
+    "Nói quá": "Khẳng định tuyệt đối không bằng chứng (số 1, rẻ nhất, cam kết 100%) hay tiêu đề giật gân bị coi là nội dung gây hiểu lầm — đợt spam 12/2026 áp cả trang sản phẩm thường, không chỉ YMYL; còn có thể vi phạm luật quảng cáo.",
+    "Mở bài dài": "Đoạn mở dài trước khi vào câu trả lời/giá làm người dùng khó tìm phần chính — bị chấm thấp hơn; AI cũng khó trích đoạn đầu.",
 }
 
 

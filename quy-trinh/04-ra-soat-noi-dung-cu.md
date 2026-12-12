@@ -25,6 +25,26 @@ Quy tắc nhanh:
 
 Đầu ra: `nghien-cuu/content-audit.csv` thêm cột `hanh_dong, url_dich_301, ly_do, uu_tien, trang_thai`.
 
+## Quy tắc chấm nội dung theo đợt spam update 12/2026
+
+Nguồn: bài chia sẻ trong nhóm SEO, chị Hân gửi ngày 12/12/2026. Bài nói đây là câu chữ chính thức của Google, nhưng em chưa đối chiếu với văn bản gốc. Mục 1 trùng với chính sách spam của Google (không đổi ngày để trông mới). Áp cho mọi bài và mọi trang sản phẩm/dịch vụ khi rà soát hay cập nhật. Bộ quét `app/blogscan.py` tự bắt «Đổi năm giả», «Nói quá», «Mở bài dài»; các mục còn lại người đọc lại.
+
+**1. Không làm mới giả**
+- Sửa nhiều lần không làm bài tốt lên. Bài chỉ đổi ngày đăng, hoặc chỉ đổi tháng/năm trên tiêu đề mà nội dung không có gì mới, bị chấm thấp.
+- Bài không có gì để cập nhật thì **giữ ngày cũ** và ghi rõ thời điểm thông tin («Thông tin cập nhật tháng 6/2025»). Bài cũ ghi rõ là cũ vẫn được điểm.
+- Chỉ đổi năm/ngày khi thân bài có thông tin thật của năm đó: giá, lịch, giờ mở cửa, sự kiện, mỗi số kèm nguồn và tháng/năm.
+
+**2. Không gây hiểu lầm, không nói quá**
+- Áp cả trang tour/vé/combo, không chỉ bài YMYL.
+- Không «số 1», «rẻ nhất», «uy tín nhất», «cam kết 100%», «giá tốt nhất», «chính chủ», «best price» khi không có bằng chứng; luật quảng cáo cũng phạt. Thay bằng dữ kiện: «giá từ 850.000đ (12/2026)», «TripAdvisor 4.9/5, 610 đánh giá (11/2026)». «Đại lý chính thức Sun Group / Vingroup» là có thật (hợp đồng), được giữ.
+- Không tiêu đề phóng đại hay giật gân (sốc, gây bão, không thể bỏ lỡ…). Tiêu đề nói đúng thứ bài có.
+- Câu trả lời / giá / dịch vụ nằm ngay đầu trang. Không đặt banner khuyến mãi, mục lục dài, lời giới thiệu lan man phía trên phần chính. Mở bài tối đa 100–150 từ rồi vào giá và dịch vụ.
+
+**3. Trả lời đủ câu hỏi dài nhiều ý**
+- Khách gõ câu dài nhiều ý, VD «tour 4 đảo Phú Quốc đi cuối tuần giá bao nhiêu có đón khách sạn Dương Đông không». Tìm dạng truy vấn này trong GSC (Hiệu suất → Truy vấn, lọc truy vấn ≥ 6 từ, hoặc B10 · Truy vấn × Trang).
+- Trang chỉ được điểm cao khi trả lời **đủ từng ý**: dịch vụ gì · khu vực/điểm đón · thời gian (ngày, giờ, mùa) · giá. Thiếu ý nào → bổ sung một câu trả lời trực tiếp cho ý đó, ưu tiên vào H2 hỏi–đáp có sẵn.
+- Từ khoá về giá, sản phẩm, xu hướng: bảng giá phải là **giá hiện tại thật**, lấy theo wiki bảng giá, ghi mốc tháng/năm, kiểm lại mỗi ~30 ngày. Giá cũ còn sót hay khuyến mãi đã hết hạn → sửa ngay, xếp ưu tiên cao.
+
 ## Bước 3 · Thực hiện (theo đợt, mỗi đợt ≤ 30 URL)
 1. Redirect 301 làm bằng plugin (Rank Math/Redirection) hoặc server — **ghi lại mọi redirect**.
 2. Sửa link nội bộ đang trỏ vào URL bị xoá/gộp (để không qua redirect).

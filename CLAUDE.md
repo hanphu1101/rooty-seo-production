@@ -41,7 +41,8 @@ Ngoài dây chuyền bài viết còn ba việc thường dùng:
 - **Mỗi đoạn tự đứng được.** Cắt rời một H2 vẫn hiểu: có tên địa điểm + bối cảnh + dữ kiện. Không dùng "điều này", "như đã nói ở trên".
 - **Dữ kiện dạng câu hoàn chỉnh**, trích được: "Cáp treo Hòn Thơm dài 7.899,9 m, đi hết khoảng 15 phút." chứ không phải "7.899,9m".
 - **Có thứ chỉ Rooty mới có**: kinh nghiệm hướng dẫn viên bản địa, ảnh tự chụp, giờ đẹp để check-in, mẹo né đông, giá thực tế khách đã đi. Bài mà tóm tắt top 10 Google là ra được → làm lại.
-- **Số liệu kèm nguồn + tháng/năm.** Bài giá/so sánh cập nhật thật mỗi ~30 ngày. Cấm chỉ đổi năm trên tiêu đề.
+- **Số liệu kèm nguồn + tháng/năm.** Bài giá/so sánh cập nhật thật mỗi ~30 ngày. Cấm chỉ đổi năm trên tiêu đề. Không có gì mới thì giữ ngày cũ, ghi rõ thông tin cập nhật tháng nào.
+- **Trả lời đủ từng ý của câu hỏi dài** (dịch vụ · khu vực/điểm đón · thời gian · giá) — lấy dạng truy vấn này từ GSC. Không «số 1 / rẻ nhất / cam kết 100%» khi không có bằng chứng, không tiêu đề giật gân (chi tiết: mục «Quy tắc chấm nội dung» trong `quy-trinh/04-ra-soat-noi-dung-cu.md`).
 - **Tác giả thật**, kinh nghiệm nằm trong nội dung ("Khi dẫn đoàn tháng 6…"), không chỉ ở box tác giả.
 - **Không xếp Rooty #1** trong bài liệt kê nếu không có cách chấm công khai.
 

@@ -1,6 +1,6 @@
 ---
 name: rooty-chan-doan
-description: Chẩn đoán vì sao rootytrip.com (hoặc một website WordPress khác) rớt top — một câu là chạy đủ 4 bước: GSC tìm ngày rớt, đối chiếu đợt cập nhật thuật toán chính thức của Google, quét toàn bộ bài blog tìm 8 loại lỗi nội dung (đổi năm giả, thiếu trải nghiệm, lạc chủ đề, trùng từ khoá, chèn thương mại, đa ngôn ngữ/mỏng, link tự thân, tác giả) kèm GEO + chính sách spam, rồi xếp thứ tự sửa. Mọi kết luận gắn nhãn ĐÃ KIỂM / NGHI VẤN. Dùng khi người dùng nói "rớt top", "tụt hạng", "mất traffic", "tìm lý do rớt", "chẩn đoán", "source context", "vì sao blog không lên".
+description: Chẩn đoán vì sao rootytrip.com (hoặc một website WordPress khác) rớt top — một câu là chạy đủ 4 bước: GSC tìm ngày rớt, đối chiếu đợt cập nhật thuật toán chính thức của Google, quét toàn bộ bài blog tìm 10 loại lỗi nội dung (đổi năm giả, thiếu trải nghiệm, lạc chủ đề, trùng từ khoá, chèn thương mại, đa ngôn ngữ/mỏng, link tự thân, tác giả, nói quá/tiêu đề giật gân, mở bài dài) kèm GEO + chính sách spam, rồi xếp thứ tự sửa. Mọi kết luận gắn nhãn ĐÃ KIỂM / NGHI VẤN. Dùng khi người dùng nói "rớt top", "tụt hạng", "mất traffic", "tìm lý do rớt", "chẩn đoán", "source context", "vì sao blog không lên".
 ---
 
 # Chẩn đoán rớt top
@@ -27,6 +27,8 @@ Với 3 loại NGHI VẤN đứng đầu bảng ③: mở 3–5 bài mỗi loạ
 - **Lạc chủ đề**: bài có thật sự ngoài Phú Quốc không, hay chỉ tiêu đề không ghi?
 - **Trùng từ khoá**: các bài trong cụm có cùng trả lời một câu hỏi không? Có số liệu GSC Truy vấn × Trang (B10 · Xung đột từ khoá) thì dùng — đó mới là bằng chứng.
 - **Thương mại**: đọc thấy bán hàng gượng không?
+- **Nói quá**: câu «số 1 / rẻ nhất / cam kết 100%» có bằng chứng (hợp đồng, số đánh giá + tháng/năm, link chính sách) không? Có → «Không phải lỗi».
+- **Mở bài dài**: 100–150 từ đầu đã trả lời thẳng câu hỏi chính / nêu giá chưa?
 Ghi kết luận từng loại: «xác nhận x/y bài».
 
 ## 3. Trả lời người dùng (tiếng Việt, ngắn, có cấu trúc)

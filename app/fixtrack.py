@@ -290,6 +290,15 @@ def fix_hint(kind: str, detail: str) -> str:
         return (f"Cụm {d.get('Cụm chủ đề', '')} có {n} bài cùng tranh một nhóm từ khoá. ① Xem GSC Truy vấn × Trang (B10 · Xung đột từ khoá) chọn 1 bài chính (nhiều nhấp nhất). "
                 "② Bài còn lại: gộp nội dung vào bài chính + 301, hoặc đổi sang góc/từ khoá riêng (VD review 1 khách sạn cụ thể). "
                 "③ Bài phụ đặt link nội bộ về bài chính bằng anchor từ khoá chính. Danh sách URL ở «Chi tiết lỗi»." + (f" Ghi chú báo cáo: {note}" if note else ""))
+    if "nói quá" in k:
+        return (f"Đọc lại các câu: {d.get('Câu khẳng định', '—')}; tiêu đề giật gân: {d.get('Tiêu đề giật gân', '—')}. "
+                "① Câu có bằng chứng (hợp đồng đại lý, số đánh giá TripAdvisor + tháng/năm, chính sách hoàn huỷ có link) → giữ, ghi nguồn ngay trong câu. "
+                "② Không có bằng chứng → viết lại bằng dữ kiện cụ thể (VD «rẻ nhất» → «giá từ 850.000đ, cập nhật 12/2026»; «uy tín số 1» → «TripAdvisor 4.9/5, 610 đánh giá (11/2026)»). "
+                "③ Tiêu đề giật gân → đổi thành tiêu đề nói đúng nội dung. Không còn câu nào → «Không phải lỗi».")
+    if "mở bài" in k:
+        return (f"Có {d.get('Số từ trước H2 đầu', '?')} từ trước H2 đầu. Viết lại 100–150 từ đầu sau H1 thành câu trả lời thẳng câu hỏi chính "
+                "(bài giá/vé: giá hiện tại + mốc tháng/năm ngay câu đầu; bài dịch vụ: dịch vụ gì, ở đâu, khi nào, giá bao nhiêu). "
+                "Phần giới thiệu, lịch sử, mục lục dài, khối khuyến mãi chuyển xuống dưới hoặc bỏ.")
     if "thương mại" in k:
         return (f"Không phải lỗi chắc chắn — đọc lại. Bài có {d.get('Link tới tour/vé', '?')} link tour/vé và {d.get('Câu kêu gọi đặt', '?')} câu kêu gọi đặt / {d.get('Số từ', '?')} từ. "
                 "Giữ 1–2 link tour/vé đặt đúng chỗ khách cần (cạnh giá/lịch trình) và 1 lời mời đặt ở cuối bài; bỏ CTA lặp giữa các đoạn thông tin. Đọc thấy tự nhiên → «Không phải lỗi».")
