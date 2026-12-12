@@ -43,7 +43,7 @@ Nguồn: bài chia sẻ trong nhóm SEO, chị Hân gửi ngày 12/12/2026. Bài
 **3. Trả lời đủ câu hỏi dài nhiều ý**
 - Khách gõ câu dài nhiều ý, VD «tour 4 đảo Phú Quốc đi cuối tuần giá bao nhiêu có đón khách sạn Dương Đông không». Tìm dạng truy vấn này trong GSC (Hiệu suất → Truy vấn, lọc truy vấn ≥ 6 từ, hoặc B10 · Truy vấn × Trang).
 - Trang chỉ được điểm cao khi trả lời **đủ từng ý**: dịch vụ gì · khu vực/điểm đón · thời gian (ngày, giờ, mùa) · giá. Thiếu ý nào → bổ sung một câu trả lời trực tiếp cho ý đó, ưu tiên vào H2 hỏi–đáp có sẵn.
-- Từ khoá về giá, sản phẩm, xu hướng: bảng giá phải là **giá hiện tại thật**, lấy theo wiki bảng giá, ghi mốc tháng/năm, kiểm lại mỗi ~30 ngày. Giá cũ còn sót hay khuyến mãi đã hết hạn → sửa ngay, xếp ưu tiên cao.
+- Từ khoá về giá, sản phẩm, xu hướng: bảng giá phải là **giá hiện tại thật**, lấy theo wiki bảng giá, ghi mốc tháng/năm, sửa trong 24–48 giờ khi đội điều hành báo đổi giá và rà lại 3–6 tháng/lần. Giá cũ còn sót hay khuyến mãi đã hết hạn → sửa ngay, xếp ưu tiên cao.
 
 ## Bước 3 · Thực hiện (theo đợt, mỗi đợt ≤ 30 URL)
 1. Redirect 301 làm bằng plugin (Rank Math/Redirection) hoặc server — **ghi lại mọi redirect**.
