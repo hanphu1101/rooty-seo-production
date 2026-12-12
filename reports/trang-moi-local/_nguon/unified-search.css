@@ -186,3 +186,20 @@
 .rt-dd-o.tat { color: #94a3b8; cursor: not-allowed; }
 .rt-dd-nhom { padding: 8px 12px 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
 select[data-rt-dd-mo] { border-color: #31827b !important; box-shadow: 0 0 0 3px rgba(49, 130, 123, .18) !important; }
+/* Lịch chọn ngày (lich-dep.js) — cùng kiểu bảng xổ */
+.rt-lich { width: 300px; padding: 12px; overflow: visible; }
+.rt-lich-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rt-lich-dau strong { font-size: 14px; color: #0f172a; }
+.rt-lich-dau button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #31827b; font-size: 18px; line-height: 1; cursor: pointer; }
+.rt-lich-dau button:hover { background: #eef6f5; }
+.rt-lich-luoi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.rt-lich-thu { text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; padding: 4px 0; }
+.rt-lich-ngay { height: 36px; border: 0; border-radius: 10px; background: none; font: 600 13px/1 'Be Vietnam Pro', system-ui, sans-serif; color: #1e293b; cursor: pointer; }
+.rt-lich-ngay:hover:not(:disabled) { background: #eef6f5; color: #266862; }
+.rt-lich-ngay.nay { box-shadow: inset 0 0 0 1.5px #c9e1de; }
+.rt-lich-ngay.on { background: #31827b !important; color: #fff !important; }
+.rt-lich-ngay:disabled { color: #cbd5e1; cursor: not-allowed; }
+.rt-lich-chan { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+.rt-lich-chan button { border: 0; background: none; color: #31827b; font: 700 12.5px 'Be Vietnam Pro', system-ui, sans-serif; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.rt-lich-chan button:hover { background: #eef6f5; }
+input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow: 0 0 0 3px rgba(49, 130, 123, .18) !important; }
