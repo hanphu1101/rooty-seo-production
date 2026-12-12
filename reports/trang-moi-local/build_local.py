@@ -597,7 +597,9 @@ SUA_FOOTER = [
     (r'<p>\s*<span class="lb">Trung tâm CSKH[^<]*</span>\s*<br>\s*<a class="tel" href="tel:0339062222">[^<]*</a>\s*<i>[^<]*</i>\s*</p>\s*', ''),
     (r'<p>\s*<span class="lb">Đối tác lữ hành[^<]*</span>\s*<br>\s*<a class="tel" href="tel:0936828328">[^<]*</a>\s*</p>\s*', ''),
     (r'<span class="lb">Email công ty</span>(\s*<br>\s*)<a class="mail" href="mailto:sales@rootytrip\.com">sales@rootytrip\.com</a>',
-     r'<span class="lb">Email</span>\1<a class="mail" href="mailto:cskh@rootytrip.com">cskh@rootytrip.com</a>'),
+     r'<span class="lb">Email</span>\1<a class="mail" href="mailto:cskh@rootytrip.com">cskh@rootytrip.com</a></p>'
+     # chị Hân 12/12/2026: thay dòng số đối tác cũ bằng link trang Hợp tác truyền thông đang có trên web
+     r'<p><span class="lb">Hợp tác – Đối tác lữ hành</span>\1<a class="mail" href="https://rootytrip.com/hop-tac-truyen-thong/">Hợp tác truyền thông &amp; đối tác</a>'),
     (r'<figure>(?:(?!</figure>).)*?footer-qr-cskh-zalo(?:(?!</figure>).)*?</figure>\s*', ''),
 ]
 
