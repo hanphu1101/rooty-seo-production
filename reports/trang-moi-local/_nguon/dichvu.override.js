@@ -88,9 +88,11 @@
         '<div class="flex items-center justify-between border-b border-slate-100 pb-3"><h2 class="font-extrabold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-green"></i> Bộ Lọc Tìm Kiếm</h2>' +
         '<button onclick="resetHotelFilters()" class="text-xs font-semibold text-brand-orange hover:underline">Đặt lại</button></div>' +
         '<div><label for="rt-ks-ten" class="block text-xs font-bold text-slate-700 mb-2">Tìm tên khách sạn</label>' +
-        '<div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>' +
+        // kiểu ô viết thẳng (style) — lớp Tailwind pl-9/translate không có trong CSS dựng sẵn nên biểu tượng đè chữ
+        '<div style="position:relative"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
         '<input id="rt-ks-ten" type="search" autocomplete="off" value="' + esc(f.ten || '') + '" oninput="rtTimKS(this.value)" placeholder="VD: Wyndham, Sol, Vinpearl…" ' +
-        'class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-xs focus:outline-none focus:border-brand-green"></div></div>' +
+        'style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px 0 36px;font-size:13px;background:#fff;outline:none" ' +
+        '></div></div>' +
         '<div><label class="block text-xs font-bold text-slate-700 mb-2">Hạng sao & loại hình</label><div class="space-y-1.5">' + radio('starTypeFilter', HANG, f.starType, 'starType', 'Tất cả') + '</div></div>' +
         '<div class="pt-3 border-t border-slate-100"><label class="block text-xs font-bold text-slate-700 mb-2">Tiện ích</label><div class="space-y-1.5">' + radio('amenityFilter', TIEN_ICH, f.amenity, 'amenity', 'Tất cả tiện ích') + '</div></div>' +
       '</div></aside><div id="rt-ks-ds" class="lg:col-span-9 space-y-5">' + dsHtml(ds) +
