@@ -541,6 +541,10 @@ def lam(ten, ma, duong_dan, tieu_de, them_link, file_shell='shell.html', tour=No
     dau = shell.index('<header class="header ')
     dau = shell.index('</header>', dau) + len('</header>')
     cuoi = shell.index('<footer class="RT o3c">')
+    # CSS footer web (<style id="rt-footer-css">) nằm ngay trước footer, trong vùng thân bị thay → giữ lại, nếu không footer mất định dạng
+    _fcss = re.search(r'<style id="rt-footer-css">.*?</style>', shell[dau:cuoi], re.S)
+    if _fcss:
+        cuoi = shell.index(_fcss.group(0), dau)
     an = (f'{SCOPE} > div.bg-rooty-ocean:first-child, {SCOPE} > div:first-child.text-xs, {SCOPE} #navbar, {SCOPE} .rt-site-footer,'
           f'{SCOPE} > .fixed.bottom-5.right-5, {SCOPE} > header > div:first-child.bg-brand-green,'
           f'{SCOPE} button[onclick^="openBannerMediaModal"], {SCOPE} .btn-hero-video'
