@@ -1,4 +1,4 @@
-# Cổng 2 · Bản nháp — 21 tiêu chí
+# Cổng 2 · Bản nháp — 23 tiêu chí
 
 Chấm từng dòng PASS/FAIL + một câu lý do. Ghi vào `05-drafts/<slug>/_gate.md`.
 **Bắt buộc** (B) phải PASS hết. Còn lại cần ≥ 80%.
@@ -22,10 +22,12 @@ Chấm từng dòng PASS/FAIL + một câu lý do. Ghi vào `05-drafts/<slug>/_g
 12. (B) Có ≥ 2 đoạn **chỉ Rooty viết được** (kinh nghiệm dẫn đoàn, mẹo thực tế, giá khách đã trả, giờ đẹp).
 13. Test ngược: tóm tắt top 5 Google rồi đưa qua AI **không ra** được bài này.
 14. Kinh nghiệm nằm **trong nội dung** ("Khi dẫn đoàn tháng 6…"), không chỉ trong box tác giả.
+22. (B) **Thông tin mới (information gain):** có ≥ 1 dữ kiện, số liệu hoặc góc nhìn mà top 5 Google và AI Overview chưa có (lấy từ mục «chỗ thiếu» ở `03-research/<slug>/`). Ghi rõ đó là câu nào trong `_gate.md`. Chỉ trả lời đúng, đủ như top 5 mà diễn đạt khác → FAIL.
+23. **Tự tay trải nghiệm (first-hand):** ưu tiên «Rooty đã…», «trong các đoàn anh Nguyên dẫn tháng 6…» hơn «theo thống kê…». Mọi con số về đoàn, khách, chuyến phải lấy từ dữ liệu thật của Rooty (phiếu HDV, đơn hàng, Lark) và ghi nguồn; không có số thật thì kể định tính, **không bịa số** (xem luật 28/11 trong `CLAUDE.md`).
 
 ## Giọng & đọc
 15. Đúng giọng trong `00-context/giong-van.md`; xưng hô nhất quán.
-16. Không "mùi AI": không "Hãy cùng khám phá", "không thể bỏ qua", "thiên đường", "đắm chìm", "trải nghiệm tuyệt vời" lặp lại; không mở/kết bằng câu sáo.
+16. Không "mùi AI": không "Hãy cùng khám phá", "không thể bỏ qua", "thiên đường", "đắm chìm", "trải nghiệm tuyệt vời" lặp lại; không mở/kết bằng câu sáo; không đoạn «Kết lại / Tóm lại / Nhìn chung» lặp lại ý đã nói — bài dừng ở ý cuối có ích (CTA hoặc mẹo).
 17. Không nhồi từ khoá (từ khoá chính tự nhiên, không > 1 lần/100 từ).
 
 ## Chuyển đổi & liên kết
