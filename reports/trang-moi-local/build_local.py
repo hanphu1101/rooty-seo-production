@@ -485,6 +485,7 @@ def header_mau():
     js += (SRC / 'unified-search.js').read_text(encoding='utf-8')
     js += (SRC / 'chu-toi.js').read_text(encoding='utf-8')
     js += (SRC / 'tien-te.js').read_text(encoding='utf-8')  # chọn ngôn ngữ + tiền tệ trên thanh menu
+    js += (SRC / 'chon-dep.js').read_text(encoding='utf-8')  # bảng xổ đẹp cho mọi ô chọn
     return (f'<style id="rt-hdr-css">\n{css}\n</style>\n<div class="rt-hdr" style="display:contents;font-family:\'Be Vietnam Pro\',system-ui,sans-serif">\n{html}\n</div>\n'
             f'<script>{js}</script>\n')
 

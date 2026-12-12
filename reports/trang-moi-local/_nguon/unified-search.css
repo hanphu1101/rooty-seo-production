@@ -174,3 +174,15 @@
 @media (min-width: 640px) { .rt-v2 .grid:has(> div > #td-main-img) > .grid, .rt-v2 .grid:has(> div > #cd-main-img) > .grid { height: 460px !important; } }
 /* Chi tiết tour trong ngày: khung ảnh cao 460px như chi tiết Tour trọn gói / Combo (chị Hân 11/12/2026) */
 @media (min-width: 768px) { .rt-v2 .grid:has(> div [class*="phóng to"]) > div, .rt-v2 .grid.shadow-card:has(.group.cursor-pointer) > div { height: 460px !important; } }
+/* Bảng xổ của ô chọn (chon-dep.js) — thay bảng xổ mặc định của trình duyệt */
+.rt-dd { position: fixed; z-index: 2147483000; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px;
+  box-shadow: 0 20px 40px -14px rgba(15, 23, 42, .28), 0 2px 6px rgba(15, 23, 42, .06); font: 500 13.5px/1.35 'Be Vietnam Pro', system-ui, sans-serif; color: #1e293b;
+  animation: rt-dd-vao .12s ease-out; scrollbar-width: thin; }
+@keyframes rt-dd-vao { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.rt-dd-o { position: relative; padding: 9px 34px 9px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.rt-dd-o.dang { background: #eef6f5; color: #266862; }
+.rt-dd-o.on { color: #31827b; font-weight: 700; }
+.rt-dd-o.on::after { content: '✓'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #31827b; font-weight: 800; }
+.rt-dd-o.tat { color: #94a3b8; cursor: not-allowed; }
+.rt-dd-nhom { padding: 8px 12px 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+select[data-rt-dd-mo] { border-color: #31827b !important; box-shadow: 0 0 0 3px rgba(49, 130, 123, .18) !important; }

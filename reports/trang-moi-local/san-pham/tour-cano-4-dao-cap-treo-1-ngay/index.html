@@ -1930,6 +1930,18 @@ body > h2.popup-form-title { display: none !important; }
 @media (min-width: 640px) { .rt-v2 .grid:has(> div > #td-main-img) > .grid, .rt-v2 .grid:has(> div > #cd-main-img) > .grid { height: 460px !important; } }
 /* Chi tiết tour trong ngày: khung ảnh cao 460px như chi tiết Tour trọn gói / Combo (chị Hân 11/12/2026) */
 @media (min-width: 768px) { .rt-v2 .grid:has(> div [class*="phóng to"]) > div, .rt-v2 .grid.shadow-card:has(.group.cursor-pointer) > div { height: 460px !important; } }
+/* Bảng xổ của ô chọn (chon-dep.js) — thay bảng xổ mặc định của trình duyệt */
+.rt-dd { position: fixed; z-index: 2147483000; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px;
+  box-shadow: 0 20px 40px -14px rgba(15, 23, 42, .28), 0 2px 6px rgba(15, 23, 42, .06); font: 500 13.5px/1.35 'Be Vietnam Pro', system-ui, sans-serif; color: #1e293b;
+  animation: rt-dd-vao .12s ease-out; scrollbar-width: thin; }
+@keyframes rt-dd-vao { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.rt-dd-o { position: relative; padding: 9px 34px 9px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.rt-dd-o.dang { background: #eef6f5; color: #266862; }
+.rt-dd-o.on { color: #31827b; font-weight: 700; }
+.rt-dd-o.on::after { content: '✓'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #31827b; font-weight: 800; }
+.rt-dd-o.tat { color: #94a3b8; cursor: not-allowed; }
+.rt-dd-nhom { padding: 8px 12px 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+select[data-rt-dd-mo] { border-color: #31827b !important; box-shadow: 0 0 0 3px rgba(49, 130, 123, .18) !important; }
 
 </style>
 <div class="rt-hdr" style="display:contents;font-family:'Be Vietnam Pro',system-ui,sans-serif">
@@ -2515,6 +2527,100 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!hen) hen = setTimeout(function () { hen = 0; var ds = cho; cho = []; if (tien !== 'VND') ds.forEach(doi); else ds.forEach(function (n) { if (n.querySelectorAll) doi(n); }); }, 150);
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
+})();
+/* Bảng xổ của mọi ô chọn (select) trên trang mới (chị Hân 12/12/2026): thay bảng xổ mặc định của trình duyệt (khung xanh,
+ * chữ hệ thống) bằng bảng xổ cùng kiểu trang — bo góc, đổ bóng, dòng đang chọn có ✓ xanh. Ô chọn giữ nguyên hình dạng và giá trị;
+ * chọn trong bảng = đặt giá trị cho ô + phát sự kiện change (mọi bộ lọc / tính giá chạy như cũ).
+ * Chỉ áp cho chuột / bàn di (pointer: fine); điện thoại giữ bảng chọn của máy. Bàn phím: Enter / Space / Alt+↓ mở, ↑↓ chọn, Esc đóng. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+  var bang = null, oChon = null, dangChon = -1;
+
+  function dong() {
+    if (bang) { bang.remove(); bang = null; }
+    if (oChon) { oChon.removeAttribute('data-rt-dd-mo'); oChon = null; }
+  }
+  function chon(s, i) {
+    if (s.selectedIndex !== i) {
+      s.selectedIndex = i;
+      s.dispatchEvent(new Event('input', { bubbles: true }));
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    dong();
+    s.focus();
+  }
+  function danhDau(i) {
+    if (!bang) return;
+    var ds = bang.querySelectorAll('.rt-dd-o');
+    ds.forEach(function (o) { o.classList.toggle('dang', +o.dataset.i === i); });
+    var o = bang.querySelector('.rt-dd-o[data-i="' + i + '"]');
+    if (o) o.scrollIntoView({ block: 'nearest' });
+    dangChon = i;
+  }
+  function mo(s) {
+    dong();
+    oChon = s;
+    s.setAttribute('data-rt-dd-mo', '1');
+    var r = s.getBoundingClientRect();
+    bang = document.createElement('div');
+    bang.className = 'rt-dd';
+    bang.setAttribute('role', 'listbox');
+    var html = '', nhom = null;
+    [].forEach.call(s.options, function (o, i) {
+      if (o.hidden) return;
+      var g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : null;
+      if (g !== nhom) { nhom = g; if (g) html += '<div class="rt-dd-nhom">' + g.replace(/</g, '&lt;') + '</div>'; }
+      html += '<div class="rt-dd-o' + (i === s.selectedIndex ? ' on' : '') + (o.disabled ? ' tat' : '') + '" role="option" data-i="' + i + '"' +
+        ' aria-selected="' + (i === s.selectedIndex) + '">' + o.textContent.replace(/</g, '&lt;') + '</div>';
+    });
+    bang.innerHTML = html;
+    document.body.appendChild(bang);
+    var cao = Math.min(bang.scrollHeight, 320), duoi = innerHeight - r.bottom - 8;
+    bang.style.minWidth = Math.max(r.width, 160) + 'px';
+    bang.style.maxHeight = '320px';
+    bang.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.max(r.width, 160) - 8)) + 'px';
+    if (duoi < cao && r.top > duoi) bang.style.top = Math.max(8, r.top - cao - 6) + 'px';
+    else bang.style.top = (r.bottom + 6) + 'px';
+    danhDau(s.selectedIndex);
+    bang.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    bang.addEventListener('click', function (e) {
+      var o = e.target.closest('.rt-dd-o');
+      if (o && !o.classList.contains('tat')) chon(s, +o.dataset.i);
+    });
+    bang.addEventListener('mousemove', function (e) {
+      var o = e.target.closest('.rt-dd-o');
+      if (o && !o.classList.contains('tat') && +o.dataset.i !== dangChon) danhDau(+o.dataset.i);
+    });
+  }
+
+  document.addEventListener('mousedown', function (e) {
+    var s = e.target.closest && e.target.closest('select');
+    if (bang && !e.target.closest('.rt-dd')) { var cu = oChon; dong(); if (s && s === cu) { e.preventDefault(); return; } }
+    if (!s || s.multiple || s.disabled || s.size > 1) return;
+    e.preventDefault();
+    s.focus();
+    mo(s);
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    var s = document.activeElement;
+    if (bang && oChon) {
+      var ds = [].filter.call(bang.querySelectorAll('.rt-dd-o'), function (o) { return !o.classList.contains('tat'); }).map(function (o) { return +o.dataset.i; });
+      var k = ds.indexOf(dangChon);
+      if (e.key === 'ArrowDown') { e.preventDefault(); danhDau(ds[Math.min(ds.length - 1, k + 1)]); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); danhDau(ds[Math.max(0, k - 1)]); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chon(oChon, dangChon); }
+      else if (e.key === 'Escape' || e.key === 'Tab') { dong(); }
+      return;
+    }
+    if (s && s.tagName === 'SELECT' && !s.multiple && (e.key === 'Enter' || e.key === ' ' || (e.altKey && e.key === 'ArrowDown'))) {
+      e.preventDefault();
+      mo(s);
+    }
+  }, true);
+
+  window.addEventListener('scroll', function (e) { if (bang && !(e.target.closest && e.target.closest('.rt-dd'))) dong(); }, true);
+  window.addEventListener('resize', dong);
 })();
 </script>
 
