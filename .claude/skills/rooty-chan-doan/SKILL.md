@@ -19,6 +19,9 @@ Nguồn: bài chia sẻ kinh nghiệm cứu web trong nhóm SEO (chị Hân gử
 
 Giai đoạn cứu web chưa làm backlink: link rác Google tự lọc, không cần disavow trừ khi GSC báo thao tác thủ công.
 
+**Xem theo thư mục.** Google ngày càng hạ riêng từng khu vực (Lily Ray, 12/2026): so GSC theo `/` (bài VI), `/en/`, `/ko/`, `/ru/`, `/zh-hans/`, `/ja/`, `/san-pham/`, trang tour/combo. Chỉ blog hay một ngôn ngữ rớt → khoanh vùng nguyên nhân ở khu vực đó (thường là nội dung làm hàng loạt hoặc bản dịch). Kiểm thêm nhịp đăng bài: có đợt nào đăng dồn trước ngày rớt không.
+**Kỳ vọng phục hồi:** thường tính bằng tháng, có khi ~1 năm (kinh nghiệm Lily Ray, không phải số của Google). Không xoá hàng loạt vội trước một đợt cập nhật — Google cần thời gian đánh giá lại. Sửa theo đợt, đo, rồi đi tiếp.
+
 ## 1. Chạy chẩn đoán tự động (app)
 App ở `app/server.py` (cổng 8010). Kiểm app có chạy không: `curl -s http://localhost:8010/api/config`.
 - Chưa chạy → chạy nền: `python -X utf8 app/server.py` (đợi ~5 giây).

@@ -24,7 +24,7 @@ Phần lớn website (~90%) **chưa cần mua link**. Chỉ lập kế hoạch l
 ## 26 · Đẩy mạnh offsite + PR (T6–T8, đỉnh T6–T7)
 Ưu tiên theo thứ tự:
 1. **Báo chí & PR**: câu chuyện thật (HDV bản địa, hoạt động cộng đồng, số liệu du lịch Phú Quốc từ dữ liệu khách của Rooty). Báo du lịch, báo địa phương Kiên Giang. Trang chủ Rooty đã có mục "Báo chí viết về Rooty Trip" → tận dụng.
-2. **Danh sách "tốt nhất" của bên thứ ba**: tìm bài "top công ty tour Phú Quốc" đang được AI trích → liên hệ để có mặt ở 1/3 đầu, giữ thông tin cập nhật.
+2. **Danh sách "tốt nhất" của bên thứ ba**: tìm bài "top công ty tour Phú Quốc" đang được AI trích → liên hệ **giới thiệu** Rooty (thông tin thật, giá, đánh giá), giữ thông tin cập nhật. Người viết tự quyết có đưa vào hay không, xếp thứ mấy. **Không trả tiền để được xếp hạng** trong bài tự xưng khách quan mà không ghi «tài trợ/quảng cáo» — đây là «inauthentic mention», Google đang nhắm tới (Lily Ray, 12/2026). Có trả phí thì bài phải ghi rõ là tài trợ.
 3. **Hợp tác**: khách sạn đối tác, nhà hàng, blogger/KOL du lịch thật sự đi tour.
 4. **Link mua** (nếu qua cửa 25): chỉ site du lịch liên quan, có traffic thật; anchor đa số là tên thương hiệu/URL, tỷ lệ anchor chứa từ khoá phải trông tự nhiên.
 

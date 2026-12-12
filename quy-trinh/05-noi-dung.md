@@ -22,6 +22,8 @@ Kiểm `nghien-cuu/content-audit.csv` trước. Đã có bài cùng chủ đề 
 | T5–T7 | 3–5 | Hoàn thiện cụm + cập nhật |
 | T8–T10 | 2–3 | Tin tức + làm mới bài giá |
 
+**Giữ nhịp đều, không dồn.** Đăng dồn (7–10 bài trong 2 ngày, hoặc tuần thường 3 bài bỗng lên 30) là dấu hiệu Google nhận ra ở các site sản xuất AI hàng loạt. Bản dịch và trang làm theo mẫu cũng tính vào nhịp. Tối đa ~2 URL mới/ngày; muốn đẩy nhanh hơn thì báo chị Hân trước.
+
 ## Sau khi đăng
 Đánh dấu "Đã đăng" trên bảng theo dõi, ghi link. Lên lịch onpage (+10–15 ngày, SOP 06) và liên kết nội bộ (+15–30 ngày, SOP 07).
 
@@ -40,6 +42,6 @@ Google không cấm AI viết. Google phạt việc **sản xuất nhiều trang
 3. **Dữ liệu có thật không?** Biến lấy từ wiki bán hàng hoặc trang sản phẩm, không để AI điền đoán. Thiếu dữ liệu thì trang đó chưa đăng.
 4. **Có người duyệt không?** Làm trước 1–3 trang mẫu, chị Hân duyệt, rồi mới nhân rộng. Mỗi đợt đăng tối đa 20 URL, theo dõi GSC (hiển thị, tình trạng lập chỉ mục) 2–4 tuần rồi mới làm đợt sau.
 
-Bản dịch: dịch có bản địa hoá (giá, liên hệ, lời HDV đúng ngôn ngữ, ghi chú dịch theo mẫu trong `CLAUDE.md`). Bản dịch quá ngắn hay chỉ dịch máy thì để `noindex` hoặc chưa đăng; bộ quét đã bắt lỗi này ở loại «Đa ngôn ngữ».
+Bản dịch: dịch có bản địa hoá (giá, liên hệ, lời HDV đúng ngôn ngữ, ghi chú dịch theo mẫu trong `CLAUDE.md`). **Bản dịch mới phải có người đọc thạo tiếng đó kiểm trước khi đăng**: từ ngữ tự nhiên, đơn vị tiền (₫ kèm quy đổi nếu cần), cách gọi địa danh, điều khách nước đó quan tâm (VD khách Hàn hỏi KakaoTalk, khách Nga hỏi HDV tiếng Nga). Chưa có người kiểm → chưa đăng. Bản dịch cũ: rà dần theo traffic, bài nhiều lượt xem trước. Bản dịch quá ngắn hay chỉ dịch máy thì để `noindex` hoặc chưa đăng; bộ quét đã bắt lỗi này ở loại «Đa ngôn ngữ».
 
 Tự động hoá một quy trình tốt thì nhân rộng giá trị; tự động hoá quy trình sai thì nhân rộng sai lầm. Đợt nào làm sụt hiển thị → dừng ngay, không đăng tiếp.
