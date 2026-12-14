@@ -1691,6 +1691,12 @@ def site_url():
     return cur_site()["url"]
 
 
+def site_brand():
+    """Tên thương hiệu để chấm GEO: web chính = Rooty Trip, web khác = tên web (VD «Routine Hospitality»)."""
+    s = cur_site()
+    return "Rooty Trip" if s["main"] else (s.get("name") or "")
+
+
 def sync_checklist():
     """Đưa bảng Checklist audit về đúng danh sách mới nhất (thêm mục mới, cập nhật tên/hạng mục), giữ nguyên kết quả đã chấm."""
     tname = _tname("kythuat")
@@ -1903,7 +1909,7 @@ def draft_check(body):
     f = find_bai(rid)["fields"] if rid else {}
     kw = str(body.get("kw") or f.get("Từ khoá") or "").strip()
     url = url or f.get("Link bản nháp", "")
-    res = GEO.check_draft(_google_export(url, "doc"), kw, f.get("Ý định") or KW.guess_intent(kw))
+    res = GEO.check_draft(_google_export(url, "doc"), kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
     text = GEO.render(res, kw)
@@ -1978,6 +1984,8 @@ def bai_check(rid):
     if not url.startswith("http"):
         raise StoreError("Cần điền «Link bài» (URL bài đã đăng) trước khi chấm")
     score, detail = KW.content_check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")))
+    if detail.startswith("Trang trả mã"):  # bài chưa đăng / link sai: không ghi điểm 0 làm như bài dở
+        raise StoreError(f"{detail}. Bài chưa đăng thì chấm bản nháp: dán link Google Docs vào «Link bản nháp» rồi bấm chấm GEO bản nháp.")
     STORE.update(T_BAI, rid, {"Kiểm nội dung": f"{time.strftime('%d/%m/%Y')} · {detail}", "Điểm nội dung": score, "Cập nhật lúc": now_ms()})
     log(f"Chấm nội dung {score}/100", f.get("Slug", ""), f.get("Trạm", ""))
     return {"ok": True, "message": f"Điểm nội dung {score}/100"}
@@ -2017,7 +2025,7 @@ def bai_geo(rid):
     url = (f.get("Link bài") or "").strip()
     if not url.startswith("http"):
         raise StoreError("Cần điền «Link bài» (URL bài đã đăng) trước khi chấm GEO")
-    res = GEO.check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")))
+    res = GEO.check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")), brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
     STORE.update(T_BAI, rid, {**_geo_fields(res), "Cập nhật lúc": now_ms()})
@@ -2032,7 +2040,7 @@ def trang_geo(rid, kw_rows=None):
     f = rec["fields"]
     kw, _ = page_keyword(f, kw_rows)
     intent = KW.guess_intent(kw) if kw else ""
-    res = GEO.check(f["URL"], kw or "", intent)
+    res = GEO.check(f["URL"], kw or "", intent, brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
     STORE.update(_tname("trang"), rid, {**_geo_fields(res), "Qua cửa chặn GEO": "Đạt" if res["gate_ok"] else "Chưa đạt",
@@ -2921,7 +2929,7 @@ def _check_one(target):
                            for c, v in sorted(R.items()))
         return {"Loại kiểm": "Toàn site", "Điểm %": score, "Đạt": len(ok), "Chưa đạt": len(bad), "Chưa kiểm": len(skip),
                 "Lỗi cần sửa": fix or "Không có lỗi trong các mục kiểm tự động", "Chi tiết": detail}
-    res = GEO.check(target, "", "")
+    res = GEO.check(target, "", "", brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
     op = OP.deep(target, None)

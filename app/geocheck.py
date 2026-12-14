@@ -80,7 +80,8 @@ class BlockParser(HTMLParser):
             self._table_rows = 0
         elif tag == "tr" and self._in_table:
             self._table_rows += 1
-        elif tag in ("h2", "h3", "h4", "p", "li", "blockquote") and not self._cur:
+        # chữ trong ô bảng (Google Docs bọc mỗi ô trong <p>) không tính là đoạn văn — bảng đã là khối «table»
+        elif tag in ("h2", "h3", "h4", "p", "li", "blockquote") and not self._cur and not (self._in_table and tag in ("p", "li")):
             self._cur = tag
             self._buf = []
 
@@ -302,25 +303,27 @@ def _c(no, name, ok, detail, gate=False, auto=True):
     return {"no": no, "name": name, "ok": ok, "detail": detail, "gate": gate, "auto": auto}
 
 
-def check(url: str, kw: str = "", intent: str = "", today: dt.date | None = None) -> dict:
+def check(url: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip") -> dict:
     st, body, hd, _ = fetch(url)
     if st != 200:
         return {"error": f"Trang trả mã {st} — không chấm được", "checks": [], "score": 0}
-    return check_html(decode(body, hd), kw, intent, today, url=url, size=len(body))
+    return check_html(decode(body, hd), kw, intent, today, url=url, size=len(body), brand=brand)
 
 
-def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None) -> dict:
+def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip") -> dict:
     """Chấm bản nháp (HTML xuất từ Google Docs): bỏ tiêu chí chỉ có trên trang đã đăng (dung lượng, schema, ngày sửa, tác giả trong schema).
     Docs để tiêu đề ở kiểu «Title» thì coi đó là H1; không có cả hai thì lấy từ khoá làm H1."""
     if not re.search(r"<h1[\s>]", html, re.I):
         html, n = re.subn(r'<p([^>]*class="[^"]*\btitle\b[^"]*"[^>]*)>(.*?)</p>', r"<h1\1>\2</h1>", html, count=1, flags=re.S)
         if not n:
             html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + f"<h1>{kw}</h1>", html, count=1)
-    return check_html(html, kw, intent, today, url=None, size=len(html.encode()))
+    return check_html(html, kw, intent, today, url=None, size=len(html.encode()), brand=brand)
 
 
-def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, url: str | None = None, size: int = 0) -> dict:
-    """url=None: bản nháp — tiêu chí cần trang thật chuyển sang «kiểm tay»."""
+def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, url: str | None = None, size: int = 0,
+               brand: str = "Rooty Trip") -> dict:
+    """url=None: bản nháp — tiêu chí cần trang thật chuyển sang «kiểm tay».
+    brand: tên thương hiệu của web đang chấm (web khác Rooty: chữ «Rooty» không tính là dấu hiệu riêng, nhắc tới là lỗi)."""
     today = today or dt.date.today()
     draft = url is None
     bp = BlockParser()
@@ -437,11 +440,20 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
     C.append(_c(19, "Có trích nguồn sau dữ kiện (theo…/nguồn/link ngoài uy tín) + số liệu hoặc lời trích", src >= 1 and (len(facts) >= 3 or quotes >= 1),
                 f"{src} chỗ trích nguồn ({len(ext)} link ngoài) · {quotes} lời trích · {len(facts)} số liệu"))
 
-    # G3 #20 — thông tin chỉ Rooty có
-    exp = EXPERIENCE.findall(body_txt.lower())
-    exp_kinds = sorted({e if isinstance(e, str) else e[0] for e in exp})
-    C.append(_c(20, "Có thông tin chỉ Rooty mới có (kinh nghiệm HDV, mẹo, giờ đẹp, ảnh tự chụp, giá khách thực đi) — máy đếm dấu hiệu, người xác nhận",
+    # G3 #20 — thông tin chỉ thương hiệu này có
+    own = "rooty" in brand.lower()
+    exp = [e if isinstance(e, str) else e[0] for e in EXPERIENCE.findall(body_txt.lower())]
+    if not own:  # web khác (VD Routine): chữ Rooty không phải dấu hiệu riêng; tên thương hiệu web đó mới tính
+        exp = [e for e in exp if "rooty" not in e]
+        bw = brand.split()[0].lower()
+        exp += [bw] * len(re.findall(r"" + re.escape(bw) + r"", body_txt.lower()))
+    exp_kinds = sorted(set(exp))
+    C.append(_c(20, f"Có thông tin chỉ {brand} mới có (kinh nghiệm HDV/lễ tân, mẹo, giờ đẹp, ảnh tự chụp, giá khách thực đi) — máy đếm dấu hiệu, người xác nhận",
                 len(exp) >= 3, f"{len(exp)} dấu hiệu: " + (", ".join(exp_kinds[:8]) or "không thấy")))
+    if not own:
+        leak = [m.group(0) for m in BRAND_RE.finditer(nfc(" ".join(bp.raw_after_h1)))]
+        C.append(_c(20, f"Không nhắc thương hiệu/web khác (Rooty Trip, rootytrip.com) — bài trên web {brand} chỉ đứng tên {brand}", not leak,
+                    (f"{len(leak)} chỗ nhắc «{leak[0]}» — thay bằng {brand} / link trong web này, hoặc bỏ") if leak else "không có", gate=True))
 
     # G2 #13 — tác giả thật + kinh nghiệm trong nội dung
     nodes = _jsonld_nodes(mp.jsonld)
