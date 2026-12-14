@@ -1937,22 +1937,22 @@ function renderBoard(){
     return !q || [f['Từ khoá'],f['Slug'],f['Người phụ trách']].join(' ').toLowerCase().includes(q); });
   $('#board').innerHTML = (CFG.boardStages||CFG.stages).map(st=>{
     const items = list.filter(b=>(b.fields['Trạm']||'Hàng đợi')===st).sort((a,b)=>(b.fields['Cập nhật lúc']||0)-(a.fields['Cập nhật lúc']||0));
-    const g = st==='Kiểm chuẩn' ? 'GEO + C3 + C4' : CFG.gateToLeave[st];
+    const g = st==='Kiểm chuẩn' ? 'GEO + 4 cổng' : CFG.gateToLeave[st];
     return `<div class="col"><h3><span>${esc(st)} ${g?`<span class="gate-tag">· ${g}</span>`:''}</span><em>${items.length}</em></h3>
       <div class="cardsk">${items.map(b=>{ const f=b.fields, due=f['Hạn'], late = due && due<today.getTime() && f['Trạng thái']!=='Đã đăng';
         return `<button class="card" data-id="${b.record_id}"><div class="kw">${esc(f['Từ khoá'])}</div><div class="slug">${esc(f['Slug'])}</div>
           <div class="row"><span class="chip ${cls(f['Trạng thái'])}">${esc(f['Trạng thái']||'—')}</span>${f['Ý định']?`<span class="chip c-info">${esc(f['Ý định'])}</span>`:''}${f['Điểm nội dung']!=null?`<span class="chip ${f['Điểm nội dung']>=80?'c-ok':'c-warn'}">${f['Điểm nội dung']}đ</span>`:''}${f['Định dạng']?`<span class="meta">${esc(f['Định dạng'])}</span>`:''}</div>
-          <div class="row">${isExt(f)?`<span class="chip c-info" title="Bài viết sẵn — chỉ kiểm">Viết sẵn</span>${f['Điểm GEO']!=null?`<span class="chip ${/CHƯA qua cửa chặn/.test(f['Chấm GEO']||'')?'c-warn':'c-ok'}">GEO ${f['Điểm GEO']}</span>`:''}`:''}${(isExt(f)?['Cổng 3','Cổng 4']:['Cổng 1','Cổng 2','Cổng 3','Cổng 4']).map(k=>`<span class="gp ${f[k]||''}" title="${k}: ${f[k]||'Chưa chấm'}">C${k.slice(-1)}</span>`).join('')}
+          <div class="row">${isExt(f)?`<span class="chip c-info" title="Bài viết sẵn — chỉ kiểm">Viết sẵn</span>${f['Điểm GEO']!=null?`<span class="chip ${/CHƯA qua cửa chặn/.test(f['Chấm GEO']||'')?'c-warn':'c-ok'}">GEO ${f['Điểm GEO']}</span>`:''}`:''}${['Cổng 1','Cổng 2','Cổng 3','Cổng 4'].map(k=>`<span class="gp ${f[k]||''}" title="${k}: ${f[k]||'Chưa chấm'}">C${k.slice(-1)}</span>`).join('')}
             <span class="sp"></span>${f['Người phụ trách']?`<span class="meta">${esc(f['Người phụ trách'])}</span>`:''}${due?`<span class="meta ${late?'late':''}">· ${fmtDate(due)}</span>`:''}</div></button>`; }).join('') || '<div class="empty">Trống</div>'}</div></div>`;
   }).join('');
   document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openBai(el.dataset.id));
 }
 function openBai(id){
   CUR = BAI.find(b=>b.record_id===id); if(!CUR) return;
-  GATE_TAB = isExt(CUR.fields) ? (CUR.fields['Cổng 3']==='PASS' ? 'Cổng 4' : 'Cổng 3') : (CFG.gateToLeave[CUR.fields['Trạm']||'Hàng đợi'] || GATE_TAB || 'Cổng 1');
+  GATE_TAB = isExt(CUR.fields) ? (CFG.extGates.find(g=>CUR.fields[g]!=='PASS') || 'Cổng 4') : (CFG.gateToLeave[CUR.fields['Trạm']||'Hàng đợi'] || GATE_TAB || 'Cổng 1');
   drawBai(); openDrawer();
 }
-/* Bài viết sẵn (chỉ kiểm): Hàng đợi → Kiểm chuẩn → Đã đăng; rời «Kiểm chuẩn» khi GEO qua cửa chặn + Cổng 3 + Cổng 4 PASS */
+/* Bài viết sẵn (chỉ kiểm): Hàng đợi → Kiểm chuẩn → Đã đăng; rời «Kiểm chuẩn» khi GEO qua cửa chặn + đủ 4 cổng PASS */
 const isExt = f => (f['Loại bài']||'') === (CFG.kinds||[])[1];
 function extMissing(f){ const m=[], geo=f['Chấm GEO']||'';
   if(!geo) m.push('chưa chấm GEO'); else if(/CHƯA qua cửa chặn/.test(geo)) m.push(`GEO ${f['Điểm GEO']}/100 chưa qua cửa chặn 🔒`);
@@ -1969,7 +1969,7 @@ function drawBai(){
     <div class="move"><button class="btn" id="mPrev" ${prev?'':'disabled'}>← Trả về ${prev?esc(prev):''}</button>
       <button class="btn primary" id="mNext" ${next && !blocked?'':'disabled'}>${next?'Chuyển sang '+esc(next)+' →':'Đã xong'}</button></div>
     ${needGate && f[needGate]!=='PASS'?`<p class="hint">Cần <b>${needGate}</b> = PASS mới rời trạm này. Chấm ở phần dưới.</p>`:''}
-    ${ext && stages[i]==='Kiểm chuẩn'?`<p class="hint">Bài viết sẵn — chỉ kiểm, không qua nghiên cứu / dàn ý / viết nháp. Đăng được khi: ${[['Chấm GEO qua cửa chặn 🔒 (mục ④)', !miss.some(x=>/GEO/.test(x))],['Cổng 3 · Kiểm chứng dữ kiện', f['Cổng 3']==='PASS'],['Cổng 4 · Người duyệt', f['Cổng 4']==='PASS']].map(([t,ok])=>`${ok?'✅':'⬜'} ${t}`).join(' · ')}</p>`:''}
+    ${ext && stages[i]==='Kiểm chuẩn'?`<p class="hint">Bài viết sẵn — không qua trạm nghiên cứu / dàn ý / viết nháp, nhưng vẫn chấm đủ 4 cổng trên bài đã viết. Đăng được khi: ${[['Chấm GEO qua cửa chặn 🔒 (mục ④)', !miss.some(x=>/GEO/.test(x))],['Cổng 1 · Cấu trúc/dàn ý', f['Cổng 1']==='PASS'],['Cổng 2 · Chất lượng bài', f['Cổng 2']==='PASS'],['Cổng 3 · Kiểm chứng dữ kiện', f['Cổng 3']==='PASS'],['Cổng 4 · Người duyệt', f['Cổng 4']==='PASS']].map(([t,ok])=>`${ok?'✅':'⬜'} ${t}`).join(' · ')}</p>`:''}
     <h4>Thông tin bài</h4>
     <div class="grid2">
       <label class="full">Từ khoá<input class="field" id="fKw" value="${esc(f['Từ khoá'])}"></label>

@@ -39,12 +39,12 @@ STAGES = [
 ]
 STATUSES = ["Đang làm", "Bị trả về", "Cần người", "Chờ duyệt", "Đã đăng"]
 # Hai loại bài (chị Hân 14/12/2026): viết trong dây chuyền đi đủ 8 trạm; bài viết sẵn ở ngoài (Google Docs, CTV…)
-# chỉ cần kiểm — Hàng đợi → Kiểm chuẩn → Đã đăng. Rời «Kiểm chuẩn» khi: chấm GEO qua cửa chặn + Cổng 3 (kiểm chứng) +
-# Cổng 4 (người duyệt) PASS. Không qua Cổng 1–2 (dàn ý, bản nháp) vì bài đã viết xong.
+# không qua trạm nghiên cứu/dàn ý/viết nháp — Hàng đợi → Kiểm chuẩn → Đã đăng. Nhưng vẫn phải qua đủ 4 cổng (chị Hân
+# 14/12/2026): rời «Kiểm chuẩn» khi chấm GEO qua cửa chặn + Cổng 1, 2, 3, 4 đều PASS (chấm trên bài đã viết).
 KINDS_BAI = ["Viết trong dây chuyền", "Bài viết sẵn (chỉ kiểm)"]
 EXT = KINDS_BAI[1]
 EXT_STAGES = ["Hàng đợi", "Kiểm chuẩn", "Đã đăng"]
-EXT_GATES = ["Cổng 3", "Cổng 4"]
+EXT_GATES = ["Cổng 1", "Cổng 2", "Cổng 3", "Cổng 4"]
 PAGE_TYPES = ["Cẩm nang địa điểm", "Bảng giá", "So sánh", "Lịch trình", "Danh sách", "Trang tour/combo", "Trang thương hiệu"]
 GATE_RESULTS = ["Chưa chấm", "PASS", "FAIL"]
 INTENTS = ["Thông tin", "Điều hướng", "Cân nhắc", "Mua"]
