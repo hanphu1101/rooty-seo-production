@@ -2001,7 +2001,19 @@ function drawBai(){
     <label>Link bản nháp Google Docs (viết bên ngoài, chấm trước khi đăng — file chia sẻ quyền Xem cho email service account hoặc «Bất kỳ ai có đường liên kết»)
       <input class="field" id="fDraft" placeholder="https://docs.google.com/document/d/…" value="${esc(f['Link bản nháp'])}"></label>
     <div class="row" style="margin-top:6px"><button class="btn sm primary" id="bDraft">Chấm bản nháp Google Docs</button><button class="btn sm" id="bGeo">Chấm GEO bài đã đăng (Link bài)</button></div>
+    <label style="margin-top:10px">Hoặc dán bài vào đây (copy cả bài từ Google Docs / Word — giữ nguyên tiêu đề H1/H2/H3 và bảng để chấm đúng)</label>
+    <style>.verdoc h1,#fPaste h1{font-size:20px;margin:6px 0 8px}.verdoc h2,#fPaste h2{font-size:17px;margin:14px 0 6px}.verdoc h3,#fPaste h3{font-size:15px;margin:10px 0 4px}
+      .verdoc p,#fPaste p{margin:0 0 8px}.verdoc table,#fPaste table{border-collapse:collapse;margin:6px 0 10px}.verdoc td,.verdoc th,#fPaste td,#fPaste th{border:1px solid #e5e7eb;padding:4px 6px;vertical-align:top}</style>
+    <div class="field" id="fPaste" contenteditable="true" style="min-height:140px;max-height:380px;overflow:auto;background:#fff" aria-label="Dán bài cần chấm"></div>
+    <div class="row" style="margin-top:6px;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary" id="bPaste">Chấm bài dán vào</button>
+      <label style="flex-direction:row;align-items:center;gap:6px;margin:0"><input type="checkbox" id="fSaveVer" checked> Lưu thành phiên bản (để đối chiếu sau)</label>
+      <input class="field" id="fVerNote" placeholder="Ghi chú phiên bản — VD: sửa theo góp ý, thêm giá 12/2026" style="flex:1 1 220px;margin:0">
+    </div>
+    <p class="hint note" style="margin:4px 0 0">Ô «Lưu thành phiên bản» áp dụng cho cả «Chấm bài dán vào» và «Chấm bản nháp Google Docs»: mỗi lần chấm lưu lại nội dung + điểm, xem ở Lịch sử bên dưới.</p>
     ${f['Chấm GEO']?`<pre class="cmd" style="white-space:pre-wrap;margin-top:8px;display:block">${esc(f['Chấm GEO'])}</pre>`:''}
+    <h4>Lịch sử phiên bản đã chấm</h4>
+    <div id="verList"><p class="meta">Đang tải…</p></div>
 
     <h4>Lệnh cho Claude Code</h4>
     <div class="cmd"><span>chạy dây chuyền cho ${esc(f['Slug'])}</span><button class="btn sm" data-copy="chạy dây chuyền cho ${esc(f['Slug'])}">Copy</button></div>
@@ -2034,9 +2046,14 @@ function drawBai(){
     catch(e){ toast(e.message,true); b.disabled=false; b.textContent=t; } };
   $('#bIntent').onclick = ()=>runBai('intent','#bIntent');
   $('#bGeo').onclick = ()=>runBai('geo','#bGeo');
-  $('#bDraft').onclick = async ()=>{ const b=$('#bDraft'), t=b.textContent; b.disabled=true; b.textContent='Đang đọc Google Docs…';
-    try{ const r=await api('POST','/api/draft/check',{record_id:CUR.record_id, url:$('#fDraft').value.trim()}); toast(r.message); BAI=await api('GET','/api/bai'); CUR=BAI.find(x=>x.record_id===CUR.record_id)||CUR; renderBoard(); drawBai(); }
+  const runDraft = async (btn, label, extra) => { const b=$(btn), t=b.textContent; b.disabled=true; b.textContent=label;
+    try{ const r=await api('POST','/api/draft/check',{record_id:CUR.record_id, save:$('#fSaveVer').checked, note:$('#fVerNote').value.trim(), ...extra});
+      toast(r.message); BAI=await api('GET','/api/bai'); CUR=BAI.find(x=>x.record_id===CUR.record_id)||CUR; renderBoard(); drawBai(); }
     catch(e){ toast(e.message,true); b.disabled=false; b.textContent=t; } };
+  $('#bDraft').onclick = ()=>runDraft('#bDraft','Đang đọc Google Docs…',{url:$('#fDraft').value.trim()});
+  $('#bPaste').onclick = ()=>{ const h=$('#fPaste').innerHTML.trim(); if(!$('#fPaste').innerText.trim()) return toast('Dán bài vào ô trước đã',true);
+    runDraft('#bPaste','Đang chấm…',{html:h}); };
+  drawVersions();
   $('#bQs').onclick = ()=>runBai('questions','#bQs');
   $('#bCheck').onclick = ()=>runBai('check','#bCheck');
   const fields = ()=>({'Từ khoá': $('#fKw').value.trim(), 'Loại trang': $('#fType').value, 'Trạng thái': $('#fStatus').value,
@@ -2045,6 +2062,22 @@ function drawBai(){
     'SERP: tính năng': [...document.querySelectorAll('#serpFeat input:checked')].map(x=>x.value).join(', '), 'Câu hỏi khách hay hỏi': $('#fQs').value});
   const saveFields = ()=>api('PATCH','/api/bai/'+CUR.record_id, fields());
   $('#dSave').onclick = ()=>saveBai(fields());
+}
+/* Lịch sử phiên bản bản nháp của bài đang mở: xem điểm + nội dung, nạp lại vào ô dán để sửa tiếp */
+async function drawVersions(){
+  const box=$('#verList'); if(!box||!CUR) return;
+  let vs=[]; try{ vs=await api('GET',`/api/bai/${CUR.record_id}/versions`); }catch(e){ box.innerHTML=`<p class="meta">${esc(e.message)}</p>`; return; }
+  if(!vs.length){ box.innerHTML='<p class="meta">Chưa có phiên bản nào — chấm bài với ô «Lưu thành phiên bản» đang bật.</p>'; return; }
+  box.innerHTML=`<div class="tscroll"><table class="g"><thead><tr><th>Lúc</th><th>Nguồn</th><th>Điểm</th><th>Cửa chặn</th><th>Số từ</th><th>Ghi chú</th><th></th></tr></thead><tbody>${vs.map((v,i)=>{ const f=v.fields;
+    return `<tr><td class="num">${f['Lúc']?new Date(f['Lúc']).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}</td><td>${esc(f['Nguồn']||'')}</td>
+      <td class="num"><b style="color:var(${(f['Điểm GEO']||0)>=80?'--ok':(f['Điểm GEO']||0)>=60?'--muted':'--bad'})">${f['Điểm GEO']??''}</b></td><td>${esc(f['Cửa chặn']||'')}</td><td class="num">${f['Số từ']??''}</td>
+      <td style="min-width:160px">${esc(f['Ghi chú']||'')}</td><td style="white-space:nowrap"><button class="btn sm" data-vv="${i}">Xem</button> <button class="btn sm" data-vl="${i}">Dán lại để sửa</button></td></tr>
+      <tr data-vd="${i}" hidden><td colspan="7" style="background:var(--soft,#f6f7f9)">${f['Link']?`<p class="meta">Google Docs: <a href="${esc(f['Link'])}" target="_blank" rel="noopener">${esc(f['Link'])}</a></p>`:''}
+        <pre class="cmd" style="white-space:pre-wrap;display:block">${esc(f['Chấm GEO']||'')}</pre>
+        <div class="verdoc" style="max-height:420px;overflow:auto;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 14px;margin-top:8px"></div></td></tr>`; }).join('')}</tbody></table></div>`;
+  box.querySelectorAll('[data-vv]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.vv, row=box.querySelector(`[data-vd="${i}"]`); row.hidden=!row.hidden;
+    const d=row.querySelector('.verdoc'); if(!row.hidden && !d.innerHTML) d.innerHTML=vs[i].fields['Nội dung']||'<p class="meta">Không lưu nội dung.</p>'; });
+  box.querySelectorAll('[data-vl]').forEach(b=>b.onclick=()=>{ $('#fPaste').innerHTML=vs[+b.dataset.vl].fields['Nội dung']||''; $('#fPaste').scrollIntoView({block:'center'}); toast('Đã dán lại bản này vào ô — sửa rồi bấm «Chấm bài dán vào»'); });
 }
 async function saveBai(body, msg){
   try{ const r = await api('PATCH','/api/bai/'+CUR.record_id, body); toast(msg||'Đã lưu');

@@ -11,6 +11,7 @@ Chỉ dùng thư viện chuẩn của Python.
 from __future__ import annotations
 
 import html
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -59,6 +60,7 @@ GATE_FILES = {
 T_BAI = "Bài viết"
 T_LOG = "Nhật ký"
 T_VIEC = "Việc SEO"
+T_VER = "Phiên bản bài"   # mỗi lần chấm bản nháp chị chọn lưu → 1 dòng (lịch sử để đối chiếu)
 
 QT_DIR = ROOT / "quy-trinh"
 try:
@@ -137,6 +139,21 @@ SCHEMA = {
         ("Link nội bộ bắt buộc", 1, None),
         ("Title dự kiến", 1, None),
         ("Nguồn kế hoạch", 1, None),    # bảng sheet sinh ra việc này (một trang có thể nằm ở 2 sheet)
+    ],
+    T_VER: [
+        ("Phiên bản", 1, None),         # trường chính: «slug · dd/mm HH:MM»
+        ("Mã bài", 1, None),            # record_id bài trong bảng Bài viết
+        ("Slug", 1, None),
+        ("Từ khoá", 1, None),
+        ("Lúc", 5, {"date_formatter": "yyyy/MM/dd HH:mm"}),
+        ("Nguồn", 3, _sel(["Dán bài", "Google Docs"])),
+        ("Link", 1, None),
+        ("Điểm GEO", 2, {"formatter": "0"}),
+        ("Cửa chặn", 3, _sel(["Qua", "Chưa qua"])),
+        ("Số từ", 2, {"formatter": "0"}),
+        ("Ghi chú", 1, None),
+        ("Chấm GEO", 1, None),
+        ("Nội dung", 1, None),          # HTML gọn (chỉ thẻ tiêu đề, đoạn, danh sách, bảng, link) — chấm lại / dán lại được
     ],
     T_LOG: [
         ("Nội dung", 1, None),
@@ -1902,23 +1919,110 @@ def sheet_csv(body):
     return {"text": _google_export((body or {}).get("url"), "sheet"), "name": "Google Sheet"}
 
 
+class _Clean(HTMLParser):
+    """HTML dán từ Google Docs/Word → HTML gọn: giữ tiêu đề, đoạn, danh sách, bảng, đậm, link; bỏ style, span, script.
+    Docs để tiêu đề bài ở kiểu «Title» (<p class="title">) → đổi thành h1."""
+    KEEP = {"h1", "h2", "h3", "h4", "p", "ul", "ol", "li", "table", "tr", "td", "th", "strong", "a", "blockquote"}  # bỏ <b>: Docs bọc cả bài trong <b id="docs-internal-guid…">
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.skip, self.stack = [], 0, []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style", "head", "title"):
+            self.skip += 1
+            return
+        if tag in ("br", "img", "hr", "meta", "link", "input"):  # thẻ rỗng: không có thẻ đóng
+            if tag == "br" and not self.skip:
+                self.out.append(" ")
+            return
+        if tag == "p" and "title" in (a.get("class") or "").split():
+            tag = "h1"
+        self.stack.append(tag)
+        if self.skip or tag not in self.KEEP:
+            return
+        if tag == "a" and (a.get("href") or "").startswith(("http", "/")):
+            self.out.append(f'<a href="{html.escape(a["href"], quote=True)}">')
+        elif tag != "a":
+            self.out.append(f"<{tag}>")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "head", "title"):
+            self.skip = max(0, self.skip - 1)
+            return
+        if tag == "p" and self.stack and self.stack[-1] == "h1":
+            tag = "h1"
+        if self.stack:
+            self.stack.pop()
+        if not self.skip and tag in self.KEEP and tag != "br":
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, d):
+        if not self.skip:
+            self.out.append(html.escape(d, quote=False))
+
+
+def clean_html(raw: str) -> str:
+    c = _Clean()
+    c.feed(raw or "")
+    return re.sub(r"<(p|li|td|th|b|strong)>\s*</\1>", "", "".join(c.out))
+
+
+def bai_versions(rid):
+    """Lịch sử các bản nháp đã chấm & lưu của một bài, mới nhất trước."""
+    try:
+        rows = STORE.list(T_VER)
+    except StoreError:
+        return []
+    rows = [r for r in rows if r["fields"].get("Mã bài") == rid]
+    # ô «Nội dung» hiện bằng innerHTML → làm gọn lại lần nữa (ai đó sửa tay trên Lark cũng không chèn được script)
+    rows = [{**r, "fields": {**r["fields"], "Nội dung": clean_html(r["fields"].get("Nội dung") or "")}} for r in rows]
+    return sorted(rows, key=lambda r: -(r["fields"].get("Lúc") or 0))
+
+
 def draft_check(body):
-    """Chấm GEO bản nháp viết trên Google Docs. Có record_id thì lưu điểm + link nháp vào bài đó."""
+    """Chấm GEO bản nháp: link Google Docs (url) hoặc bài dán thẳng (html). Có record_id thì lưu điểm vào bài;
+    save=true thì lưu thêm 1 phiên bản (nội dung + kết quả chấm) vào bảng «Phiên bản bài» để đối chiếu sau."""
     body = body or {}
     url, rid = str(body.get("url") or "").strip(), body.get("record_id")
+    pasted = str(body.get("html") or "").strip()
     f = find_bai(rid)["fields"] if rid else {}
     kw = str(body.get("kw") or f.get("Từ khoá") or "").strip()
-    url = url or f.get("Link bản nháp", "")
-    res = GEO.check_draft(_google_export(url, "doc"), kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand())
+    if pasted:
+        src, raw = "Dán bài", clean_html(pasted)
+        url = ""
+    else:
+        url = url or f.get("Link bản nháp", "")
+        if not url:
+            raise StoreError("Dán bài vào ô hoặc điền link Google Docs trước khi chấm")
+        src, raw = "Google Docs", _google_export(url, "doc")
+    res = GEO.check_draft(raw, kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
     text = GEO.render(res, kw)
+    saved = ""
     if rid:
-        STORE.update(T_BAI, rid, {"Điểm GEO": res["score"], "Chấm GEO": f"{time.strftime('%d/%m/%Y')} · Bản nháp Google Docs · " + text,
-                                  "Link bản nháp": url, "Cập nhật lúc": now_ms()})
+        ch = {"Điểm GEO": res["score"], "Chấm GEO": f"{time.strftime('%d/%m/%Y')} · {'Bài dán vào' if pasted else 'Bản nháp Google Docs'} · " + text,
+              "Cập nhật lúc": now_ms()}
+        if url:
+            ch["Link bản nháp"] = url
+        STORE.update(T_BAI, rid, ch)
         log(f"Chấm bản nháp GEO {res['score']}/100 · G3 {res['g3']}", f.get("Slug", ""), f.get("Trạm", ""))
+        if body.get("save"):
+            if hasattr(STORE, "ensure_table"):
+                STORE.ensure_table(T_VER, SCHEMA[T_VER])
+            content = clean_html(raw)
+            words = re.search(r"· (\d+) từ", text)
+            STORE.create(T_VER, {k: v for k, v in {
+                "Phiên bản": f"{f.get('Slug') or rid} · {time.strftime('%d/%m %H:%M')}", "Mã bài": rid, "Slug": f.get("Slug", ""),
+                "Từ khoá": kw, "Lúc": now_ms(), "Nguồn": src, "Link": url, "Điểm GEO": res["score"],
+                "Cửa chặn": "Qua" if res["gate_ok"] else "Chưa qua", "Số từ": int(words.group(1)) if words else None,
+                "Ghi chú": str(body.get("note") or "").strip(), "Chấm GEO": text[:20000],
+                "Nội dung": content[:90000]}.items() if v not in ("", None)})
+            saved = " · đã lưu phiên bản" + (" (nội dung dài, cắt ở 90.000 ký tự)" if len(content) > 90000 else "")
     return {"ok": True, "score": res["score"], "gate_ok": res["gate_ok"], "text": text,
-            "message": f"Điểm GEO bản nháp {res['score']}/100 · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn")}
+            "message": f"Điểm GEO {res['score']}/100 · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn") + saved}
 
 
 def kw_create_posts():
@@ -4364,6 +4468,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             return self.wfile.write(data)
+        m = re.match(r"^/api/bai/([\w-]+)/versions$", path)
+        if m:
+            return self._guard(lambda: bai_versions(m.group(1)))
         if path == "/api/log":
             return self._guard(lambda: sorted(STORE.list(T_LOG), key=lambda r: -(r["fields"].get("Thời gian") or 0))[:60])
         # file tĩnh

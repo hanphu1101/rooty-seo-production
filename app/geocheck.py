@@ -162,7 +162,7 @@ ANAPHORA = re.compile(r"^(điều này|việc này|như đã nói|như đã đ�
                       r"nó |chúng nó|đây là lý do|vì thế|do đó|bên cạnh đó)", re.I)
 NUM_FACT = re.compile(r"\d[\d.,]*\s*(?:%|km|m\b|mét|cm|ha|hecta|phút|giờ|h\b|tiếng|ngày|đêm|năm|tháng|đ\b|₫|vnđ|vnd|đồng|nghìn|ngàn|triệu|tỷ|k\b|"
                       r"người|khách|chỗ|điểm|tầng|chuyến|lượt|độ|°c|sao)|\b\d{1,2}[:h]\d{2}\b|\b(?:19|20)\d{2}\b", re.I)
-SOURCE_RE = re.compile(r"\btheo\s+(?:số liệu|thống kê|báo|thông tin|công bố|website|trang|sở|bộ|tổng cục|ubnd|sun group|vinpearl|cục)|\bnguồn\s*:|"
+SOURCE_RE = re.compile(r"\btheo\s+(?:số liệu|thống kê|báo|thông tin|công bố|website|trang|sở|bộ|tổng cục|ubnd|sun group|sun world|vinpearl|cục)|\bnguồn\s*:|"
                        r"\(nguồn|\bcông bố\b|\bthống kê\b", re.I)
 QUOTE_RE = re.compile(r"[“\"][^”\"]{20,300}[”\"]\s*[,.]?\s*(?:[-—–]\s*)?(?:anh|chị|ông|bà|hdv|hướng dẫn viên|khách|theo|chia sẻ|cho biết|nói|kể)|"
                       r"(?:chia sẻ|cho biết|kể|nói)\s*:\s*[“\"]", re.I)
