@@ -360,6 +360,7 @@ svg.chart text{fill:var(--muted);font-size:11px}
     <h2>Thêm bài mới vào hàng đợi</h2>
     <div class="grid2">
       <label class="full">Từ khoá chính *<input class="field" name="kw" required placeholder="VD: tour 4 đảo phú quốc"></label>
+      <label class="full">Loại bài<select class="field" name="kind"><option>Viết trong dây chuyền</option><option>Bài viết sẵn (chỉ kiểm)</option></select></label>
       <label>Loại trang<select class="field" name="type"></select></label>
       <label>Người phụ trách<input class="field" name="who"></label>
       <label>Hạn<input class="field" type="date" name="due"></label>
@@ -1934,37 +1935,45 @@ function renderBoard(){
   const q = ($('#q').value||'').trim().toLowerCase(), today = new Date(); today.setHours(0,0,0,0);
   const list = BAI.filter(b=>{ const f=b.fields; if(FILTER && f['Trạng thái']!==FILTER) return false;
     return !q || [f['Từ khoá'],f['Slug'],f['Người phụ trách']].join(' ').toLowerCase().includes(q); });
-  $('#board').innerHTML = CFG.stages.map(st=>{
+  $('#board').innerHTML = (CFG.boardStages||CFG.stages).map(st=>{
     const items = list.filter(b=>(b.fields['Trạm']||'Hàng đợi')===st).sort((a,b)=>(b.fields['Cập nhật lúc']||0)-(a.fields['Cập nhật lúc']||0));
-    const g = CFG.gateToLeave[st];
+    const g = st==='Kiểm chuẩn' ? 'GEO + C3 + C4' : CFG.gateToLeave[st];
     return `<div class="col"><h3><span>${esc(st)} ${g?`<span class="gate-tag">· ${g}</span>`:''}</span><em>${items.length}</em></h3>
       <div class="cardsk">${items.map(b=>{ const f=b.fields, due=f['Hạn'], late = due && due<today.getTime() && f['Trạng thái']!=='Đã đăng';
         return `<button class="card" data-id="${b.record_id}"><div class="kw">${esc(f['Từ khoá'])}</div><div class="slug">${esc(f['Slug'])}</div>
           <div class="row"><span class="chip ${cls(f['Trạng thái'])}">${esc(f['Trạng thái']||'—')}</span>${f['Ý định']?`<span class="chip c-info">${esc(f['Ý định'])}</span>`:''}${f['Điểm nội dung']!=null?`<span class="chip ${f['Điểm nội dung']>=80?'c-ok':'c-warn'}">${f['Điểm nội dung']}đ</span>`:''}${f['Định dạng']?`<span class="meta">${esc(f['Định dạng'])}</span>`:''}</div>
-          <div class="row">${['Cổng 1','Cổng 2','Cổng 3','Cổng 4'].map((k,i)=>`<span class="gp ${f[k]||''}" title="${k}: ${f[k]||'Chưa chấm'}">C${i+1}</span>`).join('')}
+          <div class="row">${isExt(f)?`<span class="chip c-info" title="Bài viết sẵn — chỉ kiểm">Viết sẵn</span>${f['Điểm GEO']!=null?`<span class="chip ${/CHƯA qua cửa chặn/.test(f['Chấm GEO']||'')?'c-warn':'c-ok'}">GEO ${f['Điểm GEO']}</span>`:''}`:''}${(isExt(f)?['Cổng 3','Cổng 4']:['Cổng 1','Cổng 2','Cổng 3','Cổng 4']).map(k=>`<span class="gp ${f[k]||''}" title="${k}: ${f[k]||'Chưa chấm'}">C${k.slice(-1)}</span>`).join('')}
             <span class="sp"></span>${f['Người phụ trách']?`<span class="meta">${esc(f['Người phụ trách'])}</span>`:''}${due?`<span class="meta ${late?'late':''}">· ${fmtDate(due)}</span>`:''}</div></button>`; }).join('') || '<div class="empty">Trống</div>'}</div></div>`;
   }).join('');
   document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openBai(el.dataset.id));
 }
 function openBai(id){
   CUR = BAI.find(b=>b.record_id===id); if(!CUR) return;
-  GATE_TAB = CFG.gateToLeave[CUR.fields['Trạm']||'Hàng đợi'] || GATE_TAB || 'Cổng 1';
+  GATE_TAB = isExt(CUR.fields) ? (CUR.fields['Cổng 3']==='PASS' ? 'Cổng 4' : 'Cổng 3') : (CFG.gateToLeave[CUR.fields['Trạm']||'Hàng đợi'] || GATE_TAB || 'Cổng 1');
   drawBai(); openDrawer();
 }
+/* Bài viết sẵn (chỉ kiểm): Hàng đợi → Kiểm chuẩn → Đã đăng; rời «Kiểm chuẩn» khi GEO qua cửa chặn + Cổng 3 + Cổng 4 PASS */
+const isExt = f => (f['Loại bài']||'') === (CFG.kinds||[])[1];
+function extMissing(f){ const m=[], geo=f['Chấm GEO']||'';
+  if(!geo) m.push('chưa chấm GEO'); else if(/CHƯA qua cửa chặn/.test(geo)) m.push(`GEO ${f['Điểm GEO']}/100 chưa qua cửa chặn 🔒`);
+  (CFG.extGates||[]).forEach(g=>{ if(f[g]!=='PASS') m.push(`${g} chưa PASS`); }); return m; }
 function gateDetail(){ try{ return JSON.parse(CUR.fields['Chi tiết cổng']||'{}'); }catch{ return {}; } }
 function drawBai(){
-  const f = CUR.fields, stages = CFG.stages, i = stages.indexOf(f['Trạm']||'Hàng đợi');
+  const f = CUR.fields, ext = isExt(f), stages = ext ? CFG.extStages : CFG.stages, i = Math.max(0, stages.indexOf(f['Trạm']||'Hàng đợi'));
   $('#dTitle').textContent = f['Từ khoá'];
-  const next = stages[i+1], prev = stages[i-1], needGate = CFG.gateToLeave[stages[i]], blocked = needGate && f[needGate]!=='PASS', det = gateDetail();
+  const miss = ext && stages[i]==='Kiểm chuẩn' ? extMissing(f) : [];
+  const next = stages[i+1], prev = stages[i-1], needGate = ext ? null : CFG.gateToLeave[stages[i]], blocked = (needGate && f[needGate]!=='PASS') || miss.length>0, det = gateDetail();
   $('#dBody').innerHTML = `
     <div class="row" style="margin-top:0"><span class="chip ${cls(f['Trạng thái'])}">${esc(f['Trạng thái'])}</span><span class="meta">${esc(f['Slug'])}</span><span class="meta">· cập nhật ${fmtTime(f['Cập nhật lúc'])}</span></div>
     <div class="stepper" style="margin-top:12px">${stages.map((s,k)=>`<span class="${k<i?'done':k===i?'cur':''}" title="${esc(s)}">${esc(s.replace(/^\d · /,''))}</span>`).join('')}</div>
     <div class="move"><button class="btn" id="mPrev" ${prev?'':'disabled'}>← Trả về ${prev?esc(prev):''}</button>
       <button class="btn primary" id="mNext" ${next && !blocked?'':'disabled'}>${next?'Chuyển sang '+esc(next)+' →':'Đã xong'}</button></div>
-    ${blocked?`<p class="hint">Cần <b>${needGate}</b> = PASS mới rời trạm này. Chấm ở phần dưới.</p>`:''}
+    ${needGate && f[needGate]!=='PASS'?`<p class="hint">Cần <b>${needGate}</b> = PASS mới rời trạm này. Chấm ở phần dưới.</p>`:''}
+    ${ext && stages[i]==='Kiểm chuẩn'?`<p class="hint">Bài viết sẵn — chỉ kiểm, không qua nghiên cứu / dàn ý / viết nháp. Đăng được khi: ${[['Chấm GEO qua cửa chặn 🔒 (mục ④)', !miss.some(x=>/GEO/.test(x))],['Cổng 3 · Kiểm chứng dữ kiện', f['Cổng 3']==='PASS'],['Cổng 4 · Người duyệt', f['Cổng 4']==='PASS']].map(([t,ok])=>`${ok?'✅':'⬜'} ${t}`).join(' · ')}</p>`:''}
     <h4>Thông tin bài</h4>
     <div class="grid2">
       <label class="full">Từ khoá<input class="field" id="fKw" value="${esc(f['Từ khoá'])}"></label>
+      <label class="full">Loại bài<select class="field" id="fKind">${(CFG.kinds||[]).map(t=>`<option ${t===(f['Loại bài']||CFG.kinds[0])?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
       <label>Loại trang<select class="field" id="fType"><option value="">—</option>${CFG.pageTypes.map(t=>`<option ${t===f['Loại trang']?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
       <label>Trạng thái<select class="field" id="fStatus">${CFG.statuses.map(t=>`<option ${t===f['Trạng thái']?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
       <label>Người phụ trách<input class="field" id="fWho" value="${esc(f['Người phụ trách'])}"></label>
@@ -1973,6 +1982,7 @@ function drawBai(){
       <label class="full">Ghi chú<textarea class="field" id="fNote">${esc(f['Ghi chú'])}</textarea></label>
     </div>
 
+    <div id="pipeOnly" ${ext?'hidden':''}>
     <h4>① Search Intent — ý định tìm kiếm</h4>
     <div class="grid2">
       <label>Ý định<select class="field" id="fIntent"><option value="">—</option>${CFG.intents.map(t=>`<option ${t===f['Ý định']?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
@@ -1990,6 +2000,7 @@ function drawBai(){
     <div class="row" style="margin-top:0" id="serpFeat">${CFG.serpFeatures.map(x=>`<label class="chipf ${(f['SERP: tính năng']||'').split(', ').includes(x)?'on':''}" style="flex-direction:row;gap:4px;cursor:pointer"><input type="checkbox" value="${esc(x)}" ${(f['SERP: tính năng']||'').split(', ').includes(x)?'checked':''} style="display:none">${esc(x)}</label>`).join('')}</div>
     <label style="margin-top:10px">Câu hỏi khách hay hỏi (People Also Ask / gợi ý Google) → dùng làm H2 & FAQ<textarea class="field" id="fQs" style="min-height:90px">${esc(f['Câu hỏi khách hay hỏi'])}</textarea></label>
     <button class="btn sm" id="bQs" style="margin-top:6px">Lấy câu hỏi từ gợi ý Google</button>
+    </div>
 
     <h4>③ Chấm bài đã đăng theo intent ${f['Điểm nội dung']!=null?`<span class="chip ${f['Điểm nội dung']>=80?'c-ok':f['Điểm nội dung']>=60?'c-warn':'c-bad'}">${f['Điểm nội dung']}/100</span>`:''}</h4>
     <p class="hint note" style="margin:0 0 6px">Đọc trang ở “Link bài”: trả lời ngay đầu bài, cấu trúc H2/H3, danh sách, bảng, ảnh, video và tiêu chí riêng của ý định (giá + nút đặt cho trang bán, bảng so sánh cho bài cân nhắc…).</p>
@@ -2018,10 +2029,11 @@ function drawBai(){
     <h4>Lệnh cho Claude Code</h4>
     <div class="cmd"><span>chạy dây chuyền cho ${esc(f['Slug'])}</span><button class="btn sm" data-copy="chạy dây chuyền cho ${esc(f['Slug'])}">Copy</button></div>
     <h4>Chấm cổng QC</h4>
-    <div class="tabs">${Object.keys(CFG.gates).map(g=>`<button class="tab ${g===GATE_TAB?'on':''}" data-g="${g}">${g} <span class="gp ${f[g]||''}">${f[g]==='PASS'?'✓':f[g]==='FAIL'?'✗':'·'}</span></button>`).join('')}</div>
+    <div class="tabs">${Object.keys(CFG.gates).filter(g=>!ext||CFG.extGates.includes(g)).map(g=>`<button class="tab ${g===GATE_TAB?'on':''}" data-g="${g}">${g} <span class="gp ${f[g]||''}">${f[g]==='PASS'?'✓':f[g]==='FAIL'?'✗':'·'}</span></button>`).join('')}</div>
     <div id="gateBox"></div>`;
   $('#dFoot').innerHTML = '<span class="sp"></span><button class="btn primary" id="dSave">Lưu thông tin</button>';
   wireCommon($('#dBody'));
+  $('#fKind').onchange = e=>saveBai({'Loại bài': e.target.value}, 'Đã đổi loại bài');
   document.querySelectorAll('#dBody .tab').forEach(el=>el.onclick=()=>{ GATE_TAB = el.dataset.g; drawBai(); });
   $('#mPrev').onclick = ()=>moveBai(prev); $('#mNext').onclick = ()=>moveBai(next);
   const items = CFG.gates[GATE_TAB] || [], saved = new Set((det[GATE_TAB]||{}).checked||[]);
@@ -2089,7 +2101,7 @@ async function moveBai(to){ if(to) await saveBai({'Trạm': to}, 'Đã chuyển 
 $('#newDlg').addEventListener('close', async ()=>{
   if($('#newDlg').returnValue!=='ok') return;
   const fm = $('#newForm');
-  try{ await api('POST','/api/bai',{'Từ khoá': fm.kw.value.trim(), 'Loại trang': fm.type.value, 'Người phụ trách': fm.who.value.trim(),
+  try{ await api('POST','/api/bai',{'Từ khoá': fm.kw.value.trim(), 'Loại bài': fm.kind.value, 'Loại trang': fm.type.value, 'Người phụ trách': fm.who.value.trim(),
       'Hạn': fromDateInput(fm.due.value), 'Ghi chú': fm.note.value});
     toast('Đã thêm bài'); BAI = await api('GET','/api/bai'); renderBoard(); }
   catch(e){ toast(e.message, true); }

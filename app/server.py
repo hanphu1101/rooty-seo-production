@@ -38,6 +38,13 @@ STAGES = [
     "4 · Kiểm chứng", "5 · Brief ảnh", "6 · Chuốt giọng", "Đã đăng",
 ]
 STATUSES = ["Đang làm", "Bị trả về", "Cần người", "Chờ duyệt", "Đã đăng"]
+# Hai loại bài (chị Hân 14/12/2026): viết trong dây chuyền đi đủ 8 trạm; bài viết sẵn ở ngoài (Google Docs, CTV…)
+# chỉ cần kiểm — Hàng đợi → Kiểm chuẩn → Đã đăng. Rời «Kiểm chuẩn» khi: chấm GEO qua cửa chặn + Cổng 3 (kiểm chứng) +
+# Cổng 4 (người duyệt) PASS. Không qua Cổng 1–2 (dàn ý, bản nháp) vì bài đã viết xong.
+KINDS_BAI = ["Viết trong dây chuyền", "Bài viết sẵn (chỉ kiểm)"]
+EXT = KINDS_BAI[1]
+EXT_STAGES = ["Hàng đợi", "Kiểm chuẩn", "Đã đăng"]
+EXT_GATES = ["Cổng 3", "Cổng 4"]
 PAGE_TYPES = ["Cẩm nang địa điểm", "Bảng giá", "So sánh", "Lịch trình", "Danh sách", "Trang tour/combo", "Trang thương hiệu"]
 GATE_RESULTS = ["Chưa chấm", "PASS", "FAIL"]
 INTENTS = ["Thông tin", "Điều hướng", "Cân nhắc", "Mua"]
@@ -52,6 +59,7 @@ FORMATS = [f for fs in INTENT_FORMATS.values() for f in fs]
 SERP_FEATURES = ["Featured Snippet", "People Also Ask", "Local Pack (bản đồ)", "Video", "Hình ảnh", "Quảng cáo", "AI Overview", "Sitelinks"]
 # Muốn rời trạm (key) thì cổng (value) phải PASS
 GATE_TO_LEAVE = {"2 · Dàn ý": "Cổng 1", "3 · Viết nháp": "Cổng 2", "4 · Kiểm chứng": "Cổng 3", "6 · Chuốt giọng": "Cổng 4"}
+BOARD_STAGES = STAGES[:1] + ["Kiểm chuẩn"] + STAGES[1:]   # cột trên bảng: cả hai loại bài
 GATE_FILES = {
     "Cổng 1": "cong-1-dan-y.md", "Cổng 2": "cong-2-ban-nhap.md",
     "Cổng 3": "cong-3-kiem-chung.md", "Cổng 4": "cong-4-nguoi-duyet.md",
@@ -84,7 +92,8 @@ SCHEMA = {
     T_BAI: [
         ("Từ khoá", 1, None),          # trường đầu tiên = trường chính
         ("Slug", 1, None),
-        ("Trạm", 3, _sel(STAGES)),
+        ("Trạm", 3, _sel(BOARD_STAGES)),
+        ("Loại bài", 3, _sel(KINDS_BAI)),
         ("Trạng thái", 3, _sel(STATUSES)),
         ("Loại trang", 3, _sel(PAGE_TYPES)),
         ("Người phụ trách", 1, None),
@@ -1014,6 +1023,7 @@ def api_create(body):
         "Ghi chú": body.get("Ghi chú") or "",
         "Cập nhật lúc": now_ms(),
         "Ý định": body.get("Ý định") or KW.guess_intent(kw),
+        "Loại bài": body.get("Loại bài") if body.get("Loại bài") in KINDS_BAI else KINDS_BAI[0],
     }
     fields["Định dạng"] = INTENT_FORMATS[fields["Ý định"]][0] if fields["Ý định"] in INTENT_FORMATS else ""
     if body.get("Hạn"):
@@ -1025,6 +1035,20 @@ def api_create(body):
     return rec
 
 
+def ext_missing(f):
+    """Bài viết sẵn: còn thiếu gì mới được rời «Kiểm chuẩn»."""
+    miss = []
+    geo = f.get("Chấm GEO") or ""
+    if not geo:
+        miss.append("chưa chấm GEO (dán bài hoặc link Google Docs ở mục ④)")
+    elif "CHƯA qua cửa chặn" in geo:
+        miss.append(f"lần chấm GEO gần nhất ({f.get('Điểm GEO')}/100) chưa qua cửa chặn 🔒")
+    for g in EXT_GATES:
+        if f.get(g) != "PASS":
+            miss.append(f"{g} chưa PASS")
+    return miss
+
+
 def api_update(record_id, body):
     rec = find_bai(record_id)
     f = rec["fields"]
@@ -1034,11 +1058,39 @@ def api_update(record_id, body):
         if k in body:
             changes[k] = body[k]
 
+    # đổi loại bài: đưa trạm về đúng luồng của loại mới
+    if body.get("Loại bài") in KINDS_BAI and body["Loại bài"] != (f.get("Loại bài") or KINDS_BAI[0]):
+        changes["Loại bài"] = body["Loại bài"]
+        st = f.get("Trạm") or "Hàng đợi"
+        if body["Loại bài"] == EXT and st not in EXT_STAGES:
+            changes["Trạm"], changes["Trạng thái"] = "Kiểm chuẩn", "Đang làm"
+        elif body["Loại bài"] != EXT and st == "Kiểm chuẩn":
+            changes["Trạm"], changes["Trạng thái"] = "Hàng đợi", "Đang làm"
+        log(f"Đổi loại bài → {body['Loại bài']}", f.get("Slug", ""), changes.get("Trạm", st))
+    kind = changes.get("Loại bài") or f.get("Loại bài") or KINDS_BAI[0]
+
+    # chuyển trạm — bài viết sẵn: luồng ngắn
+    if kind == EXT and "Trạm" in body and body["Trạm"] != f.get("Trạm"):
+        cur, new = f.get("Trạm") or "Hàng đợi", body["Trạm"]
+        if new not in EXT_STAGES:
+            raise StoreError("Bài viết sẵn chỉ có: " + " → ".join(EXT_STAGES))
+        if cur in EXT_STAGES and EXT_STAGES.index(new) > EXT_STAGES.index(cur) and new == "Đã đăng":
+            miss = ext_missing(f)
+            if miss:
+                raise StoreError("Chưa thể đăng: " + "; ".join(miss))
+        changes["Trạm"] = new
+        back = cur in EXT_STAGES and EXT_STAGES.index(new) < EXT_STAGES.index(cur)
+        changes["Trạng thái"] = "Đã đăng" if new == "Đã đăng" else ("Bị trả về" if back else "Đang làm")
+        log(f"Chuyển trạm: {cur} → {new}", f.get("Slug", ""), new, changes["Trạng thái"])
+        body = {k: v for k, v in body.items() if k != "Trạm"}
+
     # chuyển trạm — kiểm cổng
     if "Trạm" in body and body["Trạm"] != f.get("Trạm"):
         cur, new = f.get("Trạm", "Hàng đợi"), body["Trạm"]
         if new not in STAGES:
             raise StoreError("Trạm không hợp lệ")
+        if cur not in STAGES:
+            cur = "Hàng đợi"
         if STAGES.index(new) > STAGES.index(cur):
             # đi tới: mọi cổng của các trạm bị vượt qua phải PASS
             for s in STAGES[STAGES.index(cur):STAGES.index(new)]:
@@ -4401,7 +4453,7 @@ class Handler(BaseHTTPRequestHandler):
                         "sites": [{"id": x["id"], "name": x["name"], "url": x["url"], "gsc": bool(x["gsc"]), "ga4": bool(x["ga4"])} for x in ds]}
             return self._guard(sites)
         if path == "/api/config":
-            return self._json({"mode": STORE.mode, "stages": STAGES, "statuses": STATUSES,
+            return self._json({"mode": STORE.mode, "stages": STAGES, "boardStages": BOARD_STAGES, "extStages": EXT_STAGES, "kinds": KINDS_BAI, "extGates": EXT_GATES, "statuses": STATUSES,
                                "pageTypes": PAGE_TYPES, "gates": GATES, "gateToLeave": GATE_TO_LEAVE,
                                "intents": INTENTS, "intentFormats": INTENT_FORMATS, "serpFeatures": SERP_FEATURES, "site": site_url(), "main": cur_site()["main"],
                                "siteName": cur_site()["name"], "brands": cur_site().get("brands", []),
