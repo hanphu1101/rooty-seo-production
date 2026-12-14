@@ -3,7 +3,7 @@
 > Bản sửa cho web **routinehospitality.vn** (14/12/2026). Thay bản nháp Google Docs cũ.
 > Nguồn dữ kiện chính: trang PITO Hòn Thơm và Routine Hotel Hòn Thơm trên routinehospitality.vn (mục Hỏi đáp, xem ngày 14/12/2026), trang tour cáp treo và tour cano 3 đảo trên cùng web.
 > Dữ kiện chị Hân xác nhận 14/12/2026: vé cáp treo người lớn 850.000đ; cáp dài 7.899,9 m; xe sân bay → ga An Thới khoảng 30–40 phút; taxi khoảng 180.000đ; xe buýt tạm ngừng; cáp ban ngày cho khách không lưu trú chuyến cuối 17:30; cáp đêm từ 30/11/2026 có 3 chuyến 19:30–19:45, 21:45–22:00, 23:45–24:00, chỉ khách lưu trú, ra vào Cổng số 17, khách có vé cáp trong gói phòng đi luôn không cần đăng ký; tour cáp treo 2 chiều 1.320.000đ.
-> ⚠️ Hỏi đáp trên trang PITO Hòn Thơm và Routine Hotel Hòn Thơm còn ghi «buổi tối chỉ có chuyến 21:45–22:00, báo lễ tân trước 16:00» — cần sửa cho khớp trước khi đăng bài.
+> Hỏi đáp trang PITO Hòn Thơm và Routine Hotel Hòn Thơm đã sửa theo lịch cáp đêm mới (14/12/2026).
 > Chỗ ghi `[CẦN KIỂM CHỨNG]` là chưa có nguồn: phải kiểm hoặc bỏ trước khi đăng.
 > Link nội bộ bắt buộc: /cam-nang/cap-treo-hon-thom (khi bài này đăng) · /khach-san/hon-thom.
 
