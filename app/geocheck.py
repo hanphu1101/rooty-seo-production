@@ -487,7 +487,8 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
     title_year = re.findall(r"\b(20\d{2})\b", mp.title + " " + bp.h1)
     spoof = bool(title_year) and age is not None and age > 60 and str(today.year) in title_year
     if draft:
-        pending = len(re.findall(r"\[\s*CẦN KIỂM CHỨNG\s*\]", body_txt, re.I))
+        # cả dạng có ghi chú «[CẦN KIỂM CHỨNG: …]» và chỗ nằm trong bảng (không thuộc body_txt)
+        pending = len(re.findall(r"\[\s*CẦN KIỂM CHỨNG[^\]]*\]", nfc(" ".join(bp.raw_after_h1)), re.I))
         C.append(_c(22, "Không còn dữ kiện chờ nguồn «[CẦN KIỂM CHỨNG]» (bản đăng phải bằng 0)", pending == 0,
                     f"{pending} chỗ [CẦN KIỂM CHỨNG] — tìm nguồn hoặc bỏ câu đó trước khi đăng" if pending else "không còn"))
     else:
