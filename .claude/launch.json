@@ -70,6 +70,18 @@
         "reports/trang-moi-local"
       ],
       "port": 8050
+    },
+    {
+      "name": "routine-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/HAN/code web ks routine/rt-hospitality-webapp/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/HAN/code web ks routine/rt-hospitality-webapp",
+        "-p",
+        "3010"
+      ],
+      "port": 3010
     }
   ]
 }
