@@ -85,6 +85,15 @@ Thử máy 17 ca cho #512 và #501: 17/17 đạt, lệch lớn nhất 0,27 USD m
 - Add to cart → giỏ hàng $597 → trang thanh toán Total $597.
 - Không đặt đơn. Món thử đã xoá khỏi giỏ.
 
-Còn lại:
-- #501 (cano + cáp treo): đơn giá Join-in đang là giá niêm yết $60 / $38. Cần đổi về giá đã trừ ưu đãi $56 / $36 (1.450.000 / 945.000), rồi chèn cùng script.
-- #3378 tàu gỗ: chờ chị chốt bậc giá (xem bên dưới).
+**#501 Speedboat Hon Thom + cable car — đã áp (chị duyệt 15/12/2026):**
+- Đơn giá Join-in đổi từ $60 / $38 (giá niêm yết) về $56 / $36 (1.450.000 / 945.000đ, đã trừ ưu đãi vé 1–4).
+- Giá gạch $65 → $60 (1.550.000 ÷ 26.000, làm tròn lên).
+- Kết quả thử: 1 NL $56; 9 NL $494 (CSBH $492,3); 10 NL + 2 TE $619 (CSBH $616,9).
+- Add to cart → trang thanh toán Total $619 (trước là $676). Tour riêng không bị ảnh hưởng.
+- Món thử đã xoá khỏi giỏ.
+
+Bảng kiểm: dòng 15 (#512) và 16 (#501) đã ghi «Đã sửa trên web». Nhật ký Base rootytrip.vn: 2 dòng.
+
+Lưu ý: máy kiểm giá tính «tổng tiền khi mua» bằng công thức NL × giá + TE × giá. Máy không chạy script trên trang, nên có thể vẫn báo lệch. Khi đó cần báo CEO là đã xử lý.
+
+Còn lại: #3378 tàu gỗ, chờ chị chốt dùng bậc giá khách quốc tế hay nội địa (wiki 02.3).
