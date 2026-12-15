@@ -97,3 +97,10 @@ Bảng kiểm: dòng 15 (#512) và 16 (#501) đã ghi «Đã sửa trên web». 
 Lưu ý: máy kiểm giá tính «tổng tiền khi mua» bằng công thức NL × giá + TE × giá. Máy không chạy script trên trang, nên có thể vẫn báo lệch. Khi đó cần báo CEO là đã xử lý.
 
 Còn lại: #3378 tàu gỗ, chờ chị chốt dùng bậc giá khách quốc tế hay nội địa (wiki 02.3).
+
+**#3378 Wooden boat tour — đã áp, chị Hân chốt dùng bậc khách quốc tế (wiki 02.3):**
+- Bậc giá: 1–9 khách 700.000đ ($27), từ 10 khách 650.000đ ($25). Trẻ em ½ vé. Bậc tính theo tổng số khách (NL + TE).
+- Cách sửa: script `vn-tau-go-bac-gia.html` trong nội dung sản phẩm. Từ 10 khách, khung đặt vé hiện dòng «Group price (10+ guests, $25/adult)».
+- Thử máy 18 ca: 18/18 đạt, lệch lớn nhất 0,19 USD mỗi khách.
+- Trang thật: 12 NL → $300 (trước $324). Add to cart → trang thanh toán Total $300. Món thử đã xoá khỏi giỏ.
+- Bảng kiểm dòng tàu gỗ .vn đã ghi «Đã sửa trên web». Lưu ý: cột «Bảng giá wiki» trong bảng kiểm tính theo bậc nội địa ($150 / $225 / $277), nên máy sẽ còn báo lệch. Cần báo CEO là .vn dùng bậc quốc tế.
