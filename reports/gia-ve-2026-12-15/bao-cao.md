@@ -144,5 +144,5 @@ Sửa thêm trong lúc rà:
 - 15327 (VI): bảng Grand World bỏ «Combo Tinh hoa Việt Nam & Bảo Tàng Gấu» và «Phú Quốc Hết Ý». «Phú Quốc Trọn Vị» 300.000 → 350.000 (wiki 04.2).
 
 Còn sót (chưa sửa, cần chị xem):
-- Dòng «Combo 2 ngày VinWonders & Safari» trong bảng giá ở các bài 8904, 23899, 23933, 24150 vẫn ghi giá cũ 1.450.000 / 1.050.000 / 1.225.000. Wiki 04.2 hiện là 1.700.000 / 1.300.000 / 1.300.000. Chị dặn giữ nguyên các combo nên em chưa sửa.
+- ~~Combo 2 ngày VinWonders & Safari giá cũ~~: đã sửa ngày 15/12/2026 (chị Hân duyệt). 3 bài 8904, 23933, 24150 đổi 1.450.000 / 1.050.000 / 1.225.000 thành 1.700.000 / 1.300.000 / 1.300.000. Bài 23899 không có dòng này. Bài KO 75714 đã đúng từ trước. Trang thật đã kiểm.
 - Nhật ký thay đổi (Base rootytrip.com): 21 dòng kèm Phép kiểm.
