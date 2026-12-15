@@ -66,3 +66,25 @@ Giá gạch (chị Hân chốt 15/12/2026): lấy giá niêm yết quy ra USD th
 4. Bản VI VinWonders còn một **bảng giá cũ trong mục hỏi đáp** («Combo VinWonders + Tinh Hoa Việt Nam 1.160.000», «Combo VinWonders + Safari 1.450.000», các combo set menu 250–750). Giá ở đó đã cũ, chưa sửa vì chị dặn giữ combo. Nên bỏ hẳn bảng này.
 5. Tiêu đề SEO bản VI Tinh Hoa Việt Nam ghi «Chỉ Từ 430K», không khớp giá nào. Giá thấp nhất là 340K (trẻ em), người lớn 450K.
 6. Các câu tiếng Hàn, Trung, Nga, Nhật về voucher do AI dịch, cần người thạo tiếng xem lại.
+
+## Tổng tiền tour ghép theo số khách — rootytrip.vn (chị Hân giao 15/12/2026)
+Trang tour .vn tự tính «Total amount» trên trình duyệt (số lượng × đơn giá) rồi gửi số này vào giỏ (ô ẩn `tongtien_addcart`). Giỏ hàng và trang thanh toán lấy đúng số đó.
+
+Cách sửa: chèn đoạn script `vn-uu-dai-nhom.html` vào cuối nội dung sản phẩm. Không cần plugin: tài khoản quản trị có quyền chèn script, còn tuỳ chọn JS của Porto thì theme MYPAGE không in ra. Script tính theo CSBH như WPCode #87044 bên .com:
+- Số vé quy đổi = người lớn + trẻ em ÷ 2.
+- Từ vé thứ 5, giảm thêm 50.000đ cho mỗi vé, quy ra USD theo 1$ = 26.000đ.
+- Khung đặt vé hiện thêm dòng «Group discount (from ticket 5): −$X».
+
+Script phải viết trên 1 dòng và không có chuỗi chứa thẻ HTML. Nếu không, WordPress (wpautop) tự chèn `<p>` vào script và làm hỏng nó.
+
+Thử máy 17 ca cho #512 và #501: 17/17 đạt, lệch lớn nhất 0,27 USD mỗi khách (ngưỡng 1,5).
+
+**Mẫu #512 Hon Thom Cable Car Tour 1 Day — đã áp, đã kiểm trên trang thật:**
+- 10 NL + 2 TE: −$13, Total $569.
+- 12 NL gõ tay: −$15, Total $597 (trước là $612; bảng kiểm $594).
+- Add to cart → giỏ hàng $597 → trang thanh toán Total $597.
+- Không đặt đơn. Món thử đã xoá khỏi giỏ.
+
+Còn lại:
+- #501 (cano + cáp treo): đơn giá Join-in đang là giá niêm yết $60 / $38. Cần đổi về giá đã trừ ưu đãi $56 / $36 (1.450.000 / 945.000), rồi chèn cùng script.
+- #3378 tàu gỗ: chờ chị chốt bậc giá (xem bên dưới).
