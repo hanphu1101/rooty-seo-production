@@ -104,3 +104,45 @@ Còn lại: #3378 tàu gỗ, chờ chị chốt dùng bậc giá khách quốc t
 - Thử máy 18 ca: 18/18 đạt, lệch lớn nhất 0,19 USD mỗi khách.
 - Trang thật: 12 NL → $300 (trước $324). Add to cart → trang thanh toán Total $300. Món thử đã xoá khỏi giỏ.
 - Bảng kiểm dòng tàu gỗ .vn đã ghi «Đã sửa trên web». Lưu ý: cột «Bảng giá wiki» trong bảng kiểm tính theo bậc nội địa ($150 / $225 / $277), nên máy sẽ còn báo lệch. Cần báo CEO là .vn dùng bậc quốc tế.
+
+## Bài viết rootytrip.com có giá cũ Tinh Hoa Việt Nam / VinWonders — sửa 15/12/2026 (chị Hân giao)
+Cách làm:
+- Quét 366 bài viết rootytrip.com qua REST: VI 201, EN 121, KO 17, ZH 9, RU 18 (bản JA không có bài viết).
+- Bị bắt 26 bài, trong đó 5 bài là báo nhầm: giá nhà hàng; giá vé Safari 950.000/710.000 (đúng là giá Safari); chi phí khác.
+- Sửa 21 bài qua REST. Luật chỉ đổi số nằm cạnh tên vé Tinh Hoa Việt Nam hoặc VinWonders, không đụng dòng combo, Safari, Buggy, buffet.
+- Chạy thử in 75 chỗ để rà trước. Ghi bài mẫu 11743, kiểm trang thật, rồi mới ghi 20 bài còn lại.
+- Đã xoá cache WP Rocket. Quét lại trang thật: 21/21 bài có giá mới, không còn giá cũ cạnh tên vé.
+- Bản cũ từng bài nằm ở Bài viết → Bản sửa đổi.
+
+| ID | Tiếng | Bài | Vé |
+|---|---|---|---|
+| 9780 | vi | /show-dien-phu-quoc/ | Tinh Hoa |
+| 57827 | vi | /ban-do-cac-khu-vinwonders-phu-quoc/ | VinWonders |
+| 25952 | vi | /du-lich-kien-giang/ | VinWonders |
+| 17698 | vi | /thuy-cung-vinpearl-phu-quoc/ | VinWonders |
+| 15327 | vi | /khu-vui-choi-phu-quoc/ | Tinh Hoa + VinWonders |
+| 14001 | vi | /chi-phi-du-lich-phu-quoc-tron-goi-het-bao-nhieu/ | VinWonders |
+| 11743 | vi | /grand-world-phu-quoc-co-gi-ma-dinh-dam-nhu-vay/ | Tinh Hoa |
+| 8904 | vi | /kinh-nghiem-du-lich-vinwonders-phu-quoc/ | VinWonders |
+| 32647 | en | /en/kien-giang-tourism/ | VinWonders |
+| 23899 | en | /en/things-to-do-in-phu-quoc/ | Tinh Hoa + VinWonders |
+| 30973 | en | /en/how-many-days-should-you-stay-at-phu-quoc/ | Tinh Hoa |
+| 23933 | en | /en/phu-quoc-nightlife/ | VinWonders |
+| 23925 | en | /en/phu-quoc-amusement-park/ | Tinh Hoa + VinWonders |
+| 32554 | en | /en/thrilling-games-at-vinwonders-phu-quoc/ | VinWonders |
+| 32481 | en | /en/phu-quoc-package-tour-costs/ | VinWonders |
+| 30921 | en | /en/phu-quoc-family-travel-itinerary/ | Tinh Hoa + VinWonders |
+| 32385 | en | /en/grand-world-phu-quoc-water-music/ | Tinh Hoa |
+| 24150 | en | /en/vinwonders-phu-quoc/ | VinWonders |
+| 75714 | ko | /ko/vinwonders-phu-quoc-guide/ | VinWonders |
+| 79633 | zh-hans | /zh-hans/phu-quoc-day-trip/ | VinWonders |
+| 78692 | ru | /ru/phu-quoc-trip-cost/ | VinWonders |
+
+Sửa thêm trong lúc rà:
+- 14001 (VI) và 32481 (EN): câu «combo 1.350.000 (VinWonders 950.000 + Safari 650.000)» sửa thành combo 1.500.000, VinWonders 1.150.000, Safari 950.000 (theo wiki 04.2).
+- 75714 (KO): số quy đổi ₩ của vé VinWonders đổi theo giá mới.
+- 15327 (VI): bảng Grand World bỏ «Combo Tinh hoa Việt Nam & Bảo Tàng Gấu» và «Phú Quốc Hết Ý». «Phú Quốc Trọn Vị» 300.000 → 350.000 (wiki 04.2).
+
+Còn sót (chưa sửa, cần chị xem):
+- Dòng «Combo 2 ngày VinWonders & Safari» trong bảng giá ở các bài 8904, 23899, 23933, 24150 vẫn ghi giá cũ 1.450.000 / 1.050.000 / 1.225.000. Wiki 04.2 hiện là 1.700.000 / 1.300.000 / 1.300.000. Chị dặn giữ nguyên các combo nên em chưa sửa.
+- Nhật ký thay đổi (Base rootytrip.com): 21 dòng kèm Phép kiểm.
