@@ -36,8 +36,25 @@ Cách sửa:
 - Bảng kiểm Lark: 9 dòng rootytrip.com (5, 6, 7, 9, 10, 35, 36, 37, 38) đã ghi «Đã sửa trên web». Máy kiểm lại lần sau mới chuyển «Đã sửa – máy kiểm lại khớp».
 - Nhật ký thay đổi (app SEO): 3 dòng kèm Phép kiểm.
 
+## Đã sửa trên rootytrip.vn (EN, USD) — 8 dòng còn lại của 17 việc
+Đổi theo tỷ giá máy kiểm dùng (~26.000 đ/USD), khớp cột «Sửa thành» của bảng kiểm. Sửa trong ô «Loại vé» của theme, rồi Purge All LSCache.
+
+| Sản phẩm (ID) | Trước | Sau |
+|---|---|---|
+| Grand World tickets (626) | Quintessence $12 / $9 / $9, giá gốc $15 | $17 / $13 / $13, giá gốc $17. Bỏ 3 combo có Quintessence và Daily Tour Het Y (9 → 5 loại vé), giống bên .com |
+| VinWonders tickets (76) | $40 / $31 / $31, giá gốc $45, «Free Teddy Bear Museum ticket» | $44 / $35 / $35, giá gốc $44, «Free 100,000 VND gift voucher (until 05/02/2027)» |
+| Symphony night tour (2802) | người lớn $45, giá gốc $50 | người lớn $50, giá gốc $52 · trẻ em giữ $36 |
+
+Symphony: wiki 02.5 ra người lớn 1.310.000 đã trừ ưu đãi 1 khách (≈ $50), niêm yết 1.360.000 (≈ $52), trẻ em ≈ $36. Tour này ưu đãi khách lẻ là 50.000/vé, không có bậc theo số khách, nên sửa đơn giá là đủ cho dòng «tổng tiền». Ví dụ 10 người lớn + 2 trẻ em: web $572, bảng kiểm $576, lệch 0,3 USD/khách, dưới ngưỡng 1,5 USD.
+
+Trang thật sau khi xoá cache đã kiểm: đầu trang «from $17», «from $44», «from $50». Các nút Choose đúng giá. Không còn gói Het Y hay combo có Quintessence ở Grand World.
+
+Bảng kiểm Lark: 8 dòng .vn (12, 13, 14, 17, 18, 19, 20, 21) đã ghi «Đã sửa trên web». Nhật ký thay đổi Base rootytrip.vn: 3 dòng kèm Phép kiểm.
+
+Lưu ý: giá gốc (giá gạch) để bằng giá niêm yết, đúng luật của bảng kiểm. Riêng Grand World và VinWonders, giá gạch bằng đúng giá bán, nên trang hiện «~~$17~~ from $17». Muốn bỏ giá gạch thì xoá ô «Giá gốc» (chưa thử theme hiện gì khi ô trống).
+
 ## Chưa làm / cần chị xem
-1. **8 dòng rootytrip.vn (EN, USD)** trong 17 việc chưa sửa: Grand World Quintessence, VinWonders, Symphony.
+1. ~~8 dòng rootytrip.vn~~ — đã sửa (mục trên).
 2. **Tổng tiền tour ghép theo số khách** chưa làm. Chị đã ghi «để sau» ở bảng kiểm.
 3. Các combo vẫn ghi «tặng vé Bảo Tàng Gấu»:
    - VinWonders + Buffet 350K
