@@ -51,7 +51,7 @@ Trang thật sau khi xoá cache đã kiểm: đầu trang «from $17», «from $
 
 Bảng kiểm Lark: 8 dòng .vn (12, 13, 14, 17, 18, 19, 20, 21) đã ghi «Đã sửa trên web». Nhật ký thay đổi Base rootytrip.vn: 3 dòng kèm Phép kiểm.
 
-Lưu ý: giá gốc (giá gạch) để bằng giá niêm yết, đúng luật của bảng kiểm. Riêng Grand World và VinWonders, giá gạch bằng đúng giá bán, nên trang hiện «~~$17~~ from $17». Muốn bỏ giá gạch thì xoá ô «Giá gốc» (chưa thử theme hiện gì khi ô trống).
+Giá gạch (chị Hân chốt 15/12/2026): lấy giá niêm yết quy ra USD theo 1$ = 26.000đ, làm tròn lên, nên cao hơn giá bán. Grand World ~~$18~~ from $17 (450.000 / 26.000 = 17,3). VinWonders ~~$45~~ from $44 (1.150.000 / 26.000 = 44,2). Symphony giữ ~~$52~~ from $50. Trang thật đã kiểm sau khi xoá cache.
 
 ## Chưa làm / cần chị xem
 1. ~~8 dòng rootytrip.vn~~ — đã sửa (mục trên).
