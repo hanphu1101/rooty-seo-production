@@ -62,7 +62,6 @@ BAI = {
                   {"nhom": "Trang sản phẩm & chính sách Rooty Trip", "t": "Chính sách thanh toán & hoàn hủy Rooty Trip",
                    "url": SITE + "/chinh-sach-thanh-toan-hoan-huy/"},
                   {"nhom": "Tư liệu thực tế", "t": "Ảnh thực tế đội Rooty Trip chụp tại Hòn Mây Rút Ngoài ngày 23/10/2026."}],
-        "pham_vi": "Phạm vi áp dụng: bài viết dành cho khách đi tour 4 đảo trong ngày từ Phú Quốc. Ngày rà soát: 18/12/2026. Giá và lịch trình có thể thay đổi theo mùa.",
     },
 }
 
@@ -172,7 +171,7 @@ def dung_bai(p, tt, cung_cm):
     hoi = "".join(f'<details{" open" if n == 0 else ""}><summary><span>{n + 1}</span>{e(q)}</summary><p>{e(a)}</p></details>'
                   for n, (q, a) in enumerate(b.get("hoi", [])))
     # Nguồn: giống wpcode-giao-dien-bai-moi.php — dòng liền nhau cùng «nhom» gom dưới <h3>; có «url» thì thành link
-    # (link ngoài rootytrip.com mở tab mới, rel noopener nofollow); cuối mục: «Phạm vi áp dụng» chữ nghiêng nếu có
+    # (link ngoài rootytrip.com mở tab mới, rel noopener nofollow)
     nguon, nhom_cu, mo = "", None, False
     for x in b.get("nguon") or [f"Bài gốc trên rootytrip.com, cập nhật {tt['ngay']}."]:
         x = x if isinstance(x, dict) else {"t": x}
@@ -190,8 +189,6 @@ def dung_bai(p, tt, cung_cm):
             ten = f'<a href="{e(u)}"' + (' target="_blank" rel="noopener nofollow"' if ngoai else "") + f">{ten}</a>"
         nguon += f"<li>{ten}</li>"
     nguon += "</ul>"
-    if b.get("pham_vi"):
-        nguon += f'<p class="pv">{e(b["pham_vi"])}</p>'
 
     out = TEMPLATE
     for k, v in {"TITLE": e(tt["tieu_de"]), "ANH": tt["anh"], "LOGO": LOGO, "LOGOMAU": LOGO_MAU, "INTRO": e(tt["sapo"]),
@@ -324,7 +321,7 @@ article blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:1
 .faq summary span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--o2);color:var(--o);display:grid;place-items:center;font-size:12px}
 .faq details p{margin:0 0 16px 36px;color:var(--txt)}
 .src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.src h2{font-size:22px}
-.src ul{background:none;border:0;padding:0;font-size:13.5px}.src h3{font-size:16px;margin:18px 0 6px}.src a{color:#266862;text-decoration:underline;text-underline-offset:3px;font-weight:600}.src a:hover{color:#31827b}.src .pv{font-size:13.5px;font-style:italic;color:#475569;margin-top:12px}.src .note{font-size:12.5px;font-style:italic;color:var(--mut)}
+.src ul{background:none;border:0;padding:0;font-size:13.5px}.src h3{font-size:16px;margin:18px 0 6px}.src a{color:#266862;text-decoration:underline;text-underline-offset:3px;font-weight:600}.src a:hover{color:#31827b}.src .note{font-size:12.5px;font-style:italic;color:var(--mut)}
 .author{margin:36px 0 0;padding:22px 24px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b;display:flex;flex-direction:column;gap:14px}.author .ah{display:flex;align-items:center;gap:16px}.author .an{flex:1;min-width:0}.author .nm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.author .ab p{margin:0 0 8px;font-size:14.5px;line-height:1.6}.author .ab strong{color:#b45309}
 .author img{flex:none;width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fff;box-shadow:0 0 0 2px rgba(245,158,11,.25),0 2px 6px rgba(0,0,0,.08)}
 .author .tags span{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a12;background:#fbe7c6;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
@@ -349,7 +346,7 @@ article blockquote{background:var(--o2);border:1px solid #ffd6b8;border-radius:1
 <div class="wrap"><div class="grid">
 <main><!--QK--><div class="quick">{{NHANH}}</div><!--/QK--><article>{{NOIDUNG}}
 <!--HOI--><section class="faq" id="cau-hoi"><h2>Câu hỏi thường gặp</h2>{{HOI}}</section><!--/HOI-->
-<section class="src"><h2>Nguồn và thời điểm số liệu</h2>{{NGUON}}<p class="note">Giá và lịch trình có thể thay đổi theo mùa và điều kiện thời tiết; kiểm tra lại với Rooty Trip trước khi đặt.</p></section>
+<section class="src"><h2>Nguồn và thời điểm số liệu</h2>{{NGUON}}</section>
 <div class="author"><div class="ah"><img src="{{TGANH}}" alt="{{TG}}"><div class="an"><div class="tags">{{TGTHE}}</div><div class="nm"><h4>{{TG}}</h4><a class="ho" href="{{TGURL}}">Xem hồ sơ</a></div></div></div><div class="ab">{{TGDOAN}}</div></div>
 </article></main>
 <aside class="side"><!--TS--><div class="card"><span class="ct">{{TSTEN}}</span><ul>{{THONGSO}}</ul></div><!--/TS-->{{TOUR}}

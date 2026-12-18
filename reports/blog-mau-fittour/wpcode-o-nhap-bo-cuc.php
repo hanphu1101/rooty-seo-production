@@ -79,8 +79,6 @@ add_action( 'acf/init', function () {
 					array( 'key' => 'field_rbc_nguon_url', 'name' => 'url', 'label' => 'Link (không bắt buộc)', 'type' => 'url', 'placeholder' => 'https://…', 'wrapper' => array( 'width' => '35' ) ),
 					array( 'key' => 'field_rbc_nguon_nhom', 'name' => 'nhom', 'label' => 'Nhóm (không bắt buộc)', 'type' => 'text', 'placeholder' => 'VD: Cơ quan quản lý', 'wrapper' => array( 'width' => '20' ) ),
 				) ),
-			array( 'key' => 'field_rbc_nguon_pham_vi', 'name' => 'bc_nguon_pham_vi', 'label' => 'Phạm vi áp dụng (không bắt buộc)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '',
-				'instructions' => 'Hiện chữ nghiêng cuối mục nguồn, VD: «Bài viết hướng đến khách đi tour trong ngày. Ngày rà soát: 17/12/2026. Giá có thể thay đổi…». Để trống thì ẩn.' ),
 
 			array( 'key' => 'field_rbc_t6', 'label' => 'Cuối bài', 'type' => 'tab' ),
 			array( 'key' => 'field_rbc_chuoi', 'name' => 'bc_chuoi', 'label' => 'Hộp chuỗi cẩm nang cuối bài', 'type' => 'radio', 'layout' => 'horizontal', 'default_value' => 'cungcm',

@@ -281,9 +281,8 @@ add_action( 'template_redirect', function () {
 	}
 	if ( $mo && null !== $nhom_cu ) { echo '</ul><ul>'; } elseif ( ! $mo ) { echo '<ul>'; }
 	echo '<li>' . esc_html( $T['goc'] . get_the_modified_date( 'd/m/Y', $id ) . '.' ) . '</li></ul>';
-	$pham_vi = trim( (string) $f( 'bc_nguon_pham_vi' ) );
-	if ( '' !== $pham_vi ) { echo '<p class="rt-pv">' . esc_html( $pham_vi ) . '</p>'; }
-	?><p class="rt-note"><?php echo esc_html( $T['ghichu'] ); ?></p></section>
+	// chị Hân 18/12/2026: bỏ dòng «Phạm vi áp dụng» và câu ghi chú cố định «Giá và lịch trình có thể thay đổi…» cuối mục nguồn
+	?></section>
 <?php if ( $chuoi ) : ?><div class="rt-chuoi"><div><b><?php echo esc_html( $cat->name ); ?></b><span><?php echo esc_html( rooty_gd_tat( category_description( $cat ), 140 ) ?: $T['chuoi'] ); ?></span></div><a href="<?php echo esc_url( $cat_url ); ?>"><?php echo esc_html( $T['all'] ); ?></a></div><?php endif; ?>
 <?php if ( $tags ) : ?><div class="rt-hash"><span><?php echo esc_html( $T['hash'] ); ?></span><?php foreach ( $tags as $x ) { echo '<a href="' . esc_url( add_query_arg( 'tu_khoa', $x->name, $blog ) ) . '">#' . esc_html( $x->name ) . '</a>'; } ?></div><?php endif; ?>
 <div class="rt-author"><div class="rt-ah"><img src="<?php echo esc_url( $tganh ); ?>" alt="<?php echo esc_attr( $tg ); ?>"><div class="rt-an"><div class="rt-tags"><?php foreach ( $the as $x ) { echo '<span>' . esc_html( $x ) . '</span>'; } ?></div>
@@ -346,7 +345,7 @@ header.header{z-index:9999}
 .rtb .rt-lq a:first-of-type{border-top:0}.rtb .rt-th{flex:none;width:76px;height:56px;border-radius:10px;background:#dfe9e6 center/cover}
 .rtb .rt-tv{background:var(--o2);border-color:#ffd6b8;text-align:center}.rtb .rt-tv .rt-ct{border:0;padding:0;color:var(--o)}.rtb .rt-tv p{font-size:13.5px;margin:0 0 12px}.rtb .rt-tv .rt-btn{background:var(--dk)}
 .rtb .rt-share{display:flex;gap:8px}.rtb .rt-share a.rt-fb{background:#1877f2;color:#fff;border-color:#1877f2}.rtb .rt-share a.rt-tt{background:#111;color:#fff;border-color:#111}.rtb .rt-share a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#f8fafc}
-.rtb .rt-src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.rtb .rt-src h2{font-size:22px}.rtb .rt-src ul{background:none;border:0;padding:0;font-size:13.5px}.rtb .rt-src h3{font-size:16px;margin:18px 0 6px}.rtb .rt-src a{color:#266862;text-decoration:underline;text-underline-offset:3px;font-weight:600}.rtb .rt-src a:hover{color:#31827b}.rtb .rt-src .rt-pv{font-size:13.5px;font-style:italic;color:#475569;margin-top:12px}
+.rtb .rt-src{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.rtb .rt-src h2{font-size:22px}.rtb .rt-src ul{background:none;border:0;padding:0;font-size:13.5px}.rtb .rt-src h3{font-size:16px;margin:18px 0 6px}.rtb .rt-src a{color:#266862;text-decoration:underline;text-underline-offset:3px;font-weight:600}.rtb .rt-src a:hover{color:#31827b}
 .rtb .rt-note{font-size:12.5px;font-style:italic;color:var(--mut)}
 .rtb .rt-author{margin:36px 0 0;padding:22px 24px;border-radius:18px;background:#fffaf3;border:1.5px solid #f3c98b;display:flex;flex-direction:column;gap:14px}
 .rtb .rt-ah{display:flex;align-items:center;gap:16px}.rtb .rt-an{flex:1;min-width:0}.rtb .rt-nm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}

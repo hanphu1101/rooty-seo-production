@@ -95,7 +95,7 @@ input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid #c
 <p class="hint">Câu trả lời chỉ dùng thông tin đã có trong bài hoặc có nguồn.</p><div id="hoi"></div><button class="add" data-add="hoi">+ Thêm câu hỏi</button></div></div>
 
 <div class="grp"><h3>⑧ Nguồn & thời điểm số liệu</h3><div class="in">
-<p class="hint">Mỗi dòng: tên nguồn (+ tháng/năm) · link (không bắt buộc) · nhóm (không bắt buộc). Dòng liền nhau cùng nhóm hiện dưới một tiêu đề nhỏ; có link thì tên nguồn bấm được.</p><div id="nguon"></div><button class="add" data-add="nguon">+ Thêm nguồn</button><label>Phạm vi áp dụng <span class="hint">(không bắt buộc — chữ nghiêng cuối mục nguồn)</span></label><textarea id="pham_vi" rows="2" style="width:100%" placeholder="VD: Phạm vi áp dụng: bài dành cho khách đi tour trong ngày. Ngày rà soát: 18/12/2026."></textarea></div></div>
+<p class="hint">Mỗi dòng: tên nguồn (+ tháng/năm) · link (không bắt buộc) · nhóm (không bắt buộc). Dòng liền nhau cùng nhóm hiện dưới một tiêu đề nhỏ; có link thì tên nguồn bấm được.</p><div id="nguon"></div><button class="add" data-add="nguon">+ Thêm nguồn</button></div></div>
 
 <div class="grp"><h3>⑨ Mục lục</h3><div class="in"><p class="hint">Tự tạo từ các thẻ H2 và H3 trong bài (dấu «+», H3 thụt vào). Không cần nhập.</p></div></div>
 
@@ -123,7 +123,7 @@ const MAU={
   kp:[['','Điểm đến','Hòn Mây Rút, Hòn Móng Tay, Hòn Gầm Ghì (Dăm Ngang).'],['','Kết hợp','Cáp treo Hòn Thơm, công viên nước Aquatopia.'],['','Thời gian','Rooty Trip đón 8:00, kết thúc khoảng 18:00.'],['','Mùa đẹp','Mùa khô, tháng 11 đến tháng 4 năm sau.']],
   tour:'chon',tour_sp:'tour-4-dao',lq:'cungcm',lqds:[],
   hoi:[['Tour 4 đảo Phú Quốc gồm những đảo nào?','Hòn Mây Rút, Hòn Thơm, Hòn Móng Tay và Hòn Gầm Ghì (Dăm Ngang) ở quần đảo An Thới.'],['Đi tour 4 đảo tháng nào đẹp nhất?','Mùa khô từ tháng 11 đến tháng 4 năm sau.']],
-  nguon:[['Trang sản phẩm Rooty Trip — Tour cano 4 đảo & cáp treo Hòn Thơm 1 ngày, giá tháng 11/2026','https://rootytrip.com/san-pham/tour-cano-4-dao-cap-treo-1-ngay/','Trang sản phẩm & chính sách Rooty Trip'],['Chính sách thanh toán & hoàn hủy Rooty Trip','https://rootytrip.com/chinh-sach-thanh-toan-hoan-huy/','Trang sản phẩm & chính sách Rooty Trip'],['Ảnh thực tế đội Rooty Trip chụp tại Hòn Mây Rút Ngoài ngày 23/10/2026.','','Tư liệu thực tế']],pham_vi:'Phạm vi áp dụng: bài dành cho khách đi tour 4 đảo trong ngày từ Phú Quốc. Ngày rà soát: 18/12/2026.'},
+  nguon:[['Trang sản phẩm Rooty Trip — Tour cano 4 đảo & cáp treo Hòn Thơm 1 ngày, giá tháng 11/2026','https://rootytrip.com/san-pham/tour-cano-4-dao-cap-treo-1-ngay/','Trang sản phẩm & chính sách Rooty Trip'],['Chính sách thanh toán & hoàn hủy Rooty Trip','https://rootytrip.com/chinh-sach-thanh-toan-hoan-huy/','Trang sản phẩm & chính sách Rooty Trip'],['Ảnh thực tế đội Rooty Trip chụp tại Hòn Mây Rút Ngoài ngày 23/10/2026.','','Tư liệu thực tế']]},
  camnang:{dang:'camnang',tieude:'[Tiêu đề bài cẩm nang]',anh:'',sapo:'',
   nhanh:[['✅','','[Ý chính 1]'],['🎒','','[Ý chính 2]'],['☔','','[Ý chính 3]']],
   kp_tieude:'Thông tin hữu ích',kieu:'huuich',kp:[['🍂','Mùa đẹp nhất','[nhập]'],['🌡️','Nhiệt độ','[nhập]'],['🚕','Di chuyển','[nhập]']],
@@ -151,7 +151,7 @@ function hang(k,v,i){const c=COT[k];
  return `<div class="row r2"><input type="text" value="${e(v[0])}" placeholder="${k==='lq'?'Tên bài / link':'Nguồn + tháng/năm'}" data-k="${k}" data-i="${i}" data-j="0"><button class="x" data-del="${k}" data-i="${i}">×</button></div>`;}
 function veForm(){
  $('#dang').innerHTML=Object.entries(DANG).map(([k,v])=>`<label><input type="radio" name="dang" value="${k}" ${S.dang===k?'checked':''}> ${v}</label>`).join('');
- $('#sapo').value=S.sapo;$('#pham_vi').value=S.pham_vi||'';$('#kp_tieude').value=S.kp_tieude;
+ $('#sapo').value=S.sapo;$('#kp_tieude').value=S.kp_tieude;
  document.querySelectorAll('[name=kieu]').forEach(r=>r.checked=r.value===S.kieu);document.querySelectorAll('[name=tour]').forEach(r=>r.checked=r.value===S.tour);document.querySelectorAll('[name=lq]').forEach(r=>r.checked=r.value===S.lq);
  $('#tour_sp').innerHTML=Object.entries(TOUR).map(([k,v])=>`<option value="${k}" ${S.tour_sp===k?'selected':''}>${v[0]} — ${v[1]}</option>`).join('');
  document.querySelectorAll('[name=dau]').forEach(r=>r.checked=r.value===S.dau);document.querySelectorAll('[name=chuoi]').forEach(r=>r.checked=r.value===S.chuoi);$('#tags').value=S.tags;$('#tgnho').checked=S.tgnho;
@@ -167,7 +167,7 @@ function ve(){
  const tour=t?`<div class="card tour"><span class="bd">Tour Rooty Trip</span><h4>${e(t[0])}</h4>${t[1]?`<div class="gia">${e(t[1])}</div>`:''}<a href="${e(t[2]||'#')}">Xem lịch trình chi tiết</a></div>`:'';
  const lq=S.lq==='chon'?S.lqds.filter(x=>x[0]).map(x=>`<a>${e(x[0])}</a>`).join(''):'<a>(4 bài cùng chuyên mục, tự động)</a>';
  const hoi=S.hoi.filter(x=>x[0]).map((x,i)=>`<details ${i?'':'open'}><summary>${e(x[0])}</summary><p>${e(x[1])}</p></details>`).join('');
- let nguon='',nc=null,mo=false;S.nguon.filter(x=>x[0]).forEach(x=>{const n=(x[2]||'').trim();if(n&&n!==nc){nguon+=(mo?'</ul>':'')+`<h4 style="margin:10px 0 4px">${e(n)}</h4><ul>`;mo=true;nc=n}else if(!mo){nguon+='<ul>';mo=true}const u=(x[1]||'').trim();nguon+=`<li>${u?`<a href="${e(u)}" target="_blank" rel="noopener" style="color:#266862;text-decoration:underline;font-weight:600">${e(x[0])}</a>`:e(x[0])}</li>`});if(mo)nguon+='</ul>';if(nguon&&S.pham_vi)nguon+=`<p style="font-style:italic;color:#475569;font-size:12.5px">${e(S.pham_vi)}</p>`;
+ let nguon='',nc=null,mo=false;S.nguon.filter(x=>x[0]).forEach(x=>{const n=(x[2]||'').trim();if(n&&n!==nc){nguon+=(mo?'</ul>':'')+`<h4 style="margin:10px 0 4px">${e(n)}</h4><ul>`;mo=true;nc=n}else if(!mo){nguon+='<ul>';mo=true}const u=(x[1]||'').trim();nguon+=`<li>${u?`<a href="${e(u)}" target="_blank" rel="noopener" style="color:#266862;text-decoration:underline;font-weight:600">${e(x[0])}</a>`:e(x[0])}</li>`});if(mo)nguon+='</ul>';
  const tags=S.tags.split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<a class="tg">#${e(x)}</a>`).join('');
  const chuoi=S.chuoi==='cungcm'?`<div class="chuoi"><div><b>Cẩm nang du lịch Phú Quốc</b><span>Điểm đến, kinh nghiệm và mẹo đi tour do hướng dẫn viên Rooty Trip chia sẻ.</span></div><a>Xem toàn bộ cẩm nang →</a></div>`:'';
  const tgnho=S.tgnho?`<div class="card tgn"><span class="av"></span><div><b>Lâm Thành Nguyên</b><small>Hướng dẫn viên · Rooty Trip</small><a>Xem hồ sơ →</a></div></div>`:'';
@@ -182,7 +182,7 @@ function ve(){
  ${hoi?`<h2>Câu hỏi thường gặp</h2><div class="faq">${hoi}</div>`:''}${nguon?`<div class="src"><b>Nguồn và thời điểm số liệu</b>${nguon}</div>`:''}${chuoi}${tags?`<div class="tags"><span>Từ khoá nổi bật</span>${tags}</div>`:''}<div class="tgl">[Thẻ tác giả lớn cuối bài]</div></div></div>
  <aside>${khoi}${tgnho}${tour}<div class="card lq"><span class="ct">Bài viết liên quan</span>${lq}</div><div class="card"><span class="ct">Tư vấn lịch trình</span><span class="empty">Hotline 0886 068 886</span></div><div class="card"><span class="ct">Chia sẻ cẩm nang</span><span class="empty">Facebook · TikTok · Zalo · Copy link</span></div></aside></div>`;}
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.k){const arr=t.dataset.k==='lq'?S.lqds:S[t.dataset.k];arr[+t.dataset.i][+t.dataset.j]=t.value;ve();}
- else if(t.id==='sapo'){S.sapo=t.value;ve()}else if(t.id==='kp_tieude'){S.kp_tieude=t.value;ve()}else if(t.id==='tags'){S.tags=t.value;ve()}else if(t.id==='pham_vi'){S.pham_vi=t.value;ve()}});
+ else if(t.id==='sapo'){S.sapo=t.value;ve()}else if(t.id==='kp_tieude'){S.kp_tieude=t.value;ve()}else if(t.id==='tags'){S.tags=t.value;ve()}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.name==='dang'){S.dang=t.value;if(t.value==='camnang'){S.kieu='huuich';S.kp_tieude=S.kp_tieude||'Thông tin hữu ích';S.tour='an';}if(t.value==='diadiem'){S.kieu='thongso';S.tour='chon';}
   const MD={lichtrinh:['thongso','Thông tin lịch trình','chon','anh'],amthuc:['huuich','Thông tin hữu ích','an','anh'],tintuc:['thongso','Thông tin sự kiện','tudong','gon']}[t.value];
