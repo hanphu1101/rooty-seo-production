@@ -1,4 +1,4 @@
-# Cổng 2 · Bản nháp — 23 tiêu chí
+# Cổng 2 · Bản nháp — 25 tiêu chí
 
 Chấm từng dòng PASS/FAIL + một câu lý do. Ghi vào `05-drafts/<slug>/_gate.md`.
 **Bắt buộc** (B) phải PASS hết. Còn lại cần ≥ 80%.
@@ -36,4 +36,6 @@ Chấm từng dòng PASS/FAIL + một câu lý do. Ghi vào `05-drafts/<slug>/_g
 20. Bài liệt kê: không tự xếp Rooty #1 khi không có phương pháp chấm công khai.
 
 ## Hoàn thiện
-21. Có meta title (≤ 60 ký tự) + meta description (140–160 ký tự) chứa câu trả lời ngắn; có gợi ý FAQ 3–5 câu (nếu trang hợp).
+21. Có meta title (45–60 ký tự, có lý do để nhấp) + meta description (120–155 ký tự, mô tả đúng nội dung) + sapo vàng 1 câu ngắn; có gợi ý FAQ 3–5 câu (nếu trang hợp).
+24. (B) Có mục **nguồn tham khảo cụ thể ở cuối bài** (nguồn chính quyền, cơ quan du lịch, đơn vị vận hành, báo uy tín), không nguồn giả.
+25. (B) Bản đăng sạch: không sót Markdown, không ghi chú biên tập nội bộ, không link `utm_source=chatgpt.com`, không cụm sáo rỗng AI (danh sách ở `quy-trinh/13-quy-tac-content.md` mục 9).

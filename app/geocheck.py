@@ -169,6 +169,12 @@ QUOTE_RE = re.compile(r"[“\"][^”\"]{20,300}[”\"]\s*[,.]?\s*(?:[-—–]\s*
 EXPERIENCE = re.compile(r"\b(chúng tôi|chúng mình|team rooty|rooty trip|rooty|hdv của|hướng dẫn viên (của )?rooty|khi dẫn đoàn|dẫn khách|"
                         r"kinh nghiệm thực tế|thực tế (cho thấy|khách)|mẹo|tự chụp|ảnh: rooty|khách của rooty|khách hay hỏi|đã đi|lần gần nhất|"
                         r"giờ đẹp|né đông|tránh đông)\b", re.I)
+# SOP 13 · mục 9 — cụm sáo rỗng, lời chatbot; mục 11 — lời nhắn biên tập sót trong bản đăng
+CLICHES = ["không thể phủ nhận", "đóng vai trò then chốt", "thiên đường tuyệt đẹp", "vẻ đẹp mê hoặc", "trải nghiệm khó quên", "sự kết hợp hoàn hảo"]
+CHATBOT = re.compile(r"xin chào (các )?bạn|chào bạn đọc|hy vọng (bài viết|những thông tin) (này|trên)|chúc (bạn|quý khách) có (một )?(chuyến|kỳ nghỉ)|"
+                     r"(hãy )?để lại (bình luận|câu hỏi)|nếu (bạn|quý khách) có bất kỳ câu hỏi nào")
+EDITOR_NOTE = re.compile(r"\b(todo|fixme)\b|(chị|anh|bạn) có thể copy|(em|mình) đã (tính toán|chỉnh|viết lại|sửa) (kỹ|xong|lại)|"
+                         r"ghi chú (biên tập|cho người viết)|\[ghi chú|công cụ chấm điểm")
 COMMERCIAL = re.compile(r"\b(giá|bảng giá|vé|combo|tour|so sánh|review|khuyến mãi|ưu đãi|đặt)\b", re.I)
 
 
@@ -506,6 +512,31 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
     C.append(_c(24, "Không gắn AggregateRating lên bài tự viết; bài «top / uy tín nhất» không tự xếp Rooty #1 khi không có cách chấm công khai",
                 not agg, ("có AggregateRating trên bài viết — gỡ" if agg else "không có AggregateRating trên bài")
                 + (" · bài dạng danh sách xếp hạng: người kiểm Rooty có tự xếp #1 không, có ghi cách chấm" if listicle else "")))
+
+    # SOP 13 (bộ quy tắc content, chị Hân 18/12/2026) — các mục máy kiểm được
+    low = body_txt.lower()
+    raw_txt = nfc(" ".join(bp.raw_after_h1))
+    cliche = [c for c in CLICHES if c in low]
+    khong_chi = len(re.findall(r"không chỉ\b.{0,120}?\bmà còn\b", low))
+    bot = sorted({m.group(0) for m in CHATBOT.finditer(low)})
+    C.append(_c(26, "Văn phong không mùi AI: không cụm sáo rỗng, «không chỉ… mà còn…» ≤ 2 lần, không lời chào / lời chúc kiểu chatbot (SOP 13 · mục 9)",
+                not cliche and khong_chi <= 2 and not bot,
+                "; ".join(x for x in (("cụm sáo: " + ", ".join(cliche)) if cliche else "", f"«không chỉ… mà còn…» {khong_chi} lần" if khong_chi > 2 else "",
+                                      ("kiểu chatbot: " + ", ".join(bot[:3])) if bot else "") if x) or "sạch"))
+    src_head = [s["h2"] for s in secs if re.search(r"nguồn|tham khảo", s["h2"].lower())] + \
+               [h for s in secs for h in s["sub"] if re.search(r"nguồn|tham khảo", h.lower())]
+    tail = " ".join(t for _, t in blocks[int(len(blocks) * 0.75):]).lower()
+    C.append(_c(19, "Có mục nguồn tham khảo cụ thể ở cuối bài (SOP 13 · mục 5)", bool(src_head) or bool(re.search(r"\bnguồn( tham khảo)?\s*:", tail)),
+                ("mục «" + src_head[0][:50] + "»") if src_head else ("có dòng «Nguồn:» cuối bài" if re.search(r"\bnguồn( tham khảo)?\s*:", tail)
+                                                                     else "chưa có — thêm mục «Nguồn tham khảo» liệt kê trang chính thức, ngày xem")))
+    md = re.findall(r"\*\*[^*\n]{1,80}\*\*|(?:^|\s)#{2,4}\s\S|\]\((?:https?:)?/", raw_txt)
+    utm = re.findall(r"utm_source=chatgpt\.com", html, re.I)
+    notes = sorted({m.group(0) for m in EDITOR_NOTE.finditer(raw_txt.lower())})
+    C.append(_c(26, "Bản đăng sạch: không sót Markdown, không link utm_source=chatgpt.com, không ghi chú/lời nhắn biên tập (SOP 13 · mục 8, 11)",
+                not md and not utm and not notes,
+                "; ".join(x for x in ((f"{len(md)} chỗ sót Markdown (VD «{md[0].strip()[:30]}»)") if md else "",
+                                      f"{len(utm)} link utm_source=chatgpt.com — xoá tham số" if utm else "",
+                                      ("lời nhắn biên tập: «" + notes[0] + "»") if notes else "") if x) or "sạch"))
 
     # Kiểm tay
     C.append(_c(21, "Mỗi dữ kiện quan trọng nằm trong một đoạn mà chính đoạn đó chứng minh được (AI xác minh từng đoạn trước khi gắn link)", None,

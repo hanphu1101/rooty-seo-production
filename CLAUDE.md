@@ -47,6 +47,8 @@ Ngoài dây chuyền bài viết còn ba việc thường dùng:
 - **Không xếp Rooty #1** trong bài liệt kê nếu không có cách chấm công khai. Bài so sánh / «X hay Y» / «top…» phải so trung thực: nêu cả trường hợp Rooty không phải lựa chọn hợp nhất, có trải nghiệm thật; không làm hàng loạt trang so sánh theo mẫu.
 - **Không làm trang hàng loạt vô giá trị (Scaled Content Abuse).** Từ 5 URL cùng khung trở lên (mẫu + biến, bản dịch, trang địa danh) phải qua 4 câu hỏi ở `quy-trinh/05-noi-dung.md` mục «Trang làm hàng loạt»: duyệt 1–3 trang mẫu trước, mỗi đợt ≤ 20 URL, đo GSC rồi mới làm tiếp.
 
+- **Bộ quy tắc content đầy đủ** (chị Hân 18/12/2026, áp cho rootytrip.com và rootytrip.vn): `quy-trinh/13-quy-tac-content.md` — 6 tiêu chuẩn, bảo toàn SEO, on-page, GEO, E-E-A-T, Information Gain, link & CTA, văn phong không AI, ảnh, HTML, cannibalization, checklist sau đăng, đo sau 28 ngày. Điểm chấm của app chỉ là điểm biên tập nội bộ, không phải điểm Google.
+
 ## 5 điều không hứa (nói rõ với sếp/khách)
 
 Không bán llms.txt như đòn bẩy · không coi schema là cách được trích dẫn · không hứa AI trả lời y hệt mỗi lần · không trích dẫn tên/nguồn bịa · không nhồi "chính chủ".

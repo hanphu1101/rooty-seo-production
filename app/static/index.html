@@ -1959,10 +1959,11 @@ function extMissing(f){ const m=[], geo=f['Chấm GEO']||'';
   (CFG.extGates||[]).forEach(g=>{ if(f[g]!=='PASS') m.push(`${g} chưa PASS`); }); return m; }
 /* Tiêu chí cổng ↔ mục máy chấm GEO (chỉ những tiêu chí máy đo đúng nội dung; «thông tin chỉ Rooty có», «kinh nghiệm thật» máy chỉ đếm dấu hiệu nên để người) */
 const GATE_AUTO = {'Cổng 1-7':'h2q','Cổng 1-8':'empty','Cổng 1-10':'len','Cổng 1-11':'open','Cổng 1-12':'ans','Cổng 1-13':'table',
-  'Cổng 2-1':'open','Cổng 2-3':'ans','Cổng 2-4':'stand','Cổng 2-6':'table','Cổng 2-8':'facts','Cổng 2-20':'rank','Cổng 3-3':'pending'};
+  'Cổng 2-1':'open','Cổng 2-3':'ans','Cổng 2-4':'stand','Cổng 2-6':'table','Cổng 2-8':'facts','Cổng 2-20':'rank','Cổng 2-24':'srcend','Cổng 2-25':'clean25','Cổng 3-3':'pending'};
 function geoChecks(txt){ const out={}, K=[[/Mở đầu = câu trả lời/,'open'],[/bảng tóm tắt dữ kiện/,'table'],[/H2 là câu hỏi thật/,'h2q'],[/tiêu đề mục rỗng/,'empty'],
-    [/Độ dài 500/,'len'],[/Câu\/đoạn đầu sau mỗi H2/,'ans'],[/cắt rời vẫn hiểu/,'stand'],[/Dữ kiện dày/,'facts'],[/AggregateRating/,'rank'],[/CẦN KIỂM CHỨNG/,'pending']];
+    [/Độ dài 500/,'len'],[/Câu\/đoạn đầu sau mỗi H2/,'ans'],[/cắt rời vẫn hiểu/,'stand'],[/Dữ kiện dày/,'facts'],[/AggregateRating/,'rank'],[/CẦN KIỂM CHỨNG/,'pending'],[/nguồn tham khảo cụ thể ở cuối bài/,'srcend'],[/Văn phong không mùi AI/,'style'],[/Bản đăng sạch/,'clean']];
   String(txt||'').split('\n').forEach(l=>{ const m=/^(✅|❌) #\d+/.exec(l.trim()); if(!m) return; const k=K.find(([re])=>re.test(l)); if(k) out[k[1]] = m[1]==='✅'; });
+  if('clean' in out && 'style' in out) out.clean25 = out.clean && out.style;  // Cổng 2-25 = bản sạch + văn phong
   return out; }
 function gateDetail(){ try{ return JSON.parse(CUR.fields['Chi tiết cổng']||'{}'); }catch{ return {}; } }
 function drawBai(){

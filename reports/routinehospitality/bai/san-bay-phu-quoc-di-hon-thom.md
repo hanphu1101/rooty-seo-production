@@ -83,3 +83,10 @@ Bạn nên tính đi chuyến cáp sau 13:30, vì cáp treo Hòn Thơm nghỉ tr
 
 ### Xe sân bay của khách sạn trên đảo có mất phí không?
 Routine Hotel Hòn Thơm đón tiễn sân bay miễn phí với mọi gói phòng. PITO Hòn Thơm đón miễn phí khi đặt gói 02 vé cáp treo. Bạn đăng ký xe trước 24 giờ.
+
+## Nguồn tham khảo
+
+- Routine Hospitality, trang [PITO Hòn Thơm](https://routinehospitality.vn/hotel/pito-hon-thom) và [Routine Hotel Hòn Thơm](https://routinehospitality.vn/hotel/routine-hon-thom), mục Hỏi đáp và tab Đi lại: lịch xe sân bay, giờ cáp nghỉ trưa, lịch cáp đêm từ 30/11/2026 (xem 14/12/2026).
+- Routine Hospitality, trang [Tour Cáp Treo 2 Chiều Phú Quốc – Khám Phá Hòn Thơm](https://routinehospitality.vn/tour-cap-treo-hon-thom-phu-quoc-trong-ngay) và [Tour Cano 3 Đảo & Cáp Treo Hòn Thơm](https://routinehospitality.vn/cano-3-dao-cap-treo-hon-thom-phu-quoc): dịch vụ gồm trong tour, quy định trẻ em, huỷ tour (xem 14/12/2026).
+- Sun World Hòn Thơm: độ dài tuyến cáp treo 7.899,9 m.
+- Đội vận hành Routine Hospitality: giá vé cáp người lớn, chuyến cáp ban ngày cuối 17:30, thời gian và giá taxi từ sân bay, tình trạng xe buýt (tháng 12/2026).
