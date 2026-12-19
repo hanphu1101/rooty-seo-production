@@ -49,6 +49,8 @@ Ngoài dây chuyền bài viết còn ba việc thường dùng:
 
 - **Bộ quy tắc content đầy đủ** (chị Hân 18/12/2026, áp cho rootytrip.com và rootytrip.vn): `quy-trinh/13-quy-tac-content.md` — 6 tiêu chuẩn, bảo toàn SEO, on-page, GEO, E-E-A-T, Information Gain, link & CTA, văn phong không AI, ảnh, HTML, cannibalization, checklist sau đăng, đo sau 28 ngày. Điểm chấm của app chỉ là điểm biên tập nội bộ, không phải điểm Google.
 
+- **Nguyên tắc làm web & CMS** (chị Hân 19/12/2026, Rulebook V2.0): `quy-trinh/14-nguyen-tac-lam-web.md` — đọc trước mọi việc giao diện / CMS / giá / booking trên rootytrip.com. Cốt lõi: thiết kế theo https://rootyphuquoc.netlify.app/, dữ liệu + SEO + logic nghiệp vụ theo rootytrip.com; SEO lock (URL, title, heading, canonical, schema, ngày cập nhật…); không hardcode dữ liệu kinh doanh, mọi nội dung thường xuyên sửa được trong CMS không cần code; giá cuối cùng backend phải tính lại, không tin giá frontend gửi; quy trình AUDIT → PLAN → BACKUP → IMPLEMENT → TEST → QC → NGƯỜI DUYỆT → DEPLOY → MONITOR; báo cáo mỗi task theo trạng thái PASS / FAIL / NOT TESTED / NEED VERIFICATION / NEED APPROVAL, không báo PASS khi chưa kiểm. rootytrip.vn ngoài phạm vi.
+
 ## 5 điều không hứa (nói rõ với sếp/khách)
 
 Không bán llms.txt như đòn bẩy · không coi schema là cách được trích dẫn · không hứa AI trả lời y hệt mỗi lần · không trích dẫn tên/nguồn bịa · không nhồi "chính chủ".
