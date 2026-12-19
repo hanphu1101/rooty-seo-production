@@ -57,3 +57,26 @@ Theo Rulebook V2.0 (`quy-trinh/14-nguyen-tac-lam-web.md`): AUDIT → PLAN → l�
 - Đã nhập: 514 (Tour ghép, từ 02/01/2027, 800.000 / 400.000) và 30393 (Tour ghép, từ 02/01/2027, 1.550.000 / 995.000). Bản dịch EN/KO/ZH/RU/JA tự áp.
 - Kiểm (PASS): trang tour 3 đảo 05/01/2027 → 800.000; 5 NL → 3.950.000 (−50.000 ưu đãi nhóm); 30/12/2026 → 700.000. Đơn thử #88093 2.000.000 (2 NL + 1 TE), #88094 3.950.000 (5 NL), #88095 700.000 (30/12/2026), #88096 2.545.000 (tour 4 đảo, 10/01/2027) — đã vào Thùng rác.
 - Chưa làm: nội dung trong bài tour còn ghi giá cũ (vd «700.000») — cần sửa chữ sau 01/01/2027 hoặc ghi «từ 02/01/2027: 800.000».
+
+## Bản thử giao diện mới — snippet RIÊNG (WPCode #88097, 19/12/2026)
+
+Chị Hân: «trang vé là của trang vé riêng, tour trong ngày là tour trong ngày riêng» → code tour **không** nằm trong snippet vé #87722. Bản thử đầu (gắn vào #87722) đã gỡ, #87722 trả về đúng bản chỉ có vé (khớp mã kiểm bản commit), 3 trang vé kiểm lại vẫn chạy.
+
+- Snippet **#88097 «Rooty · Tour trong ngày giao diện mới»** (PHP, Run Everywhere, đang bật). Nguồn: `reports/tour-trong-ngay-moi/` (`snippet-template.php` + `tour.css` + `tour.js`, dựng bằng `build.py` → `wpcode-tour-trong-ngay.php`).
+- Chỉ chạy khi mở `?giao_dien=moi` trên tour thuộc danh mục «Tour trong ngày», bản tiếng Việt → **noindex**; khách vào link thường vẫn thấy giao diện theme (kiểm: 30393 không có tham số = giao diện cũ, index).
+- Thiết kế theo mẫu netlify `chi-tiet-tour`: tên + nhãn + sao / điểm xuất phát / thời gian, ảnh ghép 1 lớn + 3 nhỏ (bấm phóng to, xem hết ảnh), thanh mục dính (Giới thiệu · Lịch trình · Bao gồm & Không bao gồm · Chính sách), khung đặt tour dính bên phải; điện thoại: một cột + thanh «Đặt tour ngay» dưới đáy.
+- Dữ liệu lấy thẳng từ ô theme, không nhập lại: bài viết sản phẩm (nội dung SEO), thông tin nhanh, ưu đãi (điểm nổi bật), các mục nội dung theme **giữ nguyên tiêu đề H2** (Lịch trình, Lịch trình cano di chuyển, Du lịch vụ bao gồm, Lưu ý khi đi tour, Chính sách), gói «Loại gói dịch vụ» (giá, giá gốc, ghi chú gói). Lịch trình theme lưu ở ô `faqs_list_desc_single_product` của mục loại journeys.
+- Khung đặt tour: ngày khởi hành → chọn gói → người lớn / trẻ em (không có người cao tuổi) → điểm đón → họ tên / SĐT / email → ghi chú → tạm tính (giá theo ngày đi + ưu đãi nhóm từ vé 5) → «Thanh toán ngay» (luồng theme) / «Tư vấn» (Zalo). Gói chưa có giá (Tour VIP) → «Liên hệ» (gọi / Zalo), không cho đặt.
+- Máy chủ: đơn đi luồng theme (created_order_fake) → giá theo ngày đi (#87722 phần gnd) → ưu đãi nhóm (#87044). Snippet tour không tự tính giá đơn.
+
+Kiểm (19/12/2026):
+- PASS · tour 4 đảo `?giao_dien=moi`: noindex, 1 H1, đủ 5 H2 theme, 18 ảnh, lịch trình hiện; 10/01/2027 · 5 NL → 1.550.000 × 5 − 50.000 = 7.700.000đ; 30/12/2026 → 7.200.000đ; Tour VIP → «Liên hệ».
+- PASS · đơn thử #88098 (5 NL, 10/01/2027): tạm tính 7.700.000đ, đơn ghi «Giá theo ngày đi 2027-01-10», «Ưu đãi nhóm −50.000đ», địa chỉ = điểm đón; đã vào Thùng rác. Đơn có thêm «3% service fee» (231.000đ) do theme / cổng thanh toán cộng — không phải snippet này.
+- PASS · điện thoại 375px: không tràn ngang (đã sửa lưới), khách chưa đăng nhập xem được bản thử.
+- PASS · vé không đổi: 58846, 558 vẫn giao diện vé mới.
+- Ghi chú: ô «Ghi chú cho Rooty Trip» đi vào email form (your-message), không lưu vào đơn; trang cũ cũng không có ô điểm đón riêng (`m-pick-up-point` trống như trước).
+
+NEED APPROVAL / chưa làm:
+- Chị duyệt bản thử → nhân ra 9 tour còn lại (snippet đã tự chạy cho mọi tour trong danh mục, cần rà từng tour), trang danh mục, bản dịch, nút bật cho khách.
+- Mẫu netlify có thêm: chọn vùng đón có phụ thu, hành lý, «không dùng bữa trưa −200.000», khách cũ −10%, Seawalker, đổi tiền tệ, «Tải lịch trình», mã tour — chưa làm vì web chưa có dữ liệu / máy chủ chưa tính các khoản này. Chị chốt khoản nào cần thì làm thêm (kèm tính lại ở máy chủ).
+- Ô «Thời gian» của tour 4 đảo trong theme ghi «1/2 ngày» (tour cả ngày) — chị xem có sửa không.
