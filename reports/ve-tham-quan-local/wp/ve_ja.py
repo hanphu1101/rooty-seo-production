@@ -482,6 +482,9 @@ VE = {
 }
 
 UI = {
+    'Tóm tắt đơn hàng': 'ご注文内容',
+    'Ngày: {d}': '日付：{d}',
+    'Chưa chọn ngày': '日付未選択',
     'Cáp treo Hòn Thơm ({n})': 'ホントム・ロープウェイ（{n}）',
     'Công viên chủ đề & Safari ({n})': 'テーマパーク・サファリ（{n}）',
     'Show & pháo hoa ({n})': 'ショー・花火（{n}）',

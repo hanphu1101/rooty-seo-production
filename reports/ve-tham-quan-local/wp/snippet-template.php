@@ -85,7 +85,7 @@ function rooty_vtq_bang( $ngu ) {
 			' / vé' => ' / ticket', ' / vé · dưới 1 m miễn phí' => ' / ticket · under 1 m free',
 			'Họ và tên khách đặt' => 'Full name', 'Họ và tên khách đặt *' => 'Full name *', 'Số điện thoại nhận vé' => 'Phone number',
 			'Số điện thoại / Zalo *' => 'Phone / WhatsApp *', 'Email nhận vé điện tử QR' => 'Email for your QR e-ticket', 'Email nhận vé QR *' => 'Email for QR ticket *',
-			'Tổng tiền thanh toán:' => 'Total:', 'Thanh toán ngay' => 'Pay now', 'Dữ liệu sẽ gửi:' => 'Data to be sent:',
+			'Tổng tiền thanh toán:' => 'Total:', 'Tóm tắt đơn hàng' => 'Order summary', 'Ngày: {d}' => 'Date: {d}', 'Chưa chọn ngày' => 'No date selected', 'Thanh toán ngay' => 'Pay now', 'Dữ liệu sẽ gửi:' => 'Data to be sent:',
 			'Ảnh trước' => 'Previous image', 'Ảnh sau' => 'Next image', 'Chọn ảnh' => 'Choose image', 'Xem ảnh' => 'Image viewer', 'Đóng ảnh' => 'Close image',
 			'Điểm nổi bật trải nghiệm' => 'Experience highlights', 'Giá từ' => 'From', 'Chọn gói vé & Đặt ngay ▾' => 'Choose a package & Book ▾',
 			'Chọn gói {x}' => 'Choose your {x} package',

@@ -367,6 +367,12 @@
     });
 
     var total = book.querySelector('.rt-total output');
+    // Tóm tắt đơn hàng dưới ô email: ngày sử dụng + từng loại khách × giá (chị Hân 19/12/2026)
+    var tom = document.createElement('div');
+    tom.className = 'rt-tom';
+    tom.setAttribute('aria-live', 'polite');
+    total.parentNode.parentNode.insertBefore(tom, total.parentNode);
+    var TEN_KHACH = { adult: T('Người lớn'), child: T('Trẻ em'), senior: T('Người cao tuổi') };
     var pay = book.querySelector('.rt-pay');
     var preview = book.querySelector('.rt-preview');
     var sum = function () {
@@ -377,6 +383,13 @@
     function update() {
       var people = rows.reduce(function (s, row) { return s + qty[row.dataset.type]; }, 0);
       total.textContent = dong(sum());
+      var dong_tom = rows.filter(function (row) { return row.dataset.price !== '' && qty[row.dataset.type] > 0; }).map(function (row) {
+        var k = row.dataset.type, n = qty[k];
+        return '<p><span>' + n + 'x ' + (TEN_KHACH[k] || k) + '</span><strong>' + dong(n * Number(row.dataset.price)) + '</strong></p>';
+      });
+      tom.innerHTML = '<div class="rt-tom-dau"><span>' + T('Tóm tắt đơn hàng') + '</span><span class="rt-tom-ngay">'
+        + (date ? T('Ngày: {d}', { d: vnDate(date) }) : T('Chưa chọn ngày')) + '</span></div>' + dong_tom.join('');
+      tom.hidden = !dong_tom.length;
       pay.disabled = !date || blocked || people < 1;
       pay.title = !date ? T('Chọn ngày sử dụng trước') : blocked ? T('Gói không bán vào ngày đã chọn') : '';
       preview.hidden = true;
