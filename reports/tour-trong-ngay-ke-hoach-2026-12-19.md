@@ -87,3 +87,4 @@ NEED APPROVAL / chưa làm:
 - Phần 3: mục «Du lịch vụ bao gồm» tách thành 2 thẻ như mẫu — «✓ Dịch vụ bao gồm» (nền xanh) và «✕ Dịch vụ không bao gồm & lưu ý giá» (nền cam), cắt tại khối đầu tiên có chữ «chưa / không bao gồm» trong nội dung theme. Không thấy chữ đó thì giữ một khối.
 - Phần 4: «Lưu ý khi đi tour» và «Chính sách» thành 2 thẻ cạnh nhau. Điện thoại: thẻ xếp một cột.
 - H2 giữ nguyên 5 mục. Kiểm PASS: noindex, không lỗi PHP, 4 thẻ hiện đúng.
+- Ô số khách ghi chiều cao lấy nguyên chữ từ chính sách trẻ em trong mục nội dung theme của từng tour (dòng có «…m: …»): tour 4 đảo → Người lớn «Từ 1m4 trở lên», Trẻ em «Từ 1m – 1m39», dòng dưới «Dưới 1m: Miễn phí». Tour không có các dòng này thì không ghi. Kiểm PASS 19/12/2026.

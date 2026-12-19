@@ -109,6 +109,29 @@ function rooty_tnd_tach_bao_gom( $html ) {
 	return trim( wp_strip_all_tags( $hai[0] ) ) && trim( wp_strip_all_tags( $hai[1] ) ) ? $hai : null;
 }
 
+/**
+ * Chiều cao theo chính sách trẻ em của tour (các dòng «Dưới 1m: Miễn phí», «Từ 1m – 1m39: Tính vé trẻ em», «Từ 1m4 trở lên: Tính 100% vé»
+ * trong mục nội dung theme). Lấy nguyên chữ phần trước dấu «:», không tự đặt số. Không thấy → để trống.
+ */
+function rooty_tnd_chieu_cao( $muc ) {
+	$cao = array( 'nl' => '', 'te' => '', 'free' => '' );
+	foreach ( $muc as $m ) {
+		preg_match_all( '/<li[^>]*>(.*?)<\/li>/is', (string) ( $m['normal_list_desc_single_product'] ?? '' ), $li );
+		foreach ( $li[1] as $x ) {
+			$x = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+			if ( ! preg_match( '/^(.{2,30}?\d\s*m.{0,20}?):\s*(.+)$/u', $x, $p ) ) {
+				continue;
+			}
+			$sau = mb_strtolower( $p[2] );
+			$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
+			if ( $k && '' === $cao[ $k ] ) {
+				$cao[ $k ] = 'free' === $k ? $x : trim( $p[1] );
+			}
+		}
+	}
+	return $cao;
+}
+
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
 	$ten  = get_the_title( $pid );
@@ -208,6 +231,7 @@ function rooty_tnd_trang( $pid ) {
 		}
 	}
 	$g0  = $goi[ $chon ] ?? array( 'nl' => 0, 'te' => 0, 'goc' => 0, 'ghi' => '' );
+	$cao = rooty_tnd_chieu_cao( $muc );
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -273,9 +297,9 @@ function rooty_tnd_trang( $pid ) {
           <div class="rtt-dat" data-dat>
             <div class="rtt-step"><p class="rtt-step-t">3. Số lượng hành khách</p>
               <div class="rtt-sl">
-                <div class="rtt-sl-i" data-loai="nl"><p>Người lớn</p><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt người lớn">−</button><output>1</output><button type="button" data-b="1" aria-label="Thêm người lớn">+</button></div></div>
-                <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
-              </div></div>
+                <div class="rtt-sl-i" data-loai="nl"><p>Người lớn</p><?php if ( $cao['nl'] ) : ?><small class="rtt-cao"><?php echo esc_html( $cao['nl'] ); ?></small><?php endif; ?><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt người lớn">−</button><output>1</output><button type="button" data-b="1" aria-label="Thêm người lớn">+</button></div></div>
+                <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><?php if ( $cao['te'] ) : ?><small class="rtt-cao"><?php echo esc_html( $cao['te'] ); ?></small><?php endif; ?><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
+              </div><?php if ( $cao['free'] ) : ?><p class="rtt-cao-ghi"><?php echo esc_html( $cao['free'] ); ?></p><?php endif; ?></div>
             <div class="rtt-step"><label class="rtt-step-t" for="rtt-don">4. Điểm đón / trả khách</label>
               <input type="text" id="rtt-don" name="address" placeholder="Tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required></div>
             <div class="rtt-step"><p class="rtt-step-t">5. Thông tin liên hệ</p>
@@ -573,6 +597,8 @@ RTTND;
 .rtt-sl-i { border: 1px solid var(--t-line); border-radius: 12px; padding: 8px; text-align: center; }
 .rtt-sl-i p { margin: 0; font-weight: 700; font-size: 14px; }
 .rtt-sl-i small { display: block; font-size: 11.5px; color: var(--t-muted); min-height: 16px; }
+.rtt-sl-i small.rtt-cao { color: var(--t-dk-2); font-weight: 600; min-height: 0; }
+.rtt-cao-ghi { margin: 6px 0 0; font-size: 12px; color: var(--t-muted); }
 .rtt-cnt { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
 .rtt-cnt button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--t-line); background: #fff; cursor: pointer; font-weight: 700; }
 .rtt-cnt button:disabled { opacity: .4; cursor: default; }
