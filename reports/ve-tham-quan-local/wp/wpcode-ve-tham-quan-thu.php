@@ -2811,6 +2811,195 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 99 );
+/* ---------- Giá tour theo ngày đi (chị Hân 19/12/2026) ----------
+   Tour trong ngày đang dùng giao diện / luồng đặt của theme (giá = ô «Loại gói dịch vụ»). Khung «Giá theo ngày đi» trong trang
+   sửa tour (chỉ nhập ở bản tiếng Việt): gói + khoảng ngày đi + giá NL / TE (giá web, đã trừ ưu đãi vé 1–4). Khách chọn ngày đi
+   trong khoảng → trang tour đổi đơn giá và tổng; máy chủ sửa lại tiền đơn theo ngày đi sau khi theme tạo đơn, trước khi
+   ưu đãi nhóm (#87044) trừ tiếp. Bản dịch dùng giá của bản tiếng Việt, khớp gói theo thứ tự gói trong theme. */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( array(
+		'key'        => 'group_rtgnd',
+		'title'      => 'Rooty · Giá theo ngày đi (tour trong ngày)',
+		'menu_order' => 1,
+		'position'   => 'normal',
+		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
+		'fields'     => array(
+			array( 'key' => 'field_rtgnd', 'label' => 'Giá theo ngày đi', 'name' => 'rt_gnd', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
+				'instructions' => 'Chỉ nhập ở bản tiếng Việt (bản dịch tự dùng theo). Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá gói. Giá nhập là giá bán trên web (đã trừ ưu đãi vé 1–4); ưu đãi từ vé thứ 5 vẫn tự trừ thêm. «Đến ngày» để trống = từ «Từ ngày» trở đi. Ô giá để trống = giữ giá gói. Dòng trên được ưu tiên.',
+				'sub_fields'   => array(
+					array( 'key' => 'field_rtgnd_goi', 'label' => 'Gói (y hệt tên trong «Loại gói dịch vụ»)', 'name' => 'goi', 'type' => 'text', 'required' => 1, 'placeholder' => 'Tour ghép' ),
+					array( 'key' => 'field_rtgnd_tu', 'label' => 'Từ ngày đi', 'name' => 'tu', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+					array( 'key' => 'field_rtgnd_den', 'label' => 'Đến ngày đi (trống = trở đi)', 'name' => 'den', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
+					array( 'key' => 'field_rtgnd_nl', 'label' => 'Người lớn (đ)', 'name' => 'nl', 'type' => 'number' ),
+					array( 'key' => 'field_rtgnd_te', 'label' => 'Trẻ em (đ)', 'name' => 'te', 'type' => 'number' ),
+					array( 'key' => 'field_rtgnd_ghi', 'label' => 'Ghi chú', 'name' => 'ghi', 'type' => 'text', 'placeholder' => 'vd: Giá mới từ 02/01/2027' ),
+				) ),
+		),
+	) );
+} );
+
+/** Gói trong ô theme của sản phẩm: tên + phụ thu (theo thứ tự). */
+function rooty_gnd_goi_theme( $pid ) {
+	if ( ! function_exists( 'get_field' ) ) {
+		return array();
+	}
+	$loai = (string) get_field( 'type_single_product', $pid );
+	$k    = 'type_product_' . $loai;
+	$out  = array();
+	foreach ( (array) ( $loai ? get_field( $k, $pid ) : array() ) as $r ) {
+		if ( is_array( $r ) ) {
+			$out[] = array( 'ten' => (string) ( $r[ 'title_' . $k ] ?? '' ), 'phu_thu' => (int) str_replace( ',', '', (string) ( $r[ 'price_surcharge_' . $k ] ?? 0 ) ) );
+		}
+	}
+	return $out;
+}
+
+/** Khoảng giá theo ngày đi của từng gói (khoá = thứ tự gói trong theme), lấy từ bản tiếng Việt. */
+function rooty_gnd_theo_goi( $pid ) {
+	if ( ! function_exists( 'get_field' ) || ! function_exists( 'rooty_vtq_goc' ) ) {
+		return array();
+	}
+	$goc  = rooty_vtq_goc( $pid );
+	$dong = get_field( 'rt_gnd', $goc );
+	if ( ! is_array( $dong ) || ! $dong ) {
+		return array();
+	}
+	$idx = array();
+	foreach ( rooty_gnd_goi_theme( $goc ) as $i => $g ) {
+		$idx[ rooty_vtq_chuan( $g['ten'] ) ] = $i;
+	}
+	$out = array();
+	foreach ( $dong as $r ) {
+		$c = is_array( $r ) ? rooty_vtq_chuan( $r['goi'] ?? '' ) : '';
+		if ( ! $c || empty( $r['tu'] ) || ! isset( $idx[ $c ] ) ) {
+			continue;
+		}
+		$out[ $idx[ $c ] ][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'nl' => (int) $r['nl'], 'te' => (int) $r['te'], 'ghi' => trim( (string) $r['ghi'] ) );
+	}
+	return $out;
+}
+
+// Đơn do theme tạo (created_order_fake) → sửa tiền theo ngày đi ở shutdown, ưu tiên 5 (trước ưu đãi nhóm #87044 ưu tiên 10)
+add_action( 'woocommerce_new_order', function ( $oid ) {
+	if ( wp_doing_ajax() && isset( $_POST['action'] ) && 'created_order_fake' === $_POST['action'] ) {
+		$GLOBALS['rooty_gnd_order'] = (int) $oid;
+	}
+} );
+add_action( 'shutdown', function () {
+	if ( empty( $GLOBALS['rooty_gnd_order'] ) || ! function_exists( 'wc_get_order' ) ) {
+		return;
+	}
+	$d = array();
+	parse_str( wp_unslash( (string) ( $_POST['formData'] ?? '' ) ), $d );
+	$pid  = (int) ( $d['proId'] ?? 0 );
+	$theo = $pid ? rooty_gnd_theo_goi( $pid ) : array();
+	if ( ! $theo ) {
+		return;
+	}
+	$goi = rooty_gnd_goi_theme( $pid );
+	$c   = rooty_vtq_chuan( $d['typeCombo'] ?? '' );
+	$i   = null;
+	foreach ( $goi as $j => $g ) {
+		if ( rooty_vtq_chuan( $g['ten'] ) === $c ) {
+			$i = $j;
+			break;
+		}
+	}
+	if ( null === $i || empty( $theo[ $i ] ) ) {
+		return;
+	}
+	$ds   = trim( (string) ( $d['dateStart'] ?? '' ) );
+	$ngay = preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $ds, $x ) ? "$x[1]-$x[2]-$x[3]" : ( preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $ds, $x ) ? "$x[3]-$x[2]-$x[1]" : '' );
+	$ky   = null;
+	foreach ( $theo[ $i ] as $r ) {
+		if ( $ngay && $r['tu'] <= $ngay && $ngay <= $r['den'] ) {
+			$ky = $r;
+			break;
+		}
+	}
+	$order = $ky ? wc_get_order( $GLOBALS['rooty_gnd_order'] ) : false;
+	if ( ! $order || $order->get_meta( '_rooty_gnd' ) ) {
+		return;
+	}
+	$so   = function ( $v ) { return (int) preg_replace( '/\D/', '', (string) $v ); };
+	$q_nl = max( 0, (int) ( $d['qtyAdult'] ?? 0 ) );
+	$q_te = max( 0, (int) ( $d['qtyChild'] ?? 0 ) );
+	foreach ( $order->get_items() as $item ) {
+		$g_nl = $ky['nl'] ? $ky['nl'] : $so( $item->get_meta( 'm-price-people' ) );
+		$g_te = $ky['te'] ? $ky['te'] : $so( $item->get_meta( 'm-price-child' ) );
+		$tong = $q_nl * $g_nl + $q_te * $g_te + $goi[ $i ]['phu_thu'];
+		if ( $tong <= 0 ) {
+			return;
+		}
+		$item->set_subtotal( $tong );
+		$item->set_total( $tong );
+		$item->update_meta_data( 'm-price-people', number_format( $g_nl, 0, ',', '.' ) );
+		if ( $q_te ) {
+			$item->update_meta_data( 'm-price-child', number_format( $g_te, 0, ',', '.' ) );
+		}
+		if ( $ky['ghi'] ) {
+			$item->update_meta_data( 'm-price-note', $ky['ghi'] );
+		}
+		$item->save();
+		break; // đơn tour 1 dòng
+	}
+	$order->calculate_totals();
+	$order->update_meta_data( '_rooty_gnd', $ngay );
+	$order->add_order_note( 'Giá theo ngày đi ' . $ngay . ( $ky['ghi'] ? ' (' . $ky['ghi'] . ')' : '' ) );
+	$order->save();
+}, 5 );
+
+// Trang tour (giao diện theme): khách chọn ngày đi → đổi đơn giá các gói + ghi chú dưới ô ngày; theme tự tính lại tổng
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'product' ) ) {
+		return;
+	}
+	$theo = rooty_gnd_theo_goi( get_the_ID() );
+	if ( ! $theo ) {
+		return;
+	}
+	$vi = 'vi' === rooty_vtq_ngu();
+	?>
+<script nowprocket data-no-optimize="1">
+window.addEventListener('load', function () {
+	var $ = window.jQuery, G = <?php echo wp_json_encode( $theo ); ?>, VI = <?php echo $vi ? 'true' : 'false'; ?>;
+	if (!$ || !$('.m-tour-class').length) return;
+	var ds = $('.m-tour-class .m-tour').filter(function () { return !$(this).closest('.rt-theme-bridge').length; });
+	ds.each(function () { var t = $(this); t.data('rt-nl', t.attr('data-price') || ''); t.data('rt-te', t.attr('data-price-child') || ''); });
+	var o = $('.m-date-start').first(), note = $('<p class="rt-gnd-note" style="margin:6px 0 0;font-size:13px;color:#266862;font-weight:600"></p>').hide();
+	o.after(note);
+	var ymd = function (v) {
+		var m = String(v || '').match(/(\d{4})[\/-](\d{2})[\/-](\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+		m = String(v || '').match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+	};
+	var tien = function (n) { return Number(n).toLocaleString('vi-VN') + ' đ'; };
+	var cu = null;
+	function ap() {
+		var d = ymd(o.val()), act = ds.filter(function () { return $(this).closest('.active').length; })[0], ghi = '';
+		var k = d + '|' + (act ? ds.index(act) : -1);
+		if (k === cu) return;
+		cu = k;
+		ds.each(function (i) {
+			var t = $(this), ky = null;
+			(G[i] || []).forEach(function (r) { if (!ky && d && r.tu <= d && d <= r.den) ky = r; });
+			var nl = ky && ky.nl ? ky.nl : t.data('rt-nl'), te = ky && ky.te ? ky.te : t.data('rt-te');
+			t.attr('data-price', nl).data('price', nl === '' ? '' : Number(nl)).attr('data-price-child', te).data('price-child', te === '' ? '' : Number(te));
+			if (ky && this === act) ghi = (VI ? 'Giá ngày đi ' : 'Price for ') + d.split('-').reverse().join('/') + ': ' + (VI ? 'người lớn ' : 'adult ') + tien(nl) + (te ? (VI ? ', trẻ em ' : ', child ') + tien(te) : '') + (ky.ghi ? ' · ' + ky.ghi : '');
+		});
+		note.text(ghi).toggle(!!ghi);
+		$('.m-tour-class .count-input').first().trigger('change');
+	}
+	o.on('change input', ap);
+	$(document).on('click', '.m-tour-child-price', function () { setTimeout(ap, 50); });
+	setInterval(ap, 600);
+	ap();
+});
+</script>
+	<?php
+}, 99 );
 add_action( 'wp_ajax_created_order_fake', 'rooty_vtq_tao_don_ajax', 1 );
 add_action( 'wp_ajax_nopriv_created_order_fake', 'rooty_vtq_tao_don_ajax', 1 );
 

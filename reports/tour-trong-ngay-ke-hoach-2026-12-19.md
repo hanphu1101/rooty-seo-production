@@ -38,3 +38,22 @@ Theo Rulebook V2.0 (`quy-trinh/14-nguyen-tac-lam-web.md`): AUDIT → PLAN → l�
 - Bắt đầu pilot với Tour 4 đảo + cáp treo?
 - Tour Nam đảo 6 điểm (509) trên web chưa có giá: giữ «Liên hệ» hay chị gửi giá?
 - Người cao tuổi ở tour: có giá riêng không, hay giống vé (chưa có thì bằng giá người lớn)?
+
+## Chị Hân chốt (19/12/2026)
+
+- Tour Nam đảo 6 điểm (509): để «Liên hệ».
+- Tour trong ngày **không có giá người cao tuổi**, chỉ người lớn + trẻ em.
+- Giá mới (giá niêm yết, đã gồm phí bến cảng) cho booking đặt từ 19/12/2026 **và** ngày đi từ 02/01/2027; ngày đi đến hết 01/01/2027 giữ giá cũ. Lý do: cảng quốc tế An Thới nâng cấp từ 01/01/2027, tour chuyển cano đời mới mui hở. Giá chuẩn: app Sản phẩm trên Marketing Hub.
+  - G4 · Tour cano 3 đảo: NL 900.000 / TE 450.000 → giá web (trừ ưu đãi vé 1–4: NL −100.000, TE −50.000 vì trẻ em ½ vé, như wiki 02.1) **800.000 / 400.000**.
+  - G2 · Cano đảo, cáp treo và buffet Hòn Thơm: NL 1.650.000 / TE 1.045.000 → giá web **1.550.000 / 995.000** (bản nháp 17774 đã để sẵn đúng số này).
+  - Ưu đãi khách lẻ giữ nguyên: vé 1–4 giảm 100.000/khách, từ vé 5 giảm 150.000/khách (= thêm 50.000, WPCode #87044).
+  - Wiki 02.1 / 02.2 chưa cập nhật giá mới (ngày cập nhật 25/10/2026).
+
+## Đã làm — giá theo ngày đi (WPCode #87722, 19/12/2026)
+
+- Khung CMS «Rooty · Giá theo ngày đi (tour trong ngày)» trong trang sửa tour (danh mục `tour-trong-ngay`): gói · từ ngày đi · đến ngày đi · NL · TE · ghi chú. Chỉ nhập bản tiếng Việt, bản dịch dùng theo (khớp gói theo thứ tự).
+- Trang tour (giao diện theme): chọn ngày đi trong khoảng → đổi đơn giá các gói, tổng tiền, dòng ghi chú dưới ô ngày; ưu đãi nhóm vẫn trừ.
+- Máy chủ: sau khi theme tạo đơn, sửa tiền theo ngày đi (shutdown ưu tiên 5), rồi #87044 trừ ưu đãi nhóm.
+- Đã nhập: 514 (Tour ghép, từ 02/01/2027, 800.000 / 400.000) và 30393 (Tour ghép, từ 02/01/2027, 1.550.000 / 995.000). Bản dịch EN/KO/ZH/RU/JA tự áp.
+- Kiểm (PASS): trang tour 3 đảo 05/01/2027 → 800.000; 5 NL → 3.950.000 (−50.000 ưu đãi nhóm); 30/12/2026 → 700.000. Đơn thử #88093 2.000.000 (2 NL + 1 TE), #88094 3.950.000 (5 NL), #88095 700.000 (30/12/2026), #88096 2.545.000 (tour 4 đảo, 10/01/2027) — đã vào Thùng rác.
+- Chưa làm: nội dung trong bài tour còn ghi giá cũ (vd «700.000») — cần sửa chữ sau 01/01/2027 hoặc ghi «từ 02/01/2027: 800.000».
