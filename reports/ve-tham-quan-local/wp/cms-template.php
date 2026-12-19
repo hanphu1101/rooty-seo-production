@@ -183,7 +183,7 @@ jQuery(function ($) {
 		$cal.find('.rtlg-dem').text(c ? 'Đã chọn ' + c + ' ngày' : 'Chưa chọn ngày nào');
 		$cal.find('.rtlg-ap, .rtlg-xoa').prop('disabled', !c);
 	}
-	function lgGhi($cal, gia) {
+	function lgGhi($cal, gia, chon) {
 		var $lich = $cal.closest('[data-key="field_rtvtq_g_lich"]'), field = acf.getField($lich), rows = lgDong($lich),
 			st = $cal.data('st'), map = {}, mo = [];
 		$.each(rows, function (i, r) {
@@ -192,7 +192,9 @@ jQuery(function ($) {
 				if (!map[d]) map[d] = { nl: r.nl, te: r.te, ct: r.ct, ghi: r.ghi };
 			}
 		});
-		$.each(st.chon, function (d) { if (gia) map[d] = gia; else delete map[d]; });
+		chon = chon || st.chon;
+		if (typeof gia === 'function') gia = gia(lgThuong($cal.closest('.acf-row')));
+		$.each(chon, function (d) { if (gia) map[d] = gia; else delete map[d]; });
 		var ngay = Object.keys(map).sort(), khoang = [], cung = function (a, b) { return a.nl === b.nl && a.te === b.te && a.ct === b.ct && a.ghi === b.ghi; };
 		$.each(ngay, function (i, d) {
 			var cu = khoang[khoang.length - 1];
@@ -222,10 +224,13 @@ jQuery(function ($) {
 			+ '<span class="rtlg-nhanh"><button type="button" class="button rtlg-ca">Chọn cả tháng</button><button type="button" class="button rtlg-cn">Chọn T7 – CN</button><button type="button" class="button rtlg-tt">Chọn T2 – T6</button><button type="button" class="button-link rtlg-bo">Bỏ chọn</button></span></div>'
 			+ '<div class="rtlg-thu"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>'
 			+ '<div class="rtlg-luoi"></div>'
-			+ '<p class="rtlg-chu"><span class="rtlg-mau rtlg-rieng"></span>Giá riêng của gói <span class="rtlg-mau rtlg-pt"></span>Tăng / giảm % của vé <span class="rtlg-mau"></span>Giá thường · Bấm ngày để chọn, giữ Shift để chọn liền một khoảng.</p>'
+			+ '<p class="rtlg-chu"><span class="rtlg-mau rtlg-rieng"></span>Giá riêng của gói <span class="rtlg-mau rtlg-pt"></span>Tăng / giảm % cũ của vé <span class="rtlg-mau"></span>Giá thường · Bấm ngày để chọn, giữ Shift để chọn liền một khoảng.</p>'
 			+ '<div class="rtlg-nhap"><strong class="rtlg-dem"></strong>'
 			+ '<label>Người lớn (đ)<input type="number" min="0" step="1000" class="rtlg-nl"></label><label>Trẻ em (đ)<input type="number" min="0" step="1000" class="rtlg-te"></label>'
 			+ '<label>Cao tuổi (đ)<input type="number" min="0" step="1000" class="rtlg-ct"></label><label class="rtlg-rong">Ghi chú<input type="text" class="rtlg-ghi" placeholder="vd: Tết Dương lịch"></label>'
+			+ '<label class="rtlg-pt-o">Hoặc tăng / giảm (%)<input type="number" step="1" min="-90" max="300" class="rtlg-pt-so" placeholder="vd: 20 hoặc -10"></label>'
+			+ '<label class="rtlg-moi"><input type="checkbox" class="rtlg-tat-ca"> Áp cho mọi gói của vé (mỗi gói tính % theo giá thường của gói đó)</label>'
+			+ '<span class="rtlg-xem"></span>'
 			+ '<button type="button" class="button button-primary rtlg-ap">Áp giá cho ngày đã chọn</button><button type="button" class="button rtlg-xoa">Về giá thường</button></div>'
 			+ '<p class="rtlg-chu">Ô giá để trống = dùng giá thường của gói. Lịch tự ghi thành các dòng «khoảng ngày» trong bảng dưới; bấm «Cập nhật» của sản phẩm để lưu.</p></div>');
 		$cal.data('st', { y: now.getFullYear(), m: now.getMonth(), chon: {}, cuoi: '' });
@@ -264,14 +269,41 @@ jQuery(function ($) {
 		}
 		lgVe($c);
 	});
+	/* % tăng / giảm: tự tính giá NL / TE / CT từ giá thường của gói, làm tròn đến 1.000 đ */
+	var lgTinh = function (gia, pt) { return gia === '' || !gia ? '' : Math.round(gia * (100 + pt) / 100 / 1000) * 1000; },
+		lgPtGia = function (pt, ghi) {
+			var nhan = (pt > 0 ? '+' : '') + pt + '%';
+			return function (th) { return { nl: lgTinh(th.nl, pt), te: lgTinh(th.te, pt), ct: lgTinh(th.ct, pt), ghi: ghi ? ghi + ', ' + nhan : nhan }; };
+		};
+	$(document).on('input change', '.rtlg-pt-so', function () {
+		var $c = $(this).closest('.rtlg'), v = $.trim(this.value), th = lgThuong($c.closest('.acf-row'));
+		if (v === '' || isNaN(+v)) { $c.find('.rtlg-xem').text(''); return; }
+		var g = lgPtGia(+v, '')(th);
+		$c.find('.rtlg-nl').val(g.nl); $c.find('.rtlg-te').val(g.te); $c.find('.rtlg-ct').val(g.ct);
+		$c.find('.rtlg-xem').text('Giá thường ' + (th.nl ? tien(th.nl) : '—') + ' → ' + (g.nl ? tien(g.nl) : '—') + ' (người lớn)');
+	});
+	$(document).on('input', '.rtlg-nl, .rtlg-te, .rtlg-ct', function () {
+		var $c = $(this).closest('.rtlg');
+		$c.find('.rtlg-pt-so').val(''); $c.find('.rtlg-xem').text('');
+	});
 	$(document).on('click', '.rtlg-ap', function () {
-		var $c = $(this).closest('.rtlg'), g = { nl: lgSo($c.find('.rtlg-nl')), te: lgSo($c.find('.rtlg-te')), ct: lgSo($c.find('.rtlg-ct')), ghi: $.trim($c.find('.rtlg-ghi').val() || '') };
-		if (g.nl === '' && g.te === '' && g.ct === '') { alert('Nhập ít nhất một ô giá (người lớn, trẻ em hoặc cao tuổi).'); return; }
-		lgGhi($c, g);
+		var $c = $(this).closest('.rtlg'), pt = $.trim($c.find('.rtlg-pt-so').val() || ''), ghi = $.trim($c.find('.rtlg-ghi').val() || ''),
+			g = { nl: lgSo($c.find('.rtlg-nl')), te: lgSo($c.find('.rtlg-te')), ct: lgSo($c.find('.rtlg-ct')), ghi: ghi };
+		if (pt !== '' && !isNaN(+pt) && +pt !== 0) g = lgPtGia(+pt, ghi);
+		else if (g.nl === '' && g.te === '' && g.ct === '') { alert('Nhập giá (người lớn, trẻ em hoặc cao tuổi) hoặc nhập % tăng / giảm.'); return; }
+		if ($c.find('.rtlg-tat-ca').prop('checked')) {
+			if (typeof g !== 'function') { alert('«Áp cho mọi gói» dùng với ô %: mỗi gói có giá thường khác nhau nên cần tính theo %.'); return; }
+			var chon = $.extend({}, $c.data('st').chon);
+			$('.rtlg').each(function () { lgGhi($(this), g, chon); });
+		} else lgGhi($c, g);
+		$c.find('.rtlg-pt-so').val(''); $c.find('.rtlg-xem').text('');
 	});
 	$(document).on('click', '.rtlg-xoa', function () {
 		var $c = $(this).closest('.rtlg');
-		if (confirm('Bỏ giá riêng của ' + Object.keys($c.data('st').chon).length + ' ngày đã chọn, về giá thường?')) lgGhi($c, null);
+		var chon = $.extend({}, $c.data('st').chon), moi = $c.find('.rtlg-tat-ca').prop('checked');
+		if (!confirm('Bỏ giá riêng của ' + Object.keys(chon).length + ' ngày đã chọn' + (moi ? ' ở mọi gói' : '') + ', về giá thường?')) return;
+		if (moi) $('.rtlg').each(function () { lgGhi($(this), null, chon); });
+		else lgGhi($c, null);
 	});
 	$(document).on('change input', '[data-key="field_rtvtq_goi"] input, [data-key="field_rtvtq_pt_lich"] input', function () {
 		if ($(this).closest('.rtlg').length) return;
@@ -279,6 +311,20 @@ jQuery(function ($) {
 	});
 	$(document).on('change', '.acf-date-picker input.input', function () {
 		setTimeout(function () { $('.rtlg').each(function () { lgVe($(this)); }); }, 50);
+	});
+
+	$('[data-key="field_rtvtq_pt_lich"]').each(function () {
+		if (!$(this).find('.acf-row:not(.acf-clone)').length) $(this).addClass('rtlg-an');
+	});
+	/* Bảng khoảng ngày dưới lịch: thu gọn, bấm để xem / sửa tay */
+	$('.rtlg').each(function () {
+		var $t = $(this).siblings('.acf-repeater');
+		$t.addClass('rtlg-bang-an');
+		$('<button type="button" class="button-link rtlg-bang">Xem / sửa dạng bảng khoảng ngày ▾</button>').insertAfter(this);
+	});
+	$(document).on('click', '.rtlg-bang', function () {
+		var $t = $(this).siblings('.acf-repeater').toggleClass('rtlg-bang-an');
+		$(this).text($t.hasClass('rtlg-bang-an') ? 'Xem / sửa dạng bảng khoảng ngày ▾' : 'Thu bảng khoảng ngày ▴');
 	});
 });
 RTCMS

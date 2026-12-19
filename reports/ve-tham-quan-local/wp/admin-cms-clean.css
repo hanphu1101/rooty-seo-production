@@ -489,3 +489,10 @@ body.rt-cms-ve .rtlg-dem { flex: 1 0 100%; color: #266862; font-size: 13px; }
 body.rt-cms-ve .rtlg-nhap label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #3a4744; width: 120px; }
 body.rt-cms-ve .rtlg-nhap label.rtlg-rong { width: 180px; }
 body.rt-cms-ve .rtlg-nhap input { width: 100%; }
+body.rt-cms-ve .rtlg-nhap label.rtlg-pt-o { width: 150px; }
+body.rt-cms-ve .rtlg-nhap label.rtlg-moi { flex: 1 0 100%; flex-direction: row; align-items: center; gap: 6px; width: auto; }
+body.rt-cms-ve .rtlg-nhap label.rtlg-moi input { width: auto; margin: 0; }
+body.rt-cms-ve .rtlg-xem { flex: 1 0 100%; font-size: 12px; color: #266862; font-weight: 600; }
+body.rt-cms-ve .rtlg-xem:empty { display: none; }
+body.rt-cms-ve .rtlg-bang { display: block; margin: 0 0 8px; }
+body.rt-cms-ve .rtlg-bang-an, body.rt-cms-ve .rtlg-an { display: none !important; }
