@@ -20,7 +20,23 @@ Kiểm theo Rulebook mục 27 («giá cuối cùng phải được backend kiể
 | 3 | Chọn người cao tuổi: trang ghép «· Người cao tuổi: N × …» vào `typeCombo` → tên gói không còn trùng → máy chủ tính **0 đ** (VinWonders, Vinpearl Safari, Grand World đang có giá cao tuổi) | DIAGNOSIS từ mã, chưa thấy đơn thật · NEED VERIFICATION |
 | 4 | 3 đơn **0 đ** gần đây (#87981 17/12, #88026 và #88028 18/12): đều «Tour 4 đảo Phú Quốc và cáp treo Hòn Thơm 1 ngày», `m-type-combo: Group tour`, 2 khách, `m-price-people: 0` → tên gói «Group tour» không trùng gói nào của sản phẩm | FACT (xem đơn) · FAIL — ngoài trang vé, cần xem trang tour đó |
 
-## Đề xuất (NEED APPROVAL — đổi luồng đặt vé)
+## Đã sửa (chị Hân duyệt 19/12/2026) — WPCode #87722
+
+- Thêm `rooty_vtq_tao_don_ajax()` chạy trước `created_order_fake` của theme (ưu tiên 1), chỉ cho sản phẩm có «Gói vé» trong CMS: tính giá theo ngày từ CMS (`rooty_vtq_tinh_gia`: giá gói → Giá theo lịch → % của vé; ô trống dùng giá thường), số khách cao tuổi lấy từ tên gói (giá tính lại), kiểm ngày sớm nhất / 180 ngày / ngày bán trong tuần; tạo đơn giống theme + meta `m-qty-senior`, `m-price-senior`, `m-price-note`. Tắt nhanh: `ROOTY_VTQ_GIA_MAY_CHU = false`.
+- Tách `rooty_vtq_lich_goi()` + `rooty_vtq_pt_lich()` dùng chung cho trang và máy chủ (trang hiển thị y như cũ).
+- Nhãn người cao tuổi mặc định: «Người cao tuổi (từ 60 tuổi)» (VI) / «… (60+)» các tiếng khác; ô CMS đã nhập nhãn riêng vẫn ưu tiên.
+
+| Kiểm thử | Kết quả |
+|---|---|
+| Lưu snippet, vẫn bật, trang vé Grand World / Hòn Thơm / VinWonders 200, không lỗi | PASS |
+| Đơn thử #88085 Grand World «Gondola» 5/1/2027: 2 NL + 1 TE + 1 cao tuổi, gửi giá giả 1 đ → đơn 700.000 đ (2×200k + 150k + 150k), có dòng cao tuổi | PASS |
+| Đơn thử #88086 «Tinh Hoa Việt Nam» 1 NL 6/1/2027 → 450.000 đ | PASS |
+| Ngày đã qua (1/12/2026) → từ chối «Ngày sử dụng ngoài khoảng được đặt», không tạo đơn | PASS |
+| Giá theo lịch / % trong đơn | NOT TESTED — chưa vé nào có dòng giá lịch; lưu sản phẩm thử bị chặn. Cần chị nhập 1 ngày giá thử hoặc cho phép em lưu tạm |
+| Tour / combo vẫn đi đường theme | NOT TESTED bằng đơn (đọc mã: bước mới trả về ngay khi sản phẩm không có «Gói vé») |
+| 2 đơn thử đã chuyển vào Thùng rác | Xong |
+
+## Đề xuất ban đầu (đã duyệt)
 
 - Thêm vào snippet #87722 một bước máy chủ chạy **trước** `created_order_fake` của theme, chỉ cho sản phẩm vé đang dùng giao diện mới: tự tính giá theo ngày khách chọn từ CMS (giá gói + Giá theo lịch + % của vé + số khách cao tuổi), tạo đơn giống hệt theme (mã RTVTQ…, meta m-*), trả về link thanh toán như cũ. Sản phẩm khác vẫn đi đường theme.
 - Kiểm thử: đơn thử ở trạng thái «Chờ thanh toán» rồi xoá (cần chị cho phép tạo đơn thử) — ngày thường, ngày có giá lịch, ngày đầu/cuối khoảng, có/không người cao tuổi.
