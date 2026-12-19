@@ -1,6 +1,6 @@
 # Link duyệt giao diện mới — Vé tham quan (05/12/2026)
 
-Giao diện mới **đang tắt**: khách vẫn thấy trang cũ ở link thường. Link dưới đây có `?giao_dien=moi` để xem thử giao diện mới (Google không lập chỉ mục link thử).
+Giao diện mới **đã bật cho khách từ 19/12/2026** (55 trang). Link `?giao_dien=moi` bên dưới vẫn dùng được để xem. Link dưới đây có `?giao_dien=moi` để xem thử giao diện mới (Google không lập chỉ mục link thử).
 
 Duyệt xong: báo Claude bật lại (lệnh `/wp-admin/?rooty_vtq_bat=<ID>` trong snippet #87837, tự xoá cache), hoặc bật từng trang ở nút «Dùng giao diện vé mới» trong CMS rồi «Clear this cache».
 

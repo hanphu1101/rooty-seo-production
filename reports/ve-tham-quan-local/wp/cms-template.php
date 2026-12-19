@@ -516,3 +516,236 @@ add_filter( 'post_date_column_status', function ( $status, $post ) {
 	}
 	return $status;
 }, 10, 2 );
+
+/* ---------- Phụ thu lễ Tết cho nhiều vé (chị Hân 19/12/2026, Rulebook mục 22 / 26) ----------
+   Sản phẩm › «Phụ thu lễ Tết (vé)»: chọn vé + khoảng ngày + % (hoặc số tiền / khách) → xem trước giá trước / sau từng gói → áp.
+   Ghi vào «Giá theo lịch» của từng gói (đứng đầu nên được ưu tiên) — cùng chỗ lịch giá trong trang sửa vé dùng; trang ngoài
+   và máy chủ tính giá đọc đúng chỗ này. Hết khoảng ngày thì giá tự về giá thường. Mỗi lần áp / gỡ ghi vào nhật ký. */
+function rooty_ptl_ve() {
+	$ds  = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 100, 'suppress_filters' => false, 'lang' => 'vi',
+		'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => 've-tham-quan' ) ) ) );
+	$out = array();
+	foreach ( $ds as $p ) {
+		if ( function_exists( 'rooty_vtq_goi' ) && function_exists( 'rooty_vtq_goc' ) && rooty_vtq_goc( $p->ID ) === (int) $p->ID && rooty_vtq_goi( $p->ID ) ) {
+			$out[ $p->ID ] = html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' );
+		}
+	}
+	return $out;
+}
+
+/** Giá mới: % hoặc cộng số tiền mỗi khách; làm tròn 1.000 đ. Không có giá loại khách đó → 0 (dùng giá thường). */
+function rooty_ptl_tinh( $gia, $kieu, $muc ) {
+	$gia = (int) $gia;
+	if ( $gia <= 0 ) {
+		return 0;
+	}
+	$moi = 'pt' === $kieu ? $gia * ( 100 + $muc ) / 100 : $gia + $muc;
+	return max( 0, (int) ( round( $moi / 1000 ) * 1000 ) );
+}
+
+/** Các dòng «Giá theo lịch» hợp lệ của một gói (bỏ giá trị rỗng ACF lưu khi gói chưa có dòng nào). */
+function rooty_ptl_lich( $r ) {
+	return array_values( array_filter( (array) ( $r['field_rtvtq_g_lich'] ?? array() ), function ( $x ) {
+		return is_array( $x ) && ! empty( $x['field_rtvtq_l_tu'] );
+	} ) );
+}
+
+function rooty_ptl_ymd( $s ) {
+	return 8 === strlen( (string) $s ) ? substr( $s, 0, 4 ) . '-' . substr( $s, 4, 2 ) . '-' . substr( $s, 6, 2 ) : '';
+}
+
+function rooty_ptl_ghi_nk( $lam, $ghi, $tu, $den, $ve, $so ) {
+	$nk   = (array) get_option( 'rooty_ptl_nhat_ky', array() );
+	$u    = wp_get_current_user();
+	$nk[] = array( 'luc' => wp_date( 'd/m/Y H:i' ), 'ai' => $u ? $u->display_name : '', 'lam' => $lam, 'ghi' => $ghi, 'tu' => $tu, 'den' => $den, 've' => $ve, 'so' => (int) $so );
+	update_option( 'rooty_ptl_nhat_ky', array_slice( $nk, -200 ), false );
+}
+
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'edit.php?post_type=product', 'Phụ thu lễ Tết (vé)', 'Phụ thu lễ Tết (vé)', 'edit_products', 'rooty-phu-thu-le', 'rooty_ptl_trang' );
+} );
+
+function rooty_ptl_trang() {
+	if ( ! current_user_can( 'edit_products' ) || ! function_exists( 'get_field' ) || ! function_exists( 'rooty_vtq_goi' ) ) {
+		echo '<div class="wrap"><p>Thiếu snippet vé tham quan (#87722) hoặc ACF.</p></div>';
+		return;
+	}
+	$ve   = rooty_ptl_ve();
+	$f    = array( 've' => array_keys( $ve ), 'tu' => '', 'den' => '', 'kieu' => 'pt', 'muc' => 20, 'ghi' => '' );
+	$bao  = '';
+	$xem  = '';
+	$lam  = isset( $_POST['lam'] ) ? sanitize_key( $_POST['lam'] ) : '';
+	$tien = function ( $n ) {
+		return $n ? number_format( (int) $n, 0, ',', '.' ) : '—';
+	};
+	if ( $lam && check_admin_referer( 'rooty_ptl' ) ) {
+		$v = wp_unslash( $_POST );
+		if ( 'go' === $lam ) {
+			// Gỡ một đợt: xoá dòng có đúng từ ngày / đến ngày / ghi chú ở mọi gói của mọi vé
+			$p   = array_pad( explode( '|', sanitize_text_field( $v['dot'] ?? '' ), 3 ), 3, '' );
+			$so  = 0;
+			$ten = array();
+			foreach ( array_keys( $ve ) as $pid ) {
+				$rows = get_field( 'field_rtvtq_goi', $pid, false );
+				if ( ! is_array( $rows ) ) {
+					continue;
+				}
+				$doi = false;
+				foreach ( $rows as $j => $r ) {
+					$l   = rooty_ptl_lich( $r );
+					$con = array_values( array_filter( $l, function ( $x ) use ( $p ) {
+						return ! ( (string) ( $x['field_rtvtq_l_tu'] ?? '' ) === $p[0] && (string) ( $x['field_rtvtq_l_den'] ?? '' ) === $p[1] && (string) ( $x['field_rtvtq_l_ghi'] ?? '' ) === $p[2] );
+					} ) );
+					if ( count( $con ) !== count( $l ) ) {
+						$so += count( $l ) - count( $con );
+						$rows[ $j ]['field_rtvtq_g_lich'] = $con;
+						$doi = true;
+					}
+				}
+				if ( $doi ) {
+					update_field( 'field_rtvtq_goi', $rows, $pid );
+					$ten[] = $ve[ $pid ];
+					if ( function_exists( 'rocket_clean_post' ) ) {
+						rocket_clean_post( $pid );
+					}
+				}
+			}
+			rooty_ptl_ghi_nk( 'Gỡ', $p[2], $p[0], $p[1], implode( ', ', $ten ), $so );
+			$bao = '<div class="notice notice-success"><p>Đã gỡ đợt «' . esc_html( $p[2] ) . '»: ' . (int) $so . ' dòng giá ở ' . count( $ten ) . ' vé. Các ngày đó về giá thường, đã xoá cache trang vé.</p></div>';
+		} else {
+			$f = array(
+				've'   => array_values( array_intersect( array_map( 'intval', (array) ( $v['ve'] ?? array() ) ), array_keys( $ve ) ) ),
+				'tu'   => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v['tu'] ?? '' ) ? $v['tu'] : '',
+				'den'  => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v['den'] ?? '' ) ? $v['den'] : '',
+				'kieu' => 'tien' === ( $v['kieu'] ?? '' ) ? 'tien' : 'pt',
+				'muc'  => (int) ( $v['muc'] ?? 0 ),
+				'ghi'  => sanitize_text_field( $v['ghi'] ?? '' ),
+			);
+			if ( $f['tu'] && $f['den'] && $f['den'] < $f['tu'] ) {
+				list( $f['tu'], $f['den'] ) = array( $f['den'], $f['tu'] );
+			}
+			if ( ! $f['ve'] || ! $f['tu'] || ! $f['den'] || ! $f['muc'] ) {
+				$bao = '<div class="notice notice-error"><p>Chọn ít nhất 1 vé, nhập từ ngày, đến ngày và mức điều chỉnh (khác 0).</p></div>';
+			} elseif ( 'pt' === $f['kieu'] && ( $f['muc'] < -90 || $f['muc'] > 300 ) ) {
+				$bao = '<div class="notice notice-error"><p>Mức % phải trong khoảng -90 đến 300.</p></div>';
+			} else {
+				$nhan    = ( $f['muc'] > 0 ? '+' : '' ) . ( 'pt' === $f['kieu'] ? $f['muc'] . '%' : number_format( $f['muc'], 0, ',', '.' ) . ' đ/khách' );
+				$ghi     = '' !== trim( $f['ghi'] ) ? trim( $f['ghi'] ) . ', ' . $nhan : $nhan;
+				$so_ngay = (int) round( ( strtotime( $f['den'] ) - strtotime( $f['tu'] ) ) / DAY_IN_SECONDS ) + 1;
+				$bang    = '';
+				$so_goi  = 0;
+				$trung   = array();
+				foreach ( $f['ve'] as $pid ) {
+					$goi  = rooty_vtq_goi( $pid );
+					$rows = get_field( 'field_rtvtq_goi', $pid, false );
+					$i    = 0;
+					foreach ( (array) $rows as $j => $r ) {
+						if ( '' === trim( (string) ( $r['field_rtvtq_g_ten'] ?? '' ) ) ) {
+							continue;
+						}
+						$g = $goi[ $i++ ] ?? null;
+						if ( ! $g ) {
+							continue;
+						}
+						$so_goi++;
+						$nl = rooty_ptl_tinh( $g['nl'], $f['kieu'], $f['muc'] );
+						$te = rooty_ptl_tinh( $g['te'], $f['kieu'], $f['muc'] );
+						$ct = empty( $g['ct_theo_nl'] ) ? rooty_ptl_tinh( $g['ct'], $f['kieu'], $f['muc'] ) : 0;
+						foreach ( rooty_ptl_lich( $r ) as $x ) {
+							$a = rooty_ptl_ymd( $x['field_rtvtq_l_tu'] ?? '' );
+							$b = rooty_ptl_ymd( $x['field_rtvtq_l_den'] ?? '' ) ?: '9999-12-31';
+							if ( $a && $a <= $f['den'] && $f['tu'] <= $b ) {
+								$trung[ $ve[ $pid ] ] = true;
+							}
+						}
+						$bang .= '<tr><td>' . esc_html( $ve[ $pid ] ) . '</td><td>' . esc_html( $g['ten_goi'] ) . '</td>'
+							. '<td>' . $tien( $g['nl'] ) . ' → <b>' . $tien( $nl ) . '</b></td><td>' . $tien( $g['te'] ) . ' → <b>' . $tien( $te ) . '</b></td>'
+							. '<td>' . ( empty( $g['ct_theo_nl'] ) ? $tien( $g['ct'] ) . ' → <b>' . $tien( $ct ) . '</b>' : 'theo người lớn' ) . '</td></tr>';
+						if ( 'ap' === $lam ) {
+							$dong = array( 'field_rtvtq_l_tu' => str_replace( '-', '', $f['tu'] ), 'field_rtvtq_l_den' => str_replace( '-', '', $f['den'] ),
+								'field_rtvtq_l_nl' => $nl ? $nl : '', 'field_rtvtq_l_te' => $te ? $te : '', 'field_rtvtq_l_ct' => $ct ? $ct : '', 'field_rtvtq_l_ghi' => $ghi );
+							$rows[ $j ]['field_rtvtq_g_lich'] = array_merge( array( $dong ), rooty_ptl_lich( $r ) );
+						}
+					}
+					if ( 'ap' === $lam && is_array( $rows ) ) {
+						update_field( 'field_rtvtq_goi', $rows, $pid );
+						if ( function_exists( 'rocket_clean_post' ) ) {
+							rocket_clean_post( $pid );
+						}
+					}
+				}
+				$dau  = '<table class="widefat striped"><thead><tr><th>Vé</th><th>Gói</th><th>Người lớn</th><th>Trẻ em</th><th>Cao tuổi</th></tr></thead><tbody>';
+				$tom  = '<p><b>' . count( $f['ve'] ) . ' vé · ' . $so_goi . ' gói · ' . $so_ngay . ' ngày</b> (' . esc_html( wp_date( 'd/m/Y', strtotime( $f['tu'] . ' 12:00' ) ) . ' – ' . wp_date( 'd/m/Y', strtotime( $f['den'] . ' 12:00' ) ) ) . ') · ' . esc_html( $ghi ) . '</p>';
+				$canh = $trung ? '<p class="rtptl-canh">⚠ Đã có giá riêng trùng khoảng ngày này ở: ' . esc_html( implode( ', ', array_keys( $trung ) ) ) . '. Giá mới sẽ được ưu tiên trong những ngày trùng.</p>' : '';
+				if ( 'ap' === $lam ) {
+					rooty_ptl_ghi_nk( 'Áp', $ghi, str_replace( '-', '', $f['tu'] ), str_replace( '-', '', $f['den'] ), implode( ', ', array_map( function ( $id ) use ( $ve ) { return $ve[ $id ]; }, $f['ve'] ) ), $so_goi );
+					$bao = '<div class="notice notice-success"><p>Đã áp giá cho ' . (int) $so_goi . ' gói, đã xoá cache trang vé. Bản dịch tự lấy giá theo bản tiếng Việt.</p></div>';
+					$xem = '<h2>Đã áp</h2>' . $tom . $dau . $bang . '</tbody></table>';
+				} else {
+					$xem = '<h2>Xem trước — chưa lưu</h2>' . $tom . $canh . $dau . $bang . '</tbody></table>'
+						. '<p><button class="button button-primary" name="lam" value="ap">Áp giá này cho ' . (int) $so_goi . ' gói</button></p>';
+				}
+			}
+		}
+	}
+	// Các đợt đang có (gom theo từ ngày / đến ngày / ghi chú)
+	$dot = array();
+	foreach ( array_keys( $ve ) as $pid ) {
+		foreach ( (array) get_field( 'field_rtvtq_goi', $pid, false ) as $r ) {
+			foreach ( rooty_ptl_lich( $r ) as $x ) {
+				$k = ( $x['field_rtvtq_l_tu'] ?? '' ) . '|' . ( $x['field_rtvtq_l_den'] ?? '' ) . '|' . ( $x['field_rtvtq_l_ghi'] ?? '' );
+				$dot[ $k ][ $ve[ $pid ] ] = true;
+			}
+		}
+	}
+	$ngay = function ( $s ) {
+		return 8 === strlen( (string) $s ) ? substr( $s, 6, 2 ) . '/' . substr( $s, 4, 2 ) . '/' . substr( $s, 0, 4 ) : 'trở đi';
+	};
+	$nk = array_reverse( (array) get_option( 'rooty_ptl_nhat_ky', array() ) );
+	?>
+<div class="wrap rtptl">
+	<h1>Phụ thu lễ Tết — vé tham quan</h1>
+	<p>Tăng / giảm giá cho nhiều vé trong một khoảng ngày (Giáng sinh, Tết…). Giá ghi vào «Giá theo lịch» của từng gói: khách chọn ngày đó thấy và thanh toán đúng giá mới; hết khoảng ngày giá tự về giá thường. Chỉ nhập bản tiếng Việt, bản dịch tự lấy theo.</p>
+	<?php echo $bao; // phpcs:ignore ?>
+	<form method="post">
+		<?php wp_nonce_field( 'rooty_ptl' ); ?>
+		<table class="form-table"><tbody>
+			<tr><th>Vé áp dụng</th><td>
+				<label><input type="checkbox" class="rtptl-all" <?php checked( count( $f['ve'] ) === count( $ve ) ); ?>> <b>Chọn tất cả</b></label><br>
+				<?php foreach ( $ve as $id => $ten ) : ?>
+				<label class="rtptl-ve"><input type="checkbox" name="ve[]" value="<?php echo (int) $id; ?>" <?php checked( in_array( $id, $f['ve'], true ) ); ?>> <?php echo esc_html( $ten ); ?></label>
+				<?php endforeach; ?>
+			</td></tr>
+			<tr><th>Khoảng ngày</th><td>Từ <input type="date" name="tu" value="<?php echo esc_attr( $f['tu'] ); ?>" required> đến <input type="date" name="den" value="<?php echo esc_attr( $f['den'] ); ?>" required> <span class="description">tính cả ngày đầu và ngày cuối</span></td></tr>
+			<tr><th>Mức điều chỉnh</th><td>
+				<select name="kieu"><option value="pt" <?php selected( $f['kieu'], 'pt' ); ?>>Theo %</option><option value="tien" <?php selected( $f['kieu'], 'tien' ); ?>>Cộng / trừ số tiền mỗi khách (đ)</option></select>
+				<input type="number" name="muc" value="<?php echo (int) $f['muc']; ?>" step="1" style="width:130px" required>
+				<p class="description">vd 20 = tăng 20% · -10 = giảm 10% · 100000 = cộng 100.000 đ/khách. Làm tròn đến 1.000 đ.</p></td></tr>
+			<tr><th>Tên đợt / ghi chú</th><td><input type="text" name="ghi" value="<?php echo esc_attr( $f['ghi'] ); ?>" class="regular-text" placeholder="vd: Tết Âm lịch 2027"></td></tr>
+		</tbody></table>
+		<p><button class="button" name="lam" value="xem">Xem trước giá</button></p>
+		<?php echo $xem; // phpcs:ignore ?>
+	</form>
+	<h2>Các đợt giá đang có</h2>
+	<?php if ( ! $dot ) : ?><p>Chưa có đợt nào.</p><?php else : ?>
+	<table class="widefat striped"><thead><tr><th>Khoảng ngày</th><th>Ghi chú</th><th>Vé</th><th></th></tr></thead><tbody>
+		<?php foreach ( $dot as $k => $ds ) : $p = array_pad( explode( '|', $k, 3 ), 3, '' ); ?>
+		<tr><td><?php echo esc_html( $ngay( $p[0] ) . ' – ' . $ngay( $p[1] ) ); ?></td><td><?php echo esc_html( $p[2] ); ?></td><td><?php echo esc_html( implode( ', ', array_keys( $ds ) ) ); ?></td>
+			<td><form method="post" onsubmit="return confirm('Gỡ đợt này ở mọi vé? Các ngày đó về giá thường.');"><?php wp_nonce_field( 'rooty_ptl' ); ?><input type="hidden" name="dot" value="<?php echo esc_attr( $k ); ?>"><button class="button-link-delete" name="lam" value="go">Gỡ đợt</button></form></td></tr>
+		<?php endforeach; ?>
+	</tbody></table>
+	<?php endif; ?>
+	<h2>Nhật ký</h2>
+	<?php if ( ! $nk ) : ?><p>Chưa có thao tác.</p><?php else : ?>
+	<table class="widefat striped"><thead><tr><th>Lúc</th><th>Người</th><th>Thao tác</th><th>Đợt</th><th>Khoảng ngày</th><th>Vé</th><th>Số gói / dòng</th></tr></thead><tbody>
+		<?php foreach ( array_slice( $nk, 0, 50 ) as $x ) : ?>
+		<tr><td><?php echo esc_html( $x['luc'] ); ?></td><td><?php echo esc_html( $x['ai'] ); ?></td><td><?php echo esc_html( $x['lam'] ); ?></td><td><?php echo esc_html( $x['ghi'] ); ?></td>
+			<td><?php echo esc_html( $ngay( $x['tu'] ) . ' – ' . $ngay( $x['den'] ) ); ?></td><td><?php echo esc_html( $x['ve'] ); ?></td><td><?php echo (int) $x['so']; ?></td></tr>
+		<?php endforeach; ?>
+	</tbody></table>
+	<?php endif; ?>
+</div>
+<style>.rtptl .rtptl-ve{display:inline-block;min-width:320px;margin:4px 12px 4px 0}.rtptl .rtptl-canh{background:#fdf8e7;border-left:4px solid #fcd34d;padding:8px 12px}.rtptl td b{color:#266862}</style>
+<script>(function(){var a=document.querySelector('.rtptl-all');if(a)a.addEventListener('change',function(){var c=this.checked;document.querySelectorAll('.rtptl-ve input').forEach(function(i){i.checked=c;});});})();</script>
+	<?php
+}

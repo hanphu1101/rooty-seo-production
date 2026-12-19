@@ -299,3 +299,16 @@ Lỗi dữ liệu gặp khi kiểm (trang đang bán, không sửa): tên sản 
 
 - Tắt «Dùng giao diện vé mới» cả 55 trang + xoá cache (`?tat=1&rooty_vtq_bat=…`). Kiểm 55/55: link thường về giao diện cũ; link `?giao_dien=moi` vẫn ra giao diện mới, noindex. Trong chế độ xem thử, link giữa danh mục và trang vé giữ `?giao_dien=moi` nên sếp bấm qua lại được.
 - Danh sách link duyệt: `reports/ve-tham-quan-link-duyet.md`. Duyệt xong bật lại bằng cùng lệnh (bỏ `&tat=1`).
+
+## 23. Bật lại giao diện vé mới cho khách (19/12/2026, chị Hân)
+
+- Trước khi bật: giao diện theo mẫu netlify (màu, banner, nhãn đại lý, 3 ô số liệu, thanh tìm 3 ô), dòng «Người cao tuổi (từ 60 tuổi)» mọi vé (chưa có giá riêng → bằng giá người lớn), khung «Tóm tắt đơn hàng», máy chủ tự tính giá khi tạo đơn, chặn đơn 0 đ — WPCode #87722.
+- Chị Hân chọn bật cả 6 ngôn ngữ (bản dịch AI chị cho dùng luôn). Lệnh `/wp-admin/?rooty_vtq_bat=<55 ID>` → 55/55 «đã BẬT + xoá cache».
+- 55 ID: 58846,68719,30620,58896,30479,24353,64150,24349,24348,24136,82071,82072,82067,82068,82073,82076,81657,58847,68722,58833,58897,58818,58906,66639,58839,58836,45037,66516,68721,66282,70479,66436,66608,66354,66493,65443,558,34829,18337,58845,68718,2448,64149,1525,1524,286,66498,68720,66216,70460,66370,66531,66337,66437,64814
+- Kiểm link thường 55/55: HTTP 200, giao diện mới, 1 H1; robots «follow, index», canonical giữ nguyên.
+- Tắt lại nếu cần: cùng lệnh thêm `&tat=1`.
+
+## 24. Trang «Phụ thu lễ Tết (vé)» (19/12/2026) — WPCode #87825
+
+- Sản phẩm › Phụ thu lễ Tết (vé): chọn vé (mặc định tất cả), khoảng ngày, % hoặc số tiền / khách, tên đợt → «Xem trước giá» (bảng giá trước → sau từng gói, cảnh báo trùng đợt cũ) → «Áp giá». Ghi vào «Giá theo lịch» từng gói (đứng đầu, được ưu tiên), xoá cache trang vé. «Các đợt giá đang có» + nút «Gỡ đợt». Nhật ký: lúc, người, thao tác, đợt, ngày, vé, số gói (option `rooty_ptl_nhat_ky`, 200 dòng gần nhất).
+- Đã thử: xem trước 10 vé · 30 gói; áp thử Hòn Thơm 10/06/2027 +20% → trang ngoài `data-lich` 1.020.000 / 840.000; gỡ đợt → hết; giá gói giữ nguyên.
