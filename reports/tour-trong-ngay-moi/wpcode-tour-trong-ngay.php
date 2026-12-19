@@ -125,7 +125,7 @@ function rooty_tnd_chieu_cao( $muc ) {
 			$sau = mb_strtolower( $p[2] );
 			$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
 			if ( $k && '' === $cao[ $k ] ) {
-				$cao[ $k ] = 'free' === $k ? $x : trim( $p[1] );
+				$cao[ $k ] = trim( $p[1] );
 			}
 		}
 	}
@@ -256,7 +256,7 @@ function rooty_tnd_trang( $pid ) {
     <?php if ( $anh ) : ?>
     <div class="rtt-gal" data-n="<?php echo count( $anh ); ?>">
       <?php foreach ( array_slice( $anh, 0, 4 ) as $k => $a ) : ?>
-      <button type="button" class="rtt-gal-i rtt-gal-<?php echo (int) $k; ?>" data-i="<?php echo (int) $k; ?>"><?php echo $img( $a, $k ? 'large' : 'full', $k ? ' loading="lazy"' : ' fetchpriority="high"' ); // phpcs:ignore ?><?php if ( ! $k ) : ?><span class="rtt-gal-zoom">🔍 Bấm vào ảnh để phóng to</span><?php endif; ?><?php if ( 3 === $k && count( $anh ) > 4 ) : ?><span class="rtt-gal-more">+<?php echo count( $anh ) - 4; ?> ảnh</span><?php endif; ?></button>
+      <button type="button" class="rtt-gal-i rtt-gal-<?php echo (int) $k; ?>" data-i="<?php echo (int) $k; ?>"><?php echo $img( $a, $k ? 'large' : 'full', $k ? ' loading="lazy"' : ' fetchpriority="high"' ); // phpcs:ignore ?><?php if ( ! $k ) : ?><span class="rtt-gal-zoom">🔍 Bấm vào ảnh để phóng to</span><?php elseif ( trim( (string) get_post_meta( $a, '_wp_attachment_image_alt', true ) ) ) : ?><span class="rtt-gal-cap"><?php echo esc_html( get_post_meta( $a, '_wp_attachment_image_alt', true ) ); ?></span><?php endif; ?><?php if ( 3 === $k && count( $anh ) > 4 ) : ?><span class="rtt-gal-more">+<?php echo count( $anh ) - 4; ?> ảnh</span><?php endif; ?></button>
       <?php endforeach; ?>
       <div class="rtt-gal-all" hidden><?php foreach ( $anh as $a ) { $s = wp_get_attachment_image_src( $a, 'full' ); if ( $s ) { echo '<i data-src="' . esc_url( $s[0] ) . '" data-alt="' . esc_attr( get_post_meta( $a, '_wp_attachment_image_alt', true ) ) . '"></i>'; } } ?></div>
     </div>
@@ -266,12 +266,6 @@ function rooty_tnd_trang( $pid ) {
         <nav class="rtt-tabs" aria-label="Mục lục tour"><?php foreach ( $tab as $k => $t ) : if ( 'overview' !== $k && ! $phan[ $k ] ) { continue; } ?><a href="#sec-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $t[0] ); ?></a><?php endforeach; ?></nav>
         <section id="sec-overview" class="rtt-sec">
           <span class="rtt-part"><?php echo esc_html( $tab['overview'][1] ); ?></span>
-          <?php if ( $info || $tg ) : ?>
-          <dl class="rtt-facts">
-            <?php if ( $tg ) : ?><div><dt>Thời gian</dt><dd><?php echo esc_html( $tg ); ?></dd></div><?php endif; ?>
-            <?php foreach ( $info as $r ) : ?><div><dt><?php echo esc_html( $r[0] ); ?></dt><dd><?php echo esc_html( $r[1] ); ?></dd></div><?php endforeach; ?>
-          </dl>
-          <?php endif; ?>
           <?php if ( trim( wp_strip_all_tags( $bai ) ) ) : ?><div class="rtt-rich rtt-bai"><?php echo $bai; // phpcs:ignore ?></div><?php endif; ?>
           <?php if ( $hl ) : ?><div class="rtt-hl"><p class="rtt-hl-t">★ Điểm nổi bật của tour</p><ul><?php foreach ( $hl as $b ) : ?><li><?php echo esc_html( $b ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
         </section>
@@ -283,41 +277,51 @@ function rooty_tnd_trang( $pid ) {
         <?php endforeach; ?>
       </div>
       <aside class="rtt-book" id="dat-tour" aria-label="Đặt tour">
-        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>">
+        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>">
           <div class="rtt-price-box">
             <p class="rtt-lbl">Đơn giá / người lớn</p>
-            <p class="rtt-price"><strong data-gia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong><s data-goc<?php echo $g0['goc'] > $g0['nl'] && $g0['nl'] ? '' : ' hidden'; ?>><?php echo $g0['goc'] ? esc_html( rooty_tnd_tien( $g0['goc'] ) ) : ''; ?></s></p>
+            <div class="rtt-price"><strong data-gia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong><s data-goc hidden></s><span class="rtt-giam-tag" data-giam-tag hidden></span></div>
             <p class="rtt-ngay-ghi" data-ngay-ghi hidden></p>
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
             <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required></div>
           <div class="rtt-step"><p class="rtt-step-t">2. Chọn loại tour</p>
-            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] ); ?><small><?php echo $g['nl'] ? esc_html( rooty_tnd_tien( $g['nl'] ) ) : 'Liên hệ'; ?></small></button><?php endforeach; ?></div>
-            <p class="rtt-goi-ghi" data-goi-ghi<?php echo $g0['ghi'] ? '' : ' hidden'; ?>><?php echo esc_html( $g0['ghi'] ); ?></p></div>
+            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] ); ?></button><?php endforeach; ?></div>
+            <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
           <div class="rtt-dat" data-dat>
             <div class="rtt-step"><p class="rtt-step-t">3. Số lượng hành khách</p>
-              <div class="rtt-sl">
-                <div class="rtt-sl-i" data-loai="nl"><p>Người lớn</p><?php if ( $cao['nl'] ) : ?><small class="rtt-cao"><?php echo esc_html( $cao['nl'] ); ?></small><?php endif; ?><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt người lớn">−</button><output>1</output><button type="button" data-b="1" aria-label="Thêm người lớn">+</button></div></div>
-                <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><?php if ( $cao['te'] ) : ?><small class="rtt-cao"><?php echo esc_html( $cao['te'] ); ?></small><?php endif; ?><small data-don></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
-              </div><?php if ( $cao['free'] ) : ?><p class="rtt-cao-ghi"><?php echo esc_html( $cao['free'] ); ?></p><?php endif; ?></div>
-            <div class="rtt-step"><label class="rtt-step-t" for="rtt-don">4. Điểm đón / trả khách</label>
-              <input type="text" id="rtt-don" name="address" placeholder="Tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required></div>
-            <div class="rtt-step"><p class="rtt-step-t">5. Thông tin liên hệ</p>
-              <input type="text" name="name" placeholder="Họ và tên *" autocomplete="name" required aria-label="Họ và tên">
-              <input type="tel" name="phone" placeholder="Số điện thoại / Zalo *" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required aria-label="Số điện thoại">
-              <input type="email" name="email" placeholder="Email nhận xác nhận *" autocomplete="email" required aria-label="Email"></div>
-            <div class="rtt-step"><label class="rtt-step-t" for="rtt-ghi">6. Ghi chú cho Rooty Trip</label>
-              <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, giờ đón mong muốn…"></textarea></div>
-            <div class="rtt-step rtt-tam"><p class="rtt-step-t">7. Tạm tính giá tour</p><div data-dong></div>
-              <p class="rtt-tong"><span>Tổng thanh toán</span><strong data-tong></strong></p></div>
+              <div class="rtt-sl<?php echo $cao['free'] ? ' rtt-sl-3' : ''; ?>">
+                <div class="rtt-sl-i" data-loai="nl"><p>Người lớn</p><small><?php echo esc_html( $cao['nl'] ); ?></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt người lớn">−</button><output>1</output><button type="button" data-b="1" aria-label="Thêm người lớn">+</button></div></div>
+                <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><small><?php echo esc_html( $cao['te'] ); ?></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
+                <?php if ( $cao['free'] ) : ?><div class="rtt-sl-i" data-loai="eb"><p>Em bé</p><small><?php echo esc_html( $cao['free'] ); ?> (miễn phí)</small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt em bé">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm em bé">+</button></div></div><?php endif; ?>
+              </div></div>
+            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-don">4. Điểm đón / trả khách</label>
+              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required></div>
+            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi">5. Ghi chú cho Rooty Trip</label>
+              <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
+            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t">6. Tạm tính giá tour <span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
+              <div class="rtt-tong"><span>Tổng thanh toán</span><strong data-tong></strong></div></div>
             <div class="rtt-nut"><button type="submit" class="rtt-pay">Thanh toán ngay →</button><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Tư vấn</a></div>
-            <div class="rtt-human" hidden></div><p class="rtt-msg" role="status" aria-live="polite" hidden></p>
+            <p class="rtt-msg" role="status" aria-live="polite" hidden></p>
           </div>
           <div class="rtt-lh" data-lh hidden><p>Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.</p>
             <div class="rtt-nut"><a class="rtt-pay" href="tel:0886068886">Gọi 088.606.8886</a><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo</a></div></div>
         </form>
       </aside>
     </div>
+  </div>
+  <div class="rtt-pm" hidden role="dialog" aria-modal="true" aria-labelledby="rtt-pm-t">
+    <form class="rtt-pm-box" novalidate>
+      <div class="rtt-pm-dau"><div><span class="rtt-pm-nho">Xác nhận đặt tour</span><p class="rtt-pm-t" id="rtt-pm-t"><?php echo esc_html( $ten ); ?></p></div><button type="button" class="rtt-pm-x" aria-label="Đóng">✕</button></div>
+      <div class="rtt-pm-tom" data-pm-tom></div>
+      <div class="rtt-pm-2">
+        <label>Họ và tên trưởng đoàn *<input type="text" name="name" autocomplete="name" required></label>
+        <label>Số điện thoại / Zalo *<input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
+      </div>
+      <label>Email nhận xác nhận *<input type="email" name="email" autocomplete="email" required></label>
+      <button type="submit" class="rtt-pay">Xác nhận &amp; thanh toán →</button>
+      <div class="rtt-human" hidden></div><p class="rtt-msg" role="status" aria-live="polite" hidden></p>
+    </form>
   </div>
   <div class="rtt-mbar"><p><small>Giá từ</small><strong data-mgia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong></p><a href="#dat-tour">Đặt tour ngay</a></div>
   <div class="rtt-lb" hidden><button type="button" class="rtt-lb-x" aria-label="Đóng">×</button><button type="button" class="rtt-lb-p" aria-label="Ảnh trước">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="rtt-lb-n" aria-label="Ảnh sau">›</button></div>
@@ -490,7 +494,7 @@ RTTND;
 .rt-tour-v2 * { box-sizing: border-box; }
 .rt-tour-v2 img { max-width: 100%; height: auto; display: block; }
 .rt-tour-v2 button, .rt-tour-v2 input, .rt-tour-v2 textarea { font: inherit; color: inherit; }
-.rtt-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 0; }
+.rtt-wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 0; } /* khung 1280px như mẫu */
 .rtt-crumb { font-size: 13px; color: var(--t-muted); margin-bottom: 14px; }
 .rtt-crumb a { color: var(--t-muted); text-decoration: none; }
 .rtt-crumb a:hover { color: var(--t-dk); }
@@ -517,8 +521,10 @@ RTTND;
 .rtt-gal[data-n="2"] .rtt-gal-1 { grid-row: 1 / 3; }
 .rtt-gal-zoom, .rtt-gal-more { position: absolute; left: 12px; bottom: 12px; background: rgba(18, 34, 38, .72); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
 .rtt-gal-more { left: auto; right: 12px; }
+.rtt-gal-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 12px 10px; text-align: left; color: #fff; font-size: 12px; font-weight: 700; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.rtt-gal-3 .rtt-gal-more { bottom: 34px; }
 
-.rtt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.rtt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 448px; gap: 32px; align-items: start; }
 .rtt-tabs { position: sticky; top: 60px; z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: #fff; border-bottom: 1px solid var(--t-line); padding: 8px 0; margin-bottom: 6px; }
 .rtt-tabs a { white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--t-ink); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
 .rtt-tabs a:hover, .rtt-tabs a.on { background: var(--t-soft); color: var(--t-dk); }
@@ -531,7 +537,12 @@ RTTND;
 .rtt-rich { color: #33464c; }
 .rtt-rich p { margin: 0 0 10px; }
 .rtt-rich ul, .rtt-rich ol { margin: 0 0 12px; padding-left: 20px; }
-.rtt-rich ul { list-style: disc; }
+.rtt-rich ul, .rtt-rich ul > li { list-style: disc; }
+.rtt-rich ol, .rtt-rich ol > li { list-style: decimal; }
+.rtt-rich strong, .rtt-rich b { font-weight: 700; color: var(--t-ink); }
+/* đoạn chỉ có chữ đậm trong bài = tiêu đề nhỏ (chỉ đổi kiểu chữ, không đổi thẻ) */
+.rtt-bai > p:first-child > strong:only-child { display: block; font-size: 22px; line-height: 1.35; font-weight: 800; color: var(--t-dk); margin: 4px 0 4px; }
+.rtt-rich p > strong:only-child { font-size: 15.5px; }
 .rtt-rich ol { list-style: decimal; }
 .rtt-rich li { margin: 4px 0; }
 .rtt-rich img { border-radius: 12px; margin: 8px 0; }
@@ -566,7 +577,7 @@ RTTND;
 .rtt-card-ok .rtt-card-t span { background: var(--t-dk); }
 .rtt-card-no .rtt-card-t span { background: #ea580c; }
 .rtt-card .rtt-rich ul { list-style: none; padding-left: 0; }
-.rtt-card .rtt-rich li { position: relative; padding-left: 22px; }
+.rtt-card .rtt-rich li { position: relative; padding-left: 22px; list-style: none; }
 .rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
 .rtt-cards-cs .rtt-card h2 { font-size: 18px; margin-top: 0; }
@@ -574,53 +585,70 @@ RTTND;
 .rtt-faq { border: 1px solid var(--t-line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
 .rtt-faq summary { cursor: pointer; font-weight: 700; }
 
-/* Khung đặt tour */
-.rtt-book { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; border-radius: 18px; } /* header theme cố định cao 60px; khung dài hơn màn hình thì cuộn trong khung */
-.rtt-form { background: #fff; border: 1px solid var(--t-line); border-radius: 18px; box-shadow: 0 10px 28px rgba(23, 32, 29, .10); padding: 18px; }
-.rtt-price-box { padding-bottom: 12px; border-bottom: 1px dashed var(--t-line); margin-bottom: 12px; }
-.rtt-lbl { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-muted); }
-.rtt-price { margin: 2px 0 0; display: flex; align-items: baseline; gap: 10px; }
-.rtt-price strong { font-size: 30px; font-weight: 800; color: var(--t-gia); }
-.rtt-price s { color: var(--t-muted); font-size: 14px; }
-.rtt-ngay-ghi { margin: 4px 0 0; font-size: 12.5px; color: var(--t-dk-2); font-weight: 600; }
-.rtt-step { margin: 0 0 14px; }
-.rtt-step-t { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--t-ink); }
-.rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form input[type="tel"], .rtt-form input[type="email"], .rtt-form textarea {
-  width: 100%; border: 1px solid var(--t-line); border-radius: 10px; padding: 9px 12px; background: #fff; margin: 0 0 8px; font-size: 14px; }
-.rtt-form input:focus, .rtt-form textarea:focus { outline: 2px solid rgba(49, 130, 123, .35); border-color: var(--t-dk); }
+/* Khung đặt tour — thông số theo mẫu netlify (viền 2px #c9e1de, bo 16px, đệm 24px; ô bước nền #f8fafc viền #e2e8f0 bo 12px) */
+.rtt-book { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; border-radius: 16px; } /* header theme cố định cao 60px; khung dài hơn màn hình thì cuộn trong khung */
+.rtt-form { background: #fff; border: 2px solid #c9e1de; border-radius: 16px; padding: 24px; }
+.rtt-price-box { padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+.rtt-lbl { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+.rtt-price { margin: 4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.rtt-price strong { font-size: 30px; font-weight: 800; color: #e05a44; line-height: 1.1; }
+.rtt-price s { color: #94a3b8; font-size: 13px; font-weight: 600; }
+.rtt-giam-tag { margin-left: auto; background: #fff7ed; border: 1px solid #fed7aa; color: #d97706; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 9999px; }
+.rtt-ngay-ghi { margin: 6px 0 0; font-size: 12px; color: var(--t-dk-2); font-weight: 600; }
+.rtt-step { margin: 0 0 16px; }
+.rtt-step-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f172a; }
+.rtt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+.rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form textarea, .rtt-pm input {
+  width: 100%; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #f8fafc; margin: 0; font-size: 12px; font-weight: 700; color: #0f172a; }
+.rtt-box input[type="text"], .rtt-box textarea { background: #fff; font-weight: 500; font-size: 13px; }
+.rtt-form input:focus, .rtt-form textarea:focus, .rtt-pm input:focus { outline: 2px solid rgba(49, 130, 123, .3); border-color: var(--t-dk); }
 .rtt-goi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.rtt-goi button { border: 1px solid var(--t-line); background: #fff; border-radius: 10px; padding: 8px; font-weight: 700; font-size: 14px; cursor: pointer; display: grid; gap: 1px; }
-.rtt-goi button small { font-weight: 600; font-size: 12px; color: var(--t-muted); }
-.rtt-goi button[aria-pressed="true"] { border: 2px solid var(--t-dk); background: var(--t-soft); color: var(--t-dk); }
-.rtt-goi-ghi { margin: 8px 0 0; font-size: 12.5px; color: var(--t-dk-2); }
+.rtt-goi button { border: 1px solid #e2e8f0; background: #fff; border-radius: 12px; padding: 10px; font-weight: 600; font-size: 12px; color: #0f172a; cursor: pointer; }
+.rtt-goi button[aria-pressed="true"] { border: 2px solid var(--t-dk); background: #eef6f5; font-weight: 700; padding: 9px; }
+.rtt-goi-ghi { margin: 8px 0 0; font-size: 11px; color: #15803d; font-weight: 600; }
 .rtt-sl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.rtt-sl-i { border: 1px solid var(--t-line); border-radius: 12px; padding: 8px; text-align: center; }
-.rtt-sl-i p { margin: 0; font-weight: 700; font-size: 14px; }
-.rtt-sl-i small { display: block; font-size: 11.5px; color: var(--t-muted); min-height: 16px; }
-.rtt-sl-i small.rtt-cao { color: var(--t-dk-2); font-weight: 600; min-height: 0; }
-.rtt-cao-ghi { margin: 6px 0 0; font-size: 12px; color: var(--t-muted); }
-.rtt-cnt { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
-.rtt-cnt button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--t-line); background: #fff; cursor: pointer; font-weight: 700; }
+.rtt-sl-3 { grid-template-columns: repeat(3, 1fr); }
+.rtt-sl-i { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 6px; text-align: center; }
+.rtt-sl-i[hidden] { display: none; }
+.rtt-sl-i p { margin: 0; font-weight: 700; font-size: 12.5px; color: #0f172a; }
+.rtt-sl-i small { display: block; font-size: 10px; color: #64748b; min-height: 14px; line-height: 1.3; }
+.rtt-cnt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+.rtt-cnt button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; font-weight: 700; font-size: 12px; line-height: 1; padding: 0; }
 .rtt-cnt button:disabled { opacity: .4; cursor: default; }
-.rtt-cnt output { min-width: 18px; font-weight: 700; }
-.rtt-tam { background: #f6faf9; border: 1px solid var(--t-line); border-radius: 12px; padding: 12px; }
-.rtt-tam p { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; font-size: 13.5px; }
-.rtt-tam p strong { white-space: nowrap; }
-.rtt-tam .rtt-tam-goi { font-weight: 700; color: var(--t-dk-2); }
-.rtt-tam .rtt-tam-ngay { color: var(--t-muted); font-size: 12.5px; }
-.rtt-giam strong { color: var(--t-dk); }
-.rtt-tong { border-top: 1px dashed var(--t-line); margin-top: 8px !important; padding-top: 8px; align-items: baseline; }
-.rtt-tong span { font-weight: 800; }
-.rtt-tong strong { font-size: 22px; color: var(--t-gia); }
-.rtt-nut { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
-.rtt-pay, .rtt-tv { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; font-size: 15px; }
+.rtt-cnt output { min-width: 14px; font-weight: 700; font-size: 13px; }
+.rtt-tk { white-space: nowrap; background: #ea580c; color: #fff; font-size: 10.5px; padding: 2px 8px; border-radius: 9999px; letter-spacing: 0; text-transform: none; }
+.rtt-tam p, .rtt-pm-tom p { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 12.5px; color: #334155; }
+.rtt-tam p strong, .rtt-pm-tom p strong { white-space: nowrap; color: #0f172a; }
+.rtt-tam-goi { font-weight: 700; color: var(--t-dk-2) !important; }
+.rtt-giam strong { color: var(--t-dk) !important; }
+.rtt-tong { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 10px; }
+.rtt-tong span { font-weight: 800; font-size: 14px; color: #0f172a; }
+.rtt-tong strong { font-size: 24px; font-weight: 800; color: #e05a44; }
+.rtt-nut { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rtt-pay, .rtt-tv { display: flex; align-items: center; justify-content: center; border-radius: 12px; padding: 14px 12px; font-weight: 800; font-size: 14px; text-decoration: none; cursor: pointer; }
 .rtt-pay { background: var(--t-dk); color: #fff !important; border: 0; }
 .rtt-pay:hover { background: var(--t-dk-2); }
 .rtt-pay:disabled { opacity: .6; cursor: wait; }
 .rtt-tv { border: 2px solid var(--t-dk); color: var(--t-dk) !important; background: #fff; }
-.rtt-msg { margin: 10px 0 0; font-size: 13px; color: #b45309; }
+.rtt-msg { margin: 10px 0 0; font-size: 12.5px; color: #b45309; }
 .rtt-human { margin-top: 10px; }
 .rtt-lh p { margin: 0 0 12px; font-size: 14px; }
+
+/* Cửa sổ xác nhận đặt tour (như mẫu) */
+.rtt-pm { position: fixed; inset: 0; z-index: 99998; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rtt-pm[hidden] { display: none; }
+.rtt-pm-box { background: #fff; border-radius: 18px; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 22px; display: grid; gap: 12px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+.rtt-pm-dau { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.rtt-pm-nho { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--t-dk); background: #eef6f5; padding: 3px 10px; border-radius: 9999px; }
+.rtt-pm-t { margin: 8px 0 0; font-size: 18px; font-weight: 800; color: #0f172a; line-height: 1.3; }
+.rtt-pm-x { border: 0; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; flex: none; }
+.rtt-pm-tom { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; }
+.rtt-pm-tong { border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 8px !important; }
+.rtt-pm-tong strong { color: #e05a44 !important; font-size: 18px; }
+.rtt-pm-don { color: #64748b !important; font-size: 12px !important; }
+.rtt-pm label { display: grid; gap: 5px; font-size: 11.5px; font-weight: 700; color: #0f172a; }
+.rtt-pm-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rtt-pm input { background: #fff; font-weight: 500; font-size: 14px; }
 
 .rtt-mbar { display: none; }
 .rtt-lb { position: fixed; inset: 0; z-index: 99999; background: rgba(10, 18, 20, .9); display: flex; align-items: center; justify-content: center; }
@@ -633,9 +661,14 @@ RTTND;
 .rtt-lb-p { left: 16px; }
 .rtt-lb-n { right: 16px; }
 
+@media (max-width: 1100px) {
+  .rtt-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; }
+}
 @media (max-width: 980px) {
+  .rtt-wrap { padding: 18px 16px 0; }
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
+  .rtt-pm-2 { grid-template-columns: 1fr; }
   .rtt-book { position: static; max-height: none; overflow: visible; }
   .rtt-gal { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 110px; }
   .rtt-gal-0 { grid-column: 1 / 3; grid-row: 1; }
@@ -697,13 +730,14 @@ RTTND;
     tabs.forEach(function (a) { var s = main.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
   }
 
-  /* ---- Khung đặt tour ---- */
+  /* ---- Khung đặt tour (theo mẫu netlify) ---- */
   var form = main.querySelector('.rtt-form');
   var goi = JSON.parse(form.dataset.goi || '[]');
-  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0 };
+  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0 };
   var $ = function (s) { return form.querySelector(s); };
-  var ngay = $('[name="ngay"]'), msg = $('.rtt-msg'), pay = $('.rtt-pay');
-  var bao = function (t) { msg.textContent = t; msg.hidden = !t; };
+  var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
+  var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
+  var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
 
   // Giá theo ngày đi: dòng «Giá theo ngày đi» khớp sau cùng; không có thì giá gói
   var gia = function () {
@@ -720,6 +754,14 @@ RTTND;
     return g.giam && ve > 4 ? Math.round((ve - 4) * g.giam) : 0;
   };
   var tong = function () { var p = gia(); return st.nl * p.nl + st.te * p.te - giam(); };
+  var dongTom = function () {
+    var g = goi[st.i] || {}, p = gia();
+    return '<p class="rtt-tam-goi"><span>' + (g.ten || '') + '</span><span>' + (st.ngay ? vnDate(st.ngay) : 'Chưa chọn ngày') + '</span></p>'
+      + '<p><span>' + st.nl + ' người lớn × ' + tien(p.nl) + '</span><strong>' + tien(st.nl * p.nl) + '</strong></p>'
+      + (st.te ? '<p><span>' + st.te + ' trẻ em × ' + tien(p.te) + '</span><strong>' + tien(st.te * p.te) + '</strong></p>' : '')
+      + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '')
+      + (giam() ? '<p class="rtt-giam"><span>Ưu đãi nhóm từ vé thứ 5</span><strong>−' + tien(giam()) + '</strong></p>' : '');
+  };
 
   var ve = function () {
     var g = goi[st.i] || {}, p = gia(), lh = !p.nl;
@@ -728,31 +770,30 @@ RTTND;
     });
     $('[data-gia]').textContent = lh ? 'Liên hệ' : tien(p.nl);
     main.querySelector('[data-mgia]').textContent = lh ? 'Liên hệ' : tien(p.nl);
-    var goc = $('[data-goc]');
-    goc.hidden = !(g.goc && g.goc > p.nl && !lh);
-    goc.textContent = g.goc ? tien(g.goc) : '';
+    var co = g.goc && g.goc > p.nl && !lh, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
+    goc.hidden = !co;
+    goc.textContent = co ? tien(g.goc) : '';
+    tag.hidden = !co;
+    tag.textContent = co ? 'Giảm ' + Math.round((g.goc - p.nl) / 1000) + 'k/khách' : '';
     var ng = $('[data-ngay-ghi]');
     ng.textContent = p.ghi;
     ng.hidden = !p.ghi;
     var gg = $('[data-goi-ghi]');
-    gg.textContent = g.ghi || '';
+    gg.textContent = g.ghi ? '✓ ' + g.ghi : '';
     gg.hidden = !g.ghi;
     $('[data-dat]').hidden = lh;
     $('[data-lh]').hidden = !lh;
     if (!p.te) st.te = 0;
-    var te = form.querySelector('[data-loai="te"]');
-    te.hidden = !p.te;
-    form.querySelector('[data-loai="nl"] [data-don]').textContent = tien(p.nl) + ' / khách';
-    te.querySelector('[data-don]').textContent = p.te ? tien(p.te) + ' / khách' : '';
-    form.querySelector('[data-loai="nl"] output').textContent = st.nl;
-    te.querySelector('output').textContent = st.te;
-    form.querySelector('[data-loai="nl"] [data-b="-1"]').disabled = st.nl <= 1;
-    te.querySelector('[data-b="-1"]').disabled = st.te <= 0;
-    var d = '<p class="rtt-tam-ngay">' + (st.ngay ? 'Ngày khởi hành: ' + vnDate(st.ngay) : 'Chưa chọn ngày khởi hành') + '</p>'
-      + '<p><span>' + st.nl + ' người lớn × ' + tien(p.nl) + '</span><strong>' + tien(st.nl * p.nl) + '</strong></p>'
-      + (st.te ? '<p><span>' + st.te + ' trẻ em × ' + tien(p.te) + '</span><strong>' + tien(st.te * p.te) + '</strong></p>' : '')
-      + (giam() ? '<p class="rtt-giam"><span>Ưu đãi nhóm từ vé thứ 5</span><strong>−' + tien(giam()) + '</strong></p>' : '');
-    $('[data-dong]').innerHTML = '<p class="rtt-tam-goi">' + (g.ten || '') + '</p>' + d;
+    form.querySelector('[data-loai="te"]').hidden = !p.te;
+    Array.prototype.forEach.call(form.querySelectorAll('.rtt-sl-i'), function (row) {
+      var k = row.dataset.loai;
+      row.querySelector('output').textContent = st[k];
+      row.querySelector('[data-b="-1"]').disabled = st[k] <= (k === 'nl' ? 1 : 0);
+    });
+    $('[data-dong]').innerHTML = dongTom();
+    var tk = (co ? (g.goc - p.nl) * st.nl : 0) + giam(), tkEl = $('[data-tk]');
+    tkEl.hidden = !tk;
+    tkEl.textContent = tk ? 'Tiết kiệm ' + tien(tk) : '';
     $('[data-tong]').textContent = tien(tong());
   };
 
@@ -771,25 +812,42 @@ RTTND;
   ngay.addEventListener('change', function () { st.ngay = ngay.value; bao(''); ve(); });
   ve();
 
-  /* ---- Thanh toán: nối vào luồng đặt tour của theme (default.js · .m-contact-product) ---- */
+  // «Thanh toán ngay» → cửa sổ xác nhận (như mẫu): tóm tắt + họ tên, SĐT, email
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     bao('');
     if (!st.ngay || (ngay.min && st.ngay < ngay.min)) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
-    var bad = Array.prototype.filter.call(form.querySelectorAll('[data-dat] [required]'), function (i) { return !i.checkValidity(); })[0];
-    if (bad) { bao('Vui lòng điền đủ và đúng các ô có dấu *.'); bad.focus(); return; }
+    var don = form.elements.address;
+    if (!don.value.trim()) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
+    pm.querySelector('[data-pm-tom]').innerHTML = dongTom() + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tien(tong()) + '</strong></p>'
+      + '<p class="rtt-pm-don">Điểm đón: ' + don.value.trim().replace(/</g, '&lt;') + '</p>';
+    bao('', pmMsg);
+    pay.disabled = false;
+    pm.hidden = false;
+    pmf.elements.name.focus();
+  });
+  pm.querySelector('.rtt-pm-x').addEventListener('click', function () { pm.hidden = true; });
+  pm.addEventListener('click', function (e) { if (e.target === pm) pm.hidden = true; });
+
+  /* ---- Xác nhận: nối vào luồng đặt tour của theme (default.js · .m-contact-product) ---- */
+  pmf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Array.prototype.filter.call(pmf.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
+    if (bad) { bao('Vui lòng điền đủ và đúng các ô có dấu *.', pmMsg); bad.focus(); return; }
     var p = gia();
+    var note = form.elements.note.value.trim();
+    if (st.eb) note = 'Em bé dưới 1m (miễn phí): ' + st.eb + (note ? ' · ' + note : '');
     var d = {
       typeCombo: goi[st.i].ten, dateStart: vnDate(st.ngay), qtyAdult: st.nl, qtyChild: st.te,
       priceAdult: p.nl, priceChild: p.te, total: tong(),
-      name: form.elements.name.value.trim(), phone: form.elements.phone.value.trim(), email: form.elements.email.value.trim(),
-      address: form.elements.address.value.trim(), note: form.elements.note.value.trim()
+      name: pmf.elements.name.value.trim(), phone: pmf.elements.phone.value.trim(), email: pmf.elements.email.value.trim(),
+      address: form.elements.address.value.trim(), note: note
     };
     var bridge = document.querySelector('.rt-theme-bridge .m-contact-product');
     var popup = document.querySelector('.m-buy-product-popup');
     var cf = popup && popup.querySelector('form.wpcf7-form');
-    var human = $('.rtt-human'), lan = 0;
-    var mo_khung = function () { pay.disabled = false; bao('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.'); popup.classList.add('open'); };
+    var human = pm.querySelector('.rtt-human'), lan = 0;
+    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.'); popup.classList.add('open'); };
     var gui = function () {
       var nghe = function (ev) {
         if (!cf.contains(ev.target)) return;
@@ -799,26 +857,26 @@ RTTND;
       ['wpcf7invalid', 'wpcf7spam', 'wpcf7mailfailed'].forEach(function (t) { document.addEventListener(t, nghe); });
       if (cf.requestSubmit) cf.requestSubmit(); else window.jQuery(cf).trigger('submit');
     };
-    // Cloudflare Turnstile: dùng mã sẵn có của form; hết hạn → hiện ô xác minh ngay trong khung đặt tour
+    // Cloudflare Turnstile: dùng mã sẵn có của form; hết hạn → hiện ô xác minh ngay trong cửa sổ xác nhận
     var xac_minh = function () {
       var o = cf.querySelector('[name="cf-turnstile-response"]'), w = cf.querySelector('.cf-turnstile'), ts = window.turnstile;
       if (!o || !w || !ts) { gui(); return; }
       var het = false;
       try { het = ts.isExpired('#' + w.id); } catch (x) { het = false; }
       if (o.value && !het) { gui(); return; }
-      bao('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.');
+      bao('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.', pmMsg);
       human.hidden = false;
       human.innerHTML = '';
       ts.render(human, { sitekey: w.getAttribute('data-sitekey'), action: w.getAttribute('data-action') || 'contact-form-7',
         language: w.getAttribute('data-language') || 'auto',
-        callback: function (tok) { o.value = tok; human.hidden = true; bao('Đang chuyển sang trang thanh toán…'); gui(); } });
+        callback: function (tok) { o.value = tok; human.hidden = true; bao('Đang chuyển sang trang thanh toán…', pmMsg); gui(); } });
     };
     // WP Rocket tải jQuery / script theme trễ → chờ tới khi nút của theme đã gắn sự kiện
     var go = function () {
       var jq = window.jQuery;
       var san = jq && jq._data && (jq._data(bridge, 'events') || {}).click;
       if (!san) {
-        if (++lan < 40) setTimeout(go, 250); else bao('Trang chưa tải xong, vui lòng thử lại sau vài giây.');
+        if (++lan < 40) setTimeout(go, 250); else bao('Trang chưa tải xong, vui lòng thử lại sau vài giây.', pmMsg);
         return;
       }
       var box = jq('.rt-theme-bridge');
@@ -834,7 +892,7 @@ RTTND;
       jq("[data-name='your-address'] input").val(d.address);
       jq("[data-name='your-message'] textarea").val(d.note);
       pay.disabled = true;
-      bao('Đang chuyển sang trang thanh toán…');
+      bao('Đang chuyển sang trang thanh toán…', pmMsg);
       popup.classList.remove('open');
       jq(bridge).trigger('click');
       // Theme tạo đơn tạm (created_order_fake) xong thì mở khung → đóng ngay, tự gửi form
@@ -848,7 +906,7 @@ RTTND;
         }
       }, 200);
     };
-    if (!bridge || !popup) { bao('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.'); return; }
+    if (!bridge || !popup) { bao('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.', pmMsg); return; }
     go();
   });
 })();

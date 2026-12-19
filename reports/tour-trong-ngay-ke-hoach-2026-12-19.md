@@ -88,3 +88,14 @@ NEED APPROVAL / chưa làm:
 - Phần 4: «Lưu ý khi đi tour» và «Chính sách» thành 2 thẻ cạnh nhau. Điện thoại: thẻ xếp một cột.
 - H2 giữ nguyên 5 mục. Kiểm PASS: noindex, không lỗi PHP, 4 thẻ hiện đúng.
 - Ô số khách ghi chiều cao lấy nguyên chữ từ chính sách trẻ em trong mục nội dung theme của từng tour (dòng có «…m: …»): tour 4 đảo → Người lớn «Từ 1m4 trở lên», Trẻ em «Từ 1m – 1m39», dòng dưới «Dưới 1m: Miễn phí». Tour không có các dòng này thì không ghi. Kiểm PASS 19/12/2026.
+
+### Làm lại khung đặt tour cho giống mẫu (19/12/2026, chị Hân «chị chưa thấy giống bảng mẫu đó em»)
+
+Đo thông số trên mẫu (`/san-pham/tour-cano-3-dao-phu-quoc/`) rồi làm theo:
+- Khung trang 1280px, cột đặt tour 448px; thẻ trắng viền 2px #c9e1de, bo 16px, đệm 24px; ô bước nền #f8fafc viền #e2e8f0 bo 12px; nhãn bước 11px đậm chữ hoa; giá 30px #e05a44, giá gốc gạch, nhãn «Giảm 100k/khách» (= giá gốc − giá bán, từ ô theme).
+- Các bước như mẫu: 1 Ngày khởi hành · 2 Chọn loại tour (+ ghi chú gói «✓ …») · 3 Số lượng (Người lớn / Trẻ em / Em bé, chiều cao theo chính sách tour; em bé miễn phí, ghi vào ghi chú đơn) · 4 Điểm đón (khung) · 5 Ghi chú (khung) · 6 Tạm tính (khung, nhãn «Tiết kiệm …» = giảm theo giá gốc + ưu đãi nhóm) · nút «Thanh toán ngay →» / «Tư vấn».
+- Họ tên / SĐT / email chuyển vào **cửa sổ «Xác nhận đặt tour»** mở khi bấm «Thanh toán ngay» (như mẫu: tóm tắt đơn + tổng + thông tin liên hệ). Không làm phần VietQR / mã booking giả của mẫu — thanh toán vẫn qua trang thanh toán của web.
+- Bỏ ô «thông tin nhanh» ở Phần 1 (mẫu không có); ảnh nhỏ có chú thích (alt ảnh) như mẫu; chữ đậm / dấu đầu dòng trong bài hiện lại (theme tắt), đoạn đậm đầu bài hiện như tiêu đề (chỉ đổi kiểu chữ, không đổi thẻ).
+- Chưa làm (web chưa có dữ liệu / máy chủ chưa tính): đổi tiền tệ, phụ thu vùng đón, hành lý, tuỳ chọn bữa trưa / HDV / khách cũ, Seawalker, mã tour, «Tải lịch trình», thực đơn.
+
+Kiểm PASS: không lỗi PHP, noindex; cửa sổ xác nhận mở đúng; đơn thử #88100 (2 NL + 1 em bé, 10/01/2027) = 3.100.000đ, điểm đón ghi vào đơn, đã vào Thùng rác; điện thoại 375px không tràn.
