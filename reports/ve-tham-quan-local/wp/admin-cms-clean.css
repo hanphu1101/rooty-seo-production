@@ -463,3 +463,29 @@ body.rt-cms-ds .wp-list-table .column-rt_ve span {
 }
 
 body.rt-cms-ds .wp-list-table td, body.rt-cms-ds .wp-list-table th { vertical-align: middle; }
+
+/* Lịch giá theo ngày / tháng trong từng gói (chị Hân 19/12/2026) */
+body.rt-cms-ve .rtlg { border: 1px solid #d5e6e3; border-radius: 12px; background: #fff; padding: 12px 14px; margin: 0 0 12px; max-width: 760px; }
+body.rt-cms-ve .rtlg-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+body.rt-cms-ve .rtlg-thang { min-width: 120px; text-align: center; font-size: 15px; color: #266862; }
+body.rt-cms-ve .rtlg-nhanh { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+body.rt-cms-ve .rtlg-thu, body.rt-cms-ve .rtlg-luoi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+body.rt-cms-ve .rtlg-thu span { text-align: center; font-size: 11px; font-weight: 700; color: #64716d; padding: 2px 0; }
+body.rt-cms-ve .rtlg-o { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 46px; padding: 4px 2px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; line-height: 1.2; }
+body.rt-cms-ve .rtlg-o b { font-size: 13px; color: #14221f; }
+body.rt-cms-ve .rtlg-o small { font-size: 11px; color: #64716d; }
+body.rt-cms-ve .rtlg-trong { border: 0; background: none; cursor: default; }
+body.rt-cms-ve .rtlg-o.rtlg-rieng, body.rt-cms-ve .rtlg-mau.rtlg-rieng { background: #fdf3d0; border-color: #fcd34d; }
+body.rt-cms-ve .rtlg-o.rtlg-rieng small { color: #4a3800; font-weight: 700; }
+body.rt-cms-ve .rtlg-o.rtlg-pt, body.rt-cms-ve .rtlg-mau.rtlg-pt { background: #eaf2fd; border-color: #a9c7f3; }
+body.rt-cms-ve .rtlg-o.rtlg-qua { opacity: .45; }
+body.rt-cms-ve .rtlg-o:hover { border-color: #31827b; }
+body.rt-cms-ve .rtlg-o.rtlg-chon { outline: 2px solid #31827b; outline-offset: -1px; background: #eef6f5; }
+body.rt-cms-ve .rtlg-chu { font-size: 12px; color: #64716d; margin: 8px 0 0; }
+body.rt-cms-ve .rtlg-mau { display: inline-block; width: 12px; height: 12px; border: 1px solid #e2e8f0; border-radius: 3px; vertical-align: -2px; margin: 0 4px 0 8px; }
+body.rt-cms-ve .rtlg-mau:first-child { margin-left: 0; }
+body.rt-cms-ve .rtlg-nhap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d5e6e3; }
+body.rt-cms-ve .rtlg-dem { flex: 1 0 100%; color: #266862; font-size: 13px; }
+body.rt-cms-ve .rtlg-nhap label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #3a4744; width: 120px; }
+body.rt-cms-ve .rtlg-nhap label.rtlg-rong { width: 180px; }
+body.rt-cms-ve .rtlg-nhap input { width: 100%; }

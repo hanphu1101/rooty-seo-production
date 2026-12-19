@@ -519,6 +519,32 @@ body.rt-cms-ds .wp-list-table .column-rt_ve span {
 }
 
 body.rt-cms-ds .wp-list-table td, body.rt-cms-ds .wp-list-table th { vertical-align: middle; }
+
+/* Lịch giá theo ngày / tháng trong từng gói (chị Hân 19/12/2026) */
+body.rt-cms-ve .rtlg { border: 1px solid #d5e6e3; border-radius: 12px; background: #fff; padding: 12px 14px; margin: 0 0 12px; max-width: 760px; }
+body.rt-cms-ve .rtlg-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+body.rt-cms-ve .rtlg-thang { min-width: 120px; text-align: center; font-size: 15px; color: #266862; }
+body.rt-cms-ve .rtlg-nhanh { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+body.rt-cms-ve .rtlg-thu, body.rt-cms-ve .rtlg-luoi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+body.rt-cms-ve .rtlg-thu span { text-align: center; font-size: 11px; font-weight: 700; color: #64716d; padding: 2px 0; }
+body.rt-cms-ve .rtlg-o { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 46px; padding: 4px 2px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; line-height: 1.2; }
+body.rt-cms-ve .rtlg-o b { font-size: 13px; color: #14221f; }
+body.rt-cms-ve .rtlg-o small { font-size: 11px; color: #64716d; }
+body.rt-cms-ve .rtlg-trong { border: 0; background: none; cursor: default; }
+body.rt-cms-ve .rtlg-o.rtlg-rieng, body.rt-cms-ve .rtlg-mau.rtlg-rieng { background: #fdf3d0; border-color: #fcd34d; }
+body.rt-cms-ve .rtlg-o.rtlg-rieng small { color: #4a3800; font-weight: 700; }
+body.rt-cms-ve .rtlg-o.rtlg-pt, body.rt-cms-ve .rtlg-mau.rtlg-pt { background: #eaf2fd; border-color: #a9c7f3; }
+body.rt-cms-ve .rtlg-o.rtlg-qua { opacity: .45; }
+body.rt-cms-ve .rtlg-o:hover { border-color: #31827b; }
+body.rt-cms-ve .rtlg-o.rtlg-chon { outline: 2px solid #31827b; outline-offset: -1px; background: #eef6f5; }
+body.rt-cms-ve .rtlg-chu { font-size: 12px; color: #64716d; margin: 8px 0 0; }
+body.rt-cms-ve .rtlg-mau { display: inline-block; width: 12px; height: 12px; border: 1px solid #e2e8f0; border-radius: 3px; vertical-align: -2px; margin: 0 4px 0 8px; }
+body.rt-cms-ve .rtlg-mau:first-child { margin-left: 0; }
+body.rt-cms-ve .rtlg-nhap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d5e6e3; }
+body.rt-cms-ve .rtlg-dem { flex: 1 0 100%; color: #266862; font-size: 13px; }
+body.rt-cms-ve .rtlg-nhap label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #3a4744; width: 120px; }
+body.rt-cms-ve .rtlg-nhap label.rtlg-rong { width: 180px; }
+body.rt-cms-ve .rtlg-nhap input { width: 100%; }
 RTCMS
 	);
 	wp_enqueue_script( 'jquery' );
@@ -580,6 +606,169 @@ jQuery(function ($) {
 	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Brands|Hạng Sao|Loại hình nơi ở|Loại hình Tour|Loại hình du lịch|WPCode Page Scripts|Reviews/i;
 	$('#poststuff .postbox').each(function () {
 		if (phu.test($(this).find('.postbox-header h2').text())) $(this).addClass('closed');
+	});
+	/* Lịch giá theo ngày / tháng (chị Hân 19/12/2026): mỗi gói có bảng tháng — chọn ngày, cả tháng hoặc T7–CN rồi nhập giá.
+	   Lịch chỉ là cách nhập: kết quả ghi vào bảng «Giá theo lịch» (khoảng ngày) ngay bên dưới, trang ngoài đọc bảng đó như cũ. */
+	var lgPad = function (n) { return (n < 10 ? '0' : '') + n; },
+		lgIso = function (d) { return d.getFullYear() + '-' + lgPad(d.getMonth() + 1) + '-' + lgPad(d.getDate()); },
+		lgNgay = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); },
+		lgSau = function (s) { var d = lgNgay(s); d.setDate(d.getDate() + 1); return lgIso(d); },
+		lgK = function (n) { n = +n || 0; return n ? (n % 1000 ? tien(n) : Number(n / 1000).toLocaleString('vi-VN') + 'k') : ''; },
+		lgSo = function ($i) { var v = $.trim($i.val() || ''); return v === '' ? '' : +v; };
+	function lgDong($lich) {
+		var out = [];
+		$lich.find('> .acf-input > .acf-repeater > table > tbody > .acf-row:not(.acf-clone)').each(function () {
+			var $r = $(this), tu = $r.find('[data-key="field_rtvtq_l_tu"] input[type=hidden]').val() || '',
+				den = $r.find('[data-key="field_rtvtq_l_den"] input[type=hidden]').val() || '',
+				f = function (v) { return v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6) : ''; };
+			if (!tu) return;
+			out.push({ $r: $r, tu: f(tu), den: f(den), nl: lgSo($r.find('[data-key="field_rtvtq_l_nl"] input')),
+				te: lgSo($r.find('[data-key="field_rtvtq_l_te"] input')), ct: lgSo($r.find('[data-key="field_rtvtq_l_ct"] input')),
+				ghi: $.trim($r.find('[data-key="field_rtvtq_l_ghi"] input').val() || '') });
+		});
+		return out;
+	}
+	function lgPt() {
+		var out = [];
+		$('[data-key="field_rtvtq_pt_lich"] .acf-row:not(.acf-clone)').each(function () {
+			var $r = $(this), tu = $r.find('[data-key="field_rtvtq_p_tu"] input[type=hidden]').val() || '',
+				den = $r.find('[data-key="field_rtvtq_p_den"] input[type=hidden]').val() || '',
+				pt = +($r.find('[data-key="field_rtvtq_p_pt"] input').val() || 0),
+				f = function (v) { return v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6) : ''; };
+			if (tu && pt) out.push({ tu: f(tu), den: f(den) || '9999-12-31', pt: pt });
+		});
+		return out;
+	}
+	function lgThuong($g) {
+		return { nl: lgSo($g.find('> .acf-fields > [data-key="field_rtvtq_g_nl"] input')), te: lgSo($g.find('> .acf-fields > [data-key="field_rtvtq_g_te"] input')),
+			ct: lgSo($g.find('> .acf-fields > [data-key="field_rtvtq_g_ct"] input')) };
+	}
+	function lgGia(iso, rows, pt, thuong) {
+		for (var i = 0; i < rows.length; i++) {
+			var r = rows[i];
+			if (r.tu <= iso && iso <= (r.den || '9999-12-31')) {
+				return { loai: 'rieng', nl: r.nl === '' ? thuong.nl : r.nl, ghi: r.ghi };
+			}
+		}
+		for (var j = 0; j < pt.length; j++) {
+			if (pt[j].tu <= iso && iso <= pt[j].den) {
+				return { loai: 'pt', nl: thuong.nl ? Math.round(thuong.nl * (100 + pt[j].pt) / 100 / 1000) * 1000 : '', ghi: (pt[j].pt > 0 ? '+' : '') + pt[j].pt + '%' };
+			}
+		}
+		return { loai: '', nl: thuong.nl, ghi: '' };
+	}
+	function lgVe($cal) {
+		var $lich = $cal.closest('[data-key="field_rtvtq_g_lich"]'), $g = $cal.closest('.acf-row'),
+			st = $cal.data('st'), rows = lgDong($lich), pt = lgPt(), thuong = lgThuong($g),
+			d0 = new Date(st.y, st.m, 1), hom = lgIso(new Date()), h = '', lech = (d0.getDay() + 6) % 7, so = new Date(st.y, st.m + 1, 0).getDate();
+		$cal.find('.rtlg-thang').text('Tháng ' + (st.m + 1) + '/' + st.y);
+		for (var k = 0; k < lech; k++) h += '<span class="rtlg-o rtlg-trong"></span>';
+		for (var n = 1; n <= so; n++) {
+			var iso = st.y + '-' + lgPad(st.m + 1) + '-' + lgPad(n), g = lgGia(iso, rows, pt, thuong),
+				cls = 'rtlg-o' + (g.loai ? ' rtlg-' + g.loai : '') + (st.chon[iso] ? ' rtlg-chon' : '') + (iso < hom ? ' rtlg-qua' : '');
+			h += '<button type="button" class="' + cls + '" data-d="' + iso + '" title="' + (g.ghi ? g.ghi.replace(/"/g, '') : '') + '"><b>' + n + '</b><small>' + (lgK(g.nl) || '—') + '</small></button>';
+		}
+		$cal.find('.rtlg-luoi').html(h);
+		var c = Object.keys(st.chon).length;
+		$cal.find('.rtlg-dem').text(c ? 'Đã chọn ' + c + ' ngày' : 'Chưa chọn ngày nào');
+		$cal.find('.rtlg-ap, .rtlg-xoa').prop('disabled', !c);
+	}
+	function lgGhi($cal, gia) {
+		var $lich = $cal.closest('[data-key="field_rtvtq_g_lich"]'), field = acf.getField($lich), rows = lgDong($lich),
+			st = $cal.data('st'), map = {}, mo = [];
+		$.each(rows, function (i, r) {
+			if (!r.den) { mo.push(r.$r); return; }
+			for (var d = r.tu; d <= r.den; d = lgSau(d)) {
+				if (!map[d]) map[d] = { nl: r.nl, te: r.te, ct: r.ct, ghi: r.ghi };
+			}
+		});
+		$.each(st.chon, function (d) { if (gia) map[d] = gia; else delete map[d]; });
+		var ngay = Object.keys(map).sort(), khoang = [], cung = function (a, b) { return a.nl === b.nl && a.te === b.te && a.ct === b.ct && a.ghi === b.ghi; };
+		$.each(ngay, function (i, d) {
+			var cu = khoang[khoang.length - 1];
+			if (cu && lgSau(cu.den) === d && cung(cu, map[d])) cu.den = d;
+			else khoang.push($.extend({ tu: d, den: d }, map[d]));
+		});
+		$.each(rows, function (i, r) { if (r.den) r.$r.remove(); });
+		var dat = function ($r, key, v) { $r.find('[data-key="' + key + '"] input').not('[type=hidden]').val(v); };
+		$.each(khoang, function (i, k) {
+			var $r = field.add();
+			$.each([['field_rtvtq_l_tu', k.tu], ['field_rtvtq_l_den', k.den]], function (j, x) {
+				var p = x[1].split('-');
+				$r.find('[data-key="' + x[0] + '"] input[type=hidden]').val(p.join(''));
+				$r.find('[data-key="' + x[0] + '"] input.input').val(p[2] + '/' + p[1] + '/' + p[0]);
+			});
+			dat($r, 'field_rtvtq_l_nl', k.nl); dat($r, 'field_rtvtq_l_te', k.te); dat($r, 'field_rtvtq_l_ct', k.ct); dat($r, 'field_rtvtq_l_ghi', k.ghi);
+		});
+		$.each(mo, function (i, $r) { $r.appendTo($r.parent()); });
+		field.render && field.render();
+		st.chon = {};
+		lgVe($cal);
+	}
+	function lgDung($lich) {
+		if ($lich.find('.rtlg').length) return;
+		var now = new Date(), $cal = $('<div class="rtlg">'
+			+ '<div class="rtlg-dau"><button type="button" class="button rtlg-lui" aria-label="Tháng trước">‹</button><strong class="rtlg-thang"></strong><button type="button" class="button rtlg-toi" aria-label="Tháng sau">›</button>'
+			+ '<span class="rtlg-nhanh"><button type="button" class="button rtlg-ca">Chọn cả tháng</button><button type="button" class="button rtlg-cn">Chọn T7 – CN</button><button type="button" class="button rtlg-tt">Chọn T2 – T6</button><button type="button" class="button-link rtlg-bo">Bỏ chọn</button></span></div>'
+			+ '<div class="rtlg-thu"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>'
+			+ '<div class="rtlg-luoi"></div>'
+			+ '<p class="rtlg-chu"><span class="rtlg-mau rtlg-rieng"></span>Giá riêng của gói <span class="rtlg-mau rtlg-pt"></span>Tăng / giảm % của vé <span class="rtlg-mau"></span>Giá thường · Bấm ngày để chọn, giữ Shift để chọn liền một khoảng.</p>'
+			+ '<div class="rtlg-nhap"><strong class="rtlg-dem"></strong>'
+			+ '<label>Người lớn (đ)<input type="number" min="0" step="1000" class="rtlg-nl"></label><label>Trẻ em (đ)<input type="number" min="0" step="1000" class="rtlg-te"></label>'
+			+ '<label>Cao tuổi (đ)<input type="number" min="0" step="1000" class="rtlg-ct"></label><label class="rtlg-rong">Ghi chú<input type="text" class="rtlg-ghi" placeholder="vd: Tết Dương lịch"></label>'
+			+ '<button type="button" class="button button-primary rtlg-ap">Áp giá cho ngày đã chọn</button><button type="button" class="button rtlg-xoa">Về giá thường</button></div>'
+			+ '<p class="rtlg-chu">Ô giá để trống = dùng giá thường của gói. Lịch tự ghi thành các dòng «khoảng ngày» trong bảng dưới; bấm «Cập nhật» của sản phẩm để lưu.</p></div>');
+		$cal.data('st', { y: now.getFullYear(), m: now.getMonth(), chon: {}, cuoi: '' });
+		$lich.find('> .acf-input').prepend($cal);
+		lgVe($cal);
+	}
+	$('[data-key="field_rtvtq_goi"] [data-key="field_rtvtq_g_lich"]').each(function () {
+		if (!$(this).closest('.acf-clone').length) lgDung($(this));
+	});
+	if (window.acf) {
+		acf.addAction('append', function ($el) {
+			$el.find('[data-key="field_rtvtq_g_lich"]').addBack('[data-key="field_rtvtq_g_lich"]').each(function () {
+				if (!$(this).closest('.acf-clone').length) lgDung($(this));
+			});
+		});
+	}
+	$(document).on('click', '.rtlg-lui, .rtlg-toi', function () {
+		var $c = $(this).closest('.rtlg'), st = $c.data('st'), d = new Date(st.y, st.m + ($(this).hasClass('rtlg-toi') ? 1 : -1), 1);
+		st.y = d.getFullYear(); st.m = d.getMonth(); lgVe($c);
+	});
+	$(document).on('click', '.rtlg-luoi .rtlg-o[data-d]', function (e) {
+		var $c = $(this).closest('.rtlg'), st = $c.data('st'), d = $(this).data('d');
+		if (e.shiftKey && st.cuoi) {
+			var a = st.cuoi < d ? st.cuoi : d, b = st.cuoi < d ? d : st.cuoi;
+			for (var x = a; x <= b; x = lgSau(x)) st.chon[x] = 1;
+		} else if (st.chon[d]) delete st.chon[d];
+		else st.chon[d] = 1;
+		st.cuoi = d; lgVe($c);
+	});
+	$(document).on('click', '.rtlg-ca, .rtlg-cn, .rtlg-tt, .rtlg-bo', function () {
+		var $c = $(this).closest('.rtlg'), st = $c.data('st'), so = new Date(st.y, st.m + 1, 0).getDate(), loai = this.className;
+		if (/rtlg-bo/.test(loai)) st.chon = {};
+		else for (var n = 1; n <= so; n++) {
+			var t = new Date(st.y, st.m, n).getDay(), cuoi = t === 0 || t === 6;
+			if (/rtlg-ca/.test(loai) || (/rtlg-cn/.test(loai) && cuoi) || (/rtlg-tt/.test(loai) && !cuoi)) st.chon[st.y + '-' + lgPad(st.m + 1) + '-' + lgPad(n)] = 1;
+		}
+		lgVe($c);
+	});
+	$(document).on('click', '.rtlg-ap', function () {
+		var $c = $(this).closest('.rtlg'), g = { nl: lgSo($c.find('.rtlg-nl')), te: lgSo($c.find('.rtlg-te')), ct: lgSo($c.find('.rtlg-ct')), ghi: $.trim($c.find('.rtlg-ghi').val() || '') };
+		if (g.nl === '' && g.te === '' && g.ct === '') { alert('Nhập ít nhất một ô giá (người lớn, trẻ em hoặc cao tuổi).'); return; }
+		lgGhi($c, g);
+	});
+	$(document).on('click', '.rtlg-xoa', function () {
+		var $c = $(this).closest('.rtlg');
+		if (confirm('Bỏ giá riêng của ' + Object.keys($c.data('st').chon).length + ' ngày đã chọn, về giá thường?')) lgGhi($c, null);
+	});
+	$(document).on('change input', '[data-key="field_rtvtq_goi"] input, [data-key="field_rtvtq_pt_lich"] input', function () {
+		if ($(this).closest('.rtlg').length) return;
+		$('.rtlg').each(function () { lgVe($(this)); });
+	});
+	$(document).on('change', '.acf-date-picker input.input', function () {
+		setTimeout(function () { $('.rtlg').each(function () { lgVe($(this)); }); }, 50);
 	});
 });
 RTCMS
