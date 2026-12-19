@@ -681,7 +681,7 @@ function rooty_vtq_goi( $pid ) {
 			if ( ! $vi ) {
 				continue;
 			}
-			foreach ( array( 'nl', 'te', 'ct', 'lich', 'thu' ) as $x ) {
+			foreach ( array( 'nl', 'te', 'ct', 'ct_theo_nl', 'lich', 'thu' ) as $x ) {
 				$r[ $x ] = $vi[ $x ] ?? '';
 			}
 			$r['anh']     = $r['anh'] ?: $vi['anh'];
@@ -703,6 +703,11 @@ function rooty_vtq_goi( $pid ) {
 		$r['nl']      = $gia[ $ten ][0] ?? 0;
 		$r['te']      = $gia[ $ten ][1] ?? 0;
 		$r['ct']      = (int) $r['gia_cao_tuoi'];
+		// Gói chưa nhập giá người cao tuổi → vẫn cho chọn khách từ 60 tuổi, tính bằng giá người lớn (chị Hân 19/12/2026)
+		$r['ct_theo_nl'] = ! $r['ct'] && $r['nl'];
+		if ( $r['ct_theo_nl'] ) {
+			$r['ct'] = $r['nl'];
+		}
 		$r['khop']    = isset( $gia[ $ten ] );
 		$out[]        = $r;
 	}
@@ -889,7 +894,9 @@ function rooty_vtq_lich_goi( $r, $pt_lich, $mot ) {
 	$lich = array();
 	foreach ( (array) ( $r['lich'] ?? array() ) as $l ) {
 		if ( ! empty( $l['tu'] ) ) {
-			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'] ?: '9999-12-31', 'nl' => (int) $l['nl'], 'te' => $mot ? 0 : (int) $l['te'], 'ct' => (int) $l['ct'], 'ghi' => (string) $l['ghi'] );
+			// giá cao tuổi theo người lớn: ngày có giá riêng mà ô cao tuổi trống → lấy giá người lớn của ngày đó
+			$ct_l   = (int) $l['ct'] ?: ( ! empty( $r['ct_theo_nl'] ) ? (int) $l['nl'] : 0 );
+			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'] ?: '9999-12-31', 'nl' => (int) $l['nl'], 'te' => $mot ? 0 : (int) $l['te'], 'ct' => $ct_l, 'ghi' => (string) $l['ghi'] );
 		}
 	}
 	foreach ( $pt_lich as $l ) {
@@ -967,7 +974,7 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 		}
 		$i      = $j + 1;
 		$td     = trim( (string) $r['tieu_de'] ) ?: $r['ten_goi'];
-		$gia_ct = $r['ct'] ? '<span>' . esc_html( rooty_vtq_t( 'Cao tuổi: {x}', array( 'x' => rooty_vtq_tien( $r['ct'] ) ) ) ) . '</span>' : '';
+		$gia_ct = $r['ct'] && empty( $r['ct_theo_nl'] ) ? '<span>' . esc_html( rooty_vtq_t( 'Cao tuổi: {x}', array( 'x' => rooty_vtq_tien( $r['ct'] ) ) ) ) . '</span>' : '';
 		$cot    = '';
 		foreach ( array( 'bao_gom' => 'Bao gồm', 'khong_bao_gom' => 'Không bao gồm', 'cach_dung' => 'Cách sử dụng vé' ) as $key => $nh ) {
 			$noi = rooty_vtq_rich( $r[ $key ] );
