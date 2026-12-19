@@ -80,3 +80,10 @@ NEED APPROVAL / chưa làm:
 - Chị duyệt bản thử → nhân ra 9 tour còn lại (snippet đã tự chạy cho mọi tour trong danh mục, cần rà từng tour), trang danh mục, bản dịch, nút bật cho khách.
 - Mẫu netlify có thêm: chọn vùng đón có phụ thu, hành lý, «không dùng bữa trưa −200.000», khách cũ −10%, Seawalker, đổi tiền tệ, «Tải lịch trình», mã tour — chưa làm vì web chưa có dữ liệu / máy chủ chưa tính các khoản này. Chị chốt khoản nào cần thì làm thêm (kèm tính lại ở máy chủ).
 - Ô «Thời gian» của tour 4 đảo trong theme ghi «1/2 ngày» (tour cả ngày) — chị xem có sửa không.
+
+### Sửa cho giống mẫu (19/12/2026, chị Hân «Sửa cho giống mẫu»)
+
+- Mẫu chị gửi `https://rootyphuquoc.netlify.app/san-pham/tour-cano-3-dao-phu-quoc/` là cùng một trang với `/chi-tiet-tour/` (cùng file); mọi tour trên mẫu dùng chung khung này.
+- Phần 3: mục «Du lịch vụ bao gồm» tách thành 2 thẻ như mẫu — «✓ Dịch vụ bao gồm» (nền xanh) và «✕ Dịch vụ không bao gồm & lưu ý giá» (nền cam), cắt tại khối đầu tiên có chữ «chưa / không bao gồm» trong nội dung theme. Không thấy chữ đó thì giữ một khối.
+- Phần 4: «Lưu ý khi đi tour» và «Chính sách» thành 2 thẻ cạnh nhau. Điện thoại: thẻ xếp một cột.
+- H2 giữ nguyên 5 mục. Kiểm PASS: noindex, không lỗi PHP, 4 thẻ hiện đúng.

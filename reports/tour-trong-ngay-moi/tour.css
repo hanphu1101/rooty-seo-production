@@ -76,6 +76,22 @@
 .rtt-lt .rtt-rich { position: relative; padding-left: 22px; border-left: 2px solid #c9e1de; margin-left: 6px; }
 .rtt-lt .rtt-rich p > strong:first-child { color: var(--t-ink); }
 .rtt-lt .rtt-rich p:has(> strong:first-child)::before { content: ""; position: absolute; left: -8px; margin-top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--t-dk); box-shadow: 0 0 0 3px #fff; }
+/* Thẻ đôi như mẫu: Bao gồm ✓ / Không bao gồm ✕ · Chính sách & lưu ý */
+.rtt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.rtt-card { border-radius: var(--t-r); padding: 16px 18px; border: 1px solid var(--t-line); background: #f8fbfa; }
+.rtt-muc.rtt-card + .rtt-muc.rtt-card { margin-top: 0; }
+.rtt-card-ok { background: #f3fbf9; }
+.rtt-card-no { background: #fff7ed; border-color: #fed7aa; }
+.rtt-card-t { margin: 0 0 10px; font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.rtt-card-t span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #fff; font-size: 14px; }
+.rtt-card-ok .rtt-card-t span { background: var(--t-dk); }
+.rtt-card-no .rtt-card-t span { background: #ea580c; }
+.rtt-card .rtt-rich ul { list-style: none; padding-left: 0; }
+.rtt-card .rtt-rich li { position: relative; padding-left: 22px; }
+.rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
+.rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
+.rtt-cards-cs .rtt-card h2 { font-size: 18px; margin-top: 0; }
+.rtt-cards-cs .rtt-rich li::before { content: "•"; position: absolute; left: 6px; color: var(--t-dk); font-weight: 800; }
 .rtt-faq { border: 1px solid var(--t-line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
 .rtt-faq summary { cursor: pointer; font-weight: 700; }
 
@@ -138,6 +154,7 @@
 
 @media (max-width: 980px) {
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
+  .rtt-cards { grid-template-columns: 1fr; }
   .rtt-book { position: static; max-height: none; overflow: visible; }
   .rtt-gal { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 110px; }
   .rtt-gal-0 { grid-column: 1 / 3; grid-row: 1; }
