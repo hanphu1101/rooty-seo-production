@@ -1302,6 +1302,7 @@ function rooty_vtq_tao_don_ajax() {
 	parse_str( wp_unslash( (string) $_POST['formData'] ), $data );
 	$pid = (int) ( $data['proId'] ?? 0 );
 	if ( ( $data['submitType'] ?? '' ) !== 'checkout' || 'product' !== get_post_type( $pid ) || ! rooty_vtq_goi( $pid ) ) {
+		rooty_vtq_chan_0d( $data, $pid ); // tour / combo / vé cũ: theme tính giá, chỉ chặn đơn 0 đ
 		return; // không phải vé giao diện mới → theme xử lý
 	}
 	$combo = sanitize_text_field( (string) ( $data['typeCombo'] ?? '' ) );
@@ -1360,6 +1361,59 @@ function rooty_vtq_tao_don_ajax() {
 	$order->save();
 	wp_send_json_success( array( 'status' => 'success', 'orderId' => $oid, 'payment_url' => $order->get_checkout_payment_url() ) );
 }
+/** Chốt chặn đơn 0 đ cho sản phẩm đi đường theme (chị Hân duyệt 19/12/2026): theme khớp tên gói khách gửi với tên gói
+ *  trong ô «Loại gói dịch vụ»; không khớp (vd trình duyệt dịch «Tour ghép» thành «Group tour») hoặc gói chưa có giá thì
+ *  theme tạo đơn 0 đ. Tính y như theme; tổng ≤ 0 → báo lỗi, không tạo đơn. */
+function rooty_vtq_chan_0d( $data, $pid ) {
+	if ( ( $data['submitType'] ?? '' ) !== 'checkout' || 'product' !== get_post_type( $pid ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	$loai = (string) get_field( 'type_single_product', $pid );
+	$rows = $loai ? get_field( 'type_product_' . $loai, $pid ) : null;
+	if ( ! is_array( $rows ) || ! $rows ) {
+		return;
+	}
+	$k   = 'type_product_' . $loai;
+	$c   = rooty_vtq_chuan( $data['typeCombo'] ?? '' );
+	$so  = function ( $v ) { return (int) str_replace( ',', '', (string) $v ); };
+	$tim = null;
+	foreach ( $rows as $r ) {
+		if ( rooty_vtq_chuan( $r[ 'title_' . $k ] ?? '' ) === $c ) {
+			$tim = $r;
+			break;
+		}
+	}
+	$tong = $tim ? (int) ( $data['qtyAdult'] ?? 0 ) * $so( $tim[ 'price_' . $k ] ?? 0 ) + (int) ( $data['qtyChild'] ?? 0 ) * $so( $tim[ 'price_child_' . $k ] ?? 0 ) + $so( $tim[ 'price_surcharge_' . $k ] ?? 0 ) : 0;
+	if ( $tong <= 0 ) {
+		wp_send_json_error( array( 'status' => $tim ? 'Gói chưa có giá, cần liên hệ' : 'Tên gói không khớp gói của sản phẩm' ) );
+	}
+}
+
+/* Tên gói trên trang sản phẩm: không cho trình duyệt dịch (Chrome / Google Dịch) và trả lại tên gốc trước khi theme đọc để tạo đơn */
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'product' ) ) {
+		return;
+	}
+	?>
+<script nowprocket data-no-optimize="1">
+(function () {
+	var ds = document.querySelectorAll('.m-tour-class .text.m-tour');
+	Array.prototype.forEach.call(ds, function (e) {
+		if (e.closest('.rt-theme-bridge')) return;
+		e.setAttribute('translate', 'no');
+		e.classList.add('notranslate');
+		e.setAttribute('data-rt-goc', e.innerHTML);
+	});
+	document.addEventListener('click', function (ev) {
+		if (!ev.target.closest || !ev.target.closest('.m-contact-product')) return;
+		Array.prototype.forEach.call(document.querySelectorAll('.m-tour[data-rt-goc]'), function (e) {
+			if (e.innerHTML !== e.getAttribute('data-rt-goc')) e.innerHTML = e.getAttribute('data-rt-goc');
+		});
+	}, true);
+})();
+</script>
+	<?php
+}, 99 );
 add_action( 'wp_ajax_created_order_fake', 'rooty_vtq_tao_don_ajax', 1 );
 add_action( 'wp_ajax_nopriv_created_order_fake', 'rooty_vtq_tao_don_ajax', 1 );
 

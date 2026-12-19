@@ -55,3 +55,18 @@ Kiểm theo Rulebook mục 27 («giá cuối cùng phải được backend kiể
   2. Chốt chặn máy chủ cho mọi sản phẩm: nếu tên gói không trùng gói nào thì **không tạo đơn 0 đ** (báo lỗi để khách liên hệ) thay vì tạo đơn 0 đ.
   3. Sau khi sửa: thử bằng Chrome bật dịch tiếng Anh trên trang tour VI, đặt thử rồi xoá đơn.
 - Cần chị: cho người liên hệ 3 khách (2 khách đi 20/12, 1 khách đi 10/01) vì đơn chưa có giá.
+
+### Đã sửa (chị Hân duyệt 19/12/2026) — WPCode #87722
+
+- `rooty_vtq_chan_0d()`: sản phẩm đi đường theme (tour, combo, vé cũ) — tính tổng y như theme; tên gói không khớp hoặc gói chưa có giá (tổng ≤ 0) → báo lỗi, **không tạo đơn 0 đ**.
+- Trang sản phẩm: tên gói gắn `translate="no"` (trình duyệt không dịch), lưu tên gốc và trả lại tên gốc ngay trước khi theme đọc để tạo đơn.
+
+| Kiểm thử (sản phẩm 30393, 2 NL, 10/01/2027) | Kết quả |
+|---|---|
+| Gửi «Group tour» → «Tên gói không khớp gói của sản phẩm», không tạo đơn | PASS |
+| Gửi «Tour VIP» (chưa có giá) → «Gói chưa có giá, cần liên hệ», không tạo đơn | PASS |
+| Gửi «Tour ghép» → đơn #88089 2.900.000 đ (2 × 1.450.000) do theme tạo | PASS |
+| Giả lập trình duyệt đã dịch tên gói thành «Group tour» rồi bấm đặt → tên trả về «Tour ghép» | PASS |
+| Trang tour VI / EN, trang vé, trang chủ: 200, không lỗi; nhãn gói có `translate="no"` | PASS |
+| Thử bằng Chrome bật dịch thật | NOT TESTED (đã giả lập bằng cách đổi chữ trên trang) |
+| Đơn thử #88089 đã vào Thùng rác | Xong |
