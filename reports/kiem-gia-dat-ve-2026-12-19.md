@@ -32,9 +32,11 @@ Kiểm theo Rulebook mục 27 («giá cuối cùng phải được backend kiể
 | Đơn thử #88085 Grand World «Gondola» 5/1/2027: 2 NL + 1 TE + 1 cao tuổi, gửi giá giả 1 đ → đơn 700.000 đ (2×200k + 150k + 150k), có dòng cao tuổi | PASS |
 | Đơn thử #88086 «Tinh Hoa Việt Nam» 1 NL 6/1/2027 → 450.000 đ | PASS |
 | Ngày đã qua (1/12/2026) → từ chối «Ngày sử dụng ngoài khoảng được đặt», không tạo đơn | PASS |
-| Giá theo lịch / % trong đơn | NOT TESTED — chưa vé nào có dòng giá lịch; lưu sản phẩm thử bị chặn. Cần chị nhập 1 ngày giá thử hoặc cho phép em lưu tạm |
+| Giá theo lịch trong đơn (chị cho lưu thử): vé Hòn Thơm thêm tạm 10/06/2027 NL 999.000 đ (TE để trống). Đơn #88087 ngày 10/06: 1 NL 999.000 + 1 TE 700.000 = 1.699.000 đ, có ghi chú giá. Đơn #88088 ngày 11/06: 850.000 đ (giá thường). Trang hiện `data-lich` đúng ngày thử | PASS |
+| Gỡ ngày thử, lưu lại vé Hòn Thơm: trang không còn `data-lich`, giá gói giữ nguyên (850k/700k · 1,15tr/900k · 1,07tr/800k · 390k/290k) | Xong |
+| % tăng/giảm của cả vé trong đơn | Dùng chung hàm `rooty_vtq_lich_goi` với giá lịch; không thử riêng (ô % cũ đã ẩn, lịch mới ghi % thành giá cụ thể) |
 | Tour / combo vẫn đi đường theme | NOT TESTED bằng đơn (đọc mã: bước mới trả về ngay khi sản phẩm không có «Gói vé») |
-| 2 đơn thử đã chuyển vào Thùng rác | Xong |
+| 4 đơn thử (#88085–#88088) đã chuyển vào Thùng rác | Xong |
 
 ## Đề xuất ban đầu (đã duyệt)
 
