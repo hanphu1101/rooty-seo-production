@@ -70,7 +70,7 @@ function rooty_vtq_bang( $ngu ) {
 			'Tìm tên vé: Hòn Thơm, Safari, Seawalker…' => 'Search tickets: Hon Thom, Safari, Seawalker…', 'Tìm theo tên vé' => 'Search by ticket name',
 			'Lọc theo khu vực' => 'Filter by area', 'Tất cả' => 'All', 'Show tối' => 'Night shows', 'Sắp xếp' => 'Sort',
 			'Sắp xếp: Mặc định' => 'Sort: Default', 'Giá: thấp đến cao' => 'Price: low to high', 'Giá: cao đến thấp' => 'Price: high to low',
-			'Hiển thị {a} / {b} vé' => 'Showing {a} / {b} tickets', 'Không có vé phù hợp. Thử bỏ bộ lọc hoặc gõ tên khác.' => 'No matching tickets. Clear the filter or try another name.',
+			'Hiển thị {a} / {b} vé' => 'Showing {a} / {b} tickets', 'Đại lý chính thức Sun Group & Vingroup' => 'Official agent of Sun Group & Vingroup', 'Loại vé đang bán' => 'Tickets on sale', 'Nhận vé qua email' => 'Tickets sent by email', 'Giá cập nhật' => 'Prices updated', 'Khu vực' => 'Area', 'Loại hình' => 'Type', 'Từ khóa' => 'Keyword', 'Tất cả ({n} vé)' => 'All ({n} tickets)', 'Nam Đảo ({n})' => 'South island ({n})', 'Bắc Đảo ({n})' => 'North island ({n})', 'Show buổi tối ({n})' => 'Night shows ({n})', 'Tất cả loại vé' => 'All ticket types', 'VD: Hòn Thơm, Safari' => 'e.g. Hon Thom, Safari', 'Tìm vé ngay →' => 'Find tickets →', 'Vé Nam Đảo' => 'South island tickets', 'Vé Bắc Đảo' => 'North island tickets', 'Cáp treo Hòn Thơm ({n})' => 'Hon Thom cable car ({n})', 'Công viên chủ đề & Safari ({n})' => 'Theme parks & Safari ({n})', 'Show & pháo hoa ({n})' => 'Shows & fireworks ({n})', 'Biển & check-in ({n})' => 'Sea & photo spots ({n})', 'Không có vé phù hợp. Thử bỏ bộ lọc hoặc gõ tên khác.' => 'No matching tickets. Clear the filter or try another name.',
 			'Câu hỏi thường gặp về vé tham quan Phú Quốc' => 'FAQ about Phu Quoc attraction tickets', 'Cam kết của Rooty Trip' => 'Rooty Trip commitments',
 			// chi tiết
 			'Cẩm nang Phú Quốc nên đọc trước khi đi' => 'Phu Quoc guides to read before you go',
@@ -743,6 +743,8 @@ function rooty_vtq_danh_muc( $page_id ) {
 	$ve  = array_filter( (array) $f( 'rt_vtq_dm_ve' ) );
 	$the = '';
 	$i   = 0;
+	$dem_khu  = array( 'nam' => 0, 'bac' => 0, 'show' => 0 );
+	$dem_loai = array(); // nhóm loại vé: cap · park · show · bien
 	foreach ( $ve as $pid ) {
 		$i++;
 		$g     = function ( $n ) use ( $pid ) {
@@ -766,7 +768,16 @@ function rooty_vtq_danh_muc( $page_id ) {
 		$anh   = rooty_vtq_anh( $g( 'rt_vtq_the_anh' ), '', $i > 2 );
 		$goc   = trim( (string) $g( 'rt_vtq_the_goc' ) );
 		$tick  = trim( (string) $g( 'rt_vtq_the_tick' ) );
-		$the  .= '<li data-order="' . $i . '" data-name="' . esc_attr( $ten . ' ' . $g( 'rt_vtq_tim' ) ) . '" data-tags="' . esc_attr( implode( ' ', $kv ) ) . '" data-price="' . (int) $gia . '">'
+		foreach ( $kv as $k ) {
+			if ( isset( $dem_khu[ $k ] ) ) {
+				$dem_khu[ $k ]++;
+			}
+		}
+		// Nhóm loại vé như mẫu netlify (4 nhóm), xét theo «Loại vé (trên thẻ)» của bản tiếng Việt → giống nhau ở mọi ngôn ngữ
+		$loai_vi = function_exists( 'get_field' ) ? (string) get_field( 'rt_vtq_the_loai', rooty_vtq_goc( $pid ) ) : '';
+		$loai    = preg_match( '/cáp treo/iu', $loai_vi ) ? 'cap' : ( preg_match( '/công viên chủ đề|vườn thú|safari/iu', $loai_vi ) ? 'park' : ( preg_match( '/show/iu', $loai_vi ) ? 'show' : 'bien' ) );
+		$dem_loai[ $loai ] = ( $dem_loai[ $loai ] ?? 0 ) + 1;
+		$the  .= '<li data-order="' . $i . '" data-name="' . esc_attr( $ten . ' ' . $g( 'rt_vtq_tim' ) ) . '" data-tags="' . esc_attr( implode( ' ', $kv ) ) . '" data-loai="' . esc_attr( $loai ) . '" data-price="' . (int) $gia . '">'
 			. '<a class="rt-card" href="' . esc_url( $link ) . '">'
 			. '<div class="rt-card-img">' . $anh . ( $badge ? '<span class="rt-badge"><span aria-hidden="true">📍</span> ' . esc_html( $badge ) . '</span>' : '' ) . ( $goc ? '<span class="rt-hot">' . esc_html( $goc ) . '</span>' : '' ) . '</div>'
 			. '<div class="rt-card-body">'
@@ -807,30 +818,45 @@ function rooty_vtq_danh_muc( $page_id ) {
     <?php echo $ban; ?>
     <div class="rt-wrap rt-hero-in">
       <nav class="rt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( apply_filters( 'wpml_home_url', home_url( '/' ) ) ); ?>"><?php echo esc_html( rooty_vtq_t( 'Trang chủ' ) ); ?></a> › <strong aria-current="page"><?php echo esc_html( rooty_vtq_t( 'Vé tham quan' ) ); ?></strong></nav>
+      <p class="rt-hero-badge"><span aria-hidden="true">🎟️</span> <?php echo esc_html( rooty_vtq_t( 'Đại lý chính thức Sun Group & Vingroup' ) ); ?></p>
       <h1><?php echo esc_html( $f( 'rt_vtq_dm_h1' ) ?: get_the_title( $page_id ) ); ?></h1>
       <p class="rt-lead"><?php echo esc_html( $f( 'rt_vtq_dm_mo_dau' ) ); ?></p>
+      <ul class="rt-hero-stats">
+        <li><strong><?php echo (int) $n; ?></strong><span><?php echo esc_html( rooty_vtq_t( 'Loại vé đang bán' ) ); ?></span></li>
+        <li><strong>QR</strong><span><?php echo esc_html( rooty_vtq_t( 'Nhận vé qua email' ) ); ?></span></li>
+        <li><strong><?php echo esc_html( get_the_modified_date( 'm/Y', $page_id ) ); ?></strong><span><?php echo esc_html( rooty_vtq_t( 'Giá cập nhật' ) ); ?></span></li>
+      </ul>
     </div>
   </header>
   <div class="rt-wrap">
-    <form class="rt-filter" role="search" onsubmit="return false">
-      <label class="rt-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="rt-search" type="search" placeholder="<?php echo esc_attr( rooty_vtq_t( 'Tìm tên vé: Hòn Thơm, Safari, Seawalker…' ) ); ?>" aria-label="<?php echo esc_attr( rooty_vtq_t( 'Tìm theo tên vé' ) ); ?>" autocomplete="off">
-      </label>
-      <div class="rt-chips" role="group" aria-label="<?php echo esc_attr( rooty_vtq_t( 'Lọc theo khu vực' ) ); ?>">
-        <button type="button" class="rt-chip" data-filter="all" aria-pressed="true"><?php echo esc_html( rooty_vtq_t( 'Tất cả' ) ); ?></button>
-        <button type="button" class="rt-chip" data-filter="nam" aria-pressed="false"><?php echo esc_html( rooty_vtq_t( 'Nam đảo' ) ); ?></button>
-        <button type="button" class="rt-chip" data-filter="bac" aria-pressed="false"><?php echo esc_html( rooty_vtq_t( 'Bắc đảo' ) ); ?></button>
-        <button type="button" class="rt-chip" data-filter="show" aria-pressed="false"><?php echo esc_html( rooty_vtq_t( 'Show tối' ) ); ?></button>
-      </div>
-      <select id="rt-sort" class="rt-sort" aria-label="<?php echo esc_attr( rooty_vtq_t( 'Sắp xếp' ) ); ?>">
-        <option value="default"><?php echo esc_html( rooty_vtq_t( 'Sắp xếp: Mặc định' ) ); ?></option>
-        <option value="asc"><?php echo esc_html( rooty_vtq_t( 'Giá: thấp đến cao' ) ); ?></option>
-        <option value="desc"><?php echo esc_html( rooty_vtq_t( 'Giá: cao đến thấp' ) ); ?></option>
-      </select>
+    <form class="rt-filter rt-usb" role="search" onsubmit="return false">
+      <div class="rt-usb-o"><label for="rt-o-khu"><span aria-hidden="true">📍</span> <?php echo esc_html( rooty_vtq_t( 'Khu vực' ) ); ?></label>
+        <select id="rt-o-khu">
+          <option value="all"><?php echo esc_html( rooty_vtq_t( 'Tất cả ({n} vé)', array( 'n' => $n ) ) ); ?></option>
+          <?php foreach ( array( 'nam' => 'Nam Đảo ({n})', 'bac' => 'Bắc Đảo ({n})', 'show' => 'Show buổi tối ({n})' ) as $k => $nh ) : if ( $dem_khu[ $k ] ) : ?>
+          <option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( rooty_vtq_t( $nh, array( 'n' => $dem_khu[ $k ] ) ) ); ?></option>
+          <?php endif; endforeach; ?>
+        </select></div>
+      <div class="rt-usb-o"><label for="rt-o-loai"><span aria-hidden="true">🎟️</span> <?php echo esc_html( rooty_vtq_t( 'Loại hình' ) ); ?></label>
+        <select id="rt-o-loai">
+          <option value="all"><?php echo esc_html( rooty_vtq_t( 'Tất cả loại vé' ) ); ?></option>
+          <?php foreach ( array( 'cap' => 'Cáp treo Hòn Thơm ({n})', 'park' => 'Công viên chủ đề & Safari ({n})', 'show' => 'Show & pháo hoa ({n})', 'bien' => 'Biển & check-in ({n})' ) as $k => $nh ) : if ( ! empty( $dem_loai[ $k ] ) ) : ?>
+          <option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( rooty_vtq_t( $nh, array( 'n' => $dem_loai[ $k ] ) ) ); ?></option>
+          <?php endif; endforeach; ?>
+        </select></div>
+      <div class="rt-usb-o"><label for="rt-search"><span aria-hidden="true">🔍</span> <?php echo esc_html( rooty_vtq_t( 'Từ khóa' ) ); ?></label>
+        <input id="rt-search" type="search" placeholder="<?php echo esc_attr( rooty_vtq_t( 'VD: Hòn Thơm, Safari' ) ); ?>" autocomplete="off"></div>
+      <button type="button" class="rt-usb-nut"><?php echo esc_html( rooty_vtq_t( 'Tìm vé ngay →' ) ); ?></button>
     </form>
-    <p class="rt-count" aria-live="polite"><?php echo esc_html( rooty_vtq_t( 'Hiển thị {a} / {b} vé', array( 'a' => $n, 'b' => $n ) ) ); ?></p>
-    <ul class="rt-grid"><?php echo $the; ?></ul>
+    <div class="rt-ve-hang">
+      <nav class="rt-pill-dm" aria-label="<?php echo esc_attr( rooty_vtq_t( 'Lọc theo khu vực' ) ); ?>">
+        <a href="#rt-grid" data-khu="all" class="on" aria-current="true"><?php echo esc_html( rooty_vtq_t( 'Tất cả' ) ); ?></a>
+        <?php if ( $dem_khu['nam'] ) : ?><a href="#rt-grid" data-khu="nam"><?php echo esc_html( rooty_vtq_t( 'Vé Nam Đảo' ) ); ?></a><?php endif; ?>
+        <?php if ( $dem_khu['bac'] ) : ?><a href="#rt-grid" data-khu="bac"><?php echo esc_html( rooty_vtq_t( 'Vé Bắc Đảo' ) ); ?></a><?php endif; ?>
+      </nav>
+      <p class="rt-count" aria-live="polite"><?php echo esc_html( rooty_vtq_t( 'Hiển thị {a} / {b} vé', array( 'a' => $n, 'b' => $n ) ) ); ?></p>
+    </div>
+    <ul class="rt-grid" id="rt-grid"><?php echo $the; ?></ul>
     <p class="rt-empty" hidden><?php echo esc_html( rooty_vtq_t( 'Không có vé phù hợp. Thử bỏ bộ lọc hoặc gõ tên khác.' ) ); ?></p>
     <?php if ( '' !== trim( $seo ) ) : ?>
     <section class="rt-seo"><?php echo wp_kses_post( wpautop( $seo ) ); ?></section>

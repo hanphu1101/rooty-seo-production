@@ -37,46 +37,50 @@
     }
     var grid = catalog.querySelector('.rt-grid');
     var items = Array.prototype.slice.call(grid.children);
+    // Thanh tìm 3 ô (Khu vực · Loại hình · Từ khóa) + nút viên thuốc Tất cả / Nam Đảo / Bắc Đảo — theo mẫu netlify (chị Hân 19/12/2026)
     var search = catalog.querySelector('#rt-search');
-    var sort = catalog.querySelector('#rt-sort');
-    var chips = catalog.querySelectorAll('.rt-chip');
+    var oKhu = catalog.querySelector('#rt-o-khu');
+    var oLoai = catalog.querySelector('#rt-o-loai');
+    var pills = catalog.querySelectorAll('.rt-pill-dm a[data-khu]');
+    var nut = catalog.querySelector('.rt-usb-nut');
     var count = catalog.querySelector('.rt-count');
     var empty = catalog.querySelector('.rt-empty');
-    var filter = 'all';
 
     var plain = function (s) {
       return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
     };
 
     var render = function () {
-      var q = plain(search.value.trim());
+      var q = plain(search.value.trim()), khu = oKhu ? oKhu.value : 'all', loai = oLoai ? oLoai.value : 'all';
       var shown = items.filter(function (li) {
-        var okFilter = filter === 'all' || li.dataset.tags.split(' ').indexOf(filter) !== -1;
-        var okText = !q || plain(li.dataset.name).indexOf(q) !== -1;
-        li.hidden = !(okFilter && okText);
-        return !li.hidden;
+        var ok = (khu === 'all' || li.dataset.tags.split(' ').indexOf(khu) !== -1)
+          && (loai === 'all' || li.dataset.loai === loai)
+          && (!q || plain(li.dataset.name).indexOf(q) !== -1);
+        li.hidden = !ok;
+        return ok;
       });
-      var ordered = items.slice();
-      if (sort.value === 'asc' || sort.value === 'desc') {
-        var dir = sort.value === 'asc' ? 1 : -1;
-        ordered.sort(function (a, b) { return (a.dataset.price - b.dataset.price) * dir; });
-      } else {
-        ordered.sort(function (a, b) { return a.dataset.order - b.dataset.order; });
-      }
-      ordered.forEach(function (li) { grid.appendChild(li); });
       count.textContent = T('Hiển thị {a} / {b} vé', { a: shown.length, b: items.length });
       empty.hidden = shown.length > 0;
+      Array.prototype.forEach.call(pills, function (a) {
+        var on = a.dataset.khu === khu;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
     };
+    var xuong = function () { grid.style.scrollMarginTop = '96px'; grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
-    Array.prototype.forEach.call(chips, function (chip) {
-      chip.addEventListener('click', function () {
-        filter = chip.dataset.filter;
-        Array.prototype.forEach.call(chips, function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+    Array.prototype.forEach.call(pills, function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (oKhu) oKhu.value = a.dataset.khu;
         render();
       });
     });
+    if (oKhu) oKhu.addEventListener('change', render);
+    if (oLoai) oLoai.addEventListener('change', render);
     search.addEventListener('input', render);
-    sort.addEventListener('change', render);
+    search.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); render(); xuong(); } });
+    if (nut) nut.addEventListener('click', function () { render(); xuong(); });
     render();
   }
 
