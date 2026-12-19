@@ -44,3 +44,14 @@ Kiểm theo Rulebook mục 27 («giá cuối cùng phải được backend kiể
 - Kiểm thử: đơn thử ở trạng thái «Chờ thanh toán» rồi xoá (cần chị cho phép tạo đơn thử) — ngày thường, ngày có giá lịch, ngày đầu/cuối khoảng, có/không người cao tuổi.
 - Rollback: tắt đoạn bước mới trong #87722 (một hằng bật/tắt) là về đường theme.
 - Trong lúc chưa sửa: **chưa nhập giá theo lịch thật** cho vé.
+
+## Lỗi 3 đơn tour 4 đảo 0 đ (xem 19/12/2026, chỉ đọc)
+
+- Cả 3 đơn (#87981, #88026, #88028) là sản phẩm **30393** «Tour 4 đảo Phú Quốc và cáp treo Hòn Thơm 1 ngày» — bản **tiếng Việt** (/san-pham/tour-cano-4-dao-cap-treo-1-ngay/). FACT.
+- Gói của sản phẩm trong ô theme: «Tour ghép» (1.450.000 / 945.000 đ) và «Tour VIP» (chưa có giá). Đơn gửi lên `typeCombo = "Group tour"` → không trùng gói nào → máy chủ theme tính 0 đ. FACT.
+- Trang VI và trang EN (sản phẩm 56814) đều **không** có chữ «Group tour» trong HTML. Theme lấy tên gói từ chữ đang hiện trên màn hình (`$(".active .text").html()`). Khả năng cao khách nước ngoài bật **dịch trang của trình duyệt** (Chrome/Google Dịch) trên trang VI: «Tour ghép» bị dịch thành «Group tour» rồi gửi đi. HYPOTHESIS (chưa tái hiện).
+- Đề xuất (NEED APPROVAL):
+  1. Chặn trình duyệt dịch tên gói: gắn `translate="no"` + class `notranslate` cho ô tên gói (`.m-tour-class .text`) trên trang sản phẩm.
+  2. Chốt chặn máy chủ cho mọi sản phẩm: nếu tên gói không trùng gói nào thì **không tạo đơn 0 đ** (báo lỗi để khách liên hệ) thay vì tạo đơn 0 đ.
+  3. Sau khi sửa: thử bằng Chrome bật dịch tiếng Anh trên trang tour VI, đặt thử rồi xoá đơn.
+- Cần chị: cho người liên hệ 3 khách (2 khách đi 20/12, 1 khách đi 10/01) vì đơn chưa có giá.
