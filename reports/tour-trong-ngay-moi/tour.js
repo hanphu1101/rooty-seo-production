@@ -66,6 +66,8 @@
   var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
   var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
   var $ = function (s) { return form.querySelector(s); };
+  // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
+  var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
   var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
@@ -142,12 +144,12 @@
       var p = giaGhep();
       if (!p.nl) { kq.lh = true; return kq; }
       kq.don_nl = p.nl; kq.don_te = p.te; kq.ghi = p.ghi;
-      var vq = nl + te / 2, nhom = g.giam && vq > 4 ? Math.round((vq - 4) * g.giam) : 0;
+      var vq = nl + te / 2, nhom = g.giam && vq > 4 && b2cCon() ? Math.round((vq - 4) * g.giam) : 0;
       kq.tour = nl * p.nl + te * p.te - nhom;
       kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
       if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
       if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
-      kq.tk += nhom + (C && C.b2c ? C.b2c * nl : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
+      kq.tk += nhom + (C && C.b2c ? (b2cCon() ? C.b2c * nl : 0) : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
       if (C && st.don >= 0 && !C.don_mien_phi) {
         var z = C.don[st.don];
         if (!z || z.muc < 0) { kq.loi = 'Tour ghép không đón ở khu vực này.'; return kq; }
@@ -263,7 +265,7 @@
     $('[data-gia]').textContent = dg ? tt(dg) : 'Liên hệ';
     main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
-    var gocGia = !vip && dg ? (C && C.b2c ? dg + C.b2c : (g.goc > dg ? g.goc : 0)) : 0;
+    var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;
     var co = gocGia > dg, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     tag.hidden = !co; tag.textContent = co ? 'Giảm ' + Math.round((gocGia - dg) / 1000) + 'k/khách' : '';
@@ -272,7 +274,7 @@
     $('[data-tt-ghi]').hidden = st.tt === 'VND';
     var gg = $('[data-goi-ghi]'), ma = vip ? (C && C.ma_rieng) : (C && C.ma_ghep), ud = '';
     if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
-    else if (!vip && C && C.uu_dai) ud = C.uu_dai + '.';
+    else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
     var txt = ud ? '✓ ' + (ma ? ma + ': ' : '') + ud : (g.ghi ? '✓ ' + g.ghi : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;

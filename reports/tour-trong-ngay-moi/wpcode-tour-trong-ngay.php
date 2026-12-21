@@ -244,7 +244,7 @@ add_action( 'acf/init', function () {
 		'key'        => 'group_rtbt',
 		'title'      => 'Rooty · Bảng giá đặt tour (theo wiki 02.x) — khung thanh toán trang tour mới',
 		'menu_order' => 31,
-		'location'   => array( array( array( 'param' => 'product_cat', 'operator' => '==', 'value' => 'tour-trong-ngay' ) ) ),
+		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
 		'fields'     => array(
 			$tab( 'chung', 'Chung' ),
 			$f( 'ma_ghep', 'Mã tour ghép', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
@@ -252,7 +252,8 @@ add_action( 'acf/init', function () {
 			$f( 'vat', 'Ghi chú VAT', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
 			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
 			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
-			$f( 'b2c', 'Ưu đãi B2C / khách (vé 1–4) · giá gạch = giá bán tour ghép + mức này', 'number', $w( 50 ) + array( 'instructions' => 'Theo 01.1 mục 4. Vd G4 / G2: 100000 → từ 02/01/2027 gạch 900.000, bán 800.000.' ) ),
+			$f( 'b2c', 'Ưu đãi B2C / khách (vé 1–4) · giá gạch = giá bán tour ghép + mức này', 'number', $w( 25 ) + array( 'instructions' => 'Theo 01.1 mục 4.' ) ),
+			$f( 'b2c_den', 'Ưu đãi B2C + ưu đãi nhóm áp đến hết ngày đi', 'date_picker', $w( 25 ) + array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'instructions' => 'Trống = luôn áp. Ngày đi sau mốc này bán đúng giá niêm yết (vd G4 / G2: 01/01/2027 → từ 02/01/2027 bán 900.000 / 1.650.000, không gạch giá, không giảm nhóm).' ) ),
 			$tab( 'rieng', 'Tour riêng (VIP)' ),
 			$f( 'rieng_bat', 'Cho đặt + thanh toán tour riêng online', 'true_false', $w( 25 ) + array( 'ui' => 1 ) ),
 			$f( 'rieng_min', 'Số khách tối thiểu', 'number', $w( 25 ) + array( 'instructions' => 'Đoàn ít hơn trả bằng tổng tiền mức tối thiểu.' ) ),
@@ -390,7 +391,7 @@ function rooty_tnd_cfg( $pid ) {
 	}
 	$cfg = array(
 		'ma_ghep' => trim( (string) $g( 'ma_ghep' ) ), 'ma_rieng' => trim( (string) $g( 'ma_rieng' ) ), 'vat' => trim( (string) $g( 'vat' ) ),
-		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ), 'b2c' => rooty_tnd_so( $g( 'b2c' ) ),
+		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ), 'b2c' => rooty_tnd_so( $g( 'b2c' ) ), 'b2c_den' => (string) $g( 'b2c_den' ),
 		'rieng_bat' => (bool) $g( 'rieng_bat' ) && $bac, 'rieng_min' => max( 1, (int) $g( 'rieng_min' ) ), 'rieng_giam' => (string) ( $g( 'rieng_giam' ) ?: 'khong' ),
 		'rieng_giam_pt' => (float) $g( 'rieng_giam_pt' ), 'rieng_bac' => $bac,
 		've_ten' => trim( (string) $g( 've_ten' ) ), 've_nl' => rooty_tnd_so( $g( 've_nl' ) ), 've_te' => rooty_tnd_so( $g( 've_te' ) ), 've_tu_chon' => (bool) $g( 've_tu_chon' ),
@@ -568,7 +569,8 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 			}
 		}
 		$vq   = $nl + $te / 2;
-		$tour = $nl * $p_nl + $te * $p_te - ( $goi['giam'] && $vq > 4 ? (int) round( ( $vq - 4 ) * $goi['giam'] ) : 0 );
+		$b2c  = ! $cfg['b2c_den'] || ! $ngay || $ngay <= $cfg['b2c_den']; // sau mốc «áp đến» bán giá niêm yết, không giảm nhóm
+		$tour = $nl * $p_nl + $te * $p_te - ( $b2c && $goi['giam'] && $vq > 4 ? (int) round( ( $vq - 4 ) * $goi['giam'] ) : 0 );
 		$kq['tour']       = $tour;
 		$kq['don_gia_nl'] = $p_nl;
 		$kq['don_gia_te'] = $p_te;
@@ -830,7 +832,12 @@ add_action( 'wp_footer', function () {
 	?>
 <script>
 (function () {
-	var B2C = <?php echo (int) $cfg['b2c']; ?>;
+	var B2C = <?php echo (int) $cfg['b2c']; ?>, DEN = <?php echo wp_json_encode( $cfg['b2c_den'] ); ?>;
+	var ngayDi = function () {
+		var v = (document.querySelector('.m-date-start') || {}).value || '', x;
+		if ((x = v.match(/^(\d{4})\/(\d{2})\/(\d{2})$/))) return x[1] + '-' + x[2] + '-' + x[3];
+		return (x = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)) ? x[3] + '-' + x[2] + '-' + x[1] : '';
+	};
 	var hop = document.querySelector('.m-tour-class');
 	if (!hop) return;
 	var ghep = /gh[eé]p|join|shared|group|단체|조인|拼团|сборн|группов|混載/i;
@@ -841,15 +848,24 @@ add_action( 'wp_footer', function () {
 		var t = hop.querySelector('.spc-item.active .m-tour') || hop.querySelector('.m-tour');
 		var old = hop.querySelector('.price-gr .price.old');
 		var gia = t ? Number(t.getAttribute('data-price')) || 0 : 0;
-		if (old && t && gia > 0 && ghep.test(t.textContent)) {
-			var cur = hop.getAttribute('data-currency') || 'đ', chu = cur + ' ' + (gia + B2C).toLocaleString('en-US');
+		var nd = ngayDi(), so = function (s) { return Number((document.querySelector(s) || {}).value) || 0; };
+		if (old && DEN && nd && nd > DEN) { // ngày đi sau mốc ưu đãi B2C: bán giá niêm yết, không gạch giá
+			if (old.style.display !== 'none') old.style.display = 'none';
+		} else if (old && t && gia > 0 && ghep.test(t.textContent)) {
+			if (old.style.display === 'none') old.style.display = '';
+			// ô gạch là TỔNG tiền như ô giá bán: (giá + B2C) × người lớn + (giá TE + B2C/2) × trẻ em + phụ thu
+			var nl = so('.m-quantity-people') || 1, te = so('.m-quantity-child'), gte = Number(t.getAttribute('data-price-child')) || 0;
+			var tong = nl * (gia + B2C) + (gte ? te * (gte + B2C / 2) : 0) + (Number(t.getAttribute('data-price-surcharge')) || 0);
+			var cur = hop.getAttribute('data-currency') || 'đ', chu = cur + ' ' + tong.toLocaleString('en-US');
 			if (old.textContent !== chu) old.textContent = chu; // chỉ ghi khi khác, tránh tự kích hoạt lại
 		}
 		dang = false;
 	};
-	new MutationObserver(function () { setTimeout(sua, 0); }).observe(hop, { subtree: true, attributes: true, attributeFilter: ['data-price', 'class'] });
+	// theme ghi lại ô gạch (chữ + style) mỗi lần đổi số khách → theo dõi cả chữ và style; ghi chỉ khi khác nên không lặp vô hạn
+	new MutationObserver(function () { setTimeout(sua, 0); }).observe(hop, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-price', 'class', 'style'] });
 	hop.addEventListener('click', function () { setTimeout(sua, 50); });
 	hop.addEventListener('change', function () { setTimeout(sua, 50); });
+	document.addEventListener('change', function (e) { if (e.target && e.target.classList && e.target.classList.contains('m-date-start')) setTimeout(sua, 50); }, true);
 	sua();
 })();
 </script>
@@ -1658,6 +1674,8 @@ RTTND;
   var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
   var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
   var $ = function (s) { return form.querySelector(s); };
+  // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
+  var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
   var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
@@ -1734,12 +1752,12 @@ RTTND;
       var p = giaGhep();
       if (!p.nl) { kq.lh = true; return kq; }
       kq.don_nl = p.nl; kq.don_te = p.te; kq.ghi = p.ghi;
-      var vq = nl + te / 2, nhom = g.giam && vq > 4 ? Math.round((vq - 4) * g.giam) : 0;
+      var vq = nl + te / 2, nhom = g.giam && vq > 4 && b2cCon() ? Math.round((vq - 4) * g.giam) : 0;
       kq.tour = nl * p.nl + te * p.te - nhom;
       kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
       if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
       if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
-      kq.tk += nhom + (C && C.b2c ? C.b2c * nl : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
+      kq.tk += nhom + (C && C.b2c ? (b2cCon() ? C.b2c * nl : 0) : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
       if (C && st.don >= 0 && !C.don_mien_phi) {
         var z = C.don[st.don];
         if (!z || z.muc < 0) { kq.loi = 'Tour ghép không đón ở khu vực này.'; return kq; }
@@ -1855,7 +1873,7 @@ RTTND;
     $('[data-gia]').textContent = dg ? tt(dg) : 'Liên hệ';
     main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
-    var gocGia = !vip && dg ? (C && C.b2c ? dg + C.b2c : (g.goc > dg ? g.goc : 0)) : 0;
+    var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;
     var co = gocGia > dg, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     tag.hidden = !co; tag.textContent = co ? 'Giảm ' + Math.round((gocGia - dg) / 1000) + 'k/khách' : '';
@@ -1864,7 +1882,7 @@ RTTND;
     $('[data-tt-ghi]').hidden = st.tt === 'VND';
     var gg = $('[data-goi-ghi]'), ma = vip ? (C && C.ma_rieng) : (C && C.ma_ghep), ud = '';
     if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
-    else if (!vip && C && C.uu_dai) ud = C.uu_dai + '.';
+    else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
     var txt = ud ? '✓ ' + (ma ? ma + ': ' : '') + ud : (g.ghi ? '✓ ' + g.ghi : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;

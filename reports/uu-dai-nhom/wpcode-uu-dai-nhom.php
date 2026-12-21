@@ -42,10 +42,17 @@ if ( ! function_exists( 'rooty_udn_id_vi' ) ) {
 	}
 }
 
+if ( ! function_exists( 'rooty_udn_den' ) ) {
+	// Mốc «Ưu đãi B2C + ưu đãi nhóm áp đến hết ngày đi» (ô rt_bt_b2c_den trong «Bảng giá đặt tour», Y-m-d; trống = luôn áp)
+	function rooty_udn_den( $id_vi ) {
+		return function_exists( 'get_field' ) ? (string) get_field( 'rt_bt_b2c_den', $id_vi ) : '';
+	}
+}
+
 if ( ! function_exists( 'rooty_udn_la_tour_ghep' ) ) {
 	function rooty_udn_la_tour_ghep( $nhan ) {
-		// tên gói tour ghép ở các bản dịch: Group Trip, 단체여행, 拼团游, Сборный тур, 混載ツアー
-		return (bool) preg_match( '/gh[eé]p|join|shared|group|단체|拼团|сборн|混載/iu', wp_strip_all_tags( (string) $nhan ) );
+		// tên gói tour ghép ở các bản dịch: Group Trip, 단체여행, 조인 투어, 拼团游, Сборный тур, Групповой тур, 混載ツアー
+		return (bool) preg_match( '/gh[eé]p|join|shared|group|단체|조인|拼团|сборн|группов|混載/iu', wp_strip_all_tags( (string) $nhan ) );
 	}
 }
 
@@ -63,7 +70,15 @@ add_action( 'shutdown', function () {
 	}
 	$d = array();
 	parse_str( wp_unslash( isset( $_POST['formData'] ) ? (string) $_POST['formData'] : '' ), $d );
-	if ( ! in_array( rooty_udn_id_vi( isset( $d['proId'] ) ? $d['proId'] : 0 ), rooty_udn_tours(), true ) ) {
+	$vi = rooty_udn_id_vi( isset( $d['proId'] ) ? $d['proId'] : 0 );
+	if ( ! in_array( $vi, rooty_udn_tours(), true ) ) {
+		return;
+	}
+	// ngày đi «yyyy/mm/dd» hoặc «dd/mm/yyyy» → Y-m-d; sau mốc ưu đãi thì bán giá niêm yết, không giảm nhóm
+	$nd  = trim( isset( $d['dateStart'] ) ? (string) $d['dateStart'] : '' );
+	$nd  = preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $nd, $x ) ? "$x[1]-$x[2]-$x[3]" : ( preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $nd, $x ) ? "$x[3]-$x[2]-$x[1]" : '' );
+	$den = rooty_udn_den( $vi );
+	if ( $den && $nd && $nd > $den ) {
 		return;
 	}
 	if ( ! rooty_udn_la_tour_ghep( isset( $d['typeCombo'] ) ? $d['typeCombo'] : '' ) ) {
@@ -96,18 +111,25 @@ add_action( 'wp_footer', function () {
 	if ( ! in_array( rooty_udn_id_vi( get_the_ID() ), rooty_udn_tours(), true ) ) {
 		return;
 	}
+	echo '<script>window.rootyUdnDen = ' . wp_json_encode( rooty_udn_den( rooty_udn_id_vi( get_the_ID() ) ) ) . ';</script>';
 	echo <<<'JS'
 <script>
 window.addEventListener('load', function () {
 	var $ = window.jQuery;
 	if (!$ || !$('.m-tour-class').length) return;
 	function giamThem(nl, te) { var ve = nl + te / 2; return ve > 4 ? Math.round((ve - 4) * 50000) : 0; }
+	function quaMoc() { // ngày đi sau mốc ưu đãi B2C → không giảm nhóm
+		var v = $('.m-date-start').val() || '', x, nd = '';
+		if ((x = v.match(/^(\d{4})\/(\d{2})\/(\d{2})$/))) nd = x[1] + '-' + x[2] + '-' + x[3];
+		else if ((x = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/))) nd = x[3] + '-' + x[2] + '-' + x[1];
+		return !!(window.rootyUdnDen && nd && nd > window.rootyUdnDen);
+	}
 	function capNhat() {
 		var $t = $('.m-tour-class .active .m-tour');
 		var gia = Number($t.data('price')) || 0, giaTE = Number($t.data('price-child')) || 0, phuThu = Number($t.data('price-surcharge')) || 0;
 		var nl = Number($('.m-quantity-people').val()) || 0, te = Number($('.m-quantity-child').val()) || 0;
 		var cur = $('.m-tour-class').data('currency') || 'đ';
-		var giam = (/gh[eé]p|join|shared|group|단체|拼团|сборн|混載/i.test($t.text()) && gia > 0 && (te === 0 || giaTE > 0)) ? giamThem(nl, te) : 0;
+		var giam = (/gh[eé]p|join|shared|group|단체|조인|拼团|сборн|группов|混載/i.test($t.text()) && gia > 0 && (te === 0 || giaTE > 0) && !quaMoc()) ? giamThem(nl, te) : 0;
 		$('.rooty-udn-note').remove();
 		if (!giam) return;
 		var tong = (nl * gia + te * giaTE + phuThu - giam).toLocaleString();
@@ -117,6 +139,7 @@ window.addEventListener('load', function () {
 	// nút +/− của theme bắn change không lan lên document → gắn thẳng vào ô số lượng (chạy sau handler của theme)
 	$('.m-tour-class .count-input').on('change input', capNhat);
 	$(document).on('click', '.m-tour-child-price', capNhat);
+	$(document).on('change', '.m-date-start', function () { setTimeout(capNhat, 50); });
 	capNhat();
 });
 </script>
