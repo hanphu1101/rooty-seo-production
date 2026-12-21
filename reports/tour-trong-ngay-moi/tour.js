@@ -349,6 +349,14 @@
     $('[data-bg-mo]').addEventListener('click', function () { bgHop.hidden = false; });
     bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
     bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
+    // «Chọn đặt tour riêng →»: chọn gói tour riêng trong khung đặt rồi đóng bảng giá
+    bgHop.querySelector('[data-bg-chon]').addEventListener('click', function () {
+      var k = goi.findIndex(function (g) { return !laGhep(g.ten); });
+      var b = k >= 0 ? form.querySelector('.rtt-goi button[data-i="' + k + '"]') : null;
+      if (b) b.click();
+      bgHop.hidden = true;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
   ngay.addEventListener('change', function () { st.ngay = ngay.value; bao(''); ve(); });
   ve();

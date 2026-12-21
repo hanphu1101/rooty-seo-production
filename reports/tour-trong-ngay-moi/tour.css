@@ -263,9 +263,20 @@
 .rtt-huy { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: #64748b; }
 .rtt-bg { position: fixed; inset: 0; z-index: 99998; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .rtt-bg[hidden] { display: none; }
-.rtt-bg-box { background: #fff; border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 22px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
-.rtt-bg-bang { width: 100%; border-collapse: collapse; margin: 14px 0 10px; font-size: 13.5px; }
-.rtt-bg-bang th, .rtt-bg-bang td { border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
-.rtt-bg-bang th { background: #f8fafc; font-size: 12px; color: #475569; }
-.rtt-bg-bang td:nth-child(n+2) { font-weight: 700; color: #0f172a; }
-.rtt-bg-ghi { margin: 0; font-size: 12px; color: #64748b; line-height: 1.55; }
+.rtt-bg-box { background: #fff; border-radius: 18px; width: 100%; max-width: 768px; max-height: 90vh; overflow-y: auto; padding: 20px 22px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
+.rtt-bg-dau { padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+.rtt-bg-mo-ta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 14px; font-size: 13px; }
+.rtt-bg-mo-ta p { margin: 0; flex: 1 1 320px; color: #334155; font-weight: 500; line-height: 1.55; }
+.rtt-bg-chon { border: 0; border-radius: 12px; background: var(--t-dk); color: #fff; font-weight: 700; font-size: 12px; padding: 9px 16px; cursor: pointer; flex-shrink: 0; }
+.rtt-bg-chon:hover { filter: brightness(1.1); }
+.rtt-bg-cuon { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+.rtt-bg-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rtt-bg-bang th, .rtt-bg-bang td { padding: 10px 16px; text-align: left; white-space: nowrap; }
+.rtt-bg-bang th { background: #eef6f5; color: var(--t-dk); font-weight: 700; border-bottom: 1px solid #cfe5e1; }
+.rtt-bg-bang td { border-top: 1px solid #e2e8f0; color: #334155; }
+.rtt-bg-bang td:first-child { font-weight: 700; color: #0f172a; }
+.rtt-bg-bang .rtt-bg-gia { font-weight: 800; color: #e05a44; }
+.rtt-bg-bang .rtt-bg-ud { color: #64748b; }
+.rtt-bg-luu { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; font-size: 12px; color: #334155; line-height: 1.55; }
+.rtt-bg-luu p { margin: 2px 0; }
+.rtt-bg-luu .rtt-bg-luu-t { font-weight: 700; color: #b45309; margin-bottom: 4px; }
