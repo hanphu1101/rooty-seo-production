@@ -344,7 +344,7 @@
       $('[data-sw-ds]').innerHTML = O.seawalker.map(function (s, k) {
         var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(s.nhom) + '</p>' : '';
         nhomTr = s.nhom;
-        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p>' + esc(s.ten) + '</p>' + (s.mo_ta ? '<span class="rtt-sw-mt">' + esc(s.mo_ta) + '</span>' : '') + '<small><b>' + tt(s.gia) + '/' + esc(s.dv || 'khách') + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + '</small></div>'
+        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p title="' + esc(s.ten) + '">' + esc(s.ten) + '</p><small><b>' + tt(s.gia) + '/' + esc(s.dv || 'khách') + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + (s.mo_ta ? '<span class="rtt-sw-mt"> · ' + esc(s.mo_ta) + '</span>' : '') + '</small></div>'
           + '<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>';
       }).join('');
       Array.prototype.forEach.call($('[data-sw-ds]').querySelectorAll('.rtt-sw-i'), function (row) {
