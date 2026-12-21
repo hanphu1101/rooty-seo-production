@@ -487,13 +487,13 @@ function rooty_tnd_doc_gia( $rows, $thang ) {
 		if ( ! is_array( $r ) || '' === (string) ( $r['nl'] ?? '' ) || ( $thang ? empty( $r['thang'] ) : empty( $r['tu'] ) ) ) {
 			continue;
 		}
-		$x = array( 'ap' => (string) ( $r['ap'] ?: 'ca' ), 'kieu' => (string) ( $r['kieu'] ?: 'gia' ), 'nl' => (int) $r['nl'], 'te' => '' === (string) ( $r['te'] ?? '' ) ? '' : (int) $r['te'], 'ghi' => trim( (string) ( $r['ghi'] ?? '' ) ) );
+		$x = array( 'kieu' => (string) ( ( $r['kieu'] ?? '' ) ?: 'pt' ), 'nl' => (int) $r['nl'], 'te' => '' === (string) ( $r['te'] ?? '' ) ? '' : (int) $r['te'], 'ghi' => trim( (string) ( $r['ghi'] ?? '' ) ) );
 		if ( $thang ) {
 			$x['thang'] = (int) $r['thang'];
 			$x['nam']   = (int) ( $r['nam'] ?? 0 );
 		} else {
 			$x['tu']  = (string) $r['tu'];
-			$x['den'] = (string) ( $r['den'] ?: $r['tu'] );
+			$x['den'] = (string) ( ( $r['den'] ?? '' ) ?: $r['tu'] );
 		}
 		$out[] = $x;
 	}
