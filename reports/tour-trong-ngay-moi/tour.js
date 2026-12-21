@@ -32,6 +32,21 @@
     if (e.key === 'ArrowRight') show(cur + 1);
   });
 
+  /* ---- «Tải lịch trình» (như mẫu): tệp chữ từ nội dung lịch trình trên trang ---- */
+  var tai = main.querySelector('[data-tai]');
+  if (tai) tai.addEventListener('click', function () {
+    var lt = main.querySelector('#sec-itinerary'), h1 = main.querySelector('h1');
+    var meta = main.querySelector('.rtt-meta');
+    var chu = ['ROOTY TRIP PHÚ QUỐC – ' + h1.textContent.trim().toUpperCase(), (meta ? meta.innerText.replace(/\s*\n\s*/g, ' · ') : ''),
+      'Hotline / Zalo: 088.606.8886 · cskh@rootytrip.com', '', lt.innerText.replace(/^PHẦN 2[^\n]*\n/i, '').trim(), '', location.href.split('?')[0]].join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([chu], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'lich-trinh-' + (location.pathname.split('/').filter(Boolean).pop() || 'tour') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
   /* ---- Thanh mục: tô mục đang xem ---- */
   var tabs = Array.prototype.slice.call(main.querySelectorAll('.rtt-tabs a'));
   if ('IntersectionObserver' in window && tabs.length) {

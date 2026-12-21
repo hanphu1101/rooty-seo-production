@@ -76,10 +76,30 @@ function rooty_tnd_lich_trinh( $m ) {
 		$tieu = trim( (string) ( $b['title_faqs_list_desc_single_product'] ?? '' ) );
 		$noi  = (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' );
 		if ( trim( $noi ) ) {
-			$h .= '<div class="rtt-lt">' . ( $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '' ) . '<div class="rtt-rich">' . wp_kses_post( wpautop( $noi ) ) . '</div></div>';
+			$noi = preg_replace( '#<p>\s*(?:<strong>)?\s*(\d{1,2}:\d{2}[^<|]*?)\s*\|\s*([^<]+)(?:</strong>)?\s*(<br\s*/?>\s*)?#u', '<p class="rtt-moc"><strong>$1 · $2</strong>$3', wp_kses_post( wpautop( $noi ) ) );
+			$h  .= '<div class="rtt-lt">' . ( $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '' ) . '<div class="rtt-rich">' . $noi . '</div></div>';
 		}
 	}
 	return $h;
+}
+
+/** Giờ đi – về lấy từ lịch trình theme (mốc giờ đầu và cuối), như mẫu «07:30 – 18:30». */
+function rooty_tnd_gio( $muc ) {
+	foreach ( $muc as $m ) {
+		if ( 'journeys' !== ( $m['select_type_list_desc_single_product'] ?? '' ) ) {
+			continue;
+		}
+		$chu = '';
+		foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
+			$chu .= ' ' . wp_strip_all_tags( (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' ) );
+		}
+		preg_match_all( '/^\s*(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/mu', $chu, $g, PREG_SET_ORDER );
+		if ( count( $g ) > 1 ) {
+			$cuoi = end( $g );
+			return $g[0][1] . ' – ' . ( $cuoi[2] ?? '' ? $cuoi[2] : $cuoi[1] );
+		}
+	}
+	return '';
 }
 
 /**
@@ -152,10 +172,8 @@ function rooty_tnd_trang( $pid ) {
 		}
 	}
 	// Ảnh: ảnh đại diện + ảnh mục «Hình ảnh»
+	// Ảnh: ảnh mục «Hình ảnh» như mẫu; không có mới dùng ảnh đại diện (ảnh bìa có chữ)
 	$anh = array();
-	if ( get_post_thumbnail_id( $pid ) ) {
-		$anh[] = (int) get_post_thumbnail_id( $pid );
-	}
 	$muc = rooty_tnd_muc( $pid );
 	foreach ( $muc as $m ) {
 		if ( 'gal' === ( $m['select_type_list_desc_single_product'] ?? '' ) ) {
@@ -164,7 +182,11 @@ function rooty_tnd_trang( $pid ) {
 			}
 		}
 	}
+	if ( ! array_filter( $anh ) && get_post_thumbnail_id( $pid ) ) {
+		$anh[] = (int) get_post_thumbnail_id( $pid );
+	}
 	$anh = array_values( array_unique( array_filter( $anh ) ) );
+	$tg  = rooty_tnd_gio( $muc ) ?: $tg;
 	// Nội dung theme chia vào 4 phần như mẫu, giữ nguyên tiêu đề H2 của từng mục
 	$phan = array( 'itinerary' => '', 'included' => '', 'policy' => '' );
 	$the  = array( 'itinerary' => array(), 'included' => array(), 'policy' => array() );
@@ -210,6 +232,11 @@ function rooty_tnd_trang( $pid ) {
 	}
 	$phan['policy'] .= $faq;
 	$bai = apply_filters( 'the_content', (string) get_post_field( 'post_content', $pid ) );
+	$co_hl = false;
+	$bai   = preg_replace_callback( '#<p[^>]*>\s*<strong>\s*Điểm nổi bật[^<]*</strong>\s*</p>\s*<ul[^>]*>(.*?)</ul>#isu', function ( $x ) use ( &$co_hl ) {
+		$co_hl = true;
+		return '<div class="rtt-hl"><p class="rtt-hl-t">★ Điểm nổi bật của tour</p><ul>' . $x[1] . '</ul></div>';
+	}, $bai, 1 );
 	$hl  = array();
 	foreach ( (array) get_field( 'endow_single_product', $pid ) as $r ) {
 		if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
@@ -244,7 +271,7 @@ function rooty_tnd_trang( $pid ) {
 <main class="rt-tour-v2" data-product-id="<?php echo (int) $pid; ?>">
   <div class="rtt-wrap">
     <nav class="rtt-crumb" aria-label="Breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> › <a href="<?php echo esc_url( $dm ? get_permalink( $dm ) : home_url( '/tour-phu-quoc-trong-ngay/' ) ); ?>">Tour Phú Quốc trong ngày</a> › <span aria-current="page"><?php echo esc_html( $ten ); ?></span></nav>
-    <div class="rtt-badges"><span class="rtt-badge rtt-badge-o">🚤 Tour trong ngày</span><?php foreach ( array_slice( $hl, 0, 2 ) as $b ) : ?><span class="rtt-badge"><?php echo esc_html( $b ); ?></span><?php endforeach; ?></div>
+    <div class="rtt-badges"><span class="rtt-badge rtt-badge-o">🚤 Tour trong ngày</span><?php foreach ( array_slice( $hl, 0, 2 ) as $b ) : ?><span class="rtt-badge"><?php echo esc_html( $b ); ?></span><?php endforeach; ?><?php if ( $phan['itinerary'] ) : ?><button type="button" class="rtt-tai" data-tai>⬇ Tải lịch trình</button><?php endif; ?></div>
     <div class="rtt-head">
       <h1><?php echo esc_html( $ten ); ?></h1>
       <div class="rtt-meta">
@@ -266,8 +293,9 @@ function rooty_tnd_trang( $pid ) {
         <nav class="rtt-tabs" aria-label="Mục lục tour"><?php foreach ( $tab as $k => $t ) : if ( 'overview' !== $k && ! $phan[ $k ] ) { continue; } ?><a href="#sec-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $t[0] ); ?></a><?php endforeach; ?></nav>
         <section id="sec-overview" class="rtt-sec">
           <span class="rtt-part"><?php echo esc_html( $tab['overview'][1] ); ?></span>
+          <h2><?php echo esc_html( $ten ); ?></h2>
           <?php if ( trim( wp_strip_all_tags( $bai ) ) ) : ?><div class="rtt-rich rtt-bai"><?php echo $bai; // phpcs:ignore ?></div><?php endif; ?>
-          <?php if ( $hl ) : ?><div class="rtt-hl"><p class="rtt-hl-t">★ Điểm nổi bật của tour</p><ul><?php foreach ( $hl as $b ) : ?><li><?php echo esc_html( $b ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+          <?php if ( $hl && ! $co_hl ) : ?><div class="rtt-hl"><p class="rtt-hl-t">★ Điểm nổi bật của tour</p><ul><?php foreach ( $hl as $b ) : ?><li><?php echo esc_html( $b ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
         </section>
         <?php foreach ( array( 'itinerary', 'included', 'policy' ) as $k ) : if ( ! $phan[ $k ] ) { continue; } ?>
         <section id="sec-<?php echo esc_attr( $k ); ?>" class="rtt-sec">
@@ -503,9 +531,12 @@ RTTND;
 .rtt-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .rtt-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--t-soft); color: var(--t-dk-2); border: 1px solid var(--t-line); }
 .rtt-badge-o { background: #f97316; color: #fff; border-color: #f97316; text-transform: uppercase; letter-spacing: .02em; }
+.rtt-tai { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--t-ink); background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 12px; cursor: pointer; }
+.rtt-tai:hover { border-color: var(--t-dk); color: var(--t-dk); }
 .rtt-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: 16px; }
 .rtt-head h1 { margin: 0; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; font-weight: 800; color: var(--t-dk); max-width: 760px; }
-.rtt-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--t-ink); align-items: center; }
+.rtt-head h1 { flex: 1 1 520px; }
+.rtt-meta { flex: 0 1 auto; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--t-ink); align-items: center; }
 .rtt-star { background: #fdf8e7; border: 1px solid #fcd34d; color: #b45309; padding: 3px 10px; border-radius: 999px; font-weight: 700; }
 .rtt-star em { font-style: normal; font-weight: 500; color: var(--t-muted); }
 
@@ -582,6 +613,9 @@ RTTND;
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
 .rtt-cards-cs .rtt-card h2 { font-size: 18px; margin-top: 0; }
 .rtt-cards-cs .rtt-rich li::before { content: "•"; position: absolute; left: 6px; color: var(--t-dk); font-weight: 800; }
+/* mốc giờ lịch trình như mẫu: chấm tròn + giờ · tên chặng chữ xanh đậm */
+.rtt-lt .rtt-rich p.rtt-moc { position: relative; margin: 14px 0 2px; }
+.rtt-lt .rtt-rich p.rtt-moc > strong { color: var(--t-dk); font-weight: 800; }
 .rtt-faq { border: 1px solid var(--t-line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
 .rtt-faq summary { cursor: pointer; font-weight: 700; }
 
@@ -716,6 +750,21 @@ RTTND;
     if (e.key === 'Escape') lb.hidden = true;
     if (e.key === 'ArrowLeft') show(cur - 1);
     if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
+  /* ---- «Tải lịch trình» (như mẫu): tệp chữ từ nội dung lịch trình trên trang ---- */
+  var tai = main.querySelector('[data-tai]');
+  if (tai) tai.addEventListener('click', function () {
+    var lt = main.querySelector('#sec-itinerary'), h1 = main.querySelector('h1');
+    var meta = main.querySelector('.rtt-meta');
+    var chu = ['ROOTY TRIP PHÚ QUỐC – ' + h1.textContent.trim().toUpperCase(), (meta ? meta.innerText.replace(/\s*\n\s*/g, ' · ') : ''),
+      'Hotline / Zalo: 088.606.8886 · cskh@rootytrip.com', '', lt.innerText.replace(/^PHẦN 2[^\n]*\n/i, '').trim(), '', location.href.split('?')[0]].join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([chu], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'lich-trinh-' + (location.pathname.split('/').filter(Boolean).pop() || 'tour') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
 
   /* ---- Thanh mục: tô mục đang xem ---- */

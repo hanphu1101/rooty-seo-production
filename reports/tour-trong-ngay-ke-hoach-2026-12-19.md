@@ -99,3 +99,14 @@ NEED APPROVAL / chưa làm:
 - Chưa làm (web chưa có dữ liệu / máy chủ chưa tính): đổi tiền tệ, phụ thu vùng đón, hành lý, tuỳ chọn bữa trưa / HDV / khách cũ, Seawalker, mã tour, «Tải lịch trình», thực đơn.
 
 Kiểm PASS: không lỗi PHP, noindex; cửa sổ xác nhận mở đúng; đơn thử #88100 (2 NL + 1 em bé, 10/01/2027) = 3.100.000đ, điểm đón ghi vào đơn, đã vào Thùng rác; điện thoại 375px không tràn.
+
+### Đối chiếu bản mẫu tour 4 đảo trong zip netlify (19/12/2026)
+
+Zip chị gửi (`6b1cc308…zip`) là bản trang mẫu netlify; trang `san-pham/tour-cano-4-dao-cap-treo-1-ngay/` dùng chung khung, nội dung 4 đảo được JS thay vào. Sửa #88097 theo bản đó (giữ H2 của trang thật):
+- Phần 1 có H2 tên tour (trang cũ cũng có H2 này); danh sách «Điểm nổi bật» trong bài chuyển vào khung «★ Điểm nổi bật của tour» tại chỗ.
+- Lịch trình hiện mốc giờ «07:30 – 08:00 · Đón khách» chữ xanh đậm, chấm tròn.
+- Giờ đầu trang lấy từ mốc đầu – cuối của lịch trình («07:30 – 18:30»), không dùng ô «1/2 ngày».
+- Ảnh lớn lấy từ mục «Hình ảnh» (ảnh bìa có chữ chỉ dùng khi không có ảnh).
+- Nút «⬇ Tải lịch trình» (tải tệp chữ từ nội dung lịch trình trên trang).
+- Chưa làm: «Mã: G2 · V2» (web không có ô mã tour — không gõ cứng), địa điểm «Cảng An Thới» (mẫu ghi cứng; web dùng ô «Điểm xuất phát»).
+Kiểm PASS: không lỗi, noindex, 9 mốc giờ, khung điểm nổi bật, ảnh lớn đúng. CSS đưa dòng sao / điểm đón / giờ sang phải tên tour: đã build, chờ đăng nhập để vá.
