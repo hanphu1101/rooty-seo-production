@@ -69,37 +69,61 @@ function rooty_tnd_goi( $pid ) {
 	return $out;
 }
 
-/** Một mục lịch trình (journeys): theme lưu từng khối ở ô faqs_list_desc_single_product (tiêu đề + nội dung). */
-function rooty_tnd_lich_trinh( $m ) {
-	$h = '';
-	foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
-		$tieu = trim( (string) ( $b['title_faqs_list_desc_single_product'] ?? '' ) );
-		$noi  = (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' );
-		if ( trim( $noi ) ) {
-			$noi = preg_replace( '#<p>\s*(?:<strong>)?\s*(\d{1,2}:\d{2}[^<|]*?)\s*\|\s*([^<]+)(?:</strong>)?\s*(<br\s*/?>\s*)?#u', '<p class="rtt-moc"><strong>$1 · $2</strong>$3', wp_kses_post( wpautop( $noi ) ) );
-			$h  .= '<div class="rtt-lt">' . ( $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '' ) . '<div class="rtt-rich">' . $noi . '</div></div>';
-		}
+/** Nội dung theme → HTML an toàn (giữ khung video YouTube nếu bài có). */
+function rooty_tnd_html( $s ) {
+	$s = (string) $s;
+	if ( isset( $GLOBALS['wp_embed'] ) ) {
+		$s = $GLOBALS['wp_embed']->autoembed( $s );
 	}
-	return $h;
+	$al           = wp_kses_allowed_html( 'post' );
+	$al['iframe'] = array( 'src' => true, 'width' => true, 'height' => true, 'frameborder' => true, 'allow' => true, 'allowfullscreen' => true, 'title' => true, 'loading' => true );
+	return wp_kses( wpautop( do_shortcode( $s ) ), $al );
 }
 
-/** Giờ đi – về lấy từ lịch trình theme (mốc giờ đầu và cuối), như mẫu «07:30 – 18:30». */
-function rooty_tnd_gio( $muc ) {
-	foreach ( $muc as $m ) {
-		if ( 'journeys' !== ( $m['select_type_list_desc_single_product'] ?? '' ) ) {
-			continue;
-		}
-		$chu = '';
-		foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
-			$chu .= ' ' . wp_strip_all_tags( (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' ) );
-		}
-		preg_match_all( '/^\s*(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/mu', $chu, $g, PREG_SET_ORDER );
-		if ( count( $g ) > 1 ) {
-			$cuoi = end( $g );
-			return $g[0][1] . ' – ' . ( $cuoi[2] ?? '' ? $cuoi[2] : $cuoi[1] );
+/**
+ * Mốc giờ trong lịch trình → «07:30 – 08:00 · Đón khách» chữ xanh đậm, chấm tròn như mẫu.
+ * Nhận các kiểu theme đang có: «07:30 – 08:00 | Đón khách», «14:00 | …», «08:30 – Đón khách», dòng chỉ có giờ «13:00 – 14:00».
+ */
+function rooty_tnd_moc( $html ) {
+	return preg_replace_callback( '#<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?(\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?)\s*(?:(?:\||–|-)\s*([^<]+?))?\s*(?:</span>\s*)?(?:</strong>\s*)?(?:</span>\s*)?(?=</p>|<br)#u', function ( $x ) {
+		return '<p class="rtt-moc"><strong>' . $x[1] . ( isset( $x[2] ) && '' !== trim( $x[2] ) ? ' · ' . trim( $x[2] ) : '' ) . '</strong>';
+	}, $html );
+}
+
+/** Mục / khối nội dung vào phần nào của trang (theo tên do theme đặt). */
+function rooty_tnd_vao( $ten ) {
+	$t = mb_strtolower( $ten );
+	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
+		return 'included';
+	}
+	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|video/u', $t ) ? 'itinerary' : 'policy';
+}
+
+/** Thứ tự khối trong phần lịch trình: lịch trình chi tiết trước, rồi tuyến cano, thực đơn, điểm đến, video. */
+function rooty_tnd_thu_tu( $ten ) {
+	$t = mb_strtolower( $ten );
+	foreach ( array( 'lịch trình chi tiết', 'lịch trình', 'menu|thực đơn', 'điểm đến', 'video' ) as $k => $p ) {
+		if ( preg_match( '/' . $p . '/u', $t ) ) {
+			return $k;
 		}
 	}
-	return '';
+	return 9;
+}
+
+/** Giờ đi – về = mốc giờ đầu và cuối của lịch trình (như mẫu «07:30 – 18:30»). */
+function rooty_tnd_gio_html( $html ) {
+	preg_match_all( '#class="rtt-moc"><strong>(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?#u', $html, $g, PREG_SET_ORDER );
+	if ( count( $g ) < 2 ) {
+		return '';
+	}
+	$cuoi = end( $g );
+	return $g[0][1] . ' – ' . ( ! empty( $cuoi[2] ) ? $cuoi[2] : $cuoi[1] );
+}
+
+/** Hai thẻ Bao gồm ✓ / Không bao gồm ✕ như mẫu. */
+function rooty_tnd_the_doi( $ok, $no, $t_ok = '<p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm</p>', $t_no = '<p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm &amp; lưu ý giá</p>' ) {
+	return '<div class="rtt-cards"><div class="rtt-card rtt-card-ok">' . $t_ok . '<div class="rtt-rich">' . $ok . '</div></div>'
+		. '<div class="rtt-card rtt-card-no">' . $t_no . '<div class="rtt-rich">' . $no . '</div></div></div>';
 }
 
 /**
@@ -130,23 +154,29 @@ function rooty_tnd_tach_bao_gom( $html ) {
 }
 
 /**
- * Chiều cao theo chính sách trẻ em của tour (các dòng «Dưới 1m: Miễn phí», «Từ 1m – 1m39: Tính vé trẻ em», «Từ 1m4 trở lên: Tính 100% vé»
- * trong mục nội dung theme). Lấy nguyên chữ phần trước dấu «:», không tự đặt số. Không thấy → để trống.
+ * Chiều cao theo chính sách trẻ em của tour (các dòng «Dưới 1m: Miễn phí», «Bé cao từ 1m đến 1.39m: Tính vé trẻ em», «Từ 1m4 trở lên: Tính 100% vé»
+ * ở mục thường hoặc khối con của theme). Lấy nguyên chữ phần trước dấu «:» (bỏ «Bé cao» ở đầu), không tự đặt số. Không thấy → để trống.
  */
 function rooty_tnd_chieu_cao( $muc ) {
 	$cao = array( 'nl' => '', 'te' => '', 'free' => '' );
+	$chu = '';
 	foreach ( $muc as $m ) {
-		preg_match_all( '/<li[^>]*>(.*?)<\/li>/is', (string) ( $m['normal_list_desc_single_product'] ?? '' ), $li );
-		foreach ( $li[1] as $x ) {
-			$x = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
-			if ( ! preg_match( '/^(.{2,30}?\d\s*m.{0,20}?):\s*(.+)$/u', $x, $p ) ) {
-				continue;
-			}
-			$sau = mb_strtolower( $p[2] );
-			$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
-			if ( $k && '' === $cao[ $k ] ) {
-				$cao[ $k ] = trim( $p[1] );
-			}
+		$chu .= (string) ( $m['normal_list_desc_single_product'] ?? '' );
+		foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
+			$chu .= is_array( $b ) ? (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' ) : '';
+		}
+	}
+	preg_match_all( '/<li[^>]*>(.*?)<\/li>/is', $chu, $li );
+	foreach ( $li[1] as $x ) {
+		$x = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+		if ( ! preg_match( '/^(.{2,30}?\d\s*m.{0,20}?):\s*(.+)$/u', $x, $p ) ) {
+			continue;
+		}
+		$sau = mb_strtolower( $p[2] );
+		$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
+		if ( $k && '' === $cao[ $k ] ) {
+			$v         = trim( preg_replace( '/^bé\s+cao\s+/iu', '', trim( $p[1] ) ) );
+			$cao[ $k ] = mb_strtoupper( mb_substr( $v, 0, 1 ) ) . mb_substr( $v, 1 );
 		}
 	}
 	return $cao;
@@ -186,51 +216,99 @@ function rooty_tnd_trang( $pid ) {
 		$anh[] = (int) get_post_thumbnail_id( $pid );
 	}
 	$anh = array_values( array_unique( array_filter( $anh ) ) );
-	$tg  = rooty_tnd_gio( $muc ) ?: $tg;
-	// Nội dung theme chia vào 4 phần như mẫu, giữ nguyên tiêu đề H2 của từng mục
+	// Nội dung theme chia vào 4 phần như mẫu, giữ nguyên tiêu đề H2 của từng mục (mục «Chi tiết tour» gồm nhiều khối → chia khối theo tên, H2 giữ một lần)
 	$phan = array( 'itinerary' => '', 'included' => '', 'policy' => '' );
 	$the  = array( 'itinerary' => array(), 'included' => array(), 'policy' => array() );
+	$bg   = array(); // mục thường «Bao gồm» / «Không bao gồm» tách riêng → ghép thành 2 thẻ
 	$faq  = '';
 	foreach ( $muc as $i => $m ) {
 		$loai = $m['select_type_list_desc_single_product'] ?? '';
 		$td   = trim( (string) ( $m['title_list_desc_single_product'] ?? '' ) );
 		if ( 'faqs' === $loai ) {
+			$ds = '';
 			foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $q ) {
 				$hoi = trim( (string) ( $q['title_faqs_list_desc_single_product'] ?? '' ) );
 				if ( $hoi ) {
-					$faq .= '<details class="rtt-faq"><summary>' . esc_html( $hoi ) . '</summary><div class="rtt-rich">' . wp_kses_post( wpautop( (string) ( $q['desc_faqs_list_desc_single_product'] ?? '' ) ) ) . '</div></details>';
+					$ds .= '<details class="rtt-faq"><summary>' . esc_html( $hoi ) . '</summary><div class="rtt-rich">' . rooty_tnd_html( $q['desc_faqs_list_desc_single_product'] ?? '' ) . '</div></details>';
 				}
 			}
-			if ( $faq && $td ) {
-				$faq = '<h2>' . esc_html( $td ) . '</h2>' . $faq;
-			}
+			$faq .= $ds ? ( $td ? '<h2>' . esc_html( $td ) . '</h2>' : '' ) . $ds : '';
 			continue;
 		}
 		if ( 'gal' === $loai || '' === $td ) {
 			continue;
 		}
-		$noi = 'journeys' === $loai ? rooty_tnd_lich_trinh( $m ) : wp_kses_post( (string) ( $m['normal_list_desc_single_product'] ?? '' ) );
-		if ( ! trim( wp_strip_all_tags( $noi, true ) ) && false === strpos( $noi, '<img' ) ) {
+		if ( 'journeys' === $loai ) {
+			$khoi = array( 'itinerary' => array(), 'included' => array(), 'policy' => array() );
+			foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
+				$tieu = trim( (string) ( $b['title_faqs_list_desc_single_product'] ?? '' ) );
+				$noi  = rooty_tnd_html( $b['desc_faqs_list_desc_single_product'] ?? '' );
+				if ( ! trim( wp_strip_all_tags( $noi, true ) ) && ! preg_match( '/<(img|iframe)/', $noi ) ) {
+					continue;
+				}
+				$vao = rooty_tnd_vao( $tieu ?: $td );
+				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
+				if ( 'itinerary' === $vao ) {
+					$noi = '<div class="rtt-rich">' . rooty_tnd_moc( $noi ) . '</div>';
+				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
+					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
+				} else {
+					$noi = '<div class="rtt-rich">' . $noi . '</div>';
+				}
+				$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), '<div class="rtt-lt' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '">' . $h3 . $noi . '</div>' );
+			}
+			$h2 = '<h2 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h2>';
+			foreach ( $khoi as $vao => $ds ) {
+				if ( ! $ds ) {
+					continue;
+				}
+				if ( 'itinerary' === $vao ) {
+					usort( $ds, function ( $a, $b ) { return $a[0] <=> $b[0] ?: $a[1] <=> $b[1]; } );
+				}
+				if ( $h2 ) {
+					$the[ $vao ][] = $h2;
+					$h2            = '';
+				}
+				foreach ( $ds as $x ) {
+					$the[ $vao ][] = $x[2];
+				}
+			}
 			continue;
 		}
-		$t   = mb_strtolower( $td );
-		$vao = false !== mb_strpos( $t, 'lịch trình' ) ? 'itinerary' : ( false !== mb_strpos( $t, 'bao gồm' ) ? 'included' : 'policy' );
-		$hai = 'included' === $vao && 'journeys' !== $loai ? rooty_tnd_tach_bao_gom( $noi ) : null;
-		if ( $hai ) {
-			$noi = '<div class="rtt-cards"><div class="rtt-card rtt-card-ok"><p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm</p><div class="rtt-rich">' . $hai[0] . '</div></div>'
-				. '<div class="rtt-card rtt-card-no"><p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm &amp; lưu ý giá</p><div class="rtt-rich">' . $hai[1] . '</div></div></div>';
-		} elseif ( 'journeys' !== $loai ) {
+		$noi = rooty_tnd_html( $m['normal_list_desc_single_product'] ?? '' );
+		if ( ! trim( wp_strip_all_tags( $noi, true ) ) && ! preg_match( '/<(img|iframe)/', $noi ) ) {
+			continue;
+		}
+		$vao = rooty_tnd_vao( $td );
+		if ( 'itinerary' === $vao ) {
+			$noi = '<div class="rtt-rich">' . rooty_tnd_moc( $noi ) . '</div>';
+		} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
+			$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
+		} else {
+			if ( 'included' === $vao ) {
+				$bg[] = array( $i, $td, $noi, count( $the['included'] ) );
+			}
 			$noi = '<div class="rtt-rich">' . $noi . '</div>';
 		}
-		$the[ $vao ][] = '<div class="rtt-muc" id="muc-' . (int) $i . '"><h2>' . esc_html( $td ) . '</h2>' . $noi . '</div>';
+		$the[ $vao ][] = '<div class="rtt-muc' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '" id="muc-' . (int) $i . '"><h2>' . esc_html( $td ) . '</h2>' . $noi . '</div>';
 	}
-	// Chính sách & lưu ý: từ 2 mục trở lên → thẻ đặt cạnh nhau như mẫu
+	// «Bao gồm» và «Không bao gồm» là 2 mục riêng → 2 thẻ cạnh nhau, mỗi thẻ giữ H2 của mục
+	if ( 2 === count( $bg ) && 2 === count( $the['included'] ) && preg_match( '/không|chưa/iu', $bg[1][1] ) ) {
+		$the['included'] = array( rooty_tnd_the_doi( $bg[0][2], $bg[1][2], '<h2 id="muc-' . (int) $bg[0][0] . '">' . esc_html( $bg[0][1] ) . '</h2>', '<h2 id="muc-' . (int) $bg[1][0] . '">' . esc_html( $bg[1][1] ) . '</h2>' ) );
+	}
+	// Chính sách & lưu ý: từ 2 thẻ trở lên → đặt cạnh nhau như mẫu (H2 của mục «Chi tiết tour» nếu có đứng trên)
 	foreach ( $the as $vao => $ds ) {
-		$phan[ $vao ] = 'policy' === $vao && count( $ds ) > 1
-			? '<div class="rtt-cards rtt-cards-cs">' . implode( '', array_map( function ( $x ) { return preg_replace( '/^<div class="rtt-muc"/', '<div class="rtt-muc rtt-card"', $x ); }, $ds ) ) . '</div>'
-			: implode( '', $ds );
+		if ( 'policy' === $vao ) {
+			$the_cs = array_filter( $ds, function ( $x ) { return false !== strpos( substr( $x, 0, 60 ), 'rtt-card' ); } );
+			$con    = array_diff_key( $ds, $the_cs );
+			$the_cs = array_values( $the_cs );
+			$phan[ $vao ] = implode( '', $con ) . ( count( $the_cs ) > 1 ? '<div class="rtt-cards rtt-cards-cs">' . implode( '', $the_cs ) . '</div>' : str_replace( ' rtt-card"', '"', implode( '', $the_cs ) ) );
+		} else {
+			$phan[ $vao ] = implode( '', $ds );
+		}
 	}
 	$phan['policy'] .= $faq;
+	$tg = rooty_tnd_gio_html( $phan['itinerary'] ) ?: $tg;
 	$bai = apply_filters( 'the_content', (string) get_post_field( 'post_content', $pid ) );
 	$co_hl = false;
 	$bai   = preg_replace_callback( '#<p[^>]*>\s*<strong>\s*Điểm nổi bật[^<]*</strong>\s*</p>\s*<ul[^>]*>(.*?)</ul>#isu', function ( $x ) use ( &$co_hl ) {
@@ -611,7 +689,10 @@ RTTND;
 .rtt-card .rtt-rich li { position: relative; padding-left: 22px; list-style: none; }
 .rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
-.rtt-cards-cs .rtt-card h2 { font-size: 18px; margin-top: 0; }
+.rtt-cards-cs .rtt-card h2, .rtt-cards-cs .rtt-card h3 { font-size: 18px; margin-top: 0; }
+.rtt-cards .rtt-card > h2 { font-size: 17px; margin: 0 0 10px; }
+.rtt-lt + .rtt-lt { margin-top: 18px; }
+.rtt-rich iframe { max-width: 100%; border-radius: 12px; }
 .rtt-cards-cs .rtt-rich li::before { content: "•"; position: absolute; left: 6px; color: var(--t-dk); font-weight: 800; }
 /* mốc giờ lịch trình như mẫu: chấm tròn + giờ · tên chặng chữ xanh đậm */
 .rtt-lt .rtt-rich p.rtt-moc { position: relative; margin: 14px 0 2px; }

@@ -110,3 +110,19 @@ Zip chị gửi (`6b1cc308…zip`) là bản trang mẫu netlify; trang `san-pha
 - Nút «⬇ Tải lịch trình» (tải tệp chữ từ nội dung lịch trình trên trang).
 - Chưa làm: «Mã: G2 · V2» (web không có ô mã tour — không gõ cứng), địa điểm «Cảng An Thới» (mẫu ghi cứng; web dùng ô «Điểm xuất phát»).
 Kiểm PASS: không lỗi, noindex, 9 mốc giờ, khung điểm nổi bật, ảnh lớn đúng. CSS đưa dòng sao / điểm đón / giờ sang phải tên tour: đã build, chờ đăng nhập để vá.
+
+### Rà 10 tour ở chế độ xem thử (21/12/2026) — đã build, CHƯA vá lên web (WordPress đăng xuất, chờ chị đăng nhập)
+
+Rà `?giao_dien=moi` cả 10 tour (514, 30393, 64237, 12496, 31893, 85570, 31814, 79728, 509, 25025): đều chạy, noindex, không lỗi PHP. Lỗi tìm thấy:
+- 8 tour (514, 12496, 31893, 85570, 31814, 79728, 509, 25025) để nội dung trong một mục «Chi tiết tour» gồm nhiều khối (Tour bao gồm, Menu ăn trưa, Lịch trình chi tiết, Lịch trình cano, Chi tiết các điểm đến, Lưu ý, Chính sách tour, Video) → bị xếp hết vào Phần 4.
+- Symphony (64237): lịch trình là mục thường («14:00 | …») → không ra mốc giờ, đầu trang còn «1/2 ngày»; «Bao gồm» và «Không bao gồm» là 2 mục riêng.
+- Tàu gỗ (79728) viết «08:30 – Đón khách», Kiss of the Sea (25025) viết dòng chỉ có giờ «13:00 – 14:00» → chưa nhận mốc giờ.
+- Chiều cao trẻ em chỉ đọc được ở 2 tour (các tour khác ghi trong khối «Chính sách tour», dạng «Bé cao từ 1m đến 1.39m»).
+
+Đã sửa (bản build `wpcode-tour-trong-ngay.php`, chưa lên web):
+- Khối con chia theo tên: lịch trình / menu / thực đơn / điểm đến / video → Phần 2 (lịch trình chi tiết đứng đầu); «bao gồm» → Phần 3 (tách thẻ Bao gồm / Không bao gồm); còn lại → Phần 4 (thẻ cạnh nhau). H2 «Chi tiết tour» giữ một lần ở phần đầu tiên có khối.
+- Mốc giờ nhận cả 5 kiểu đang có; giờ đầu trang lấy từ mốc đầu – cuối sau khi đọc.
+- Chiều cao đọc cả mục thường lẫn khối con, bỏ chữ «Bé cao» ở đầu.
+- «Bao gồm» + «Không bao gồm» tách 2 mục → 2 thẻ, mỗi thẻ giữ H2 của mục.
+- Giữ khung video YouTube trong nội dung (trước bị lọc mất).
+- NOT TESTED trên web: cần vá #88097 rồi rà lại 10 tour.

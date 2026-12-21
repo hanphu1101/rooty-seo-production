@@ -100,7 +100,10 @@
 .rtt-card .rtt-rich li { position: relative; padding-left: 22px; list-style: none; }
 .rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
-.rtt-cards-cs .rtt-card h2 { font-size: 18px; margin-top: 0; }
+.rtt-cards-cs .rtt-card h2, .rtt-cards-cs .rtt-card h3 { font-size: 18px; margin-top: 0; }
+.rtt-cards .rtt-card > h2 { font-size: 17px; margin: 0 0 10px; }
+.rtt-lt + .rtt-lt { margin-top: 18px; }
+.rtt-rich iframe { max-width: 100%; border-radius: 12px; }
 .rtt-cards-cs .rtt-rich li::before { content: "•"; position: absolute; left: 6px; color: var(--t-dk); font-weight: 800; }
 /* mốc giờ lịch trình như mẫu: chấm tròn + giờ · tên chặng chữ xanh đậm */
 .rtt-lt .rtt-rich p.rtt-moc { position: relative; margin: 14px 0 2px; }
