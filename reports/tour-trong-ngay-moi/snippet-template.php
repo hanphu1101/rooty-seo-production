@@ -85,6 +85,7 @@ function rooty_tnd_html( $s ) {
  * Nhận các kiểu theme đang có: «07:30 – 08:00 | Đón khách», «14:00 | …», «08:30 – Đón khách», dòng chỉ có giờ «13:00 – 14:00».
  */
 function rooty_tnd_moc( $html ) {
+	$html = str_replace( array( '&#8211;', '&ndash;', '&#8212;', '&mdash;', '&nbsp;', "\xC2\xA0" ), array( '–', '–', '–', '–', ' ', ' ' ), $html );
 	return preg_replace_callback( '#<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?(\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?)\s*(?:(?:\||–|-)\s*([^<]+?))?\s*(?:</span>\s*)?(?:</strong>\s*)?(?:</span>\s*)?(?=</p>|<br)#u', function ( $x ) {
 		return '<p class="rtt-moc"><strong>' . $x[1] . ( isset( $x[2] ) && '' !== trim( $x[2] ) ? ' · ' . trim( $x[2] ) : '' ) . '</strong>';
 	}, $html );
@@ -96,7 +97,7 @@ function rooty_tnd_vao( $ten ) {
 	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
 		return 'included';
 	}
-	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|video/u', $t ) ? 'itinerary' : 'policy';
+	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video/u', $t ) ? 'itinerary' : 'policy';
 }
 
 /** Thứ tự khối trong phần lịch trình: lịch trình chi tiết trước, rồi tuyến cano, thực đơn, điểm đến, video. */
@@ -169,6 +170,7 @@ function rooty_tnd_chieu_cao( $muc ) {
 	preg_match_all( '/<li[^>]*>(.*?)<\/li>/is', $chu, $li );
 	foreach ( $li[1] as $x ) {
 		$x = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+		$x = preg_replace( '/^[^\d:]{2,40}:\s*(?=[^:]*\d\s*m[^:]*:)/u', '', $x ); // «Chính sách trẻ em: Bé cao dưới 1m: …»
 		if ( ! preg_match( '/^(.{2,30}?\d\s*m.{0,20}?):\s*(.+)$/u', $x, $p ) ) {
 			continue;
 		}

@@ -126,3 +126,10 @@ Rà `?giao_dien=moi` cả 10 tour (514, 30393, 64237, 12496, 31893, 85570, 31814
 - «Bao gồm» + «Không bao gồm» tách 2 mục → 2 thẻ, mỗi thẻ giữ H2 của mục.
 - Giữ khung video YouTube trong nội dung (trước bị lọc mất).
 - NOT TESTED trên web: cần vá #88097 rồi rà lại 10 tour.
+
+#### Đã vá lên web + kiểm 10 tour (21/12/2026, chị đăng nhập lại)
+- Vá #88097 (cả file, mã kiểm khớp trước/sau), «Snippet updated», đang bật. Thêm 3 sửa sau lần rà đầu: dấu «–» lưu dạng mã HTML (`&#8211;`) → Kiss of the Sea nhận mốc giờ; dòng «Chính sách trẻ em: Bé cao dưới 1m: …» (2 dấu hai chấm); khối «điểm tham quan / vui chơi» vào Phần 2.
+- Kiểm PASS cả 10 tour `?giao_dien=moi`: noindex, không lỗi; 4 phần đúng; mốc giờ (6–10 mốc/tour); giờ đầu trang: 3 đảo 07:30–16:00 · 4 đảo 07:30–18:30 · Symphony 14:00–22:30 · Rạch Vẹm 08:40–18:30 · VinWonders / Safari 08:00–18:45 · Cáp treo 07:30–18:30 · Tàu gỗ 08:30–15:00 · Nam đảo 09:30–19:30 · Kiss 13:00–22:00.
+- Chiều cao trẻ em: 9/10 tour. Rạch Vẹm (12496) theme chỉ ghi «Trẻ em dưới 1m … miễn phí», không có mốc chiều cao → để trống (không đặt số).
+- Khách (không tham số) vẫn thấy giao diện theme, index.
+- NEED VERIFICATION: alt ảnh trong thư viện một số tour lệch nội dung (vd ảnh Symphony có alt «combo Phú Quốc trọn gói 3 ngày 2 đêm») — chú thích ảnh hiện theo alt.
