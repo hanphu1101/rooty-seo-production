@@ -59,6 +59,15 @@
     tabs.forEach(function (a) { var s = main.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
   }
 
+  // Khung đặt tour cố định khi cuộn trang mà không cuộn trong khung: cao hơn màn hình thì dính theo đáy khung
+  var book = main.querySelector('.rtt-book');
+  if (book) {
+    var dinh = function () { book.style.top = Math.min(76, window.innerHeight - book.offsetHeight - 16) + 'px'; };
+    dinh();
+    window.addEventListener('resize', dinh);
+    if ('ResizeObserver' in window) new ResizeObserver(dinh).observe(book);
+  }
+
   /* ---- Khung đặt tour (theo mẫu netlify) · giá theo «Bảng giá đặt tour» trong CMS — máy chủ tính lại khi tạo đơn ---- */
   var form = main.querySelector('.rtt-form');
   var goi = JSON.parse(form.dataset.goi || '[]');

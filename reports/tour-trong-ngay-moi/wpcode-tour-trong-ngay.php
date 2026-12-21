@@ -1654,7 +1654,7 @@ RTTND;
 .rtt-faq summary { cursor: pointer; font-weight: 700; }
 
 /* Khung đặt tour — thông số theo mẫu netlify (viền 2px #c9e1de, bo 16px, đệm 24px; ô bước nền #f8fafc viền #e2e8f0 bo 12px) */
-.rtt-book { border-radius: 16px; } /* chị Hân 21/12/2026: không cuộn trong khung (thanh trượt phiền khách) – khung dài theo trang */
+.rtt-book { position: sticky; top: 76px; align-self: start; border-radius: 16px; } /* chị Hân 21/12/2026: cố định khi cuộn, không thanh trượt trong khung; khung cao hơn màn hình thì JS đặt top âm để dừng ở đáy khung */
 .rtt-form { background: #fff; border: 2px solid #c9e1de; border-radius: 16px; padding: 24px; }
 .rtt-price-box { padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
 .rtt-lbl { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
@@ -1887,6 +1887,15 @@ RTTND;
       });
     }, { rootMargin: '-30% 0px -60% 0px' });
     tabs.forEach(function (a) { var s = main.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
+  }
+
+  // Khung đặt tour cố định khi cuộn trang mà không cuộn trong khung: cao hơn màn hình thì dính theo đáy khung
+  var book = main.querySelector('.rtt-book');
+  if (book) {
+    var dinh = function () { book.style.top = Math.min(76, window.innerHeight - book.offsetHeight - 16) + 'px'; };
+    dinh();
+    window.addEventListener('resize', dinh);
+    if ('ResizeObserver' in window) new ResizeObserver(dinh).observe(book);
   }
 
   /* ---- Khung đặt tour (theo mẫu netlify) · giá theo «Bảng giá đặt tour» trong CMS — máy chủ tính lại khi tạo đơn ---- */
