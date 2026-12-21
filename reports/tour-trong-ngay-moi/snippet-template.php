@@ -387,7 +387,7 @@ function rooty_tnd_trang( $pid ) {
 	$cao = rooty_tnd_chieu_cao( $muc );
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
-	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array() ) ) : null;
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'] ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -456,7 +456,15 @@ function rooty_tnd_trang( $pid ) {
             <div class="rtt-step rtt-box"><p class="rtt-step-t"><label for="rtt-don">4. Điểm đón / trả khách</label><span class="rtt-don-nhan" data-don-nhan hidden></span></p>
               <select class="rtt-don-chon" data-don-chon aria-label="Khu vực đón" hidden></select>
               <p class="rtt-don-ghi" data-don-ghi hidden></p>
-              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required>
+              <div class="rtt-o-dc"><input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="off" required><ul class="rtt-goiy" data-goiy hidden></ul></div>
+              <?php if ( $bt && $bt['opt']['vung'] ) : ?><div class="rtt-bd" data-bd>
+                <div class="rtt-bd-map" data-bd-map><span>Bản đồ đang tải…</span></div>
+                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn gợi ý, hoặc bấm lên bản đồ; kéo ghim tới đúng điểm đón. Phụ thu tự tính theo khu vực.</p>
+                <label class="rtt-chk rtt-bd-tra" data-bd-tra hidden><span>Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)</span><input type="checkbox" data-bd-tra-chk></label>
+                <div class="rtt-o-dc" data-bd-tra-o hidden><input type="text" name="address_tra" placeholder="Địa chỉ trả khách" autocomplete="off" aria-label="Địa chỉ trả khách"><ul class="rtt-goiy" data-goiy-tra hidden></ul></div>
+                <button type="button" class="rtt-bd-tay" data-bd-tay>Không tìm thấy địa chỉ trên bản đồ</button>
+              </div><?php endif; ?>
+              <p class="rtt-bd-vh" data-bd-vh hidden>Vận hành sẽ xác nhận phụ thu qua Zalo</p>
               <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
             <div class="rtt-step rtt-box" data-dv><p class="rtt-step-t">5. Tùy chọn dịch vụ, HDV &amp; khách cũ</p>
               <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>

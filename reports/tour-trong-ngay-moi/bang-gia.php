@@ -123,6 +123,14 @@ add_action( 'acf/init', function () {
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
 			) ),
+			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
+				'layout'       => 'table',
+				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Vùng «Miễn phụ thu» = khu trung tâm. Điểm ngoài mọi vùng hoặc dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
+				'sub_fields'   => array(
+					$q( 'vung', 'ten', 'Tên vùng', 'text' ), $q( 'vung', 'khop', 'Khớp tên điểm đón (;)', 'text' ), $q( 'vung', 'mien_phi', 'Miễn phụ thu (1 = có)', 'number' ),
+					$q( 'vung', 'poly', 'Toạ độ vùng (JSON [[vĩ độ, kinh độ], …] – vẽ trên bản đồ)', 'textarea' ),
+				),
+			) ),
 			$o( 'seawalker', 'Trải nghiệm mở rộng bán kèm tour (wiki 04.3 · OCEAN, giá niêm yết)', 'repeater', array(
 				'layout'     => 'table',
 				'sub_fields' => array(
@@ -202,7 +210,18 @@ function rooty_tnd_opt() {
 	if ( null !== $o ) {
 		return $o;
 	}
-	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array() );
+	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array(), 'vung' => array() );
+	foreach ( (array) get_field( 'rt_tnd_vung', 'option' ) as $r ) {
+		$p = is_array( $r ) ? json_decode( (string) ( $r['poly'] ?? '' ), true ) : null;
+		if ( is_array( $p ) && count( $p ) >= 3 && trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$o['vung'][] = array(
+				'ten'  => trim( $r['ten'] ),
+				'khop' => array_values( array_filter( array_map( 'trim', explode( ';', (string) ( $r['khop'] ?? '' ) ) ) ) ),
+				'mp'   => (bool) (int) ( $r['mien_phi'] ?? 0 ),
+				'poly' => array_values( array_map( function ( $x ) { return array( round( (float) $x[0], 6 ), round( (float) $x[1], 6 ) ); }, array_filter( $p, function ( $x ) { return is_array( $x ) && 2 === count( $x ); } ) ) ),
+			);
+		}
+	}
 	if ( ! function_exists( 'get_field' ) ) {
 		return $o;
 	}
@@ -267,7 +286,62 @@ function rooty_tnd_chon_cookie( $pid ) {
 		'don' => (int) ( $c['don'] ?? -1 ), 'hl' => max( 0, min( 20, (int) ( $c['hl'] ?? 0 ) ) ), 'an' => ! empty( $c['an'] ), 'hdv' => (int) ( $c['hdv'] ?? -1 ),
 		've' => ! empty( $c['ve'] ), 'eb' => max( 0, min( 50, (int) ( $c['eb'] ?? 0 ) ) ), 'sw' => $sw,
 		'cu' => substr( preg_replace( '/[^0-9+ .()-]/', '', (string) ( $c['cu'] ?? '' ) ), 0, 20 ),
+		'tra' => (int) ( $c['tra'] ?? -9 ), 'dlat' => rooty_tnd_toa( $c['dlat'] ?? null, 9.8, 10.5 ), 'dlng' => rooty_tnd_toa( $c['dlng'] ?? null, 103.8, 104.15 ),
+		'tlat' => rooty_tnd_toa( $c['tlat'] ?? null, 9.8, 10.5 ), 'tlng' => rooty_tnd_toa( $c['tlng'] ?? null, 103.8, 104.15 ),
 	);
+}
+
+/** Toạ độ hợp lệ trong khung đảo Phú Quốc, ngoài khung → null. */
+function rooty_tnd_toa( $v, $min, $max ) {
+	return is_numeric( $v ) && (float) $v >= $min && (float) $v <= $max ? (float) $v : null;
+}
+
+/** Điểm (vĩ độ, kinh độ) nằm trong đa giác [[lat, lng], …] (tia cắt). */
+function rooty_tnd_trong( $lat, $lng, $p ) {
+	$c = false;
+	for ( $i = 0, $j = count( $p ) - 1; $i < count( $p ); $j = $i++ ) {
+		if ( ( $p[ $i ][0] > $lat ) !== ( $p[ $j ][0] > $lat ) && $lng < ( $p[ $j ][1] - $p[ $i ][1] ) * ( $lat - $p[ $i ][0] ) / ( $p[ $j ][0] - $p[ $i ][0] ) + $p[ $i ][1] ) {
+			$c = ! $c;
+		}
+	}
+	return $c;
+}
+
+/**
+ * Máy chủ tự xác định điểm đón từ toạ độ (không tin lựa chọn trình duyệt khi có toạ độ):
+ * -1 = vùng miễn phụ thu · k = dòng điểm đón thứ k của tour · -3 = ngoài vùng / «liên hệ» → Vận hành xác nhận qua Zalo.
+ */
+function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
+	if ( null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
+		return $mac;
+	}
+	foreach ( rooty_tnd_opt()['vung'] as $v ) {
+		if ( ! rooty_tnd_trong( $c[ $p . 'lat' ], $c[ $p . 'lng' ], $v['poly'] ) ) {
+			continue;
+		}
+		if ( $v['mp'] ) {
+			return -1;
+		}
+		foreach ( $rieng ? $cfg['don_rieng'] : $cfg['don'] as $k => $d ) {
+			foreach ( $v['khop'] as $w ) {
+				if ( false !== mb_stripos( $d['ten'], $w ) ) {
+					return ( ! $rieng && $d['muc'] < 0 ) ? -3 : $k;
+				}
+			}
+		}
+		return -3;
+	}
+	return -3;
+}
+
+/** Tên vùng chứa toạ độ (ghi vào đơn). */
+function rooty_tnd_ten_vung( $lat, $lng ) {
+	foreach ( rooty_tnd_opt()['vung'] as $v ) {
+		if ( rooty_tnd_trong( $lat, $lng, $v['poly'] ) ) {
+			return $v['ten'];
+		}
+	}
+	return 'ngoài các vùng đã vẽ';
 }
 
 /**
@@ -323,19 +397,32 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		$kq['don_gia_nl'] = $g_nl;
 		$kq['don_gia_te'] = $g_te;
 		$xe   = rooty_tnd_xe( $nl + $te + $eb );
-		$don  = (int) ( $c['don'] ?? -1 );
-		if ( $don >= 0 ) {
-			$d = $cfg['don_rieng'][ $don ] ?? null;
+		$don  = rooty_tnd_diem( $cfg, true, $c, 'd', (int) ( $c['don'] ?? -1 ) );
+		$tra  = rooty_tnd_diem( $cfg, true, $c, 't', (int) ( $c['tra'] ?? -9 ) );
+		// mức phụ thu theo xe của một điểm: 0 = không phụ thu, null = cần Vận hành xác nhận
+		$mv   = function ( $k ) use ( $cfg, $xe ) {
+			if ( -1 === $k || -9 === $k ) {
+				return 0;
+			}
+			$d = $k >= 0 ? ( $cfg['don_rieng'][ $k ] ?? null ) : null;
 			$m = ( $d && $xe ) ? ( $d[ 'x' . $xe['cho'] ] ?? -1 ) : -1;
-			if ( '' === $m || $m < 0 ) {
-				$kq['loi'] = 'Điểm đón này cần liên hệ vận hành';
-				return $kq;
+			return ( '' === $m || $m < 0 ) ? null : (int) $m;
+		};
+		if ( -2 === $don ) {
+			if ( $cfg['khong_xe'] && $xe && $xe['giam'] ) {
+				$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
 			}
+		} else {
+			$m1 = $mv( $don );
+			$m2 = $mv( $tra );
+			if ( null === $m1 || null === $m2 ) {
+				$kq['ghi'][] = 'Phụ thu đón / trả: Vận hành xác nhận qua Zalo (điểm ngoài bảng phụ thu)';
+			}
+			$m = max( (int) $m1, (int) $m2 ); // đón và trả 2 điểm khác nhau: chỉ tính mức cao hơn
 			if ( $m > 0 ) {
-				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
+				$kk = (int) $m1 >= (int) $m2 ? $don : $tra;
+				$kq['phi'][] = array( 'Phụ thu đón / trả ' . $cfg['don_rieng'][ $kk ]['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
 			}
-		} elseif ( -2 === $don && $cfg['khong_xe'] && $xe && $xe['giam'] ) {
-			$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
 		}
 		$h = (int) ( $c['hdv'] ?? -1 );
 		if ( $h >= 0 && isset( $cfg['hdv'][ $h ] ) ) {
@@ -369,13 +456,11 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		$kq['tour']       = $tour;
 		$kq['don_gia_nl'] = $p_nl;
 		$kq['don_gia_te'] = $p_te;
-		$don = (int) ( $c['don'] ?? -1 );
-		if ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
-			$d = $cfg['don'][ $don ] ?? null;
-			if ( ! $d || $d['muc'] < 0 ) {
-				$kq['loi'] = 'Tour ghép không đón ở khu vực này';
-				return $kq;
-			}
+		$don = rooty_tnd_diem( $cfg, false, $c, 'd', (int) ( $c['don'] ?? -1 ) );
+		$d   = $don >= 0 ? ( $cfg['don'][ $don ] ?? null ) : null;
+		if ( ( -3 === $don || ( $don >= 0 && ( ! $d || $d['muc'] < 0 ) ) ) && ! $cfg['don_mien_phi'] ) {
+			$kq['ghi'][] = 'Phụ thu đón: Vận hành xác nhận qua Zalo (điểm ngoài bảng phụ thu)';
+		} elseif ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
 			if ( $d['bac'] ) {
 				$m = rooty_tnd_theo_bac( $d['bac'], $nl + $te );
 				if ( null === $m ) {
@@ -410,6 +495,11 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 			if ( $q ) {
 				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' ' . $s['dv'] . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
 			}
+		}
+	}
+	foreach ( array( 'd' => 'đón', 't' => 'trả' ) as $p => $chu ) {
+		if ( null !== ( $c[ $p . 'lat' ] ?? null ) && null !== ( $c[ $p . 'lng' ] ?? null ) ) {
+			$kq['ghi'][] = 'Điểm ' . $chu . ' trên bản đồ: ' . rooty_tnd_ten_vung( $c[ $p . 'lat' ], $c[ $p . 'lng' ] ) . ' · ' . round( $c[ $p . 'lat' ], 6 ) . ', ' . round( $c[ $p . 'lng' ], 6 ) . ' · https://www.google.com/maps?q=' . round( $c[ $p . 'lat' ], 6 ) . ',' . round( $c[ $p . 'lng' ], 6 );
 		}
 	}
 	if ( $eb ) {
@@ -596,7 +686,7 @@ add_action( 'admin_init', function () {
 		$ghi( 'hdv', $rep( 'hdv', $t['hdv'] ?? array(), array( 'ten', 'muc' ) ) );
 		$n++;
 	}
-	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'nhom', 'ten', 'mo_ta', 'gia', 'dv', 'goc' ) ) as $k => $cols ) {
+	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'nhom', 'ten', 'mo_ta', 'gia', 'dv', 'goc' ), 'vung' => array( 'ten', 'khop', 'mien_phi', 'poly' ) ) as $k => $cols ) {
 		if ( ! empty( $nap[ $k ] ) && ( $de || ! get_field( 'rt_tnd_' . $k, 'option', false ) ) ) {
 			$rows = array();
 			foreach ( $nap[ $k ] as $r ) {
@@ -666,3 +756,66 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 120 );
+
+/* «Sản phẩm › Cài đặt tour trong ngày»: bản đồ vẽ / sửa vùng đón. Mỗi vùng gắn với một dòng của bảng «Vùng đón»;
+   kéo đỉnh / vẽ lại → toạ độ ghi vào ô JSON của dòng đó, bấm «Update» để lưu. */
+add_action( 'admin_footer', function () {
+	if ( ! function_exists( 'get_current_screen' ) || ! get_current_screen() || false === strpos( (string) get_current_screen()->id, 'rooty-tnd-cai-dat' ) ) {
+		return;
+	}
+	?>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.js"></script>
+<script>
+(function () {
+	var f = document.querySelector('[data-key="field_rttnd_vung"]');
+	if (!f || !window.L) return;
+	var hop = document.createElement('div');
+	hop.innerHTML = '<p style="margin:8px 0;font-weight:600">Bản đồ vùng đón · bấm «Vẽ» ở một dòng để vẽ lại vùng của dòng đó; kéo đỉnh để sửa. Xong bấm «Update».</p><div id="rtt-vung-map" style="height:460px;border:1px solid #ccd0d4;border-radius:6px"></div>';
+	f.querySelector('.acf-input').prepend(hop);
+	var map = L.map('rtt-vung-map').setView([10.2, 103.97], 11);
+	L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, attribution: '© OpenStreetMap contributors · OSM France' }).addTo(map);
+	var mau = ['#0d9488', '#d97706', '#2563eb', '#dc2626', '#7c3aed', '#16a34a', '#db2777', '#0891b2', '#ca8a04', '#4b5563'];
+	var lop = new Map(), dangVe = null;
+	var o = function (row) { return row.querySelector('[name$="[field_rttnd_vung_poly]"]'); };
+	var ten = function (row) { return (row.querySelector('[name$="[field_rttnd_vung_ten]"]') || {}).value || ''; };
+	var ghi = function (row, layer) { o(row).value = JSON.stringify(layer.getLatLngs()[0].map(function (p) { return [+p.lat.toFixed(6), +p.lng.toFixed(6)]; })); };
+	var gan = function (row, layer, k) {
+		layer.setStyle({ color: mau[k % mau.length], weight: 2, fillOpacity: .18 });
+		layer.bindTooltip(ten(row), { sticky: true });
+		layer.on('pm:edit pm:dragend', function () { ghi(row, layer); });
+		lop.set(row, layer);
+	};
+	var ve = function () {
+		Array.prototype.forEach.call(f.querySelectorAll('.acf-row:not(.acf-clone)'), function (row, k) {
+			if (!row.querySelector('.rtt-ve')) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.className = 'button rtt-ve'; b.textContent = 'Vẽ'; b.style.marginTop = '4px';
+				b.addEventListener('click', function () { dangVe = row; map.pm.enableDraw('Polygon'); });
+				o(row).after(b);
+			}
+			if (lop.has(row)) return;
+			try {
+				var p = JSON.parse(o(row).value || '[]');
+				if (p.length >= 3) { var l = L.polygon(p).addTo(map); l.pm.enable({ allowSelfIntersection: false }); gan(row, l, k); }
+			} catch (e) {}
+		});
+	};
+	map.on('pm:create', function (e) {
+		if (!dangVe) { map.removeLayer(e.layer); return; }
+		var cu = lop.get(dangVe);
+		if (cu) map.removeLayer(cu);
+		e.layer.pm.enable({ allowSelfIntersection: false });
+		gan(dangVe, e.layer, Array.prototype.indexOf.call(f.querySelectorAll('.acf-row:not(.acf-clone)'), dangVe));
+		ghi(dangVe, e.layer);
+		dangVe = null;
+	});
+	ve();
+	if (window.acf) acf.addAction('append', function () { setTimeout(ve, 50); });
+})();
+</script>
+	<?php
+} );
+

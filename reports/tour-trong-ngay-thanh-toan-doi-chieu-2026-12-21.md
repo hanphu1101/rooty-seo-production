@@ -80,3 +80,18 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 - Giá Seawalker đang bán (1.250.000 / 1.550.000 / 2.150.000, người lớn và trẻ em cùng giá) **khớp giá niêm yết NCC Namaste** («Đi bộ dưới đáy biển Seawalker»: Trải nghiệm / Tiêu chuẩn / VIP).
 - LỖI đã sửa: tên gói trên web ghi «10 phút / 15 phút + chụp hình / 20 phút» — thời lượng đó là mô tả gói «mũ» của NCC OCEAN, không phải của Namaste → đổi tên đúng wiki «Đi bộ dưới đáy biển Seawalker · gói Trải nghiệm / Tiêu chuẩn / VIP».
 - Cần chị chốt: NCC nào cho từng tour? OCEAN «mũ VIP» 1.950.000 (có media, 20 phút) khác Namaste VIP 2.150.000. Wiki còn: lặn bình khí OCEAN 3–4 m 2.100.000 · 5–7 m 2.500.000; Eco Beach Hòn Thơm (Sun World) 1.400.000 – 1.950.000 (giá bán cho Sales chờ anh Hậu chốt); thể thao biển (dù bay, phao, mô tô nước, flycam) của OCEAN / Bãi Sao / Mây Trong theo lượt. Mẫu có nhóm «Thể thao biển» — chưa đưa lên vì chưa rõ NCC theo tour.
+
+## Đợt 21/12/2026 chiều — giá sau 02/01/2027, bảng giá tour riêng, OCEAN, điểm đón trên bản đồ
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| G4 / G2 từ 02/01/2027 bán giá niêm yết 900.000 / 450.000 và 1.650.000 / 1.045.000 | PASS (đã lên web) | «Giá theo ngày đi» 514, 30393. Ô CMS mới «Ưu đãi B2C + ưu đãi nhóm áp đến hết ngày đi» = 01/01/2027: sau mốc không gạch giá, không giảm nhóm (#88097 + #87044). Kiểm 6 NL: 05/01/2027 → 5.400.000, 28/12/2026 → 4.100.000 (gạch 4.800.000). |
+| Ô gạch giao diện cũ tính theo tổng tiền | PASS | (giá + B2C) × NL + (giá TE + B2C/2) × TE + phụ thu; ẩn khi ngày đi sau mốc. |
+| Khung «Bảng giá đặt tour» không hiện trong trang sửa tour | PASS (đã sửa) | Luật vị trí ACF sai (`product_cat`) → `post_taxonomy = product_cat:tour-trong-ngay`. |
+| Bảng giá tour riêng như mẫu | PASS | Chip «Trọn gói · VAT», «Bảng giá tour riêng (mã V4)», mô tả, nút «Chọn đặt tour riêng →» (chọn gói V4), mỗi số khách 1 dòng: giá / khách, tổng đoàn, ưu đãi; khối lưu ý. |
+| Trải nghiệm mở rộng = OCEAN wiki 04.3 | PASS | 5 dịch vụ lặn (theo khách, giá người lớn) + 8 thể thao biển (theo lượt), giá niêm yết, sửa trong «Cài đặt tour trong ngày». |
+| Điểm đón trên bản đồ | PASS (bản thử) · NEED APPROVAL (vùng) | Gõ địa chỉ (gợi ý Photon/OSM) hoặc bấm / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của tour; tour riêng có «Trả khách ở điểm khác» → lấy mức cao hơn; ngoài vùng / dòng «liên hệ» → «Vận hành sẽ xác nhận phụ thu qua Zalo» (không chặn đặt); «Không tìm thấy địa chỉ trên bản đồ» → chọn khu vực thủ công / tự túc. Máy chủ tự xác định lại vùng từ toạ độ (đơn thử 88115: đón Fusion + trả Vinpearl → +300.000, đã vào thùng rác). Toạ độ + link Google Maps ghi vào đơn. |
+
+**Cần Vận hành duyệt (NEED APPROVAL):** 10 vùng đón là NHÁP em vẽ theo mốc wiki (toạ độ tra OSM 21/12/2026), sửa ngay trên bản đồ ở «Sản phẩm › Cài đặt tour trong ngày» (bấm «Vẽ» hoặc kéo đỉnh, rồi Update). Chưa có vùng cho Long Beach / Bãi Trường phía Nam sân bay, An Thới, đoạn giữa Mango Bay và Movenpick → khách ở đó thấy «Vận hành xác nhận phụ thu».
+
+**Lưu ý kỹ thuật:** mạng VNPT chặn tên miền openstreetmap.org (DNS «không tồn tại») → nền bản đồ dùng máy chủ cộng đồng OSM France (`tile.openstreetmap.fr`, không cần khoá, dùng nhẹ). CARTO đòi khoá API. Lượng khách lớn nên cân nhắc nguồn nền có hợp đồng (vd MapTiler / Stadia, cần khoá).

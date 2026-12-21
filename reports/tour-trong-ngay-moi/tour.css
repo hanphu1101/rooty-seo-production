@@ -238,6 +238,23 @@
 .rtt-don-nhan.rtt-don-phu { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
 .rtt-don-chon { width: 100%; border: 2px solid var(--t-dk); border-radius: 12px; padding: 10px 12px; background: #fff; font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 8px; }
 .rtt-don-ghi { margin: 0 0 8px; font-size: 11.5px; color: #c2410c; }
+.rtt-don-ghi.rtt-don-ghi-vung { color: var(--t-dk); margin: 8px 0 0; font-weight: 600; }
+.rtt-o-dc { position: relative; }
+.rtt-goiy { position: absolute; left: 0; right: 0; top: 100%; z-index: 1001; margin: 4px 0 0; padding: 4px; list-style: none; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, .2); max-height: 240px; overflow-y: auto; }
+.rtt-goiy li { padding: 8px 10px; font-size: 12.5px; color: #0f172a; border-radius: 8px; cursor: pointer; line-height: 1.4; }
+.rtt-goiy li:hover { background: #eef6f5; }
+.rtt-goiy .rtt-goiy-0 { color: #64748b; cursor: default; }
+.rtt-goiy .rtt-goiy-0:hover { background: none; }
+.rtt-bd { margin-top: 8px; }
+.rtt-bd-map { height: 230px; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #64748b; position: relative; z-index: 0; }
+.rtt-bd-map.leaflet-container { display: block; }
+.rtt-bd-ghi { margin: 6px 0 4px; font-size: 11px; color: #64748b; }
+.rtt-bd-tra { margin-top: 6px; }
+.rtt-bd-tra + .rtt-o-dc input { margin-top: 6px; }
+.rtt-bd-tay { border: 0; background: none; padding: 4px 0; font-size: 11.5px; font-weight: 700; color: #b45309; text-decoration: underline; cursor: pointer; }
+.rtt-bd-vh { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 12px; font-weight: 700; }
+.rtt-pin { display: inline-block; padding: 3px 8px; border-radius: 9999px; background: #0d9488; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); white-space: nowrap; }
+.rtt-pin-t { background: #dc2626; }
 .rtt-hl-hang { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 10px; }
 .rtt-hl-hang p { margin: 0; font-size: 12.5px; font-weight: 700; color: #0f172a; }
 .rtt-hl-hang small { font-size: 10.5px; color: #64748b; }

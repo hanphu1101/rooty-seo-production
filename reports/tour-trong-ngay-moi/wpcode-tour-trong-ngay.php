@@ -334,6 +334,14 @@ add_action( 'acf/init', function () {
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
 			) ),
+			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
+				'layout'       => 'table',
+				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Vùng «Miễn phụ thu» = khu trung tâm. Điểm ngoài mọi vùng hoặc dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
+				'sub_fields'   => array(
+					$q( 'vung', 'ten', 'Tên vùng', 'text' ), $q( 'vung', 'khop', 'Khớp tên điểm đón (;)', 'text' ), $q( 'vung', 'mien_phi', 'Miễn phụ thu (1 = có)', 'number' ),
+					$q( 'vung', 'poly', 'Toạ độ vùng (JSON [[vĩ độ, kinh độ], …] – vẽ trên bản đồ)', 'textarea' ),
+				),
+			) ),
 			$o( 'seawalker', 'Trải nghiệm mở rộng bán kèm tour (wiki 04.3 · OCEAN, giá niêm yết)', 'repeater', array(
 				'layout'     => 'table',
 				'sub_fields' => array(
@@ -413,7 +421,18 @@ function rooty_tnd_opt() {
 	if ( null !== $o ) {
 		return $o;
 	}
-	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array() );
+	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array(), 'vung' => array() );
+	foreach ( (array) get_field( 'rt_tnd_vung', 'option' ) as $r ) {
+		$p = is_array( $r ) ? json_decode( (string) ( $r['poly'] ?? '' ), true ) : null;
+		if ( is_array( $p ) && count( $p ) >= 3 && trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$o['vung'][] = array(
+				'ten'  => trim( $r['ten'] ),
+				'khop' => array_values( array_filter( array_map( 'trim', explode( ';', (string) ( $r['khop'] ?? '' ) ) ) ) ),
+				'mp'   => (bool) (int) ( $r['mien_phi'] ?? 0 ),
+				'poly' => array_values( array_map( function ( $x ) { return array( round( (float) $x[0], 6 ), round( (float) $x[1], 6 ) ); }, array_filter( $p, function ( $x ) { return is_array( $x ) && 2 === count( $x ); } ) ) ),
+			);
+		}
+	}
 	if ( ! function_exists( 'get_field' ) ) {
 		return $o;
 	}
@@ -478,7 +497,62 @@ function rooty_tnd_chon_cookie( $pid ) {
 		'don' => (int) ( $c['don'] ?? -1 ), 'hl' => max( 0, min( 20, (int) ( $c['hl'] ?? 0 ) ) ), 'an' => ! empty( $c['an'] ), 'hdv' => (int) ( $c['hdv'] ?? -1 ),
 		've' => ! empty( $c['ve'] ), 'eb' => max( 0, min( 50, (int) ( $c['eb'] ?? 0 ) ) ), 'sw' => $sw,
 		'cu' => substr( preg_replace( '/[^0-9+ .()-]/', '', (string) ( $c['cu'] ?? '' ) ), 0, 20 ),
+		'tra' => (int) ( $c['tra'] ?? -9 ), 'dlat' => rooty_tnd_toa( $c['dlat'] ?? null, 9.8, 10.5 ), 'dlng' => rooty_tnd_toa( $c['dlng'] ?? null, 103.8, 104.15 ),
+		'tlat' => rooty_tnd_toa( $c['tlat'] ?? null, 9.8, 10.5 ), 'tlng' => rooty_tnd_toa( $c['tlng'] ?? null, 103.8, 104.15 ),
 	);
+}
+
+/** Toạ độ hợp lệ trong khung đảo Phú Quốc, ngoài khung → null. */
+function rooty_tnd_toa( $v, $min, $max ) {
+	return is_numeric( $v ) && (float) $v >= $min && (float) $v <= $max ? (float) $v : null;
+}
+
+/** Điểm (vĩ độ, kinh độ) nằm trong đa giác [[lat, lng], …] (tia cắt). */
+function rooty_tnd_trong( $lat, $lng, $p ) {
+	$c = false;
+	for ( $i = 0, $j = count( $p ) - 1; $i < count( $p ); $j = $i++ ) {
+		if ( ( $p[ $i ][0] > $lat ) !== ( $p[ $j ][0] > $lat ) && $lng < ( $p[ $j ][1] - $p[ $i ][1] ) * ( $lat - $p[ $i ][0] ) / ( $p[ $j ][0] - $p[ $i ][0] ) + $p[ $i ][1] ) {
+			$c = ! $c;
+		}
+	}
+	return $c;
+}
+
+/**
+ * Máy chủ tự xác định điểm đón từ toạ độ (không tin lựa chọn trình duyệt khi có toạ độ):
+ * -1 = vùng miễn phụ thu · k = dòng điểm đón thứ k của tour · -3 = ngoài vùng / «liên hệ» → Vận hành xác nhận qua Zalo.
+ */
+function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
+	if ( null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
+		return $mac;
+	}
+	foreach ( rooty_tnd_opt()['vung'] as $v ) {
+		if ( ! rooty_tnd_trong( $c[ $p . 'lat' ], $c[ $p . 'lng' ], $v['poly'] ) ) {
+			continue;
+		}
+		if ( $v['mp'] ) {
+			return -1;
+		}
+		foreach ( $rieng ? $cfg['don_rieng'] : $cfg['don'] as $k => $d ) {
+			foreach ( $v['khop'] as $w ) {
+				if ( false !== mb_stripos( $d['ten'], $w ) ) {
+					return ( ! $rieng && $d['muc'] < 0 ) ? -3 : $k;
+				}
+			}
+		}
+		return -3;
+	}
+	return -3;
+}
+
+/** Tên vùng chứa toạ độ (ghi vào đơn). */
+function rooty_tnd_ten_vung( $lat, $lng ) {
+	foreach ( rooty_tnd_opt()['vung'] as $v ) {
+		if ( rooty_tnd_trong( $lat, $lng, $v['poly'] ) ) {
+			return $v['ten'];
+		}
+	}
+	return 'ngoài các vùng đã vẽ';
 }
 
 /**
@@ -534,19 +608,32 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		$kq['don_gia_nl'] = $g_nl;
 		$kq['don_gia_te'] = $g_te;
 		$xe   = rooty_tnd_xe( $nl + $te + $eb );
-		$don  = (int) ( $c['don'] ?? -1 );
-		if ( $don >= 0 ) {
-			$d = $cfg['don_rieng'][ $don ] ?? null;
+		$don  = rooty_tnd_diem( $cfg, true, $c, 'd', (int) ( $c['don'] ?? -1 ) );
+		$tra  = rooty_tnd_diem( $cfg, true, $c, 't', (int) ( $c['tra'] ?? -9 ) );
+		// mức phụ thu theo xe của một điểm: 0 = không phụ thu, null = cần Vận hành xác nhận
+		$mv   = function ( $k ) use ( $cfg, $xe ) {
+			if ( -1 === $k || -9 === $k ) {
+				return 0;
+			}
+			$d = $k >= 0 ? ( $cfg['don_rieng'][ $k ] ?? null ) : null;
 			$m = ( $d && $xe ) ? ( $d[ 'x' . $xe['cho'] ] ?? -1 ) : -1;
-			if ( '' === $m || $m < 0 ) {
-				$kq['loi'] = 'Điểm đón này cần liên hệ vận hành';
-				return $kq;
+			return ( '' === $m || $m < 0 ) ? null : (int) $m;
+		};
+		if ( -2 === $don ) {
+			if ( $cfg['khong_xe'] && $xe && $xe['giam'] ) {
+				$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
 			}
+		} else {
+			$m1 = $mv( $don );
+			$m2 = $mv( $tra );
+			if ( null === $m1 || null === $m2 ) {
+				$kq['ghi'][] = 'Phụ thu đón / trả: Vận hành xác nhận qua Zalo (điểm ngoài bảng phụ thu)';
+			}
+			$m = max( (int) $m1, (int) $m2 ); // đón và trả 2 điểm khác nhau: chỉ tính mức cao hơn
 			if ( $m > 0 ) {
-				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
+				$kk = (int) $m1 >= (int) $m2 ? $don : $tra;
+				$kq['phi'][] = array( 'Phụ thu đón / trả ' . $cfg['don_rieng'][ $kk ]['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
 			}
-		} elseif ( -2 === $don && $cfg['khong_xe'] && $xe && $xe['giam'] ) {
-			$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
 		}
 		$h = (int) ( $c['hdv'] ?? -1 );
 		if ( $h >= 0 && isset( $cfg['hdv'][ $h ] ) ) {
@@ -580,13 +667,11 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		$kq['tour']       = $tour;
 		$kq['don_gia_nl'] = $p_nl;
 		$kq['don_gia_te'] = $p_te;
-		$don = (int) ( $c['don'] ?? -1 );
-		if ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
-			$d = $cfg['don'][ $don ] ?? null;
-			if ( ! $d || $d['muc'] < 0 ) {
-				$kq['loi'] = 'Tour ghép không đón ở khu vực này';
-				return $kq;
-			}
+		$don = rooty_tnd_diem( $cfg, false, $c, 'd', (int) ( $c['don'] ?? -1 ) );
+		$d   = $don >= 0 ? ( $cfg['don'][ $don ] ?? null ) : null;
+		if ( ( -3 === $don || ( $don >= 0 && ( ! $d || $d['muc'] < 0 ) ) ) && ! $cfg['don_mien_phi'] ) {
+			$kq['ghi'][] = 'Phụ thu đón: Vận hành xác nhận qua Zalo (điểm ngoài bảng phụ thu)';
+		} elseif ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
 			if ( $d['bac'] ) {
 				$m = rooty_tnd_theo_bac( $d['bac'], $nl + $te );
 				if ( null === $m ) {
@@ -621,6 +706,11 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 			if ( $q ) {
 				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' ' . $s['dv'] . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
 			}
+		}
+	}
+	foreach ( array( 'd' => 'đón', 't' => 'trả' ) as $p => $chu ) {
+		if ( null !== ( $c[ $p . 'lat' ] ?? null ) && null !== ( $c[ $p . 'lng' ] ?? null ) ) {
+			$kq['ghi'][] = 'Điểm ' . $chu . ' trên bản đồ: ' . rooty_tnd_ten_vung( $c[ $p . 'lat' ], $c[ $p . 'lng' ] ) . ' · ' . round( $c[ $p . 'lat' ], 6 ) . ', ' . round( $c[ $p . 'lng' ], 6 ) . ' · https://www.google.com/maps?q=' . round( $c[ $p . 'lat' ], 6 ) . ',' . round( $c[ $p . 'lng' ], 6 );
 		}
 	}
 	if ( $eb ) {
@@ -743,7 +833,7 @@ add_action( 'shutdown', function () {
 /* ---------- Nạp bảng giá từ wiki (nút ở «Sản phẩm › Cài đặt tour trong ngày») ---------- */
 function rooty_tnd_du_lieu_nap() {
 	return json_decode( <<<'RTTNAP'
-{"_ngay": "21/12/2026", "tour": {"514": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 200000, "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G4", "ma_rieng": "V4", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2600000, "te": ""}, {"tu": 4, "den": 4, "nl": 2100000, "te": ""}, {"tu": 5, "den": 5, "nl": 1700000, "te": ""}, {"tu": 6, "den": 6, "nl": 1500000, "te": ""}, {"tu": 7, "den": 7, "nl": 1300000, "te": ""}, {"tu": 8, "den": 8, "nl": 1200000, "te": ""}, {"tu": 9, "den": 9, "nl": 1100000, "te": ""}, {"tu": 10, "den": 10, "nl": 1100000, "te": ""}, {"tu": 11, "den": 11, "nl": 990000, "te": ""}, {"tu": 12, "den": 12, "nl": 900000, "te": ""}, {"tu": 13, "den": 13, "nl": 900000, "te": ""}, {"tu": 14, "den": 14, "nl": 850000, "te": ""}, {"tu": 15, "den": 15, "nl": 850000, "te": ""}, {"tu": 16, "den": 16, "nl": 850000, "te": ""}, {"tu": 17, "den": 17, "nl": 800000, "te": ""}, {"tu": 18, "den": 18, "nl": 800000, "te": ""}, {"tu": 19, "den": 19, "nl": 750000, "te": ""}, {"tu": 20, "den": 20, "nl": 750000, "te": ""}, {"tu": 21, "den": 21, "nl": 750000, "te": ""}, {"tu": 22, "den": 22, "nl": 700000, "te": ""}, {"tu": 23, "den": 23, "nl": 700000, "te": ""}, {"tu": 24, "den": 0, "nl": 700000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "30393": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango", "ve_nl": 1070000, "ve_te": 800000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G2", "ma_rieng": "V2", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1800000, "te": ""}, {"tu": 5, "den": 5, "nl": 1500000, "te": ""}, {"tu": 6, "den": 6, "nl": 1200000, "te": ""}, {"tu": 7, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 8, "nl": 1050000, "te": ""}, {"tu": 9, "den": 9, "nl": 900000, "te": ""}, {"tu": 10, "den": 10, "nl": 900000, "te": ""}, {"tu": 11, "den": 11, "nl": 800000, "te": ""}, {"tu": 12, "den": 12, "nl": 800000, "te": ""}, {"tu": 13, "den": 13, "nl": 700000, "te": ""}, {"tu": 14, "den": 14, "nl": 700000, "te": ""}, {"tu": 15, "den": 15, "nl": 650000, "te": ""}, {"tu": 16, "den": 16, "nl": 650000, "te": ""}, {"tu": 17, "den": 17, "nl": 650000, "te": ""}, {"tu": 18, "den": 18, "nl": 550000, "te": ""}, {"tu": 19, "den": 19, "nl": 550000, "te": ""}, {"tu": 20, "den": 20, "nl": 550000, "te": ""}, {"tu": 21, "den": 21, "nl": 500000, "te": ""}, {"tu": 22, "den": 22, "nl": 500000, "te": ""}, {"tu": 23, "den": 23, "nl": 500000, "te": ""}, {"tu": 24, "den": 0, "nl": 450000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "64237": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé Show Symphony of The Sea", "ve_nl": 700000, "ve_te": 700000, "ve_tu_chon": true, "an_ten": "bữa tối set menu", "an_nl": 240000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND5", "ma_rieng": "VLAND5", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 5, "nl": 1200000, "te": ""}, {"tu": 6, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 9, "nl": 990000, "te": ""}, {"tu": 10, "den": 11, "nl": 890000, "te": ""}, {"tu": 12, "den": 13, "nl": 790000, "te": ""}, {"tu": 14, "den": 17, "nl": 690000, "te": ""}, {"tu": 18, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 0, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "12496": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 225000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_RV", "ma_rieng": "VLAND_RV", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 2600000, "te": ""}, {"tu": 3, "den": 3, "nl": 2100000, "te": ""}, {"tu": 4, "den": 4, "nl": 1600000, "te": ""}, {"tu": 5, "den": 5, "nl": 1400000, "te": ""}, {"tu": 6, "den": 6, "nl": 1300000, "te": ""}, {"tu": 7, "den": 9, "nl": 1200000, "te": ""}, {"tu": 10, "den": 12, "nl": 1090000, "te": ""}, {"tu": 13, "den": 14, "nl": 990000, "te": ""}, {"tu": 15, "den": 18, "nl": 890000, "te": ""}, {"tu": 19, "den": 24, "nl": 790000, "te": ""}, {"tu": 25, "den": 0, "nl": 750000, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Suối Đá Bàn", "x7": 200000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Premier Village", "x7": 300000, "x16": 300000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 300000, "x16": 400000, "x29": 400000, "x34": 400000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "31893": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé VinWonders + Buffet 350K", "ve_nl": 1330000, "ve_te": 930000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé VinWonders không ăn)", "an_nl": 150000, "an_te": 0, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN", "ma_rieng": "VLAND_VIN", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "85570": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K", "ve_nl": 1760000, "ve_te": 1210000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé combo không ăn)", "an_nl": 240000, "an_te": 101200, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN_SAF", "ma_rieng": "VLAND_VIN_SAF", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "31814": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 16h30 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango", "ve_nl": 1150000, "ve_te": 900000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "G2CHONTHOM", "ma_rieng": "V2CHONTHOM", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1500000, "te": ""}, {"tu": 3, "den": 3, "nl": 990000, "te": ""}, {"tu": 4, "den": 4, "nl": 890000, "te": ""}, {"tu": 5, "den": 5, "nl": 790000, "te": ""}, {"tu": 6, "den": 6, "nl": 690000, "te": ""}, {"tu": 7, "den": 7, "nl": 590000, "te": ""}, {"tu": 8, "den": 8, "nl": 490000, "te": ""}, {"tu": 9, "den": 12, "nl": 390000, "te": ""}, {"tu": 13, "den": 17, "nl": 350000, "te": ""}, {"tu": 18, "den": 23, "nl": 290000, "te": ""}, {"tu": 24, "den": 0, "nl": 250000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Premier Village", "muc": -1, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 100000, "bac": ""}, {"ten": "Ông Lang", "muc": -1, "bac": ""}, {"ten": "Cửa Cạn", "muc": -1, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": -1, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh Xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "79728": {"tu_tuc": 100000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 80000, "an_te": "", "an_rieng": 200000, "seawalker": false, "ma_ghep": "GTAUGO", "ma_rieng": "VTAUGO", "uu_dai": "", "rieng_min": 4, "rieng_giam": "khong", "rieng_bac": [{"tu": 4, "den": 4, "nl": 1450000, "te": ""}, {"tu": 5, "den": 5, "nl": 1300000, "te": ""}, {"tu": 6, "den": 6, "nl": 1230000, "te": ""}, {"tu": 7, "den": 7, "nl": 980000, "te": ""}, {"tu": 8, "den": 8, "nl": 910000, "te": ""}, {"tu": 9, "den": 9, "nl": 850000, "te": ""}, {"tu": 10, "den": 10, "nl": 810000, "te": ""}, {"tu": 11, "den": 11, "nl": 770000, "te": ""}, {"tu": 12, "den": 12, "nl": 750000, "te": ""}, {"tu": 13, "den": 13, "nl": 720000, "te": ""}, {"tu": 14, "den": 14, "nl": 770000, "te": ""}, {"tu": 15, "den": 15, "nl": 740000, "te": ""}, {"tu": 16, "den": 16, "nl": 720000, "te": ""}, {"tu": 17, "den": 17, "nl": 700000, "te": ""}, {"tu": 18, "den": 18, "nl": 680000, "te": ""}, {"tu": 19, "den": 19, "nl": 670000, "te": ""}, {"tu": 20, "den": 20, "nl": 660000, "te": ""}, {"tu": 21, "den": 21, "nl": 650000, "te": ""}, {"tu": 22, "den": 22, "nl": 640000, "te": ""}, {"tu": 23, "den": 23, "nl": 630000, "te": ""}, {"tu": 24, "den": 24, "nl": 620000, "te": ""}, {"tu": 25, "den": 25, "nl": 620000, "te": ""}, {"tu": 26, "den": 26, "nl": 610000, "te": ""}, {"tu": 27, "den": 27, "nl": 610000, "te": ""}, {"tu": 28, "den": 28, "nl": 630000, "te": ""}, {"tu": 29, "den": 29, "nl": 620000, "te": ""}, {"tu": 30, "den": 30, "nl": 610000, "te": ""}, {"tu": 31, "den": 0, "nl": 600000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Bánh Xèo Đại Đức", "muc": 0, "bac": "1-2:100000,3-4:50000,5-7:40000,8-10:30000"}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}, {"ten": "Sân bay", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Suối Đá Bàn", "muc": -1, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Khu vực Suối Đá", "muc": -1, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": "1-2:100000,3-4:70000,5-7:50000,8-10:20000"}, {"ten": "Cửa Cạn", "muc": 0, "bac": "1-2:150000,3-4:100000,5-7:50000,8-10:30000"}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "509": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 140000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND1", "ma_rieng": "VLAND1", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1200000, "te": ""}, {"tu": 5, "den": 5, "nl": 1100000, "te": ""}, {"tu": 6, "den": 7, "nl": 990000, "te": ""}, {"tu": 8, "den": 9, "nl": 890000, "te": ""}, {"tu": 10, "den": 11, "nl": 790000, "te": ""}, {"tu": 12, "den": 13, "nl": 690000, "te": ""}, {"tu": 14, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 550000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}}, "xe": [{"cho": 7, "den": 6, "giam": 700000}, {"cho": 16, "den": 14, "giam": 1000000}, {"cho": 29, "den": 26, "giam": 1200000}, {"cho": 34, "den": 31, "giam": 1500000}, {"cho": 45, "den": 999, "giam": 2200000}], "seawalker": [{"nhom": "Lặn biển", "ten": "Lặn bình khí 3–4 m", "mo_ta": "Có media · 20 phút", "gia": 2100000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Lặn bình khí 5–7 m", "mo_ta": "Có media · 20 phút", "gia": 2500000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ VIP", "mo_ta": "Có media · 20 phút", "gia": 1950000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ tiêu chuẩn", "mo_ta": "Có media · 15 phút", "gia": 1550000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ trải nghiệm", "mo_ta": "Không gồm media · 10 phút", "gia": 1250000, "dv": "khách"}, {"nhom": "Thể thao biển", "ten": "Dù bay 2 người", "mo_ta": "", "gia": 1400000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Dù bay 1 người", "mo_ta": "", "gia": 900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao bay", "mo_ta": "", "gia": 1400000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao chuối 8 người", "mo_ta": "", "gia": 1900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao chuối 5 người", "mo_ta": "", "gia": 1200000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Sofa bay", "mo_ta": "", "gia": 900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Mô tô nước", "mo_ta": "", "gia": 800000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Flycam", "mo_ta": "", "gia": 500000, "dv": "lượt"}]}
+{"_ngay": "21/12/2026", "tour": {"514": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 200000, "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G4", "ma_rieng": "V4", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2600000, "te": ""}, {"tu": 4, "den": 4, "nl": 2100000, "te": ""}, {"tu": 5, "den": 5, "nl": 1700000, "te": ""}, {"tu": 6, "den": 6, "nl": 1500000, "te": ""}, {"tu": 7, "den": 7, "nl": 1300000, "te": ""}, {"tu": 8, "den": 8, "nl": 1200000, "te": ""}, {"tu": 9, "den": 9, "nl": 1100000, "te": ""}, {"tu": 10, "den": 10, "nl": 1100000, "te": ""}, {"tu": 11, "den": 11, "nl": 990000, "te": ""}, {"tu": 12, "den": 12, "nl": 900000, "te": ""}, {"tu": 13, "den": 13, "nl": 900000, "te": ""}, {"tu": 14, "den": 14, "nl": 850000, "te": ""}, {"tu": 15, "den": 15, "nl": 850000, "te": ""}, {"tu": 16, "den": 16, "nl": 850000, "te": ""}, {"tu": 17, "den": 17, "nl": 800000, "te": ""}, {"tu": 18, "den": 18, "nl": 800000, "te": ""}, {"tu": 19, "den": 19, "nl": 750000, "te": ""}, {"tu": 20, "den": 20, "nl": 750000, "te": ""}, {"tu": 21, "den": 21, "nl": 750000, "te": ""}, {"tu": 22, "den": 22, "nl": 700000, "te": ""}, {"tu": 23, "den": 23, "nl": 700000, "te": ""}, {"tu": 24, "den": 0, "nl": 700000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "30393": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango", "ve_nl": 1070000, "ve_te": 800000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G2", "ma_rieng": "V2", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1800000, "te": ""}, {"tu": 5, "den": 5, "nl": 1500000, "te": ""}, {"tu": 6, "den": 6, "nl": 1200000, "te": ""}, {"tu": 7, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 8, "nl": 1050000, "te": ""}, {"tu": 9, "den": 9, "nl": 900000, "te": ""}, {"tu": 10, "den": 10, "nl": 900000, "te": ""}, {"tu": 11, "den": 11, "nl": 800000, "te": ""}, {"tu": 12, "den": 12, "nl": 800000, "te": ""}, {"tu": 13, "den": 13, "nl": 700000, "te": ""}, {"tu": 14, "den": 14, "nl": 700000, "te": ""}, {"tu": 15, "den": 15, "nl": 650000, "te": ""}, {"tu": 16, "den": 16, "nl": 650000, "te": ""}, {"tu": 17, "den": 17, "nl": 650000, "te": ""}, {"tu": 18, "den": 18, "nl": 550000, "te": ""}, {"tu": 19, "den": 19, "nl": 550000, "te": ""}, {"tu": 20, "den": 20, "nl": 550000, "te": ""}, {"tu": 21, "den": 21, "nl": 500000, "te": ""}, {"tu": 22, "den": 22, "nl": 500000, "te": ""}, {"tu": 23, "den": 23, "nl": 500000, "te": ""}, {"tu": 24, "den": 0, "nl": 450000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "64237": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé Show Symphony of The Sea", "ve_nl": 700000, "ve_te": 700000, "ve_tu_chon": true, "an_ten": "bữa tối set menu", "an_nl": 240000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND5", "ma_rieng": "VLAND5", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 5, "nl": 1200000, "te": ""}, {"tu": 6, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 9, "nl": 990000, "te": ""}, {"tu": 10, "den": 11, "nl": 890000, "te": ""}, {"tu": 12, "den": 13, "nl": 790000, "te": ""}, {"tu": 14, "den": 17, "nl": 690000, "te": ""}, {"tu": 18, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 0, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "12496": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 225000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_RV", "ma_rieng": "VLAND_RV", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 2600000, "te": ""}, {"tu": 3, "den": 3, "nl": 2100000, "te": ""}, {"tu": 4, "den": 4, "nl": 1600000, "te": ""}, {"tu": 5, "den": 5, "nl": 1400000, "te": ""}, {"tu": 6, "den": 6, "nl": 1300000, "te": ""}, {"tu": 7, "den": 9, "nl": 1200000, "te": ""}, {"tu": 10, "den": 12, "nl": 1090000, "te": ""}, {"tu": 13, "den": 14, "nl": 990000, "te": ""}, {"tu": 15, "den": 18, "nl": 890000, "te": ""}, {"tu": 19, "den": 24, "nl": 790000, "te": ""}, {"tu": 25, "den": 0, "nl": 750000, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Suối Đá Bàn", "x7": 200000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Premier Village", "x7": 300000, "x16": 300000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 300000, "x16": 400000, "x29": 400000, "x34": 400000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "31893": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé VinWonders + Buffet 350K", "ve_nl": 1330000, "ve_te": 930000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé VinWonders không ăn)", "an_nl": 150000, "an_te": 0, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN", "ma_rieng": "VLAND_VIN", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "85570": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K", "ve_nl": 1760000, "ve_te": 1210000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé combo không ăn)", "an_nl": 240000, "an_te": 101200, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN_SAF", "ma_rieng": "VLAND_VIN_SAF", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "31814": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 16h30 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango", "ve_nl": 1150000, "ve_te": 900000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "G2CHONTHOM", "ma_rieng": "V2CHONTHOM", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1500000, "te": ""}, {"tu": 3, "den": 3, "nl": 990000, "te": ""}, {"tu": 4, "den": 4, "nl": 890000, "te": ""}, {"tu": 5, "den": 5, "nl": 790000, "te": ""}, {"tu": 6, "den": 6, "nl": 690000, "te": ""}, {"tu": 7, "den": 7, "nl": 590000, "te": ""}, {"tu": 8, "den": 8, "nl": 490000, "te": ""}, {"tu": 9, "den": 12, "nl": 390000, "te": ""}, {"tu": 13, "den": 17, "nl": 350000, "te": ""}, {"tu": 18, "den": 23, "nl": 290000, "te": ""}, {"tu": 24, "den": 0, "nl": 250000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Premier Village", "muc": -1, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 100000, "bac": ""}, {"ten": "Ông Lang", "muc": -1, "bac": ""}, {"ten": "Cửa Cạn", "muc": -1, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": -1, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh Xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 100000}, "79728": {"tu_tuc": 100000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 80000, "an_te": "", "an_rieng": 200000, "seawalker": false, "ma_ghep": "GTAUGO", "ma_rieng": "VTAUGO", "uu_dai": "", "rieng_min": 4, "rieng_giam": "khong", "rieng_bac": [{"tu": 4, "den": 4, "nl": 1450000, "te": ""}, {"tu": 5, "den": 5, "nl": 1300000, "te": ""}, {"tu": 6, "den": 6, "nl": 1230000, "te": ""}, {"tu": 7, "den": 7, "nl": 980000, "te": ""}, {"tu": 8, "den": 8, "nl": 910000, "te": ""}, {"tu": 9, "den": 9, "nl": 850000, "te": ""}, {"tu": 10, "den": 10, "nl": 810000, "te": ""}, {"tu": 11, "den": 11, "nl": 770000, "te": ""}, {"tu": 12, "den": 12, "nl": 750000, "te": ""}, {"tu": 13, "den": 13, "nl": 720000, "te": ""}, {"tu": 14, "den": 14, "nl": 770000, "te": ""}, {"tu": 15, "den": 15, "nl": 740000, "te": ""}, {"tu": 16, "den": 16, "nl": 720000, "te": ""}, {"tu": 17, "den": 17, "nl": 700000, "te": ""}, {"tu": 18, "den": 18, "nl": 680000, "te": ""}, {"tu": 19, "den": 19, "nl": 670000, "te": ""}, {"tu": 20, "den": 20, "nl": 660000, "te": ""}, {"tu": 21, "den": 21, "nl": 650000, "te": ""}, {"tu": 22, "den": 22, "nl": 640000, "te": ""}, {"tu": 23, "den": 23, "nl": 630000, "te": ""}, {"tu": 24, "den": 24, "nl": 620000, "te": ""}, {"tu": 25, "den": 25, "nl": 620000, "te": ""}, {"tu": 26, "den": 26, "nl": 610000, "te": ""}, {"tu": 27, "den": 27, "nl": 610000, "te": ""}, {"tu": 28, "den": 28, "nl": 630000, "te": ""}, {"tu": 29, "den": 29, "nl": 620000, "te": ""}, {"tu": 30, "den": 30, "nl": 610000, "te": ""}, {"tu": 31, "den": 0, "nl": 600000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Bánh Xèo Đại Đức", "muc": 0, "bac": "1-2:100000,3-4:50000,5-7:40000,8-10:30000"}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}, {"ten": "Sân bay", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Suối Đá Bàn", "muc": -1, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Khu vực Suối Đá", "muc": -1, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": "1-2:100000,3-4:70000,5-7:50000,8-10:20000"}, {"ten": "Cửa Cạn", "muc": 0, "bac": "1-2:150000,3-4:100000,5-7:50000,8-10:30000"}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}, "509": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 140000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND1", "ma_rieng": "VLAND1", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1200000, "te": ""}, {"tu": 5, "den": 5, "nl": 1100000, "te": ""}, {"tu": 6, "den": 7, "nl": 990000, "te": ""}, {"tu": 8, "den": 9, "nl": 890000, "te": ""}, {"tu": 10, "den": 11, "nl": 790000, "te": ""}, {"tu": 12, "den": 13, "nl": 690000, "te": ""}, {"tu": 14, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 550000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000, "b2c": 0}}, "xe": [{"cho": 7, "den": 6, "giam": 700000}, {"cho": 16, "den": 14, "giam": 1000000}, {"cho": 29, "den": 26, "giam": 1200000}, {"cho": 34, "den": 31, "giam": 1500000}, {"cho": 45, "den": 999, "giam": 2200000}], "vung": [{"ten": "Trung tâm Dương Đông – đến khu 67ha (nháp)", "khop": "", "mien_phi": 1, "poly": "[[10.243, 103.945], [10.243, 103.975], [10.215, 103.982], [10.186, 103.981], [10.178, 103.97], [10.178, 103.955], [10.2, 103.948], [10.225, 103.94]]"}, {"ten": "Sân bay Phú Quốc (nháp)", "khop": "Sân bay", "mien_phi": 0, "poly": "[[10.186, 103.981], [10.186, 104.005], [10.158, 104.005], [10.158, 103.975], [10.178, 103.97]]"}, {"ten": "Ông Lang – 67ha đến Ocean Bay / Mango Bay (nháp)", "khop": "Ông Lang", "mien_phi": 0, "poly": "[[10.243, 103.935], [10.243, 103.962], [10.265, 103.962], [10.265, 103.92], [10.25, 103.92]]"}, {"ten": "Cửa Cạn – Movenpick đến Fusion (nháp)", "khop": "Cửa Cạn", "mien_phi": 0, "poly": "[[10.286, 103.9], [10.286, 103.962], [10.312, 103.962], [10.312, 103.872], [10.298, 103.872]]"}, {"ten": "Vũng Bầu → Vinpearl / Gành Dầu – sau Fusion (nháp)", "khop": "Vinpearl;Vũng Bầu", "mien_phi": 0, "poly": "[[10.298, 103.872], [10.312, 103.872], [10.312, 103.94], [10.41, 103.94], [10.41, 103.82], [10.3, 103.82]]"}, {"ten": "Cửa Dương / Bến Tràm / Suối Đá Bàn / Nguyễn Trung Trực nối dài (nháp)", "khop": "Cửa Dương;Bến Tràm", "mien_phi": 0, "poly": "[[10.243, 103.962], [10.243, 103.975], [10.215, 103.982], [10.2, 103.99], [10.2, 104.042], [10.28, 104.042], [10.28, 103.962]]"}, {"ten": "Bánh Xèo Đại Đức – Hàm Ninh (nháp)", "khop": "Đại Đức", "mien_phi": 0, "poly": "[[10.19, 104.005], [10.19, 104.035], [10.16, 104.035], [10.16, 104.005]]"}, {"ten": "Hàm Ninh (Cây Sao) – bờ Đông (nháp)", "khop": "Hàm Ninh", "mien_phi": 0, "poly": "[[10.19, 104.035], [10.2, 104.042], [10.3, 104.042], [10.3, 104.095], [10.16, 104.095], [10.16, 104.035]]"}, {"ten": "Bãi Sao / Chùa Hộ Quốc (nháp)", "khop": "Bãi Sao", "mien_phi": 0, "poly": "[[10.125, 104.0], [10.125, 104.075], [10.035, 104.075], [10.035, 104.0]]"}, {"ten": "Premier Village / Mũi Ông Đội (nháp)", "khop": "Premier", "mien_phi": 0, "poly": "[[10.025, 104.03], [10.025, 104.065], [9.995, 104.065], [9.995, 104.03]]"}], "seawalker": [{"nhom": "Lặn biển", "ten": "Lặn bình khí 3–4 m", "mo_ta": "Có media · 20 phút", "gia": 2100000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Lặn bình khí 5–7 m", "mo_ta": "Có media · 20 phút", "gia": 2500000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ VIP", "mo_ta": "Có media · 20 phút", "gia": 1950000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ tiêu chuẩn", "mo_ta": "Có media · 15 phút", "gia": 1550000, "dv": "khách"}, {"nhom": "Lặn biển", "ten": "Đi bộ dưới biển · mũ trải nghiệm", "mo_ta": "Không gồm media · 10 phút", "gia": 1250000, "dv": "khách"}, {"nhom": "Thể thao biển", "ten": "Dù bay 2 người", "mo_ta": "", "gia": 1400000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Dù bay 1 người", "mo_ta": "", "gia": 900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao bay", "mo_ta": "", "gia": 1400000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao chuối 8 người", "mo_ta": "", "gia": 1900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Phao chuối 5 người", "mo_ta": "", "gia": 1200000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Sofa bay", "mo_ta": "", "gia": 900000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Mô tô nước", "mo_ta": "", "gia": 800000, "dv": "lượt"}, {"nhom": "Thể thao biển", "ten": "Flycam", "mo_ta": "", "gia": 500000, "dv": "lượt"}]}
 RTTNAP
 	, true );
 }
@@ -807,7 +897,7 @@ add_action( 'admin_init', function () {
 		$ghi( 'hdv', $rep( 'hdv', $t['hdv'] ?? array(), array( 'ten', 'muc' ) ) );
 		$n++;
 	}
-	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'nhom', 'ten', 'mo_ta', 'gia', 'dv', 'goc' ) ) as $k => $cols ) {
+	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'nhom', 'ten', 'mo_ta', 'gia', 'dv', 'goc' ), 'vung' => array( 'ten', 'khop', 'mien_phi', 'poly' ) ) as $k => $cols ) {
 		if ( ! empty( $nap[ $k ] ) && ( $de || ! get_field( 'rt_tnd_' . $k, 'option', false ) ) ) {
 			$rows = array();
 			foreach ( $nap[ $k ] as $r ) {
@@ -877,6 +967,68 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 120 );
+
+/* «Sản phẩm › Cài đặt tour trong ngày»: bản đồ vẽ / sửa vùng đón. Mỗi vùng gắn với một dòng của bảng «Vùng đón»;
+   kéo đỉnh / vẽ lại → toạ độ ghi vào ô JSON của dòng đó, bấm «Update» để lưu. */
+add_action( 'admin_footer', function () {
+	if ( ! function_exists( 'get_current_screen' ) || ! get_current_screen() || false === strpos( (string) get_current_screen()->id, 'rooty-tnd-cai-dat' ) ) {
+		return;
+	}
+	?>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.js"></script>
+<script>
+(function () {
+	var f = document.querySelector('[data-key="field_rttnd_vung"]');
+	if (!f || !window.L) return;
+	var hop = document.createElement('div');
+	hop.innerHTML = '<p style="margin:8px 0;font-weight:600">Bản đồ vùng đón · bấm «Vẽ» ở một dòng để vẽ lại vùng của dòng đó; kéo đỉnh để sửa. Xong bấm «Update».</p><div id="rtt-vung-map" style="height:460px;border:1px solid #ccd0d4;border-radius:6px"></div>';
+	f.querySelector('.acf-input').prepend(hop);
+	var map = L.map('rtt-vung-map').setView([10.2, 103.97], 11);
+	L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, attribution: '© OpenStreetMap contributors · OSM France' }).addTo(map);
+	var mau = ['#0d9488', '#d97706', '#2563eb', '#dc2626', '#7c3aed', '#16a34a', '#db2777', '#0891b2', '#ca8a04', '#4b5563'];
+	var lop = new Map(), dangVe = null;
+	var o = function (row) { return row.querySelector('[name$="[field_rttnd_vung_poly]"]'); };
+	var ten = function (row) { return (row.querySelector('[name$="[field_rttnd_vung_ten]"]') || {}).value || ''; };
+	var ghi = function (row, layer) { o(row).value = JSON.stringify(layer.getLatLngs()[0].map(function (p) { return [+p.lat.toFixed(6), +p.lng.toFixed(6)]; })); };
+	var gan = function (row, layer, k) {
+		layer.setStyle({ color: mau[k % mau.length], weight: 2, fillOpacity: .18 });
+		layer.bindTooltip(ten(row), { sticky: true });
+		layer.on('pm:edit pm:dragend', function () { ghi(row, layer); });
+		lop.set(row, layer);
+	};
+	var ve = function () {
+		Array.prototype.forEach.call(f.querySelectorAll('.acf-row:not(.acf-clone)'), function (row, k) {
+			if (!row.querySelector('.rtt-ve')) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.className = 'button rtt-ve'; b.textContent = 'Vẽ'; b.style.marginTop = '4px';
+				b.addEventListener('click', function () { dangVe = row; map.pm.enableDraw('Polygon'); });
+				o(row).after(b);
+			}
+			if (lop.has(row)) return;
+			try {
+				var p = JSON.parse(o(row).value || '[]');
+				if (p.length >= 3) { var l = L.polygon(p).addTo(map); l.pm.enable({ allowSelfIntersection: false }); gan(row, l, k); }
+			} catch (e) {}
+		});
+	};
+	map.on('pm:create', function (e) {
+		if (!dangVe) { map.removeLayer(e.layer); return; }
+		var cu = lop.get(dangVe);
+		if (cu) map.removeLayer(cu);
+		e.layer.pm.enable({ allowSelfIntersection: false });
+		gan(dangVe, e.layer, Array.prototype.indexOf.call(f.querySelectorAll('.acf-row:not(.acf-clone)'), dangVe));
+		ghi(dangVe, e.layer);
+		dangVe = null;
+	});
+	ve();
+	if (window.acf) acf.addAction('append', function () { setTimeout(ve, 50); });
+})();
+</script>
+	<?php
+} );
 
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
@@ -1053,7 +1205,7 @@ function rooty_tnd_trang( $pid ) {
 	$cao = rooty_tnd_chieu_cao( $muc );
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
-	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array() ) ) : null;
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'] ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -1122,7 +1274,15 @@ function rooty_tnd_trang( $pid ) {
             <div class="rtt-step rtt-box"><p class="rtt-step-t"><label for="rtt-don">4. Điểm đón / trả khách</label><span class="rtt-don-nhan" data-don-nhan hidden></span></p>
               <select class="rtt-don-chon" data-don-chon aria-label="Khu vực đón" hidden></select>
               <p class="rtt-don-ghi" data-don-ghi hidden></p>
-              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required>
+              <div class="rtt-o-dc"><input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="off" required><ul class="rtt-goiy" data-goiy hidden></ul></div>
+              <?php if ( $bt && $bt['opt']['vung'] ) : ?><div class="rtt-bd" data-bd>
+                <div class="rtt-bd-map" data-bd-map><span>Bản đồ đang tải…</span></div>
+                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn gợi ý, hoặc bấm lên bản đồ; kéo ghim tới đúng điểm đón. Phụ thu tự tính theo khu vực.</p>
+                <label class="rtt-chk rtt-bd-tra" data-bd-tra hidden><span>Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)</span><input type="checkbox" data-bd-tra-chk></label>
+                <div class="rtt-o-dc" data-bd-tra-o hidden><input type="text" name="address_tra" placeholder="Địa chỉ trả khách" autocomplete="off" aria-label="Địa chỉ trả khách"><ul class="rtt-goiy" data-goiy-tra hidden></ul></div>
+                <button type="button" class="rtt-bd-tay" data-bd-tay>Không tìm thấy địa chỉ trên bản đồ</button>
+              </div><?php endif; ?>
+              <p class="rtt-bd-vh" data-bd-vh hidden>Vận hành sẽ xác nhận phụ thu qua Zalo</p>
               <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
             <div class="rtt-step rtt-box" data-dv><p class="rtt-step-t">5. Tùy chọn dịch vụ, HDV &amp; khách cũ</p>
               <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>
@@ -1603,6 +1763,23 @@ RTTND;
 .rtt-don-nhan.rtt-don-phu { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
 .rtt-don-chon { width: 100%; border: 2px solid var(--t-dk); border-radius: 12px; padding: 10px 12px; background: #fff; font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 8px; }
 .rtt-don-ghi { margin: 0 0 8px; font-size: 11.5px; color: #c2410c; }
+.rtt-don-ghi.rtt-don-ghi-vung { color: var(--t-dk); margin: 8px 0 0; font-weight: 600; }
+.rtt-o-dc { position: relative; }
+.rtt-goiy { position: absolute; left: 0; right: 0; top: 100%; z-index: 1001; margin: 4px 0 0; padding: 4px; list-style: none; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, .2); max-height: 240px; overflow-y: auto; }
+.rtt-goiy li { padding: 8px 10px; font-size: 12.5px; color: #0f172a; border-radius: 8px; cursor: pointer; line-height: 1.4; }
+.rtt-goiy li:hover { background: #eef6f5; }
+.rtt-goiy .rtt-goiy-0 { color: #64748b; cursor: default; }
+.rtt-goiy .rtt-goiy-0:hover { background: none; }
+.rtt-bd { margin-top: 8px; }
+.rtt-bd-map { height: 230px; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #64748b; position: relative; z-index: 0; }
+.rtt-bd-map.leaflet-container { display: block; }
+.rtt-bd-ghi { margin: 6px 0 4px; font-size: 11px; color: #64748b; }
+.rtt-bd-tra { margin-top: 6px; }
+.rtt-bd-tra + .rtt-o-dc input { margin-top: 6px; }
+.rtt-bd-tay { border: 0; background: none; padding: 4px 0; font-size: 11.5px; font-weight: 700; color: #b45309; text-decoration: underline; cursor: pointer; }
+.rtt-bd-vh { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 12px; font-weight: 700; }
+.rtt-pin { display: inline-block; padding: 3px 8px; border-radius: 9999px; background: #0d9488; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); white-space: nowrap; }
+.rtt-pin-t { background: #dc2626; }
 .rtt-hl-hang { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 10px; }
 .rtt-hl-hang p { margin: 0; font-size: 12.5px; font-weight: 700; color: #0f172a; }
 .rtt-hl-hang small { font-size: 10.5px; color: #64748b; }
@@ -1718,7 +1895,8 @@ RTTND;
   var goi = JSON.parse(form.dataset.goi || '[]');
   var BT = JSON.parse(form.dataset.cfg || 'null');
   var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
-  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
+  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, tra: -9, lat: null, lng: null, tlat: null, tlng: null, tay: false, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
+  var VUNG = O.vung || [], BD = VUNG.length > 0;
   var $ = function (s) { return form.querySelector(s); };
   // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
   var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
@@ -1762,7 +1940,11 @@ RTTND;
 
   // Cùng công thức với rooty_tnd_tinh() ở máy chủ
   var tinh = function () {
-    var g = goi[st.i] || {}, nl = st.nl, te = st.te, kq = { ok: false, loi: '', lh: false, tour: 0, dong: [], phi: [], tk: 0, don_nl: 0, don_te: 0, ghi: '' };
+    if (BD && !st.tay) {
+      st.don = st.lat === null ? -1 : diemKhu(khu(st.lat, st.lng));
+      st.tra = rieng() && st.tlat !== null ? diemKhu(khu(st.tlat, st.tlng)) : -9;
+    }
+    var g = goi[st.i] || {}, nl = st.nl, te = st.te, kq = { ok: false, loi: '', lh: false, vh: false, tour: 0, dong: [], phi: [], tk: 0, don_nl: 0, don_te: 0, ghi: '' };
     if (rieng()) {
       if (!C || !C.rieng_bat) { kq.lh = true; return kq; }
       var ve = nl + te / 2, bv = Math.max(Math.floor(ve), C.rieng_min), b = null;
@@ -1784,12 +1966,19 @@ RTTND;
       }
       kq.tour = tour;
       var x = xe();
-      if (st.don >= 0) {
-        var d = C.don_rieng[st.don], m = d && x ? d['x' + x.cho] : -1;
-        if (m === '' || m < 0) { kq.loi = 'Điểm đón này cần liên hệ vận hành để báo phụ thu.'; return kq; }
-        if (m > 0) kq.phi.push(['Phụ thu đón ' + d.ten + ' (xe ' + x.cho + ' chỗ)', m]);
-      } else if (st.don === -2 && C.khong_xe && x && x.giam) {
-        kq.phi.push(['Không dùng xe đưa đón (xe ' + x.cho + ' chỗ)', -x.giam]);
+      // mức phụ thu theo xe của một điểm: 0 = không phụ thu, null = Vận hành xác nhận; đón + trả 2 điểm → lấy mức cao hơn
+      var mv = function (k) {
+        if (k === -1 || k === -9) return 0;
+        var d = k >= 0 ? C.don_rieng[k] : null, m = d && x ? d['x' + x.cho] : -1;
+        return m === '' || m < 0 || m === undefined ? null : m;
+      };
+      if (st.don === -2) {
+        if (C.khong_xe && x && x.giam) kq.phi.push(['Không dùng xe đưa đón (xe ' + x.cho + ' chỗ)', -x.giam]);
+      } else {
+        var m1 = mv(st.don), m2 = mv(st.tra);
+        if (m1 === null || m2 === null) kq.vh = true;
+        var mm = Math.max(m1 || 0, m2 || 0);
+        if (mm > 0) kq.phi.push(['Phụ thu đón / trả ' + C.don_rieng[(m1 || 0) >= (m2 || 0) ? st.don : st.tra].ten + ' (xe ' + x.cho + ' chỗ)', mm]);
       }
       if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push(['HDV ' + C.hdv[st.hdv].ten, C.hdv[st.hdv].muc]);
       else if (st.hdv === -2 && C.khong_hdv) kq.phi.push(['Không dùng hướng dẫn viên', -C.khong_hdv]);
@@ -1804,9 +1993,10 @@ RTTND;
       if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
       if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
       kq.tk += nhom + (C && C.b2c ? (b2cCon() ? C.b2c * nl : 0) : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
-      if (C && st.don >= 0 && !C.don_mien_phi) {
-        var z = C.don[st.don];
-        if (!z || z.muc < 0) { kq.loi = 'Tour ghép không đón ở khu vực này.'; return kq; }
+      var z = C && st.don >= 0 ? C.don[st.don] : null;
+      if (C && !C.don_mien_phi && (st.don === -3 || (st.don >= 0 && (!z || z.muc < 0)))) {
+        kq.vh = true;
+      } else if (C && st.don >= 0 && !C.don_mien_phi) {
         if (z.bac) {
           var mk = theoBac(z.bac, nl + te);
           if (mk === null) { kq.loi = 'Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'; return kq; }
@@ -1863,11 +2053,121 @@ RTTND;
       if (C.tu_tuc) o += '<optgroup label="Nhóm C · Tự túc">' + op(-2, 'Tự túc đến điểm tập trung (−' + tt(C.tu_tuc) + '/khách)') + '</optgroup>';
     }
     sel.innerHTML = o;
-    sel.hidden = false;
+    sel.hidden = BD && !st.tay;
     sel.value = String(st.don);
     if (sel.value !== String(st.don)) { st.don = -1; sel.value = '-1'; }
   };
   $('[data-don-chon]').addEventListener('change', function () { st.don = Number(this.value); if (st.don === -2) st.hl = 0; ve(); });
+
+  /* ---- Điểm đón trên bản đồ (OpenStreetMap · Leaflet): gõ địa chỉ / bấm / kéo ghim → tự nhận vùng → phụ thu theo bảng của tour.
+     Máy chủ tự xác định lại vùng từ toạ độ khi tạo đơn. ---- */
+  function trongVung(lat, lng, p) {
+    var c = false;
+    for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
+      if ((p[i][0] > lat) !== (p[j][0] > lat) && lng < (p[j][1] - p[i][1]) * (lat - p[i][0]) / (p[j][0] - p[i][0]) + p[i][1]) c = !c;
+    }
+    return c;
+  }
+  function khu(lat, lng) { for (var k = 0; k < VUNG.length; k++) if (trongVung(lat, lng, VUNG[k].poly)) return k; return -1; }
+  function diemKhu(z) {
+    if (z < 0 || !C) return -3;
+    if (VUNG[z].mp) return -1;
+    var ds = rieng() ? C.don_rieng : C.don;
+    for (var k = 0; k < ds.length; k++) {
+      var t = String(ds[k].ten).toLowerCase();
+      if (VUNG[z].khop.some(function (w) { return t.indexOf(String(w).toLowerCase()) >= 0; })) return !rieng() && ds[k].muc < 0 ? -3 : k;
+    }
+    return -3;
+  }
+  var bdHop = $('[data-bd]'), map = null, ghim = {}, choMap = [];
+  function boTra() {
+    st.tlat = st.tlng = null;
+    if (ghim.t && map) { map.removeLayer(ghim.t); ghim.t = null; }
+    var c = $('[data-bd-tra-chk]'); if (c) c.checked = false;
+    $('[data-bd-tra-o]').hidden = true;
+  }
+  if (bdHop) {
+    var moMap = function (xong) {
+      if (map) { if (xong) xong(); return; }
+      if (xong) choMap.push(xong);
+      if (moMap.dang) return;
+      moMap.dang = true;
+      var chay = function () {
+        var el = bdHop.querySelector('[data-bd-map]');
+        el.innerHTML = '';
+        map = L.map(el, { scrollWheelZoom: false }).setView([10.22, 103.96], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, attribution: '© OpenStreetMap contributors · OSM France' }).addTo(map);
+        map.on('click', function (e) { datDiem('d', e.latlng.lat, e.latlng.lng); });
+        choMap.splice(0).forEach(function (f) { f(); });
+      };
+      if (window.L) return chay();
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      var js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = chay; document.head.appendChild(js);
+    };
+    var datDiem = function (p, lat, lng, gan) {
+      if (!ghim[p]) {
+        ghim[p] = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: '', html: '<span class="rtt-pin' + (p === 't' ? ' rtt-pin-t' : '') + '">' + (p === 't' ? 'Trả' : 'Đón') + '</span>', iconSize: [46, 28], iconAnchor: [23, 28] }) }).addTo(map);
+        ghim[p].on('dragend', function () { var q = ghim[p].getLatLng(); luuDiem(p, q.lat, q.lng); });
+      } else ghim[p].setLatLng([lat, lng]);
+      if (gan) map.setView([lat, lng], 15);
+      luuDiem(p, lat, lng);
+    };
+    var luuDiem = function (p, lat, lng) {
+      if (p === 't') { st.tlat = lat; st.tlng = lng; } else { st.lat = lat; st.lng = lng; }
+      bao(''); ve();
+    };
+    // Gợi ý địa chỉ: Photon (dữ liệu OpenStreetMap), giới hạn trong khung đảo Phú Quốc
+    var goiY = function (inp, ul, p) {
+      var hen, lan = 0;
+      inp.addEventListener('input', function () {
+        clearTimeout(hen);
+        var q = inp.value.trim();
+        if (q.length < 3) { ul.hidden = true; return; }
+        hen = setTimeout(function () {
+          var so = ++lan;
+          fetch('https://photon.komoot.io/api/?limit=6&lat=10.22&lon=103.96&bbox=103.82,9.85,104.12,10.47&q=' + encodeURIComponent(q))
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (so !== lan) return;
+              var ds = (j.features || []).filter(function (f) { var c = f.geometry && f.geometry.coordinates; return c && c[1] > 9.85 && c[1] < 10.47 && c[0] > 103.82 && c[0] < 104.12; });
+              ul.innerHTML = ds.map(function (f) {
+                var a = f.properties || {}, chu = [a.name, [a.housenumber, a.street].filter(Boolean).join(' '), a.district || a.locality || a.city].filter(Boolean).join(', ');
+                return '<li data-lat="' + f.geometry.coordinates[1] + '" data-lng="' + f.geometry.coordinates[0] + '" data-chu="' + esc(chu) + '">' + esc(chu) + '</li>';
+              }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – bấm lên bản đồ để đặt ghim, hoặc chọn «Không tìm thấy địa chỉ trên bản đồ».</li>';
+              ul.hidden = false;
+            })
+            .catch(function () { ul.hidden = true; });
+        }, 350);
+      });
+      ul.addEventListener('click', function (e) {
+        var li = e.target.closest('li[data-lat]');
+        if (!li) return;
+        inp.value = li.dataset.chu;
+        ul.hidden = true;
+        moMap(function () { datDiem(p, Number(li.dataset.lat), Number(li.dataset.lng), true); });
+      });
+      inp.addEventListener('focus', function () { moMap(); });
+      document.addEventListener('click', function (e) { if (!ul.contains(e.target) && e.target !== inp) ul.hidden = true; });
+    };
+    goiY(form.elements.address, $('[data-goiy]'), 'd');
+    goiY(form.elements.address_tra, $('[data-goiy-tra]'), 't');
+    $('[data-bd-tra-chk]').addEventListener('change', function () {
+      if (this.checked) { $('[data-bd-tra-o]').hidden = false; form.elements.address_tra.focus(); } else { boTra(); ve(); }
+    });
+    // Không tìm thấy địa chỉ: chọn khu vực thủ công (hoặc tự túc), quay lại bản đồ khi cần
+    $('[data-bd-tay]').addEventListener('click', function () {
+      st.tay = !st.tay;
+      bdHop.querySelector('[data-bd-map]').hidden = st.tay;
+      bdHop.querySelector('.rtt-bd-ghi').hidden = st.tay;
+      this.textContent = st.tay ? '← Chọn điểm đón trên bản đồ' : 'Không tìm thấy địa chỉ trên bản đồ';
+      if (st.tay) { st.lat = st.lng = null; boTra(); if (ghim.d && map) { map.removeLayer(ghim.d); ghim.d = null; } st.don = -1; } else { st.don = -1; moMap(function () { map.invalidateSize(); }); }
+      ve();
+    });
+    if ('IntersectionObserver' in window) {
+      var io2 = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io2.disconnect(); moMap(); } }, { rootMargin: '200px' });
+      io2.observe(bdHop);
+    } else moMap();
+  }
 
   var veDv = function () {
     var vip = rieng(), co = function (s, b) { var e = $(s); if (e) e.hidden = !b; };
@@ -1949,7 +2249,17 @@ RTTND;
     nhan.classList.toggle('rtt-don-phu', !!(dp && dp[1] > 0));
     var dgh = $('[data-don-ghi]');
     dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
+    if (!dgh.textContent && BD && !st.tay && st.lat !== null) {
+      var kd = khu(st.lat, st.lng), kt = st.tlat !== null ? khu(st.tlat, st.tlng) : -2;
+      dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '');
+    }
+    dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tay && st.lat !== null);
     dgh.hidden = !dgh.textContent;
+    $('[data-bd-vh]').hidden = !r.vh;
+    if (r.vh) { nhan.textContent = 'Phụ thu: Vận hành xác nhận'; nhan.classList.add('rtt-don-phu'); }
+    else if (BD && !st.tay && st.lat === null && C) { nhan.textContent = 'Chọn điểm đón trên bản đồ'; nhan.classList.remove('rtt-don-phu'); }
+    var trO = $('[data-bd-tra]');
+    if (trO) { trO.hidden = !rieng() || st.tay; if (trO.hidden && st.tlat !== null) boTra(); }
     var hlOn = C && !vip && C.hanh_ly && st.don !== -2;
     if (!hlOn) st.hl = 0;
     $('[data-hl]').hidden = !hlOn;
@@ -2028,6 +2338,7 @@ RTTND;
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
     if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
+    if (BD && !st.tay && st.lat === null) { bao('Vui lòng chọn điểm đón trên bản đồ: gõ địa chỉ rồi chọn gợi ý, hoặc bấm lên bản đồ (không tìm thấy thì bấm «Không tìm thấy địa chỉ trên bản đồ»).'); don.focus(); return; }
     pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
       + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
       + '<p class="rtt-pm-don">Điểm đón: ' + esc(don.value.trim() || 'Tự túc') + '</p>';
@@ -2048,9 +2359,13 @@ RTTND;
     var cu = (form.elements.khach_cu.value || '').trim();
     var sel = $('[data-don-chon]');
     var khuVuc = sel.hidden ? '' : (sel.options[sel.selectedIndex] || {}).text || '';
+    if (BD && !st.tay && st.lat !== null) {
+      var tv = function (la, ln) { var k = khu(la, ln); return (k >= 0 ? VUNG[k].ten : 'ngoài các vùng – Vận hành xác nhận phụ thu') + ' (' + la.toFixed(5) + ', ' + ln.toFixed(5) + ')'; };
+      khuVuc = tv(st.lat, st.lng) + (st.tlat !== null ? ' · Điểm trả: ' + (form.elements.address_tra.value.trim() || '') + ' – ' + tv(st.tlat, st.tlng) : '');
+    }
     var note = [st.eb ? 'Em bé dưới 1m (miễn phí): ' + st.eb : '', khuVuc ? 'Khu vực đón: ' + khuVuc : '', cu ? 'Khách cũ (SĐT đã đi): ' + cu + ' – CSKH xác nhận giảm 10%' : '', form.elements.note.value.trim()].filter(Boolean).join(' · ');
     // Lựa chọn gửi kèm (cookie) để máy chủ tính lại phụ thu / giảm trừ — không gửi số tiền
-    document.cookie = 'rtt_chon=' + encodeURIComponent(JSON.stringify({ pid: Number(form.dataset.pid), don: st.don, hl: st.hl, an: st.an, hdv: st.hdv, ve: st.ve, eb: st.eb, sw: st.sw, cu: cu })) + ';path=/;max-age=900;SameSite=Lax';
+    document.cookie = 'rtt_chon=' + encodeURIComponent(JSON.stringify({ pid: Number(form.dataset.pid), don: st.don, hl: st.hl, an: st.an, hdv: st.hdv, ve: st.ve, eb: st.eb, sw: st.sw, cu: cu, tra: st.tra, dlat: st.lat, dlng: st.lng, tlat: st.tlat, tlng: st.tlng })) + ';path=/;max-age=900;SameSite=Lax';
     var d = {
       typeCombo: goi[st.i].ten, dateStart: vnDate(st.ngay), qtyAdult: st.nl, qtyChild: rieng() ? st.te : st.te,
       priceAdult: rieng() ? Math.round(r.tour / Math.max(1, st.nl)) : r.don_nl, priceChild: rieng() ? 0 : r.don_te, total: r.tong,
