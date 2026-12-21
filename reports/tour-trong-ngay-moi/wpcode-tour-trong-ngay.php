@@ -1214,6 +1214,10 @@ add_action( 'rooty_ptl_chon', function ( $v ) {
 	echo "<script>(function(){var a=document.querySelector('.rtptl-all-tour');if(a)a.addEventListener('change',function(){var c=this.checked;document.querySelectorAll('.rtptl-tour input').forEach(function(i){i.checked=c;});});})();</script>";
 } );
 
+add_filter( 'rooty_ptl_ds_tour', function ( $ds ) {
+	return $ds + rooty_tnd_ptl_tour();
+} );
+
 add_filter( 'rooty_ptl_co_chon', function ( $co, $v ) {
 	return $co || (bool) rooty_tnd_ptl_chon_id( $v );
 }, 10, 2 );
@@ -1248,26 +1252,39 @@ add_filter( 'rooty_ptl_bang', function ( $kq, $lam, $f, $ghi, $v ) {
 				}
 				continue;
 			}
-			// giá đang áp vào ngày đầu đợt (dòng «Giá theo ngày đi» trên cùng khớp ngày, ô trống = giá gói)
-			$b_nl = $g['nl'];
-			$b_te = $g['te'];
-			foreach ( $g['lich'] as $l ) {
-				if ( $f['tu'] >= $l['tu'] && $f['tu'] <= ( $l['den'] ?: '9999-12-31' ) ) {
-					$b_nl = $l['nl'] ?: $b_nl;
-					$b_te = $l['te'] ?: $b_te;
-					break;
+			// giá thường từng ngày (dòng «Giá theo ngày đi» trên cùng khớp ngày, bỏ qua các đợt phụ thu cũ; ô trống = giá gói);
+			// đợt kéo qua mốc đổi giá (vd Noel 24/12/2026 → 05/01/2027 qua giá mới 02/01/2027) → chia thành từng đoạn theo giá thường
+			$goc  = function ( $ngay ) use ( $g ) {
+				foreach ( $g['lich'] as $l ) {
+					if ( ! rooty_tnd_ptl_la_dot( $l['ghi'] ) && $ngay >= $l['tu'] && $ngay <= ( $l['den'] ?: '9999-12-31' ) ) {
+						return array( $l['nl'] ?: $g['nl'], $l['te'] ?: $g['te'] );
+					}
+				}
+				return array( $g['nl'], $g['te'] );
+			};
+			$doan = array();
+			for ( $d = $f['tu']; $d <= $f['den']; $d = ( new DateTime( $d ) )->modify( '+1 day' )->format( 'Y-m-d' ) ) {
+				$b = $goc( $d );
+				$n = count( $doan );
+				if ( $n && $doan[ $n - 1 ]['b'] === $b ) {
+					$doan[ $n - 1 ]['den'] = $d;
+				} else {
+					$doan[] = array( 'tu' => $d, 'den' => $d, 'b' => $b );
 				}
 			}
 			foreach ( $g['lich'] as $l ) {
-				if ( $l['tu'] <= $f['den'] && $f['tu'] <= ( $l['den'] ?: '9999-12-31' ) ) {
+				if ( rooty_tnd_ptl_la_dot( $l['ghi'] ) && $l['ghi'] !== $ghi && $l['tu'] <= $f['den'] && $f['tu'] <= ( $l['den'] ?: '9999-12-31' ) ) { // trùng một đợt phụ thu khác
 					$kq['trung'][ $ds[ $pid ] ] = true;
 				}
 			}
-			$nl = rooty_ptl_tinh( $b_nl, $f['kieu'], $f['muc'] );
-			$te = rooty_ptl_tinh( $b_te, $f['kieu'], $f['muc'] );
+			foreach ( $doan as $o ) {
+				$nl = rooty_ptl_tinh( $o['b'][0], $f['kieu'], $f['muc'] );
+				$te = rooty_ptl_tinh( $o['b'][1], $f['kieu'], $f['muc'] );
+				$ky = count( $doan ) > 1 ? ' (' . wp_date( 'd/m', strtotime( $o['tu'] . ' 12:00' ) ) . '–' . wp_date( 'd/m/Y', strtotime( $o['den'] . ' 12:00' ) ) . ')' : '';
+				$kq['html'] .= '<tr><td>' . esc_html( $ds[ $pid ] ) . '</td><td>' . esc_html( $g['ten'] . $ky ) . '</td><td>' . $tien( $o['b'][0] ) . ' → <b>' . $tien( $nl ) . '</b></td><td>' . $tien( $o['b'][1] ) . ' → <b>' . $tien( $te ) . '</b></td><td>—</td></tr>';
+				$moi[] = array( 'field_rtgnd_goi' => $g['ten'], 'field_rtgnd_tu' => str_replace( '-', '', $o['tu'] ), 'field_rtgnd_den' => str_replace( '-', '', $o['den'] ), 'field_rtgnd_nl' => $nl ? $nl : '', 'field_rtgnd_te' => $te ? $te : '', 'field_rtgnd_ghi' => $ghi );
+			}
 			$dem++;
-			$kq['html'] .= '<tr><td>' . esc_html( $ds[ $pid ] ) . '</td><td>' . esc_html( $g['ten'] ) . '</td><td>' . $tien( $b_nl ) . ' → <b>' . $tien( $nl ) . '</b></td><td>' . $tien( $b_te ) . ' → <b>' . $tien( $te ) . '</b></td><td>—</td></tr>';
-			$moi[] = array( 'field_rtgnd_goi' => $g['ten'], 'field_rtgnd_tu' => $tu8, 'field_rtgnd_den' => $den8, 'field_rtgnd_nl' => $nl ? $nl : '', 'field_rtgnd_te' => $te ? $te : '', 'field_rtgnd_ghi' => $ghi );
 		}
 		if ( 'ap' === $lam && $moi ) {
 			update_field( 'field_rtgnd', array_merge( $moi, $gnd ), $pid );
@@ -1284,8 +1301,8 @@ add_filter( 'rooty_ptl_bang', function ( $kq, $lam, $f, $ghi, $v ) {
 }, 10, 5 );
 
 add_filter( 'rooty_ptl_go', function ( $kq, $p ) {
-	$khop = function ( $tu, $den, $ghi ) use ( $p ) {
-		return (string) $tu === $p[0] && (string) $den === $p[1] && (string) $ghi === $p[2];
+	$khop = function ( $tu, $den, $ghi ) use ( $p ) { // cùng ghi chú, nằm trong khoảng đợt (đợt tour ghép có thể chia nhiều đoạn)
+		return (string) $ghi === $p[2] && (string) $tu >= $p[0] && ( '' === $p[1] ? (string) $tu === $p[0] : (string) $den <= $p[1] && '' !== (string) $den );
 	};
 	foreach ( rooty_tnd_ptl_tour() as $pid => $ten ) {
 		$so = 0;
@@ -1315,12 +1332,19 @@ add_filter( 'rooty_ptl_go', function ( $kq, $p ) {
 
 add_filter( 'rooty_ptl_dot', function ( $dot ) {
 	foreach ( rooty_tnd_ptl_tour() as $pid => $ten ) {
+		$gop = array(); // ghi chú → [từ nhỏ nhất, đến lớn nhất]
 		foreach ( array( 'field_rtgnd' => array( 'field_rtgnd_tu', 'field_rtgnd_den', 'field_rtgnd_ghi' ), 'field_rtbt_gia_ngay' => array( 'field_rtbt_gia_ngay_tu', 'field_rtbt_gia_ngay_den', 'field_rtbt_gia_ngay_ghi' ) ) as $fk => $c ) {
 			foreach ( (array) get_field( $fk, $pid, false ) as $r ) {
 				if ( is_array( $r ) && ! empty( $r[ $c[0] ] ) && rooty_tnd_ptl_la_dot( $r[ $c[2] ] ?? '' ) ) {
-					$dot[ $r[ $c[0] ] . '|' . ( $r[ $c[1] ] ?? '' ) . '|' . ( $r[ $c[2] ] ?? '' ) ][ $ten ] = true;
+					$k = (string) $r[ $c[2] ];
+					$a = (string) $r[ $c[0] ];
+					$b = (string) ( $r[ $c[1] ] ?? '' );
+					$gop[ $k ] = isset( $gop[ $k ] ) ? array( min( $gop[ $k ][0], $a ), max( $gop[ $k ][1], $b ) ) : array( $a, $b );
 				}
 			}
+		}
+		foreach ( $gop as $k => $ab ) {
+			$dot[ $ab[0] . '|' . $ab[1] . '|' . $k ][ $ten ] = true;
 		}
 	}
 	return $dot;
