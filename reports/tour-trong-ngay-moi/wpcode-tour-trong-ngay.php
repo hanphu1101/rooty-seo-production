@@ -111,6 +111,26 @@ function rooty_tnd_thu_tu( $ten ) {
 	return 9;
 }
 
+/** Khối thực đơn (Menu ăn trưa) → lưới ô đánh số như mẫu; giữ tiêu đề H3 và câu dẫn của theme. Không có danh sách món → null. */
+function rooty_tnd_menu( $tieu, $html ) {
+	if ( ! preg_match_all( '/<li[^>]*>(.*?)<\/li>/is', $html, $li ) ) {
+		return null;
+	}
+	$dan = preg_match( '/<p[^>]*>(.*?)<\/p>/is', $html, $p ) ? trim( wp_strip_all_tags( $p[1] ) ) : '';
+	$o   = '';
+	$ghi = '';
+	$k   = 0;
+	foreach ( $li[1] as $x ) {
+		$x = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+		if ( mb_strlen( $x ) > 45 ) { // câu dài = ghi chú («Thực đơn có thể thay đổi…»), như mẫu để dưới lưới
+			$ghi .= '<p class="rtt-menu-ghi">' . esc_html( $x ) . '</p>';
+			continue;
+		}
+		$o .= '<li><span>' . ( ++$k ) . '</span>' . esc_html( $x ) . '</li>';
+	}
+	return $o ? '<div class="rtt-lt rtt-menu">' . ( $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '' ) . ( $dan ? '<p class="rtt-menu-dan">' . esc_html( $dan ) . '</p>' : '' ) . '<ol class="rtt-menu-o">' . $o . '</ol>' . $ghi . '</div>' : null;
+}
+
 /** Giờ đi – về = mốc giờ đầu và cuối của lịch trình (như mẫu «07:30 – 18:30»). */
 function rooty_tnd_gio_html( $html ) {
 	preg_match_all( '#class="rtt-moc"><strong>(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?#u', $html, $g, PREG_SET_ORDER );
@@ -122,7 +142,13 @@ function rooty_tnd_gio_html( $html ) {
 }
 
 /** Hai thẻ Bao gồm ✓ / Không bao gồm ✕ như mẫu. */
-function rooty_tnd_the_doi( $ok, $no, $t_ok = '<p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm</p>', $t_no = '<p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm &amp; lưu ý giá</p>' ) {
+function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
+	$dem  = function ( $h ) {
+		$n = preg_match_all( '/<li[\s>]/i', $h );
+		return $n ? ' (' . $n . ' hạng mục)' : '';
+	};
+	$t_ok = $t_ok ?: '<p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm' . $dem( $ok ) . '</p>';
+	$t_no = $t_no ?: '<p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm' . $dem( $no ) . '</p>';
 	return '<div class="rtt-cards"><div class="rtt-card rtt-card-ok">' . $t_ok . '<div class="rtt-rich">' . $ok . '</div></div>'
 		. '<div class="rtt-card rtt-card-no">' . $t_no . '<div class="rtt-rich">' . $no . '</div></div></div>';
 }
@@ -222,6 +248,7 @@ function rooty_tnd_trang( $pid ) {
 	$phan = array( 'itinerary' => '', 'included' => '', 'policy' => '' );
 	$the  = array( 'itinerary' => array(), 'included' => array(), 'policy' => array() );
 	$bg   = array(); // mục thường «Bao gồm» / «Không bao gồm» tách riêng → ghép thành 2 thẻ
+	$them = array(); // khối lịch trình mẫu không có (tuyến cano, điểm đến, video…) → «Xem thêm» (vẫn có trong trang cho SEO)
 	$faq  = '';
 	foreach ( $muc as $i => $m ) {
 		$loai = $m['select_type_list_desc_single_product'] ?? '';
@@ -251,7 +278,17 @@ function rooty_tnd_trang( $pid ) {
 				$vao = rooty_tnd_vao( $tieu ?: $td );
 				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
-					$noi = '<div class="rtt-rich">' . rooty_tnd_moc( $noi ) . '</div>';
+					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
+					$moc  = rooty_tnd_moc( $noi );
+					if ( $menu ) {
+						$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), $menu );
+						continue;
+					}
+					if ( false === strpos( $moc, 'rtt-moc' ) ) {
+						$them[] = array( $tieu, '<div class="rtt-lt">' . $h3 . '<div class="rtt-rich">' . $noi . '</div></div>' );
+						continue;
+					}
+					$noi = '<div class="rtt-rich rtt-tl">' . $moc . '</div>';
 				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
 				} else {
@@ -282,8 +319,12 @@ function rooty_tnd_trang( $pid ) {
 			continue;
 		}
 		$vao = rooty_tnd_vao( $td );
+		if ( 'itinerary' === $vao && false === strpos( rooty_tnd_moc( $noi ), 'rtt-moc' ) ) {
+			$them[] = array( $td, '<div class="rtt-muc" id="muc-' . (int) $i . '"><h2>' . esc_html( $td ) . '</h2><div class="rtt-rich">' . $noi . '</div></div>' );
+			continue;
+		}
 		if ( 'itinerary' === $vao ) {
-			$noi = '<div class="rtt-rich">' . rooty_tnd_moc( $noi ) . '</div>';
+			$noi = '<div class="rtt-rich rtt-tl">' . rooty_tnd_moc( $noi ) . '</div>';
 		} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 			$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
 		} else {
@@ -308,6 +349,9 @@ function rooty_tnd_trang( $pid ) {
 		} else {
 			$phan[ $vao ] = implode( '', $ds );
 		}
+	}
+	if ( $them ) {
+		$phan['itinerary'] .= '<details class="rtt-them"><summary>Xem thêm: ' . esc_html( implode( ' · ', array_filter( array_column( $them, 0 ) ) ) ) . '</summary><div class="rtt-them-noi">' . implode( '', array_column( $them, 1 ) ) . '</div></details>';
 	}
 	$phan['policy'] .= $faq;
 	$tg = rooty_tnd_gio_html( $phan['itinerary'] ) ?: $tg;
@@ -674,9 +718,7 @@ RTTND;
 .rtt-hl li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 
 /* Lịch trình dạng mốc giờ */
-.rtt-lt .rtt-rich { position: relative; padding-left: 22px; border-left: 2px solid #c9e1de; margin-left: 6px; }
-.rtt-lt .rtt-rich p > strong:first-child { color: var(--t-ink); }
-.rtt-lt .rtt-rich p:has(> strong:first-child)::before { content: ""; position: absolute; left: -8px; margin-top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--t-dk); box-shadow: 0 0 0 3px #fff; }
+.rtt-tl { position: relative; padding-left: 24px; border-left: 2px solid #c9e1de; margin-left: 7px; }
 /* Thẻ đôi như mẫu: Bao gồm ✓ / Không bao gồm ✕ · Chính sách & lưu ý */
 .rtt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .rtt-card { border-radius: var(--t-r); padding: 16px 18px; border: 1px solid var(--t-line); background: #f8fbfa; }
@@ -697,8 +739,26 @@ RTTND;
 .rtt-rich iframe { max-width: 100%; border-radius: 12px; }
 .rtt-cards-cs .rtt-rich li::before { content: "•"; position: absolute; left: 6px; color: var(--t-dk); font-weight: 800; }
 /* mốc giờ lịch trình như mẫu: chấm tròn + giờ · tên chặng chữ xanh đậm */
-.rtt-lt .rtt-rich p.rtt-moc { position: relative; margin: 14px 0 2px; }
-.rtt-lt .rtt-rich p.rtt-moc > strong { color: var(--t-dk); font-weight: 800; }
+.rtt-tl p.rtt-moc { position: relative; margin: 16px 0 2px; }
+.rtt-tl p.rtt-moc:first-child { margin-top: 0; }
+.rtt-tl p.rtt-moc::before { content: ""; position: absolute; left: -32px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--t-dk); box-shadow: 0 0 0 4px #eef6f5; }
+.rtt-tl p.rtt-moc > strong { color: var(--t-dk); font-weight: 800; }
+.rtt-menu-ghi { margin: 10px 0 0; font-size: 12.5px; color: var(--t-muted); }
+/* Thực đơn dạng lưới ô đánh số như mẫu */
+.rtt-menu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px; }
+.rtt-menu h3 { margin: 0 0 6px; font-size: 17px; }
+.rtt-menu h3::before { content: "🍽️ "; }
+.rtt-menu-dan { margin: 0 0 12px; font-size: 13.5px; color: var(--t-muted); }
+.rtt-menu-o { list-style: none !important; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rtt-menu-o li { list-style: none !important; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 600; color: var(--t-ink); line-height: 1.35; }
+.rtt-menu-o li span { flex: none; width: 22px; height: 22px; border-radius: 6px; background: #eef6f5; color: var(--t-dk); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+/* Khối mẫu không có → «Xem thêm» */
+.rtt-them { margin-top: 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.rtt-them summary { cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 14px; color: var(--t-dk); list-style: none; }
+.rtt-them summary::-webkit-details-marker { display: none; }
+.rtt-them summary::after { content: " ▾"; }
+.rtt-them[open] summary::after { content: " ▴"; }
+.rtt-them-noi { padding: 0 16px 16px; }
 .rtt-faq { border: 1px solid var(--t-line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
 .rtt-faq summary { cursor: pointer; font-weight: 700; }
 
@@ -786,6 +846,7 @@ RTTND;
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
   .rtt-pm-2 { grid-template-columns: 1fr; }
+  .rtt-menu-o { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtt-book { position: static; max-height: none; overflow: visible; }
   .rtt-gal { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 110px; }
   .rtt-gal-0 { grid-column: 1 / 3; grid-row: 1; }

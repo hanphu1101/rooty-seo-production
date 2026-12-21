@@ -133,3 +133,13 @@ Rà `?giao_dien=moi` cả 10 tour (514, 30393, 64237, 12496, 31893, 85570, 31814
 - Chiều cao trẻ em: 9/10 tour. Rạch Vẹm (12496) theme chỉ ghi «Trẻ em dưới 1m … miễn phí», không có mốc chiều cao → để trống (không đặt số).
 - Khách (không tham số) vẫn thấy giao diện theme, index.
 - NEED VERIFICATION: alt ảnh trong thư viện một số tour lệch nội dung (vd ảnh Symphony có alt «combo Phú Quốc trọn gói 3 ngày 2 đêm») — chú thích ảnh hiện theo alt.
+
+#### So từng khúc với mẫu 3 đảo (21/12/2026, chị Hân gửi lại link mẫu «còn chỗ cần sửa»)
+Chụp cùng khổ màn hình mẫu `/san-pham/tour-cano-3-dao-phu-quoc/` và bản thử: mẫu cao ~4.070px, bản thử ~9.680px — Phần 2 bản thử dài 6.300px vì trải hết các khối mẫu không có (bản đồ tuyến cano, bài dài «Chi tiết các điểm đến», video); menu là danh sách chấm; chấm lịch trình đè chữ số giờ và gắn cả vào dòng đậm không phải giờ.
+Đã sửa + vá #88097 (mã kiểm khớp, «Snippet updated»):
+- Phần 2 chỉ hiện lịch trình mốc giờ + thực đơn như mẫu; khối mẫu không có → một dòng «Xem thêm: …» bấm mới mở (nội dung vẫn trong trang, SEO giữ). Trang 3 đảo còn ~4.860px.
+- Thực đơn → lưới ô đánh số 4 cột (điện thoại 2 cột); câu dài («Thực đơn có thể thay đổi…») thành ghi chú dưới lưới.
+- Lịch trình: chấm tròn chỉ ở mốc giờ, nằm trên đường kẻ dọc; khung đường kẻ chỉ áp cho lịch trình (trước áp nhầm cả thẻ Bao gồm / Chính sách).
+- Thẻ Bao gồm / Không bao gồm có số hạng mục đếm từ nội dung («Dịch vụ bao gồm (9 hạng mục)»).
+- Kiểm PASS 10 tour: không lỗi, noindex, mốc giờ / thực đơn / «Xem thêm» đúng từng tour.
+- Vẫn khác mẫu (chưa có dữ liệu / máy chủ chưa tính): mã tour G4·V4, đổi tiền tệ, phụ thu vùng đón, hành lý, tuỳ chọn bữa trưa / HDV / khách cũ, Seawalker. Thẻ chính sách của mẫu là chữ mẫu; bản thử dùng chữ thật của từng tour.
