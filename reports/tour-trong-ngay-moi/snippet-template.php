@@ -458,10 +458,10 @@ function rooty_tnd_trang( $pid ) {
               <p class="rtt-don-ghi" data-don-ghi hidden></p>
               <div class="rtt-o-dc"><input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="off" required><ul class="rtt-goiy" data-goiy hidden></ul></div>
               <?php if ( $bt && $bt['opt']['vung'] ) : ?><div class="rtt-bd" data-bd>
-                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính theo khu vực.</p>
+                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính theo khu vực (chỉ một số khu ngoài trung tâm có phụ thu).</p>
                 <label class="rtt-chk rtt-bd-tra" data-bd-tra hidden><span>Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)</span><input type="checkbox" data-bd-tra-chk></label>
                 <div class="rtt-o-dc" data-bd-tra-o hidden><input type="text" name="address_tra" placeholder="Địa chỉ trả khách" autocomplete="off" aria-label="Địa chỉ trả khách"><ul class="rtt-goiy" data-goiy-tra hidden></ul></div>
-                <button type="button" class="rtt-bd-tay" data-bd-tay>Không tìm thấy địa chỉ trong gợi ý</button>
+                <label class="rtt-chk" data-tu-tuc hidden><span data-tu-tuc-chu></span><input type="checkbox" data-tu-tuc-chk></label>
               </div><?php endif; ?>
               <p class="rtt-bd-vh" data-bd-vh hidden>Vận hành sẽ xác nhận phụ thu qua Zalo</p>
               <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>

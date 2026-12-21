@@ -336,7 +336,7 @@ add_action( 'acf/init', function () {
 			) ),
 			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
 				'layout'       => 'table',
-				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Vùng «Miễn phụ thu» = khu trung tâm. Điểm ngoài mọi vùng hoặc dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
+				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Chỉ các vùng khớp dòng điểm đón có tiền trong bảng của tour mới phụ thu; điểm ngoài mọi vùng = không phụ thu (0đ). Dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
 				'sub_fields'   => array(
 					$q( 'vung', 'ten', 'Tên vùng', 'text' ), $q( 'vung', 'khop', 'Khớp tên điểm đón (;)', 'text' ), $q( 'vung', 'mien_phi', 'Miễn phụ thu (1 = có)', 'number' ),
 					$q( 'vung', 'poly', 'Toạ độ vùng (JSON [[vĩ độ, kinh độ], …] – vẽ trên bản đồ)', 'textarea' ),
@@ -520,10 +520,11 @@ function rooty_tnd_trong( $lat, $lng, $p ) {
 
 /**
  * Máy chủ tự xác định điểm đón từ toạ độ (không tin lựa chọn trình duyệt khi có toạ độ):
- * -1 = vùng miễn phụ thu · k = dòng điểm đón thứ k của tour · -3 = ngoài vùng / «liên hệ» → Vận hành xác nhận qua Zalo.
+ * -1 = không phụ thu (vùng miễn phụ thu, ngoài mọi vùng, vùng không khớp dòng nào – chị Hân 21/12/2026: chỉ các khu có tiền trong bảng mới phụ thu)
+ * · k = dòng điểm đón thứ k của tour · -3 = dòng «liên hệ» → Vận hành xác nhận qua Zalo · -2 = tự túc (giữ nguyên).
  */
 function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
-	if ( null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
+	if ( -2 === $mac || null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
 		return $mac;
 	}
 	foreach ( rooty_tnd_opt()['vung'] as $v ) {
@@ -540,9 +541,9 @@ function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
 				}
 			}
 		}
-		return -3;
+		return -1;
 	}
-	return -3;
+	return -1;
 }
 
 /** Tên vùng chứa toạ độ (ghi vào đơn). */
@@ -1276,10 +1277,10 @@ function rooty_tnd_trang( $pid ) {
               <p class="rtt-don-ghi" data-don-ghi hidden></p>
               <div class="rtt-o-dc"><input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="off" required><ul class="rtt-goiy" data-goiy hidden></ul></div>
               <?php if ( $bt && $bt['opt']['vung'] ) : ?><div class="rtt-bd" data-bd>
-                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính theo khu vực.</p>
+                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính theo khu vực (chỉ một số khu ngoài trung tâm có phụ thu).</p>
                 <label class="rtt-chk rtt-bd-tra" data-bd-tra hidden><span>Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)</span><input type="checkbox" data-bd-tra-chk></label>
                 <div class="rtt-o-dc" data-bd-tra-o hidden><input type="text" name="address_tra" placeholder="Địa chỉ trả khách" autocomplete="off" aria-label="Địa chỉ trả khách"><ul class="rtt-goiy" data-goiy-tra hidden></ul></div>
-                <button type="button" class="rtt-bd-tay" data-bd-tay>Không tìm thấy địa chỉ trong gợi ý</button>
+                <label class="rtt-chk" data-tu-tuc hidden><span data-tu-tuc-chu></span><input type="checkbox" data-tu-tuc-chk></label>
               </div><?php endif; ?>
               <p class="rtt-bd-vh" data-bd-vh hidden>Vận hành sẽ xác nhận phụ thu qua Zalo</p>
               <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
@@ -1891,7 +1892,7 @@ RTTND;
   var goi = JSON.parse(form.dataset.goi || '[]');
   var BT = JSON.parse(form.dataset.cfg || 'null');
   var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
-  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, tra: -9, lat: null, lng: null, tlat: null, tlng: null, tay: false, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
+  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, tra: -9, lat: null, lng: null, tlat: null, tlng: null, tutuc: false, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
   var VUNG = O.vung || [], BD = VUNG.length > 0; // vùng đón (vẽ trong quản trị)
   var $ = function (s) { return form.querySelector(s); };
   // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
@@ -1936,9 +1937,9 @@ RTTND;
 
   // Cùng công thức với rooty_tnd_tinh() ở máy chủ
   var tinh = function () {
-    if (BD && !st.tay) {
-      st.don = st.lat === null ? -1 : diemKhu(khu(st.lat, st.lng));
-      st.tra = rieng() && st.tlat !== null ? diemKhu(khu(st.tlat, st.tlng)) : -9;
+    if (BD) {
+      st.don = st.tutuc ? -2 : st.lat === null ? -1 : diemKhu(khu(st.lat, st.lng));
+      st.tra = !st.tutuc && rieng() && st.tlat !== null ? diemKhu(khu(st.tlat, st.tlng)) : -9;
     }
     var g = goi[st.i] || {}, nl = st.nl, te = st.te, kq = { ok: false, loi: '', lh: false, vh: false, tour: 0, dong: [], phi: [], tk: 0, don_nl: 0, don_te: 0, ghi: '' };
     if (rieng()) {
@@ -2049,7 +2050,7 @@ RTTND;
       if (C.tu_tuc) o += '<optgroup label="Nhóm C · Tự túc">' + op(-2, 'Tự túc đến điểm tập trung (−' + tt(C.tu_tuc) + '/khách)') + '</optgroup>';
     }
     sel.innerHTML = o;
-    sel.hidden = BD && !st.tay;
+    sel.hidden = BD;
     sel.value = String(st.don);
     if (sel.value !== String(st.don)) { st.don = -1; sel.value = '-1'; }
   };
@@ -2065,15 +2066,16 @@ RTTND;
     return c;
   }
   function khu(lat, lng) { for (var k = 0; k < VUNG.length; k++) if (trongVung(lat, lng, VUNG[k].poly)) return k; return -1; }
+  // -1 = không phụ thu (ngoài mọi vùng / vùng không khớp dòng nào), k = dòng điểm đón có tiền, -3 = dòng «liên hệ»
   function diemKhu(z) {
-    if (z < 0 || !C) return -3;
+    if (z < 0 || !C) return -1;
     if (VUNG[z].mp) return -1;
     var ds = rieng() ? C.don_rieng : C.don;
     for (var k = 0; k < ds.length; k++) {
       var t = String(ds[k].ten).toLowerCase();
       if (VUNG[z].khop.some(function (w) { return t.indexOf(String(w).toLowerCase()) >= 0; })) return !rieng() && ds[k].muc < 0 ? -3 : k;
     }
-    return -3;
+    return -1;
   }
   var bdHop = $('[data-bd]');
   function boTra() {
@@ -2120,7 +2122,7 @@ RTTND;
         setTimeout(function () {
           var q = inp.value.trim();
           ul.hidden = true;
-          if (q.length < 3 || st.tay || (p === 't' ? st.tlat !== null : st.lat !== null)) return;
+          if (q.length < 3 || (p === 't' ? st.tlat !== null : st.lat !== null)) return;
           tim(q, function (ds) {
             if (ds && ds[0] && (p === 't' ? st.tlat === null : st.lat === null) && inp.value.trim() === q) datDiem(p, ds[0].geometry.coordinates[1], ds[0].geometry.coordinates[0]);
           });
@@ -2140,16 +2142,8 @@ RTTND;
     $('[data-bd-tra-chk]').addEventListener('change', function () {
       if (this.checked) { $('[data-bd-tra-o]').hidden = false; form.elements.address_tra.focus(); } else { boTra(); ve(); }
     });
-    // Không tìm thấy địa chỉ: chọn khu vực thủ công (hoặc tự túc), quay lại tìm theo gợi ý khi cần
-    $('[data-bd-tay]').addEventListener('click', function () {
-      st.tay = !st.tay;
-      bdHop.querySelector('.rtt-bd-ghi').hidden = st.tay;
-      this.textContent = st.tay ? '← Tìm địa chỉ theo gợi ý' : 'Không tìm thấy địa chỉ trong gợi ý';
-      st.lat = st.lng = null;
-      st.don = -1;
-      if (st.tay) boTra();
-      ve();
-    });
+    // Tự túc đến điểm tập trung / không dùng xe (mức giảm trong CMS)
+    $('[data-tu-tuc-chk]').addEventListener('change', function () { st.tutuc = this.checked; if (st.tutuc) { st.hl = 0; boTra(); } ve(); });
   }
 
   var veDv = function () {
@@ -2232,18 +2226,24 @@ RTTND;
     nhan.classList.toggle('rtt-don-phu', !!(dp && dp[1] > 0));
     var dgh = $('[data-don-ghi]');
     dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
-    if (!dgh.textContent && BD && !st.tay && st.lat !== null) {
+    if (!dgh.textContent && BD && !st.tutuc && st.lat !== null) {
       var kd = khu(st.lat, st.lng), kt = st.tlat !== null ? khu(st.tlat, st.tlng) : -2;
       dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '')
         + ' · ' + (r.vh ? 'phụ thu: Vận hành xác nhận qua Zalo' : dp && dp[1] > 0 ? 'phụ thu +' + tt(dp[1]) : 'không phụ thu (0đ)');
     }
-    dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tay && st.lat !== null);
+    dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tutuc && st.lat !== null);
     dgh.hidden = !dgh.textContent;
     $('[data-bd-vh]').hidden = !r.vh;
     if (r.vh) { nhan.textContent = 'Phụ thu: Vận hành xác nhận'; nhan.classList.add('rtt-don-phu'); }
-    else if (BD && !st.tay && st.lat === null && C) { nhan.textContent = 'Chọn địa chỉ trong gợi ý'; nhan.classList.remove('rtt-don-phu'); }
+    else if (BD && !st.tutuc && st.lat === null && C && !form.elements.address.value.trim()) { nhan.textContent = 'Nhập địa chỉ đón'; nhan.classList.remove('rtt-don-phu'); }
+    var tuO = $('[data-tu-tuc]'), xx = xe(), tuTien = C ? (vip ? (C.khong_xe && xx && xx.giam ? xx.giam : 0) : (!C.don_mien_phi && C.tu_tuc ? C.tu_tuc : 0)) : 0;
+    if (tuO) {
+      tuO.hidden = !tuTien;
+      if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? 'Đoàn tự đi, không dùng xe đưa đón (−' + tt(tuTien) + ')' : 'Tự túc đến điểm tập trung (−' + tt(tuTien) + '/khách)';
+      else if (st.tutuc) { st.tutuc = false; $('[data-tu-tuc-chk]').checked = false; }
+    }
     var trO = $('[data-bd-tra]');
-    if (trO) { trO.hidden = !rieng() || st.tay; if (trO.hidden && st.tlat !== null) boTra(); }
+    if (trO) { trO.hidden = !rieng() || st.tutuc; if (trO.hidden && st.tlat !== null) boTra(); }
     var hlOn = C && !vip && C.hanh_ly && st.don !== -2;
     if (!hlOn) st.hl = 0;
     $('[data-hl]').hidden = !hlOn;
@@ -2322,7 +2322,6 @@ RTTND;
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
     if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    if (BD && !st.tay && st.lat === null) { bao('Vui lòng gõ địa chỉ đón rồi chọn một dòng trong danh sách gợi ý (không có thì bấm «Không tìm thấy địa chỉ trong gợi ý»).'); don.focus(); return; }
     pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
       + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
       + '<p class="rtt-pm-don">Điểm đón: ' + esc(don.value.trim() || 'Tự túc') + '</p>';
@@ -2343,7 +2342,7 @@ RTTND;
     var cu = (form.elements.khach_cu.value || '').trim();
     var sel = $('[data-don-chon]');
     var khuVuc = sel.hidden ? '' : (sel.options[sel.selectedIndex] || {}).text || '';
-    if (BD && !st.tay && st.lat !== null) {
+    if (BD && !st.tutuc && st.lat !== null) {
       var tv = function (la, ln) { var k = khu(la, ln); return (k >= 0 ? VUNG[k].ten : 'ngoài các vùng – Vận hành xác nhận phụ thu') + ' (' + la.toFixed(5) + ', ' + ln.toFixed(5) + ')'; };
       khuVuc = tv(st.lat, st.lng) + (st.tlat !== null ? ' · Điểm trả: ' + (form.elements.address_tra.value.trim() || '') + ' – ' + tv(st.tlat, st.tlng) : '');
     }

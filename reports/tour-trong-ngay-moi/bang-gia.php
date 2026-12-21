@@ -125,7 +125,7 @@ add_action( 'acf/init', function () {
 			) ),
 			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
 				'layout'       => 'table',
-				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Vùng «Miễn phụ thu» = khu trung tâm. Điểm ngoài mọi vùng hoặc dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
+				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Chỉ các vùng khớp dòng điểm đón có tiền trong bảng của tour mới phụ thu; điểm ngoài mọi vùng = không phụ thu (0đ). Dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
 				'sub_fields'   => array(
 					$q( 'vung', 'ten', 'Tên vùng', 'text' ), $q( 'vung', 'khop', 'Khớp tên điểm đón (;)', 'text' ), $q( 'vung', 'mien_phi', 'Miễn phụ thu (1 = có)', 'number' ),
 					$q( 'vung', 'poly', 'Toạ độ vùng (JSON [[vĩ độ, kinh độ], …] – vẽ trên bản đồ)', 'textarea' ),
@@ -309,10 +309,11 @@ function rooty_tnd_trong( $lat, $lng, $p ) {
 
 /**
  * Máy chủ tự xác định điểm đón từ toạ độ (không tin lựa chọn trình duyệt khi có toạ độ):
- * -1 = vùng miễn phụ thu · k = dòng điểm đón thứ k của tour · -3 = ngoài vùng / «liên hệ» → Vận hành xác nhận qua Zalo.
+ * -1 = không phụ thu (vùng miễn phụ thu, ngoài mọi vùng, vùng không khớp dòng nào – chị Hân 21/12/2026: chỉ các khu có tiền trong bảng mới phụ thu)
+ * · k = dòng điểm đón thứ k của tour · -3 = dòng «liên hệ» → Vận hành xác nhận qua Zalo · -2 = tự túc (giữ nguyên).
  */
 function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
-	if ( null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
+	if ( -2 === $mac || null === ( $c[ $p . 'lat' ] ?? null ) || null === ( $c[ $p . 'lng' ] ?? null ) ) {
 		return $mac;
 	}
 	foreach ( rooty_tnd_opt()['vung'] as $v ) {
@@ -329,9 +330,9 @@ function rooty_tnd_diem( $cfg, $rieng, $c, $p, $mac ) {
 				}
 			}
 		}
-		return -3;
+		return -1;
 	}
-	return -3;
+	return -1;
 }
 
 /** Tên vùng chứa toạ độ (ghi vào đơn). */
