@@ -118,12 +118,13 @@
     var g = goi[st.i] || { nl: 0, te: 0, lich: [] }, out = { nl: g.nl, te: g.te, ghi: '' };
     if (st.ngay) {
       (g.lich || []).forEach(function (l) {
-        if (st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl, te: l.te, ghi: l.ghi || ('Giá áp dụng từ ' + vnDate(l.tu)) };
+        // dòng trên được ưu tiên, ô trống = giữ giá gói (giống máy chủ / #87722)
+        if (!out.ghi && st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl || g.nl, te: l.te || g.te, ghi: l.ghi || ('Giá áp dụng từ ' + vnDate(l.tu)) };
       });
       var q = quyTac(false);
       if (q) {
         if (q.kieu === 'gia') out = { nl: q.nl, te: q.te !== '' ? q.te : out.te, ghi: q.ghi };
-        else out = { nl: Math.max(0, out.nl + q.nl), te: Math.max(0, out.te + (+q.te || 0)), ghi: q.ghi };
+        else out = { nl: dieuChinh(out.nl, q, q.nl), te: dieuChinh(out.te, q, q.te), ghi: q.ghi };
         if (!out.ghi) out.ghi = 'Giá theo ngày đi ' + vnDate(st.ngay);
       }
     }
@@ -135,6 +136,10 @@
     var hop = function (r) { return r.ap === 'ca' || r.ap === (vip ? 'rieng' : 'ghep'); }, m = +st.ngay.slice(5, 7), y = +st.ngay.slice(0, 4);
     return (C.gia_ngay || []).filter(function (r) { return hop(r) && st.ngay >= r.tu && st.ngay <= r.den; })[0]
       || (C.gia_thang || []).filter(function (r) { return hop(r) && r.thang === m && (!r.nam || r.nam === y); })[0] || null;
+  };
+  var dieuChinh = function (gia, q, muc) {
+    if (q.kieu === 'pt') return gia > 0 ? Math.max(0, Math.round(gia * (100 + q.nl) / 100 / 1000) * 1000) : 0;
+    return Math.max(0, gia + (+muc || 0));
   };
   var leTet = function (vip) {
     if (!st.ngay) return null;
@@ -154,7 +159,7 @@
       C.rieng_bac.forEach(function (x) { if (bv >= x.tu && (x.den === '' || x.den === 0 || bv <= x.den)) b = x; });
       if (!b || !b.nl) { kq.lh = true; kq.loi = 'Đoàn ' + bv + ' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'; return kq; }
       var gn = b.nl, gt = b.te !== '' ? b.te : Math.round(gn / 2), qv = quyTac(true);
-      if (qv && qv.kieu === 'cong') { gn = Math.max(0, gn + qv.nl); gt = Math.max(0, gt + (+qv.te || 0)); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
+      if (qv && qv.kieu !== 'gia') { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
       var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
       kq.don_nl = gn; kq.don_te = gt;
       kq.dong.push([ve < C.rieng_min ? 'Tour riêng ' + C.ma_rieng + ' · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
