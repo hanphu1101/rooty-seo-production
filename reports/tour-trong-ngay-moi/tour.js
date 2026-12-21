@@ -65,7 +65,7 @@
   var BT = JSON.parse(form.dataset.cfg || 'null');
   var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
   var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, tra: -9, lat: null, lng: null, tlat: null, tlng: null, tay: false, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
-  var VUNG = O.vung || [], BD = VUNG.length > 0;
+  var VUNG = O.vung || [], BD = VUNG.length > 0; // vùng đón (vẽ trong quản trị)
   var $ = function (s) { return form.querySelector(s); };
   // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
   var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
@@ -228,8 +228,8 @@
   };
   $('[data-don-chon]').addEventListener('change', function () { st.don = Number(this.value); if (st.don === -2) st.hl = 0; ve(); });
 
-  /* ---- Điểm đón trên bản đồ (OpenStreetMap · Leaflet): gõ địa chỉ / bấm / kéo ghim → tự nhận vùng → phụ thu theo bảng của tour.
-     Máy chủ tự xác định lại vùng từ toạ độ khi tạo đơn. ---- */
+  /* ---- Điểm đón theo địa chỉ (chị Hân 21/12/2026: bản đồ chỉ dùng trong quản trị để vẽ vùng, ngoài trang không hiện bản đồ).
+     Khách gõ địa chỉ → chọn gợi ý (toạ độ OpenStreetMap) → tự nhận vùng → phụ thu theo bảng của tour. Máy chủ tự xác định lại vùng từ toạ độ. ---- */
   function trongVung(lat, lng, p) {
     var c = false;
     for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -248,40 +248,14 @@
     }
     return -3;
   }
-  var bdHop = $('[data-bd]'), map = null, ghim = {}, choMap = [];
+  var bdHop = $('[data-bd]');
   function boTra() {
     st.tlat = st.tlng = null;
-    if (ghim.t && map) { map.removeLayer(ghim.t); ghim.t = null; }
     var c = $('[data-bd-tra-chk]'); if (c) c.checked = false;
-    $('[data-bd-tra-o]').hidden = true;
+    var o = $('[data-bd-tra-o]'); if (o) o.hidden = true;
   }
   if (bdHop) {
-    var moMap = function (xong) {
-      if (map) { if (xong) xong(); return; }
-      if (xong) choMap.push(xong);
-      if (moMap.dang) return;
-      moMap.dang = true;
-      var chay = function () {
-        var el = bdHop.querySelector('[data-bd-map]');
-        el.innerHTML = '';
-        map = L.map(el, { scrollWheelZoom: false }).setView([10.22, 103.96], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, attribution: '© OpenStreetMap contributors · OSM France' }).addTo(map);
-        map.on('click', function (e) { datDiem('d', e.latlng.lat, e.latlng.lng); });
-        choMap.splice(0).forEach(function (f) { f(); });
-      };
-      if (window.L) return chay();
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
-      var js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = chay; document.head.appendChild(js);
-    };
-    var datDiem = function (p, lat, lng, gan) {
-      if (!ghim[p]) {
-        ghim[p] = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: '', html: '<span class="rtt-pin' + (p === 't' ? ' rtt-pin-t' : '') + '">' + (p === 't' ? 'Trả' : 'Đón') + '</span>', iconSize: [46, 28], iconAnchor: [23, 28] }) }).addTo(map);
-        ghim[p].on('dragend', function () { var q = ghim[p].getLatLng(); luuDiem(p, q.lat, q.lng); });
-      } else ghim[p].setLatLng([lat, lng]);
-      if (gan) map.setView([lat, lng], 15);
-      luuDiem(p, lat, lng);
-    };
-    var luuDiem = function (p, lat, lng) {
+    var datDiem = function (p, lat, lng) {
       if (p === 't') { st.tlat = lat; st.tlng = lng; } else { st.lat = lat; st.lng = lng; }
       bao(''); ve();
     };
@@ -290,6 +264,8 @@
       var hen, lan = 0;
       inp.addEventListener('input', function () {
         clearTimeout(hen);
+        // sửa chữ sau khi đã chọn gợi ý → bỏ toạ độ cũ, chọn lại
+        if (p === 't' ? st.tlat !== null : st.lat !== null) datDiem(p, null, null);
         var q = inp.value.trim();
         if (q.length < 3) { ul.hidden = true; return; }
         hen = setTimeout(function () {
@@ -302,7 +278,7 @@
               ul.innerHTML = ds.map(function (f) {
                 var a = f.properties || {}, chu = [a.name, [a.housenumber, a.street].filter(Boolean).join(' '), a.district || a.locality || a.city].filter(Boolean).join(', ');
                 return '<li data-lat="' + f.geometry.coordinates[1] + '" data-lng="' + f.geometry.coordinates[0] + '" data-chu="' + esc(chu) + '">' + esc(chu) + '</li>';
-              }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – bấm lên bản đồ để đặt ghim, hoặc chọn «Không tìm thấy địa chỉ trên bản đồ».</li>';
+              }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>';
               ul.hidden = false;
             })
             .catch(function () { ul.hidden = true; });
@@ -313,9 +289,8 @@
         if (!li) return;
         inp.value = li.dataset.chu;
         ul.hidden = true;
-        moMap(function () { datDiem(p, Number(li.dataset.lat), Number(li.dataset.lng), true); });
+        datDiem(p, Number(li.dataset.lat), Number(li.dataset.lng));
       });
-      inp.addEventListener('focus', function () { moMap(); });
       document.addEventListener('click', function (e) { if (!ul.contains(e.target) && e.target !== inp) ul.hidden = true; });
     };
     goiY(form.elements.address, $('[data-goiy]'), 'd');
@@ -323,19 +298,16 @@
     $('[data-bd-tra-chk]').addEventListener('change', function () {
       if (this.checked) { $('[data-bd-tra-o]').hidden = false; form.elements.address_tra.focus(); } else { boTra(); ve(); }
     });
-    // Không tìm thấy địa chỉ: chọn khu vực thủ công (hoặc tự túc), quay lại bản đồ khi cần
+    // Không tìm thấy địa chỉ: chọn khu vực thủ công (hoặc tự túc), quay lại tìm theo gợi ý khi cần
     $('[data-bd-tay]').addEventListener('click', function () {
       st.tay = !st.tay;
-      bdHop.querySelector('[data-bd-map]').hidden = st.tay;
       bdHop.querySelector('.rtt-bd-ghi').hidden = st.tay;
-      this.textContent = st.tay ? '← Chọn điểm đón trên bản đồ' : 'Không tìm thấy địa chỉ trên bản đồ';
-      if (st.tay) { st.lat = st.lng = null; boTra(); if (ghim.d && map) { map.removeLayer(ghim.d); ghim.d = null; } st.don = -1; } else { st.don = -1; moMap(function () { map.invalidateSize(); }); }
+      this.textContent = st.tay ? '← Tìm địa chỉ theo gợi ý' : 'Không tìm thấy địa chỉ trong gợi ý';
+      st.lat = st.lng = null;
+      st.don = -1;
+      if (st.tay) boTra();
       ve();
     });
-    if ('IntersectionObserver' in window) {
-      var io2 = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io2.disconnect(); moMap(); } }, { rootMargin: '200px' });
-      io2.observe(bdHop);
-    } else moMap();
   }
 
   var veDv = function () {
@@ -426,7 +398,7 @@
     dgh.hidden = !dgh.textContent;
     $('[data-bd-vh]').hidden = !r.vh;
     if (r.vh) { nhan.textContent = 'Phụ thu: Vận hành xác nhận'; nhan.classList.add('rtt-don-phu'); }
-    else if (BD && !st.tay && st.lat === null && C) { nhan.textContent = 'Chọn điểm đón trên bản đồ'; nhan.classList.remove('rtt-don-phu'); }
+    else if (BD && !st.tay && st.lat === null && C) { nhan.textContent = 'Chọn địa chỉ trong gợi ý'; nhan.classList.remove('rtt-don-phu'); }
     var trO = $('[data-bd-tra]');
     if (trO) { trO.hidden = !rieng() || st.tay; if (trO.hidden && st.tlat !== null) boTra(); }
     var hlOn = C && !vip && C.hanh_ly && st.don !== -2;
@@ -507,7 +479,7 @@
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
     if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    if (BD && !st.tay && st.lat === null) { bao('Vui lòng chọn điểm đón trên bản đồ: gõ địa chỉ rồi chọn gợi ý, hoặc bấm lên bản đồ (không tìm thấy thì bấm «Không tìm thấy địa chỉ trên bản đồ»).'); don.focus(); return; }
+    if (BD && !st.tay && st.lat === null) { bao('Vui lòng gõ địa chỉ đón rồi chọn một dòng trong danh sách gợi ý (không có thì bấm «Không tìm thấy địa chỉ trong gợi ý»).'); don.focus(); return; }
     pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
       + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
       + '<p class="rtt-pm-don">Điểm đón: ' + esc(don.value.trim() || 'Tự túc') + '</p>';
