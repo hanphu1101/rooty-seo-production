@@ -113,6 +113,12 @@ add_action( 'acf/init', function () {
 			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
 			$f( 'seawalker', 'Bán kèm trải nghiệm mở rộng (danh sách ở «Cài đặt tour trong ngày»)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
 			$tab( 'noidung', '④ Nội dung trang tour' ),
+			$f( 'h2_ten', 'Tên ngắn của tour dùng trong tiêu đề H2 các phần', 'text', $w( 40 ) + array( 'placeholder' => 'vd: tour 3 đảo Phú Quốc', 'instructions' => 'Trống = tự lấy phần đầu tên tour (trước dấu «–»). Viết thường như giữa câu.' ) ),
+			array( 'key' => 'field_rtbt_h2_ghi', 'label' => 'Tiêu đề H2 của 4 phần (chuẩn SEO / GEO)', 'name' => '', 'type' => 'message', 'wrapper' => array( 'width' => '60' ), 'message' => 'Mỗi phần trên trang là một H2 dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa như «Giới thiệu»). Để trống 4 ô dưới thì tự ghép: «[Tên] có gì nổi bật?» · «Lịch trình [tên]» · «[Tên] bao gồm những gì?» · «Chính sách & lưu ý khi đi [tên]». Nhập chữ vào ô nào thì dùng đúng chữ đó.' ),
+			$f( 'h2_1', 'H2 Phần 1 · Giới thiệu', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] có gì nổi bật?' ) ),
+			$f( 'h2_2', 'H2 Phần 2 · Lịch trình', 'text', $w( 50 ) + array( 'placeholder' => 'Lịch trình [tên]' ) ),
+			$f( 'h2_3', 'H2 Phần 3 · Bao gồm', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] bao gồm những gì?' ) ),
+			$f( 'h2_4', 'H2 Phần 4 · Chính sách', 'text', $w( 50 ) + array( 'placeholder' => 'Chính sách & lưu ý khi đi [tên]' ) ),
 			array( 'key' => 'field_rtbt_nd_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Sắp theo đúng Phần 1 – 4 trên trang tour. Giao diện cũ và mới cùng đọc các ô này.</div><div id="rtt-cms-nd"></div>' ),
 		),
 	) );

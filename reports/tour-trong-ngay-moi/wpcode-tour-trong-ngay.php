@@ -324,6 +324,12 @@ add_action( 'acf/init', function () {
 			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
 			$f( 'seawalker', 'Bán kèm trải nghiệm mở rộng (danh sách ở «Cài đặt tour trong ngày»)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
 			$tab( 'noidung', '④ Nội dung trang tour' ),
+			$f( 'h2_ten', 'Tên ngắn của tour dùng trong tiêu đề H2 các phần', 'text', $w( 40 ) + array( 'placeholder' => 'vd: tour 3 đảo Phú Quốc', 'instructions' => 'Trống = tự lấy phần đầu tên tour (trước dấu «–»). Viết thường như giữa câu.' ) ),
+			array( 'key' => 'field_rtbt_h2_ghi', 'label' => 'Tiêu đề H2 của 4 phần (chuẩn SEO / GEO)', 'name' => '', 'type' => 'message', 'wrapper' => array( 'width' => '60' ), 'message' => 'Mỗi phần trên trang là một H2 dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa như «Giới thiệu»). Để trống 4 ô dưới thì tự ghép: «[Tên] có gì nổi bật?» · «Lịch trình [tên]» · «[Tên] bao gồm những gì?» · «Chính sách & lưu ý khi đi [tên]». Nhập chữ vào ô nào thì dùng đúng chữ đó.' ),
+			$f( 'h2_1', 'H2 Phần 1 · Giới thiệu', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] có gì nổi bật?' ) ),
+			$f( 'h2_2', 'H2 Phần 2 · Lịch trình', 'text', $w( 50 ) + array( 'placeholder' => 'Lịch trình [tên]' ) ),
+			$f( 'h2_3', 'H2 Phần 3 · Bao gồm', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] bao gồm những gì?' ) ),
+			$f( 'h2_4', 'H2 Phần 4 · Chính sách', 'text', $w( 50 ) + array( 'placeholder' => 'Chính sách & lưu ý khi đi [tên]' ) ),
 			array( 'key' => 'field_rtbt_nd_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Sắp theo đúng Phần 1 – 4 trên trang tour. Giao diện cũ và mới cùng đọc các ô này.</div><div id="rtt-cms-nd"></div>' ),
 		),
 	) );
@@ -1729,6 +1735,18 @@ function rooty_tnd_trang( $pid ) {
 		'included'  => array( 'Bao gồm & Không bao gồm', 'Phần 3 · Bao gồm & không bao gồm' ),
 		'policy'    => array( 'Chính sách', 'Phần 4 · Chính sách & lưu ý' ),
 	);
+	// H2 từng phần dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa) — sửa ở CMS tab ④, trống thì tự ghép
+	$vi_id = rooty_tnd_vi( $pid );
+	$tn    = trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) );
+	if ( '' === $tn ) {
+		$tn = trim( (string) preg_split( '/\s+[–—-]\s+|:/u', html_entity_decode( wp_strip_all_tags( $ten ), ENT_QUOTES, 'UTF-8' ) )[0] );
+	}
+	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
+	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
+	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
+	foreach ( array( 'overview' => 1, 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
+		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( trim( (string) get_field( 'rt_bt_h2_' . $n, $vi_id ) ) ?: $h2_mac[ $n ] );
+	}
 	// Gói mặc định: gói đầu tiên có giá
 	$chon = 0;
 	foreach ( $goi as $j => $g ) {
@@ -2112,7 +2130,8 @@ RTTND;
 .rtt-part, h2.rtt-part { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-dk-2); background: var(--t-soft); border: 1px solid var(--t-line); padding: 4px 10px; border-radius: 999px; margin: 0 0 12px; line-height: 1.4; }
 .rtt-part[data-so]::before { content: attr(data-so); }
 .rtt-sec h2 { margin: 6px 0 12px; font-size: 22px; line-height: 1.3; font-weight: 800; color: var(--t-dk); }
-.rtt-sec h2.rtt-part { font-size: 11.5px; font-weight: 700; color: var(--t-dk-2); margin: 0 0 12px; line-height: 1.4; } /* 4 phần là H2 (chuẩn SEO), giữ kiểu nhãn như mẫu */
+.rtt-sec h2.rtt-part { font-size: 13px; font-weight: 700; color: var(--t-dk-2); margin: 0 0 12px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
+.rtt-sec h2.rtt-part::before { text-transform: uppercase; letter-spacing: .04em; font-size: 11px; } /* 4 phần là H2 (chuẩn SEO), giữ kiểu nhãn như mẫu */
 .rtt-sec .rtt-muc > h3, .rtt-sec > h3[id^="muc-"] { margin: 6px 0 12px; font-size: 20px; line-height: 1.3; font-weight: 800; color: var(--t-dk); }
 .rtt-sec h3 { margin: 16px 0 8px; font-size: 17px; font-weight: 700; color: var(--t-ink); }
 .rtt-muc + .rtt-muc { margin-top: 22px; }

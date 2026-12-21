@@ -378,6 +378,18 @@ function rooty_tnd_trang( $pid ) {
 		'included'  => array( 'Bao gồm & Không bao gồm', 'Phần 3 · Bao gồm & không bao gồm' ),
 		'policy'    => array( 'Chính sách', 'Phần 4 · Chính sách & lưu ý' ),
 	);
+	// H2 từng phần dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa) — sửa ở CMS tab ④, trống thì tự ghép
+	$vi_id = rooty_tnd_vi( $pid );
+	$tn    = trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) );
+	if ( '' === $tn ) {
+		$tn = trim( (string) preg_split( '/\s+[–—-]\s+|:/u', html_entity_decode( wp_strip_all_tags( $ten ), ENT_QUOTES, 'UTF-8' ) )[0] );
+	}
+	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
+	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
+	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
+	foreach ( array( 'overview' => 1, 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
+		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( trim( (string) get_field( 'rt_bt_h2_' . $n, $vi_id ) ) ?: $h2_mac[ $n ] );
+	}
 	// Gói mặc định: gói đầu tiên có giá
 	$chon = 0;
 	foreach ( $goi as $j => $g ) {
