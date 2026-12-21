@@ -148,6 +148,11 @@ TOUR = {
           an_ten='bữa trưa', an_nl=140000, an_te='')),
 }
 
+# Ưu đãi khách lẻ B2C / khách (vé 1–4) theo khối «ƯU ĐÃI KHÁCH LẺ» của từng tour (01.1 mục 4); tàu gỗ không có
+# Chỉ ghi cho tour đã khớp: giá web + B2C = giá niêm yết (G4 900.000, G2 1.650.000 theo thông báo 19/12/2026; G2CHONTHOM khớp giá gốc theme 1.420.000).
+# Tour Land «theo web» không luôn khớp (vd VinWonders) → để trống, trang dùng giá gốc của gói theme.
+B2C = {514: 100000, 30393: 100000, 31814: 100000}
+
 ra = {}
 for pid, (tok, c) in TOUR.items():
     ds = dong(tok)
@@ -160,6 +165,7 @@ for pid, (tok, c) in TOUR.items():
     x['don_rieng'] = don_rieng(ds)
     x['hdv'] = hdv(ds)
     x['hanh_ly'] = hanh_ly(ds) or 0
+    x['b2c'] = B2C.get(pid, 0)
     ra[str(pid)] = x
     print(pid, x['ma_ghep'], len(x['rieng_bac']), 'bậc ·', len(x['don']), 'điểm đón ghép ·', len(x['don_rieng']), 'điểm đón riêng ·', len(x['hdv']), 'HDV · hành lý', x['hanh_ly'])
 OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding='utf-8')

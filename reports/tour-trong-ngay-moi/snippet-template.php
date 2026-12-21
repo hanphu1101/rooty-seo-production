@@ -466,7 +466,7 @@ function rooty_tnd_trang( $pid ) {
                 <input type="tel" name="khach_cu" inputmode="tel" placeholder="Nhập SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
                 <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
             <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm mở rộng tại đảo</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
-              <small class="rtt-sw-phu">Giá vé Seawalker, một giá mọi khách</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
+              <small class="rtt-sw-phu">Giá vé niêm yết, người lớn và trẻ em cùng giá</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
             <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>
               <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
             <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>

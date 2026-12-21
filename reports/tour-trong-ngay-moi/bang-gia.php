@@ -41,6 +41,7 @@ add_action( 'acf/init', function () {
 			$f( 'vat', 'Ghi chú VAT', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
 			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
 			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
+			$f( 'b2c', 'Ưu đãi B2C / khách (vé 1–4) · giá gạch = giá bán tour ghép + mức này', 'number', $w( 50 ) + array( 'instructions' => 'Theo 01.1 mục 4. Vd G4 / G2: 100000 → từ 02/01/2027 gạch 900.000, bán 800.000.' ) ),
 			$tab( 'rieng', 'Tour riêng (VIP)' ),
 			$f( 'rieng_bat', 'Cho đặt + thanh toán tour riêng online', 'true_false', $w( 25 ) + array( 'ui' => 1 ) ),
 			$f( 'rieng_min', 'Số khách tối thiểu', 'number', $w( 25 ) + array( 'instructions' => 'Đoàn ít hơn trả bằng tổng tiền mức tối thiểu.' ) ),
@@ -117,10 +118,6 @@ add_action( 'acf/init', function () {
 		'title'    => 'Khung thanh toán tour trong ngày',
 		'location' => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'rooty-tnd-cai-dat' ) ) ),
 		'fields'   => array(
-			$o( 'ty_gia', 'Tỷ giá hiển thị (chỉ để khách tham khảo; thanh toán vẫn VNĐ) · trống = ẩn nút đổi tiền', 'repeater', array(
-				'layout'     => 'table',
-				'sub_fields' => array( $q( 'ty_gia', 'ma', 'Mã (USD…)', 'text' ), $q( 'ty_gia', 'vnd', 'VNĐ cho 1 đơn vị', 'number' ) ),
-			) ),
 			$o( 'xe', 'Loại xe tour riêng theo số khách (phụ thu đón theo xe, giảm khi không dùng xe)', 'repeater', array(
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
@@ -182,7 +179,7 @@ function rooty_tnd_cfg( $pid ) {
 	}
 	$cfg = array(
 		'ma_ghep' => trim( (string) $g( 'ma_ghep' ) ), 'ma_rieng' => trim( (string) $g( 'ma_rieng' ) ), 'vat' => trim( (string) $g( 'vat' ) ),
-		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ),
+		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ), 'b2c' => rooty_tnd_so( $g( 'b2c' ) ),
 		'rieng_bat' => (bool) $g( 'rieng_bat' ) && $bac, 'rieng_min' => max( 1, (int) $g( 'rieng_min' ) ), 'rieng_giam' => (string) ( $g( 'rieng_giam' ) ?: 'khong' ),
 		'rieng_giam_pt' => (float) $g( 'rieng_giam_pt' ), 'rieng_bac' => $bac,
 		've_ten' => trim( (string) $g( 've_ten' ) ), 've_nl' => rooty_tnd_so( $g( 've_nl' ) ), 've_te' => rooty_tnd_so( $g( 've_te' ) ), 've_tu_chon' => (bool) $g( 've_tu_chon' ),
@@ -205,9 +202,10 @@ function rooty_tnd_opt() {
 	if ( ! function_exists( 'get_field' ) ) {
 		return $o;
 	}
-	foreach ( (array) get_field( 'rt_tnd_ty_gia', 'option' ) as $r ) {
-		if ( is_array( $r ) && trim( (string) ( $r['ma'] ?? '' ) ) && (float) ( $r['vnd'] ?? 0 ) > 0 ) {
-			$o['ty_gia'][] = array( 'ma' => strtoupper( trim( $r['ma'] ) ), 'vnd' => (float) $r['vnd'] );
+	// Tỷ giá: dùng chung trang «Cài đặt tiền tệ» của theme (ACF g_curr_list: 1 VNĐ = x ngoại tệ), không nhập lại
+	foreach ( (array) get_field( 'g_curr_list', 'option' ) as $ma => $x ) {
+		if ( is_string( $ma ) && (float) $x > 0 ) {
+			$o['ty_gia'][] = array( 'ma' => strtoupper( $ma ), 'vnd' => 1 / (float) $x );
 		}
 	}
 	foreach ( (array) get_field( 'rt_tnd_xe', 'option' ) as $r ) {
@@ -537,7 +535,7 @@ add_action( 'admin_notices', function () {
 		return;
 	}
 	$nap = rooty_tnd_du_lieu_nap();
-	echo '<div class="notice notice-info"><p><strong>Nạp bảng giá từ wiki</strong> (giá bán 02.1–02.8, đọc ' . esc_html( $nap['_ngay'] ?? '' ) . ') vào khung «Bảng giá đặt tour» của ' . count( $nap['tour'] ?? array() ) . ' tour, kèm loại xe và Seawalker ở trang này. Chỉ ghi ô đang trống, trừ khi chọn ghi đè.</p>'
+	echo '<div class="notice notice-info"><p><strong>Nạp bảng giá từ wiki</strong> (giá bán 02.1–02.8 + 04.3, đọc ' . esc_html( $nap['_ngay'] ?? '' ) . ') vào khung «Bảng giá đặt tour» của ' . count( $nap['tour'] ?? array() ) . ' tour, kèm loại xe và Seawalker ở trang này. Chỉ ghi ô đang trống, trừ khi chọn ghi đè.</p>'
 		. '<form method="post"><input type="hidden" name="rooty_tnd_nap" value="1">' . wp_nonce_field( 'rooty_tnd_nap', '_rtnap', true, false )
 		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè số đang có</label> <button class="button button-primary">Nạp bảng giá</button></form></div>';
 	if ( isset( $_GET['rooty_tnd_da_nap'] ) ) {
@@ -574,7 +572,7 @@ add_action( 'admin_init', function () {
 				update_field( 'field_rtbt_' . $k, $v, $pid );
 			}
 		};
-		foreach ( array( 'ma_ghep', 'ma_rieng', 'vat', 'uu_dai', 'huy', 'rieng_min', 'rieng_giam', 'rieng_giam_pt', 've_ten', 've_nl', 've_te', 'tu_tuc', 'hanh_ly', 'an_ten', 'an_nl', 'an_te', 'an_rieng', 'khong_hdv' ) as $k ) {
+		foreach ( array( 'ma_ghep', 'ma_rieng', 'vat', 'uu_dai', 'huy', 'b2c', 'rieng_min', 'rieng_giam', 'rieng_giam_pt', 've_ten', 've_nl', 've_te', 'tu_tuc', 'hanh_ly', 'an_ten', 'an_nl', 'an_te', 'an_rieng', 'khong_hdv' ) as $k ) {
 			if ( isset( $t[ $k ] ) && '' !== $t[ $k ] ) {
 				$ghi( $k, $t[ $k ] );
 			}
@@ -606,3 +604,43 @@ add_action( 'admin_init', function () {
 	wp_safe_redirect( add_query_arg( 'rooty_tnd_da_nap', $n, wp_get_referer() ?: admin_url( 'edit.php?post_type=product&page=rooty-tnd-cai-dat' ) ) );
 	exit;
 } );
+
+/* Trang tour giao diện theme (khách đang thấy): ô giá gạch = giá bán đang hiện (đã theo «Giá theo ngày đi») + ưu đãi B2C của tour ghép.
+   Trước đây ô gạch lấy cứng giá cũ (vd 800.000) nên từ 02/01/2027 hiện «gạch 800.000 · bán 800.000». */
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'product' ) || ( isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'] ) ) {
+		return;
+	}
+	$id  = get_queried_object_id();
+	$cfg = rooty_tnd_la( $id ) ? rooty_tnd_cfg( $id ) : null;
+	if ( ! $cfg || ! $cfg['b2c'] ) {
+		return;
+	}
+	?>
+<script>
+(function () {
+	var B2C = <?php echo (int) $cfg['b2c']; ?>;
+	var hop = document.querySelector('.m-tour-class');
+	if (!hop) return;
+	var ghep = /gh[eé]p|join|shared|group|단체|조인|拼团|сборн|группов|混載/i;
+	var dang = false;
+	var sua = function () {
+		if (dang) return;
+		dang = true;
+		var t = hop.querySelector('.spc-item.active .m-tour') || hop.querySelector('.m-tour');
+		var old = hop.querySelector('.price-gr .price.old');
+		var gia = t ? Number(t.getAttribute('data-price')) || 0 : 0;
+		if (old && t && gia > 0 && ghep.test(t.textContent)) {
+			var cur = hop.getAttribute('data-currency') || 'đ', chu = cur + ' ' + (gia + B2C).toLocaleString('en-US');
+			if (old.textContent !== chu) old.textContent = chu; // chỉ ghi khi khác, tránh tự kích hoạt lại
+		}
+		dang = false;
+	};
+	new MutationObserver(function () { setTimeout(sua, 0); }).observe(hop, { subtree: true, attributes: true, attributeFilter: ['data-price', 'class'] });
+	hop.addEventListener('click', function () { setTimeout(sua, 50); });
+	hop.addEventListener('change', function () { setTimeout(sua, 50); });
+	sua();
+})();
+</script>
+	<?php
+}, 120 );

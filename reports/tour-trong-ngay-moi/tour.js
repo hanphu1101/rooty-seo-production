@@ -147,7 +147,7 @@
       kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
       if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
       if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
-      kq.tk += nhom + (g.goc > p.nl ? (g.goc - p.nl) * nl : 0);
+      kq.tk += nhom + (C && C.b2c ? C.b2c * nl : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
       if (C && st.don >= 0 && !C.don_mien_phi) {
         var z = C.don[st.don];
         if (!z || z.muc < 0) { kq.loi = 'Tour ghép không đón ở khu vực này.'; return kq; }
@@ -262,9 +262,11 @@
     $('.rtt-lbl').textContent = vip && dg ? 'Đơn giá / khách · tour riêng' : 'Đơn giá / người lớn';
     $('[data-gia]').textContent = dg ? tt(dg) : 'Liên hệ';
     main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
-    var co = !vip && g.goc && g.goc > dg && dg, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
-    goc.hidden = !co; goc.textContent = co ? tt(g.goc) : '';
-    tag.hidden = !co; tag.textContent = co ? 'Giảm ' + Math.round((g.goc - dg) / 1000) + 'k/khách' : '';
+    // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
+    var gocGia = !vip && dg ? (C && C.b2c ? dg + C.b2c : (g.goc > dg ? g.goc : 0)) : 0;
+    var co = gocGia > dg, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
+    goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
+    tag.hidden = !co; tag.textContent = co ? 'Giảm ' + Math.round((gocGia - dg) / 1000) + 'k/khách' : '';
     var ng = $('[data-ngay-ghi]');
     ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
     $('[data-tt-ghi]').hidden = st.tt === 'VND';

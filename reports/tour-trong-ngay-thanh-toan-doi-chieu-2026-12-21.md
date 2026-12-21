@@ -67,3 +67,16 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 6. **Seawalker** dùng giá wiki 04.3 đã đọc đợt 12/2026 (1.250.000 / 1.550.000 / 2.150.000).
 7. **Tỷ giá** chưa nhập → nút đổi tiền đang ẩn; chị / đội nhập ở «Sản phẩm › Cài đặt tour trong ngày».
 8. **Ngày lễ +20%** chưa tự áp cho tour; hiện nhập qua «Giá theo ngày đi».
+
+## Giá G4 / G2 mới + trải nghiệm mở rộng (21/12/2026, chị Hân gửi thông báo giá + wiki 04.3)
+
+**Giá G4 / G2** — nguồn: thông báo công ty chị dán (wiki 02.1 / 02.2 vẫn bản 25/10/2026, chưa cập nhật). Giá niêm yết booking đặt từ 19/12/2026 + ngày đi từ 02/01/2027: G4 900.000 / 450.000, G2 1.650.000 / 1.045.000 (đã gồm phí bến cảng), ưu đãi B2C theo 01.1 mục 4.
+- Giá bán trên web (đã có từ 19/12, «Giá theo ngày đi»): G4 800.000 / 400.000 · G2 1.550.000 / 995.000 — đúng niêm yết − B2C (100.000 NL, 50.000 TE). Đơn hàng tính đúng.
+- LỖI đã sửa: trang tour khách đang thấy hiện **giá gạch 800.000 = giá bán 800.000** (G2: 1.550.000 = 1.550.000) cho ngày đi từ 02/01/2027, vì ô gạch lấy cứng giá gốc cũ của gói. Nay giá gạch = giá bán đang hiện + ưu đãi B2C (ô CMS mới «Ưu đãi B2C / khách»): 2027 → gạch 900.000 / bán 800.000, G2 gạch 1.650.000 / bán 1.550.000; 2026 giữ gạch 800.000 / bán 700.000 (G2 1.550.000 / 1.450.000). Bản thử cũng vậy, kèm nhãn «Giảm 100k/khách». Chỉ áp cho 3 tour khớp số: G4, G2, G2CHONTHOM (Cáp treo). Tour Land «theo web» không luôn khớp (vd VinWonders) → giữ giá gạch của theme.
+- Nút đổi tiền của khung mới dùng chung tỷ giá trang «Cài đặt tiền tệ» của theme (USD / KRW / CNY / RUB) — bỏ ô tỷ giá trùng.
+- Chưa làm: dòng «giá đã gồm phí bến cảng» dưới giá (cần sửa ô ghi chú «Giá theo ngày đi» của 2 tour, phải lưu sản phẩm).
+
+**Trải nghiệm mở rộng (wiki 04.3 «Lặn biển & thể thao biển trong tour đảo», 7 NCC, cập nhật 15/11/2026):**
+- Giá Seawalker đang bán (1.250.000 / 1.550.000 / 2.150.000, người lớn và trẻ em cùng giá) **khớp giá niêm yết NCC Namaste** («Đi bộ dưới đáy biển Seawalker»: Trải nghiệm / Tiêu chuẩn / VIP).
+- LỖI đã sửa: tên gói trên web ghi «10 phút / 15 phút + chụp hình / 20 phút» — thời lượng đó là mô tả gói «mũ» của NCC OCEAN, không phải của Namaste → đổi tên đúng wiki «Đi bộ dưới đáy biển Seawalker · gói Trải nghiệm / Tiêu chuẩn / VIP».
+- Cần chị chốt: NCC nào cho từng tour? OCEAN «mũ VIP» 1.950.000 (có media, 20 phút) khác Namaste VIP 2.150.000. Wiki còn: lặn bình khí OCEAN 3–4 m 2.100.000 · 5–7 m 2.500.000; Eco Beach Hòn Thơm (Sun World) 1.400.000 – 1.950.000 (giá bán cho Sales chờ anh Hậu chốt); thể thao biển (dù bay, phao, mô tô nước, flycam) của OCEAN / Bãi Sao / Mây Trong theo lượt. Mẫu có nhóm «Thể thao biển» — chưa đưa lên vì chưa rõ NCC theo tour.
