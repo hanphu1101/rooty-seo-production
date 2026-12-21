@@ -334,6 +334,8 @@ add_action( 'acf/init', function () {
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
 			) ),
+			$o( 'chot_gio', 'Giờ chốt đặt online (giờ Việt Nam, 0–23)', 'number', array( 'default_value' => 15, 'min' => 0, 'max' => 23, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 15 = phải đặt trước 15:00. Chỉ dùng để khoá ngày, không hiện giờ chốt ra ngoài.' ) ),
+			$o( 'chot_ngay', 'Số ngày phải đặt trước ngày đi', 'number', array( 'default_value' => 1, 'min' => 0, 'max' => 30, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 1 + 15 giờ: đi ngày 22 phải đặt trước 15:00 ngày 21. Ngày bị khoá: khách thấy «không còn nhận đặt online, chọn ngày khác hoặc gọi hotline».' ) ),
 			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
 				'layout'       => 'table',
 				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Chỉ các vùng khớp dòng điểm đón có tiền trong bảng của tour mới phụ thu; điểm ngoài mọi vùng = không phụ thu (0đ). Dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
@@ -456,7 +458,19 @@ function rooty_tnd_opt() {
 			);
 		}
 	}
+	$g             = get_field( 'rt_tnd_chot_gio', 'option' );
+	$n             = get_field( 'rt_tnd_chot_ngay', 'option' );
+	$o['chot_gio']  = '' === (string) $g || null === $g ? 15 : max( 0, min( 23, (int) $g ) );
+	$o['chot_ngay'] = '' === (string) $n || null === $n ? 1 : max( 0, min( 30, (int) $n ) );
 	return $o;
+}
+
+/** Ngày đi sớm nhất còn nhận đặt online (giờ Việt Nam): đi ngày D phải đặt trước «giờ chốt» của ngày D − «số ngày». */
+function rooty_tnd_ngay_som() {
+	$o   = rooty_tnd_opt();
+	$now = new DateTime( 'now', new DateTimeZone( 'Asia/Ho_Chi_Minh' ) );
+	$som = ( clone $now )->setTime( 0, 0 )->modify( '+' . ( $o['chot_ngay'] + ( (int) $now->format( 'G' ) >= $o['chot_gio'] ? 1 : 0 ) ) . ' day' );
+	return $som->format( 'Y-m-d' );
 }
 
 function rooty_tnd_la_ghep( $ten ) {
@@ -788,6 +802,10 @@ add_action( 'shutdown', function () {
 	$order = wc_get_order( $GLOBALS['rooty_tnd_order'] );
 	if ( ! $order || $order->get_meta( '_rooty_tnd' ) ) {
 		return;
+	}
+	$nd = rooty_tnd_ngay( $d['dateStart'] ?? '' );
+	if ( $nd && $nd < rooty_tnd_ngay_som() ) {
+		$order->add_order_note( 'ĐẶT SAU GIỜ CHỐT ONLINE: ngày đi ' . $nd . ', ngày sớm nhất còn nhận đặt online là ' . rooty_tnd_ngay_som() . ' – CSKH kiểm tra chỗ với điều hành trước khi xác nhận.' );
 	}
 	if ( null === $c ) {
 		$order->add_order_note( 'Khung thanh toán mới: không đọc được lựa chọn của khách (điểm đón, dịch vụ) – CSKH kiểm tra lại với khách.' );
@@ -1206,7 +1224,7 @@ function rooty_tnd_trang( $pid ) {
 	$cao = rooty_tnd_chieu_cao( $muc );
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
-	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'] ) ) : null;
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'], 'chot_gio' => $opt['chot_gio'], 'chot_ngay' => $opt['chot_ngay'] ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -1261,7 +1279,7 @@ function rooty_tnd_trang( $pid ) {
             <p class="rtt-tt-ghi" data-tt-ghi hidden>Giá quy đổi để tham khảo · thanh toán bằng VNĐ</p>
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
-            <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required></div>
+            <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( function_exists( 'rooty_tnd_ngay_som' ) ? rooty_tnd_ngay_som() : wp_date( 'Y-m-d' ) ); ?>" required></div>
           <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' (' . esc_html( $bt['cfg']['ma_rieng'] ) . ')' : ''; ?> →</button><?php endif; ?></p>
             <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : $ma = $bt ? ( rooty_tnd_la_ghep( $g['ten'] ) ? $bt['cfg']['ma_ghep'] : $bt['cfg']['ma_rieng'] ) : ''; ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] . ( $ma ? ' (' . $ma . ')' : '' ) ); ?></button><?php endforeach; ?></div>
             <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
@@ -1289,7 +1307,7 @@ function rooty_tnd_trang( $pid ) {
               <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
               <div class="rtt-hdv" data-hdv hidden><label for="rtt-hdv">Hướng dẫn viên (tour riêng):</label><select id="rtt-hdv" data-hdv-chon></select></div>
               <div class="rtt-cu"><p><span>Khách cũ đặt lại tour (−10%):</span><a href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo CSKH</a></p>
-                <input type="tel" name="khach_cu" inputmode="tel" placeholder="Nhập SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
+                <input type="tel" name="khach_cu" inputmode="tel" placeholder="SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
                 <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
             <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm mở rộng tại đảo</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
               <small class="rtt-sw-phu">Giá niêm yết OCEAN, chọn số lượng muốn thêm vào đơn</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
@@ -1666,7 +1684,7 @@ RTTND;
 .rtt-step { margin: 0 0 16px; }
 .rtt-step-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f172a; }
 .rtt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
-.rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form textarea, .rtt-pm input {
+.rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form input[type="tel"], .rtt-form textarea, .rtt-pm input {
   width: 100%; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #f8fafc; margin: 0; font-size: 12px; font-weight: 700; color: #0f172a; }
 .rtt-box input[type="text"], .rtt-box textarea { background: #fff; font-weight: 500; font-size: 13px; }
 .rtt-form input:focus, .rtt-form textarea:focus, .rtt-pm input:focus { outline: 2px solid rgba(49, 130, 123, .3); border-color: var(--t-dk); }
@@ -1788,7 +1806,7 @@ RTTND;
 .rtt-cu p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: #d97706; }
 .rtt-cu a { color: var(--t-dk); font-size: 11.5px; text-decoration: none; }
 .rtt-cu small { display: block; margin-top: 6px; font-size: 10.5px; color: #64748b; }
-.rtt-form .rtt-cu input { background: #fff; font-weight: 500; font-size: 13px; }
+.rtt-form .rtt-cu input { background: #fff; font-weight: 500; font-size: 13px; box-sizing: border-box; }
 .rtt-them-dv { background: #fff; border-color: #fde68a; }
 .rtt-them-dv .rtt-step-t { color: #b45309; }
 .rtt-sw-mo { border: 0; background: none; font-size: 11px; font-weight: 700; color: #b45309; text-decoration: underline; cursor: pointer; text-transform: none; letter-spacing: 0; }
@@ -1909,6 +1927,14 @@ RTTND;
   // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
   var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
   var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
+  // Ngày đi sớm nhất còn nhận đặt online theo giờ Việt Nam (giờ chốt + số ngày trong CMS; trang có thể bị cache nên tính lại ở trình duyệt)
+  var ngaySom = function () {
+    var vn = new Date(Date.now() + 7 * 3600 * 1000), gio = O.chot_gio === undefined ? 15 : O.chot_gio, n = O.chot_ngay === undefined ? 1 : O.chot_ngay;
+    var d = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + n + (vn.getUTCHours() >= gio ? 1 : 0)));
+    return d.toISOString().slice(0, 10);
+  };
+  if (BT) ngay.min = ngaySom();
+  var KHOA = 'Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.';
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
@@ -2321,14 +2347,20 @@ RTTND;
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
-  ngay.addEventListener('change', function () { st.ngay = ngay.value; bao(''); ve(); });
+  ngay.addEventListener('change', function () {
+    if (BT) ngay.min = ngaySom();
+    if (ngay.value && ngay.value < ngay.min) { st.ngay = ''; ngay.value = ''; bao(KHOA); ve(); return; }
+    st.ngay = ngay.value; bao(''); ve();
+  });
   ve();
 
   // «Thanh toán ngay» → cửa sổ xác nhận (như mẫu): tóm tắt + họ tên, SĐT, email
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     bao('');
-    if (!st.ngay || (ngay.min && st.ngay < ngay.min)) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
+    if (BT) ngay.min = ngaySom();
+    if (st.ngay && st.ngay < ngay.min) { bao(KHOA); ngay.focus(); return; }
+    if (!st.ngay) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
     var r = ve();
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;

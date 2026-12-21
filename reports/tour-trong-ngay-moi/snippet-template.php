@@ -387,7 +387,7 @@ function rooty_tnd_trang( $pid ) {
 	$cao = rooty_tnd_chieu_cao( $muc );
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
-	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'] ) ) : null;
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'], 'chot_gio' => $opt['chot_gio'], 'chot_ngay' => $opt['chot_ngay'] ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -442,7 +442,7 @@ function rooty_tnd_trang( $pid ) {
             <p class="rtt-tt-ghi" data-tt-ghi hidden>Giá quy đổi để tham khảo · thanh toán bằng VNĐ</p>
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
-            <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required></div>
+            <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( function_exists( 'rooty_tnd_ngay_som' ) ? rooty_tnd_ngay_som() : wp_date( 'Y-m-d' ) ); ?>" required></div>
           <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' (' . esc_html( $bt['cfg']['ma_rieng'] ) . ')' : ''; ?> →</button><?php endif; ?></p>
             <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : $ma = $bt ? ( rooty_tnd_la_ghep( $g['ten'] ) ? $bt['cfg']['ma_ghep'] : $bt['cfg']['ma_rieng'] ) : ''; ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] . ( $ma ? ' (' . $ma . ')' : '' ) ); ?></button><?php endforeach; ?></div>
             <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
@@ -470,7 +470,7 @@ function rooty_tnd_trang( $pid ) {
               <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
               <div class="rtt-hdv" data-hdv hidden><label for="rtt-hdv">Hướng dẫn viên (tour riêng):</label><select id="rtt-hdv" data-hdv-chon></select></div>
               <div class="rtt-cu"><p><span>Khách cũ đặt lại tour (−10%):</span><a href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo CSKH</a></p>
-                <input type="tel" name="khach_cu" inputmode="tel" placeholder="Nhập SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
+                <input type="tel" name="khach_cu" inputmode="tel" placeholder="SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
                 <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
             <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm mở rộng tại đảo</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
               <small class="rtt-sw-phu">Giá niêm yết OCEAN, chọn số lượng muốn thêm vào đơn</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>

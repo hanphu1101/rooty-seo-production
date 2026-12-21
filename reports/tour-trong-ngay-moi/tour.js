@@ -79,6 +79,14 @@
   // Ưu đãi B2C + ưu đãi nhóm chỉ áp cho ngày đi đến hết mốc CMS (trống = luôn áp)
   var b2cCon = function () { return !(C && C.b2c_den) || !st.ngay || st.ngay <= C.b2c_den; };
   var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
+  // Ngày đi sớm nhất còn nhận đặt online theo giờ Việt Nam (giờ chốt + số ngày trong CMS; trang có thể bị cache nên tính lại ở trình duyệt)
+  var ngaySom = function () {
+    var vn = new Date(Date.now() + 7 * 3600 * 1000), gio = O.chot_gio === undefined ? 15 : O.chot_gio, n = O.chot_ngay === undefined ? 1 : O.chot_ngay;
+    var d = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + n + (vn.getUTCHours() >= gio ? 1 : 0)));
+    return d.toISOString().slice(0, 10);
+  };
+  if (BT) ngay.min = ngaySom();
+  var KHOA = 'Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.';
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
@@ -491,14 +499,20 @@
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
-  ngay.addEventListener('change', function () { st.ngay = ngay.value; bao(''); ve(); });
+  ngay.addEventListener('change', function () {
+    if (BT) ngay.min = ngaySom();
+    if (ngay.value && ngay.value < ngay.min) { st.ngay = ''; ngay.value = ''; bao(KHOA); ve(); return; }
+    st.ngay = ngay.value; bao(''); ve();
+  });
   ve();
 
   // «Thanh toán ngay» → cửa sổ xác nhận (như mẫu): tóm tắt + họ tên, SĐT, email
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     bao('');
-    if (!st.ngay || (ngay.min && st.ngay < ngay.min)) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
+    if (BT) ngay.min = ngaySom();
+    if (st.ngay && st.ngay < ngay.min) { bao(KHOA); ngay.focus(); return; }
+    if (!st.ngay) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
     var r = ve();
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
