@@ -210,6 +210,8 @@ function rooty_tnd_chieu_cao( $muc ) {
 	return $cao;
 }
 
+/*BANGGIA*/
+
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
 	$ten  = get_the_title( $pid );
@@ -383,6 +385,9 @@ function rooty_tnd_trang( $pid ) {
 	}
 	$g0  = $goi[ $chon ] ?? array( 'nl' => 0, 'te' => 0, 'goc' => 0, 'ghi' => '' );
 	$cao = rooty_tnd_chieu_cao( $muc );
+	$cfg = rooty_tnd_cfg( $pid );
+	$opt = rooty_tnd_opt();
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array() ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -429,16 +434,17 @@ function rooty_tnd_trang( $pid ) {
         <?php endforeach; ?>
       </div>
       <aside class="rtt-book" id="dat-tour" aria-label="Đặt tour">
-        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>">
+        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>" data-pid="<?php echo (int) $pid; ?>" data-cfg="<?php echo esc_attr( wp_json_encode( $bt ) ); ?>">
           <div class="rtt-price-box">
-            <p class="rtt-lbl">Đơn giá / người lớn</p>
+            <div class="rtt-lbl-hang"><p class="rtt-lbl">Đơn giá / người lớn</p><?php if ( $bt && $bt['opt']['ty_gia'] ) : ?><div class="rtt-tt" role="group" aria-label="Tiền tệ"><button type="button" data-tt="VND" aria-pressed="true">VND</button><?php foreach ( $bt['opt']['ty_gia'] as $t ) : ?><button type="button" data-tt="<?php echo esc_attr( $t['ma'] ); ?>" aria-pressed="false"><?php echo esc_html( $t['ma'] ); ?></button><?php endforeach; ?></div><?php endif; ?></div>
             <div class="rtt-price"><strong data-gia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong><s data-goc hidden></s><span class="rtt-giam-tag" data-giam-tag hidden></span></div>
             <p class="rtt-ngay-ghi" data-ngay-ghi hidden></p>
+            <p class="rtt-tt-ghi" data-tt-ghi hidden>Giá quy đổi để tham khảo · thanh toán bằng VNĐ</p>
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
             <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required></div>
-          <div class="rtt-step"><p class="rtt-step-t">2. Chọn loại tour</p>
-            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] ); ?></button><?php endforeach; ?></div>
+          <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' (' . esc_html( $bt['cfg']['ma_rieng'] ) . ')' : ''; ?> →</button><?php endif; ?></p>
+            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : $ma = $bt ? ( rooty_tnd_la_ghep( $g['ten'] ) ? $bt['cfg']['ma_ghep'] : $bt['cfg']['ma_rieng'] ) : ''; ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] . ( $ma ? ' (' . $ma . ')' : '' ) ); ?></button><?php endforeach; ?></div>
             <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
           <div class="rtt-dat" data-dat>
             <div class="rtt-step"><p class="rtt-step-t">3. Số lượng hành khách</p>
@@ -447,16 +453,29 @@ function rooty_tnd_trang( $pid ) {
                 <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><small><?php echo esc_html( $cao['te'] ); ?></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
                 <?php if ( $cao['free'] ) : ?><div class="rtt-sl-i" data-loai="eb"><p>Em bé</p><small><?php echo esc_html( $cao['free'] ); ?> (miễn phí)</small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt em bé">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm em bé">+</button></div></div><?php endif; ?>
               </div></div>
-            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-don">4. Điểm đón / trả khách</label>
-              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required></div>
-            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi">5. Ghi chú cho Rooty Trip</label>
+            <div class="rtt-step rtt-box"><p class="rtt-step-t"><label for="rtt-don">4. Điểm đón / trả khách</label><span class="rtt-don-nhan" data-don-nhan hidden></span></p>
+              <select class="rtt-don-chon" data-don-chon aria-label="Khu vực đón" hidden></select>
+              <p class="rtt-don-ghi" data-don-ghi hidden></p>
+              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required>
+              <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
+            <div class="rtt-step rtt-box" data-dv><p class="rtt-step-t">5. Tùy chọn dịch vụ, HDV &amp; khách cũ</p>
+              <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>
+              <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
+              <div class="rtt-hdv" data-hdv hidden><label for="rtt-hdv">Hướng dẫn viên (tour riêng):</label><select id="rtt-hdv" data-hdv-chon></select></div>
+              <div class="rtt-cu"><p><span>Khách cũ đặt lại tour (−10%):</span><a href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo CSKH</a></p>
+                <input type="tel" name="khach_cu" inputmode="tel" placeholder="Nhập SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
+                <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
+            <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm mở rộng tại đảo</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
+              <small class="rtt-sw-phu">Giá vé Seawalker, một giá mọi khách</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
+            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>
               <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
-            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t">6. Tạm tính giá tour <span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
-              <div class="rtt-tong"><span>Tổng thanh toán</span><strong data-tong></strong></div></div>
+            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
+              <div class="rtt-tong"><div><span>Tổng thanh toán trọn gói</span><?php if ( $bt && $bt['cfg']['vat'] ) : ?><small><?php echo esc_html( $bt['cfg']['vat'] ); ?></small><?php endif; ?></div><strong data-tong></strong></div></div>
             <div class="rtt-nut"><button type="submit" class="rtt-pay">Thanh toán ngay →</button><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Tư vấn</a></div>
             <p class="rtt-msg" role="status" aria-live="polite" hidden></p>
+            <?php if ( $bt && $bt['cfg']['huy'] ) : ?><p class="rtt-huy"><?php echo esc_html( $bt['cfg']['huy'] ); ?></p><?php endif; ?>
           </div>
-          <div class="rtt-lh" data-lh hidden><p>Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.</p>
+          <div class="rtt-lh" data-lh hidden><p data-lh-chu>Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.</p>
             <div class="rtt-nut"><a class="rtt-pay" href="tel:0886068886">Gọi 088.606.8886</a><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo</a></div></div>
         </form>
       </aside>
@@ -475,6 +494,24 @@ function rooty_tnd_trang( $pid ) {
       <div class="rtt-human" hidden></div><p class="rtt-msg" role="status" aria-live="polite" hidden></p>
     </form>
   </div>
+  <?php if ( $bt && $bt['cfg']['rieng_bat'] ) : $co_te = (bool) array_filter( array_column( $bt['cfg']['rieng_bac'], 'te' ), 'is_int' ); $pt = rtrim( rtrim( number_format( (float) $bt['cfg']['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ); ?>
+  <div class="rtt-bg" hidden role="dialog" aria-modal="true" aria-labelledby="rtt-bg-t"><div class="rtt-bg-box">
+    <div class="rtt-pm-dau"><div><span class="rtt-pm-nho">Tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' · ' . esc_html( $bt['cfg']['ma_rieng'] ) : ''; ?></span><p class="rtt-pm-t" id="rtt-bg-t">Bảng giá tour riêng theo số khách</p></div><button type="button" class="rtt-pm-x" data-bg-x aria-label="Đóng">✕</button></div>
+    <table class="rtt-bg-bang"><thead><tr><th>Số khách (vé)</th><th>Giá / khách</th><?php if ( $co_te ) : ?><th>Trẻ em 1m–1m4</th><?php endif; ?></tr></thead><tbody>
+    <?php foreach ( $bt['cfg']['rieng_bac'] as $b2 ) : ?><tr><td><?php echo (int) $b2['tu'] . ( '' === $b2['den'] || 0 === $b2['den'] ? '+' : ( $b2['den'] > $b2['tu'] ? '–' . (int) $b2['den'] : '' ) ); ?></td><td><?php echo $b2['nl'] ? esc_html( rooty_tnd_tien( $b2['nl'] ) ) : 'Điều hành báo giá'; ?></td><?php if ( $co_te ) : ?><td><?php echo '' !== $b2['te'] ? esc_html( rooty_tnd_tien( $b2['te'] ) ) : ''; ?></td><?php endif; ?></tr><?php endforeach; ?>
+    </tbody></table>
+    <p class="rtt-bg-ghi">Trẻ em 1m–dưới 1m4 tính 1/2 vé, em bé dưới 1m miễn phí. Tối thiểu <?php echo (int) $bt['cfg']['rieng_min']; ?> khách (đoàn ít hơn trả bằng tổng tiền mức <?php echo (int) $bt['cfg']['rieng_min']; ?> khách).<?php
+	if ( (float) $bt['cfg']['rieng_giam_pt'] > 0 && 'luon' === $bt['cfg']['rieng_giam'] ) {
+		echo ' Giá trên chưa trừ ưu đãi tour riêng ' . esc_html( $pt ) . '%.';
+	} elseif ( (float) $bt['cfg']['rieng_giam_pt'] > 0 && 'tu10' === $bt['cfg']['rieng_giam'] ) {
+		echo ' Từ 10 vé giảm ' . esc_html( $pt ) . '%.';
+	}
+	if ( $bt['cfg']['ve_nl'] ) {
+		echo ' Chưa gồm ' . esc_html( $bt['cfg']['ve_ten'] ) . ' (' . esc_html( rooty_tnd_tien( $bt['cfg']['ve_nl'] ) ) . ' / người lớn' . ( $bt['cfg']['ve_te'] ? ', ' . esc_html( rooty_tnd_tien( $bt['cfg']['ve_te'] ) ) . ' / trẻ em' : '' ) . ( $bt['cfg']['ve_tu_chon'] ? ', khách chọn thêm' : '' ) . ').';
+	}
+	?></p>
+  </div></div>
+  <?php endif; ?>
   <div class="rtt-mbar"><p><small>Giá từ</small><strong data-mgia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong></p><a href="#dat-tour">Đặt tour ngay</a></div>
   <div class="rtt-lb" hidden><button type="button" class="rtt-lb-x" aria-label="Đóng">×</button><button type="button" class="rtt-lb-p" aria-label="Ảnh trước">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="rtt-lb-n" aria-label="Ảnh sau">›</button></div>
 </main>

@@ -13,7 +13,16 @@ D = Path(__file__).resolve().parent
 popup = (D.parent / 've-tham-quan-local' / 'wp' / 'popup-theme.html').read_text(encoding='utf-8').rstrip('\n')
 popup = popup.replace('data-product-type="ticket"', 'data-product-type="tour"', 1)
 s = (D / 'snippet-template.php').read_text(encoding='utf-8')
-for k, v in {'/*POPUP*/': popup,
+import json
+bg = (D / 'bang-gia.php').read_text(encoding='utf-8').strip('\n')
+nap = {'_ngay': '21/12/2026', 'tour': json.loads((D / 'bang-gia-wiki.json').read_text(encoding='utf-8')),
+       # Loại xe theo số khách: ngưỡng theo mẫu netlify (NEED VERIFICATION) · giảm khi không dùng xe: wiki 02.x «mức chung các tour»
+       'xe': [{'cho': 7, 'den': 6, 'giam': 700000}, {'cho': 16, 'den': 14, 'giam': 1000000}, {'cho': 29, 'den': 26, 'giam': 1200000}, {'cho': 34, 'den': 31, 'giam': 1500000}, {'cho': 45, 'den': 999, 'giam': 2200000}],
+       # Seawalker: giá wiki 04.3 (một giá mọi khách)
+       'seawalker': [{'ten': 'Seawalker gói Trải nghiệm 10 phút', 'gia': 1250000}, {'ten': 'Seawalker gói Tiêu chuẩn 15 phút + chụp hình', 'gia': 1550000}, {'ten': 'Seawalker gói VIP 20 phút', 'gia': 2150000}]}
+bg = bg.replace('/*NAP*/', json.dumps(nap, ensure_ascii=False))
+assert 'RTTNAP' not in json.dumps(nap, ensure_ascii=False)
+for k, v in {'/*BANGGIA*/': bg, '/*POPUP*/': popup,
              '/*CSS*/': (D / 'tour.css').read_text(encoding='utf-8').rstrip('\n'),
              '/*JS*/': (D / 'tour.js').read_text(encoding='utf-8').rstrip('\n')}.items():
     assert s.count(k) == 1 and 'RTTND' not in v, k

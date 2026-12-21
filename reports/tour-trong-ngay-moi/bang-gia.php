@@ -1,0 +1,608 @@
+
+/* ===================================================================================================
+ * Bảng giá đặt tour trong ngày (chị Hân 21/12/2026) — khung CMS + bộ tính giá dùng chung cho trang và máy chủ.
+ * Số liệu: wiki KHU 01 · 02.1–02.8 (giá bán, đọc 21/12/2026), nạp bằng nút ở «Sản phẩm › Cài đặt tour trong ngày».
+ * - Tour ghép: giá gói theme (+ «Giá theo ngày đi», − ưu đãi nhóm #87044) + phụ thu đón / hành lý / Seawalker − tự túc / bữa ăn.
+ * - Tour riêng: giá theo bậc số vé (trẻ em = 1/2 vé), tối thiểu N khách, giảm % theo wiki, + vé đi kèm, phụ thu đón theo loại xe, HDV.
+ * - Khách cũ: chỉ ghi nhận SĐT vào đơn để CSKH xác nhận (chị chốt 21/12/2026), không trừ tiền online.
+ * Máy chủ tính lại từ CMS sau khi theme tạo đơn; không dùng số tiền trình duyệt gửi.
+ * =================================================================================================== */
+
+function rooty_tnd_vi( $id ) {
+	$vi = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', true, 'vi' );
+	return $vi ?: (int) $id;
+}
+
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$f   = function ( $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rtbt_' . $n, 'name' => 'rt_bt_' . $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$s   = function ( $p, $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rtbt_' . $p . '_' . $n, 'name' => $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$w   = function ( $x ) {
+		return array( 'wrapper' => array( 'width' => (string) $x ) );
+	};
+	$tab = function ( $n, $l ) {
+		return array( 'key' => 'field_rtbt_tab_' . $n, 'label' => $l, 'name' => '', 'type' => 'tab', 'placement' => 'top' );
+	};
+	acf_add_local_field_group( array(
+		'key'        => 'group_rtbt',
+		'title'      => 'Rooty · Bảng giá đặt tour (theo wiki 02.x) — khung thanh toán trang tour mới',
+		'menu_order' => 31,
+		'location'   => array( array( array( 'param' => 'product_cat', 'operator' => '==', 'value' => 'tour-trong-ngay' ) ) ),
+		'fields'     => array(
+			$tab( 'chung', 'Chung' ),
+			$f( 'ma_ghep', 'Mã tour ghép', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
+			$f( 'ma_rieng', 'Mã tour riêng', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
+			$f( 'vat', 'Ghi chú VAT', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
+			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
+			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
+			$tab( 'rieng', 'Tour riêng (VIP)' ),
+			$f( 'rieng_bat', 'Cho đặt + thanh toán tour riêng online', 'true_false', $w( 25 ) + array( 'ui' => 1 ) ),
+			$f( 'rieng_min', 'Số khách tối thiểu', 'number', $w( 25 ) + array( 'instructions' => 'Đoàn ít hơn trả bằng tổng tiền mức tối thiểu.' ) ),
+			$f( 'rieng_giam', 'Giảm % tour riêng', 'select', $w( 25 ) + array( 'choices' => array( 'khong' => 'Không giảm', 'tu10' => 'Giảm từ 10 vé', 'luon' => 'Luôn giảm' ) ) ),
+			$f( 'rieng_giam_pt', 'Mức giảm (%)', 'number', $w( 25 ) ),
+			$f( 'rieng_bac', 'Bậc giá tour riêng theo số vé (trẻ em 1m–1m4 = 1/2 vé)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array(
+					$s( 'rieng_bac', 'tu', 'Từ (vé)', 'number' ),
+					$s( 'rieng_bac', 'den', 'Đến (vé) · trống = trở lên', 'number' ),
+					$s( 'rieng_bac', 'nl', 'Giá / khách (0 = điều hành báo giá)', 'number' ),
+					$s( 'rieng_bac', 'te', 'Giá trẻ em / khách · trống = 1/2', 'number' ),
+				),
+			) ),
+			$f( 've_ten', 'Vé đi kèm tour riêng (tên)', 'text', $w( 40 ) ),
+			$f( 've_nl', 'Vé đi kèm · người lớn', 'number', $w( 20 ) ),
+			$f( 've_te', 'Vé đi kèm · trẻ em', 'number', $w( 20 ) ),
+			$f( 've_tu_chon', 'Vé đi kèm do khách chọn', 'true_false', $w( 20 ) + array( 'ui' => 1 ) ),
+			$tab( 'don', 'Điểm đón' ),
+			$f( 'don_mien_phi', 'Tour ghép miễn phí đưa đón mọi khu vực', 'true_false', $w( 33 ) + array( 'ui' => 1 ) ),
+			$f( 'tu_tuc', 'Tour ghép · khách tự túc giảm (đ / khách) · 0 = không cho chọn', 'number', $w( 33 ) ),
+			$f( 'hanh_ly', 'Tour ghép · hành lý chiếm ghế (đ / ghế)', 'number', $w( 33 ) ),
+			$f( 'don', 'Phụ thu đón ngoài khu vực · tour ghép', 'repeater', array(
+				'layout'       => 'table',
+				'instructions' => 'Mức theo nhóm khách; -1 = tour ghép không đón ở khu vực này. «Theo khách» (nếu có) thay mức nhóm, dạng 1-2:100000,3-4:50000 (đ / khách theo cỡ nhóm). Khu vực trung tâm luôn miễn phí.',
+				'sub_fields'   => array(
+					$s( 'don', 'ten', 'Khu vực', 'text' ),
+					$s( 'don', 'muc', 'Mức / nhóm', 'number' ),
+					$s( 'don', 'bac', 'Theo khách', 'text' ),
+				),
+			) ),
+			$f( 'don_rieng', 'Phụ thu đón / điểm ngoài lịch trình · tour riêng (đ / xe; -1 = liên hệ vận hành)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array(
+					$s( 'don_rieng', 'ten', 'Khu vực / điểm', 'text' ),
+					$s( 'don_rieng', 'x7', 'Xe 7', 'number' ),
+					$s( 'don_rieng', 'x16', 'Xe 16', 'number' ),
+					$s( 'don_rieng', 'x29', 'Xe 29', 'number' ),
+					$s( 'don_rieng', 'x34', 'Xe 34', 'number' ),
+					$s( 'don_rieng', 'x45', 'Xe 45', 'number' ),
+				),
+			) ),
+			$f( 'khong_xe', 'Tour riêng · cho chọn «không dùng xe» (giảm theo loại xe ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+			$tab( 'dv', 'Dịch vụ' ),
+			$f( 'an_ten', 'Bữa ăn được giảm khi không dùng (tên)', 'text', $w( 25 ) + array( 'placeholder' => 'bữa trưa' ) ),
+			$f( 'an_nl', 'Giảm · người lớn (đ / khách) · trống = không có mục này', 'number', $w( 25 ) ),
+			$f( 'an_te', 'Giảm · trẻ em · trống = như người lớn', 'number', $w( 25 ) ),
+			$f( 'an_rieng', 'Giảm · tour riêng (nếu khác)', 'number', $w( 25 ) ),
+			$f( 'hdv', 'Phụ thu HDV ngoại ngữ · tour riêng (đ / ngày)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $s( 'hdv', 'ten', 'Ngôn ngữ', 'text' ), $s( 'hdv', 'muc', 'Phụ thu', 'number' ) ),
+			) ),
+			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
+			$f( 'seawalker', 'Bán kèm Seawalker (danh sách ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+		),
+	) );
+	if ( function_exists( 'acf_add_options_sub_page' ) ) {
+		acf_add_options_sub_page( array(
+			'page_title'  => 'Cài đặt đặt tour trong ngày',
+			'menu_title'  => 'Cài đặt tour trong ngày',
+			'menu_slug'   => 'rooty-tnd-cai-dat',
+			'parent_slug' => 'edit.php?post_type=product',
+			'capability'  => 'manage_woocommerce',
+		) );
+	}
+	$o = function ( $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rttnd_' . $n, 'name' => 'rt_tnd_' . $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$q = function ( $p, $n, $l, $t ) {
+		return array( 'key' => 'field_rttnd_' . $p . '_' . $n, 'name' => $n, 'label' => $l, 'type' => $t );
+	};
+	acf_add_local_field_group( array(
+		'key'      => 'group_rttnd',
+		'title'    => 'Khung thanh toán tour trong ngày',
+		'location' => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'rooty-tnd-cai-dat' ) ) ),
+		'fields'   => array(
+			$o( 'ty_gia', 'Tỷ giá hiển thị (chỉ để khách tham khảo; thanh toán vẫn VNĐ) · trống = ẩn nút đổi tiền', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'ty_gia', 'ma', 'Mã (USD…)', 'text' ), $q( 'ty_gia', 'vnd', 'VNĐ cho 1 đơn vị', 'number' ) ),
+			) ),
+			$o( 'xe', 'Loại xe tour riêng theo số khách (phụ thu đón theo xe, giảm khi không dùng xe)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
+			) ),
+			$o( 'seawalker', 'Seawalker bán kèm tour cano (giá / khách, một giá mọi khách)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'seawalker', 'ten', 'Gói', 'text' ), $q( 'seawalker', 'gia', 'Giá', 'number' ), $q( 'seawalker', 'goc', 'Giá gạch (nếu có)', 'number' ) ),
+			) ),
+		),
+	) );
+} );
+
+/** Số nguyên từ ô CMS; '' giữ nguyên rỗng khi $rong. */
+function rooty_tnd_so( $v, $rong = false ) {
+	if ( $rong && ( null === $v || '' === $v ) ) {
+		return '';
+	}
+	return (int) round( (float) $v );
+}
+
+/** Cấu hình bảng giá của tour (đọc từ bản tiếng Việt). null = tour chưa có bảng giá. */
+function rooty_tnd_cfg( $pid ) {
+	static $c = array();
+	$vi = rooty_tnd_vi( $pid );
+	if ( isset( $c[ $vi ] ) ) {
+		return $c[ $vi ];
+	}
+	$g = function ( $k ) use ( $vi ) {
+		return get_field( 'rt_bt_' . $k, $vi );
+	};
+	$bac = array();
+	foreach ( (array) $g( 'rieng_bac' ) as $r ) {
+		if ( is_array( $r ) && (int) ( $r['tu'] ?? 0 ) > 0 ) {
+			$bac[] = array( 'tu' => (int) $r['tu'], 'den' => rooty_tnd_so( $r['den'] ?? '', true ), 'nl' => rooty_tnd_so( $r['nl'] ?? 0 ), 'te' => rooty_tnd_so( $r['te'] ?? '', true ) );
+		}
+	}
+	usort( $bac, function ( $a, $b ) { return $a['tu'] <=> $b['tu']; } );
+	$don = array();
+	foreach ( (array) $g( 'don' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$don[] = array( 'ten' => trim( $r['ten'] ), 'muc' => rooty_tnd_so( $r['muc'] ?? 0 ), 'bac' => trim( (string) ( $r['bac'] ?? '' ) ) );
+		}
+	}
+	$dr = array();
+	foreach ( (array) $g( 'don_rieng' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$x = array( 'ten' => trim( $r['ten'] ) );
+			foreach ( array( 7, 16, 29, 34, 45 ) as $ch ) {
+				$x[ 'x' . $ch ] = rooty_tnd_so( $r[ 'x' . $ch ] ?? -1, true );
+			}
+			$dr[] = $x;
+		}
+	}
+	$hdv = array();
+	foreach ( (array) $g( 'hdv' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$hdv[] = array( 'ten' => trim( $r['ten'] ), 'muc' => rooty_tnd_so( $r['muc'] ?? 0 ) );
+		}
+	}
+	$cfg = array(
+		'ma_ghep' => trim( (string) $g( 'ma_ghep' ) ), 'ma_rieng' => trim( (string) $g( 'ma_rieng' ) ), 'vat' => trim( (string) $g( 'vat' ) ),
+		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ),
+		'rieng_bat' => (bool) $g( 'rieng_bat' ) && $bac, 'rieng_min' => max( 1, (int) $g( 'rieng_min' ) ), 'rieng_giam' => (string) ( $g( 'rieng_giam' ) ?: 'khong' ),
+		'rieng_giam_pt' => (float) $g( 'rieng_giam_pt' ), 'rieng_bac' => $bac,
+		've_ten' => trim( (string) $g( 've_ten' ) ), 've_nl' => rooty_tnd_so( $g( 've_nl' ) ), 've_te' => rooty_tnd_so( $g( 've_te' ) ), 've_tu_chon' => (bool) $g( 've_tu_chon' ),
+		'don_mien_phi' => (bool) $g( 'don_mien_phi' ), 'tu_tuc' => rooty_tnd_so( $g( 'tu_tuc' ) ), 'hanh_ly' => rooty_tnd_so( $g( 'hanh_ly' ) ),
+		'don' => $don, 'don_rieng' => $dr, 'khong_xe' => (bool) $g( 'khong_xe' ),
+		'an_ten' => trim( (string) $g( 'an_ten' ) ), 'an_nl' => rooty_tnd_so( $g( 'an_nl' ), true ), 'an_te' => rooty_tnd_so( $g( 'an_te' ), true ), 'an_rieng' => rooty_tnd_so( $g( 'an_rieng' ), true ),
+		'hdv' => $hdv, 'khong_hdv' => rooty_tnd_so( $g( 'khong_hdv' ) ), 'seawalker' => (bool) $g( 'seawalker' ),
+	);
+	$co = $cfg['ma_ghep'] || $bac || $don || $cfg['hanh_ly'] || '' !== $cfg['an_nl'];
+	return $c[ $vi ] = $co ? $cfg : null;
+}
+
+/** Cài đặt chung: tỷ giá, loại xe, Seawalker. */
+function rooty_tnd_opt() {
+	static $o = null;
+	if ( null !== $o ) {
+		return $o;
+	}
+	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array() );
+	if ( ! function_exists( 'get_field' ) ) {
+		return $o;
+	}
+	foreach ( (array) get_field( 'rt_tnd_ty_gia', 'option' ) as $r ) {
+		if ( is_array( $r ) && trim( (string) ( $r['ma'] ?? '' ) ) && (float) ( $r['vnd'] ?? 0 ) > 0 ) {
+			$o['ty_gia'][] = array( 'ma' => strtoupper( trim( $r['ma'] ) ), 'vnd' => (float) $r['vnd'] );
+		}
+	}
+	foreach ( (array) get_field( 'rt_tnd_xe', 'option' ) as $r ) {
+		if ( is_array( $r ) && (int) ( $r['cho'] ?? 0 ) > 0 ) {
+			$o['xe'][] = array( 'cho' => (int) $r['cho'], 'den' => (int) ( $r['den'] ?? 0 ) ?: 999, 'giam' => rooty_tnd_so( $r['giam'] ?? 0 ) );
+		}
+	}
+	usort( $o['xe'], function ( $a, $b ) { return $a['den'] <=> $b['den']; } );
+	foreach ( (array) get_field( 'rt_tnd_seawalker', 'option' ) as $r ) {
+		if ( is_array( $r ) && trim( (string) ( $r['ten'] ?? '' ) ) && (int) ( $r['gia'] ?? 0 ) > 0 ) {
+			$o['seawalker'][] = array( 'ten' => trim( $r['ten'] ), 'gia' => rooty_tnd_so( $r['gia'] ), 'goc' => rooty_tnd_so( $r['goc'] ?? 0 ) );
+		}
+	}
+	return $o;
+}
+
+function rooty_tnd_la_ghep( $ten ) {
+	return (bool) preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) );
+}
+
+/** Loại xe theo tổng số người trên xe. */
+function rooty_tnd_xe( $nguoi ) {
+	foreach ( rooty_tnd_opt()['xe'] as $x ) {
+		if ( $nguoi <= $x['den'] ) {
+			return $x;
+		}
+	}
+	return null;
+}
+
+/** «1-2:100000,3-4:50000» → mức theo cỡ nhóm. */
+function rooty_tnd_theo_bac( $s, $n ) {
+	foreach ( explode( ',', (string) $s ) as $p ) {
+		if ( preg_match( '/^\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)/', $p, $m ) && $n >= (int) $m[1] && $n <= (int) $m[2] ) {
+			return (int) $m[3];
+		}
+	}
+	return null;
+}
+
+/** Lựa chọn của khách (cookie rtt_chon do trang tour mới đặt ngay trước khi tạo đơn) — chỉ nhận số / chuỗi ngắn. */
+function rooty_tnd_chon_cookie( $pid ) {
+	$c = json_decode( wp_unslash( (string) ( $_COOKIE['rtt_chon'] ?? '' ) ), true );
+	if ( ! is_array( $c ) || rooty_tnd_vi( (int) ( $c['pid'] ?? 0 ) ) !== rooty_tnd_vi( $pid ) ) {
+		return null;
+	}
+	$sw = array();
+	foreach ( (array) ( $c['sw'] ?? array() ) as $k => $v ) {
+		$sw[ (int) $k ] = max( 0, min( 50, (int) $v ) );
+	}
+	return array(
+		'don' => (int) ( $c['don'] ?? -1 ), 'hl' => max( 0, min( 20, (int) ( $c['hl'] ?? 0 ) ) ), 'an' => ! empty( $c['an'] ), 'hdv' => (int) ( $c['hdv'] ?? -1 ),
+		've' => ! empty( $c['ve'] ), 'eb' => max( 0, min( 50, (int) ( $c['eb'] ?? 0 ) ) ), 'sw' => $sw,
+		'cu' => substr( preg_replace( '/[^0-9+ .()-]/', '', (string) ( $c['cu'] ?? '' ) ), 0, 20 ),
+	);
+}
+
+/**
+ * Tính giá một lựa chọn (máy chủ). Trả về:
+ * ok · loi · rieng · tour (tiền dòng tour) · phi [[tên, tiền]] · tong · ghi [ghi chú cho đơn] · don_gia_nl / don_gia_te (đơn giá tour để ghi đơn)
+ */
+function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
+	$cfg = rooty_tnd_cfg( $pid );
+	$kq  = array( 'ok' => false, 'loi' => '', 'rieng' => false, 'tour' => 0, 'phi' => array(), 'tong' => 0, 'ghi' => array(), 'don_gia_nl' => 0, 'don_gia_te' => 0 );
+	if ( ! $cfg ) {
+		$kq['loi'] = 'Tour chưa có bảng giá';
+		return $kq;
+	}
+	$nl   = max( 0, (int) $nl );
+	$te   = max( 0, (int) $te );
+	$eb   = (int) ( $c['eb'] ?? 0 );
+	$tien = function ( $n ) {
+		return number_format( (float) $n, 0, ',', '.' ) . 'đ';
+	};
+	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi );
+	if ( $kq['rieng'] ) {
+		if ( ! $cfg['rieng_bat'] ) {
+			$kq['loi'] = 'Tour riêng chưa mở đặt online';
+			return $kq;
+		}
+		$ve  = $nl + $te / 2;
+		$bv  = max( (int) floor( $ve ), $cfg['rieng_min'] ); // bậc theo số vé quy đổi, làm tròn xuống (NEED VERIFICATION); dưới mức tối thiểu dùng bậc tối thiểu
+		$bac = null;
+		foreach ( $cfg['rieng_bac'] as $b ) {
+			if ( $bv >= $b['tu'] && ( '' === $b['den'] || 0 === $b['den'] || $bv <= $b['den'] ) ) {
+				$bac = $b;
+			}
+		}
+		if ( ! $bac || ! $bac['nl'] ) {
+			$kq['loi'] = 'Số khách này cần điều hành báo giá';
+			return $kq;
+		}
+		$g_nl = $bac['nl'];
+		$g_te = '' !== $bac['te'] ? $bac['te'] : (int) round( $g_nl / 2 );
+		$tour = $ve < $cfg['rieng_min'] ? $g_nl * $cfg['rieng_min'] : $nl * $g_nl + $te * $g_te;
+		$kq['ghi'][] = 'Tour riêng ' . $cfg['ma_rieng'] . ': bậc ' . $bv . ' vé · ' . $tien( $g_nl ) . '/khách' . ( $te ? ' · trẻ em ' . $tien( $g_te ) : '' ) . ( $ve < $cfg['rieng_min'] ? ' · tính mức tối thiểu ' . $cfg['rieng_min'] . ' khách' : '' );
+		if ( $cfg['rieng_giam_pt'] > 0 && ( 'luon' === $cfg['rieng_giam'] || ( 'tu10' === $cfg['rieng_giam'] && $ve >= 10 ) ) ) {
+			$gg    = (int) ( round( $tour * $cfg['rieng_giam_pt'] / 100 / 1000 ) * 1000 );
+			$tour -= $gg;
+			$kq['ghi'][] = 'Ưu đãi tour riêng −' . rtrim( rtrim( number_format( $cfg['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ) . '%: −' . $tien( $gg );
+		}
+		if ( $cfg['ve_nl'] && ( ! $cfg['ve_tu_chon'] || ! empty( $c['ve'] ) ) ) {
+			$tv    = $nl * $cfg['ve_nl'] + $te * $cfg['ve_te'];
+			$tour += $tv;
+			$kq['ghi'][] = $cfg['ve_ten'] . ': ' . $nl . ' × ' . $tien( $cfg['ve_nl'] ) . ( $te ? ' + ' . $te . ' × ' . $tien( $cfg['ve_te'] ) : '' );
+		}
+		$kq['tour']       = $tour;
+		$kq['don_gia_nl'] = $g_nl;
+		$kq['don_gia_te'] = $g_te;
+		$xe   = rooty_tnd_xe( $nl + $te + $eb );
+		$don  = (int) ( $c['don'] ?? -1 );
+		if ( $don >= 0 ) {
+			$d = $cfg['don_rieng'][ $don ] ?? null;
+			$m = ( $d && $xe ) ? ( $d[ 'x' . $xe['cho'] ] ?? -1 ) : -1;
+			if ( '' === $m || $m < 0 ) {
+				$kq['loi'] = 'Điểm đón này cần liên hệ vận hành';
+				return $kq;
+			}
+			if ( $m > 0 ) {
+				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
+			}
+		} elseif ( -2 === $don && $cfg['khong_xe'] && $xe && $xe['giam'] ) {
+			$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
+		}
+		$h = (int) ( $c['hdv'] ?? -1 );
+		if ( $h >= 0 && isset( $cfg['hdv'][ $h ] ) ) {
+			$kq['phi'][] = array( 'HDV ' . $cfg['hdv'][ $h ]['ten'], $cfg['hdv'][ $h ]['muc'] );
+		} elseif ( -2 === $h && $cfg['khong_hdv'] ) {
+			$kq['phi'][] = array( 'Không dùng hướng dẫn viên', -$cfg['khong_hdv'] );
+		}
+		$an_n = '' !== $cfg['an_rieng'] ? $cfg['an_rieng'] : $cfg['an_nl'];
+	} else {
+		$goi = null;
+		foreach ( rooty_tnd_goi( $pid ) as $g ) {
+			if ( rooty_vtq_chuan_tnd( $g['ten'] ) === rooty_vtq_chuan_tnd( $ten_goi ) ) {
+				$goi = $g;
+			}
+		}
+		if ( ! $goi ) {
+			$kq['loi'] = 'Gói không khớp';
+			return $kq;
+		}
+		$p_nl = $goi['nl'];
+		$p_te = $goi['te'];
+		foreach ( $goi['lich'] as $l ) {
+			if ( $ngay && $ngay >= $l['tu'] && $ngay <= ( $l['den'] ?: '9999-12-31' ) ) {
+				$p_nl = $l['nl'];
+				$p_te = $l['te'];
+			}
+		}
+		$vq   = $nl + $te / 2;
+		$tour = $nl * $p_nl + $te * $p_te - ( $goi['giam'] && $vq > 4 ? (int) round( ( $vq - 4 ) * $goi['giam'] ) : 0 );
+		$kq['tour']       = $tour;
+		$kq['don_gia_nl'] = $p_nl;
+		$kq['don_gia_te'] = $p_te;
+		$don = (int) ( $c['don'] ?? -1 );
+		if ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
+			$d = $cfg['don'][ $don ] ?? null;
+			if ( ! $d || $d['muc'] < 0 ) {
+				$kq['loi'] = 'Tour ghép không đón ở khu vực này';
+				return $kq;
+			}
+			if ( $d['bac'] ) {
+				$m = rooty_tnd_theo_bac( $d['bac'], $nl + $te );
+				if ( null === $m ) {
+					$kq['loi'] = 'Nhóm đông, cần liên hệ để báo phụ thu đón';
+					return $kq;
+				}
+				if ( $m ) {
+					$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (' . ( $nl + $te ) . ' khách × ' . $tien( $m ) . ')', $m * ( $nl + $te ) );
+				}
+			} elseif ( $d['muc'] > 0 ) {
+				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (theo nhóm)', $d['muc'] );
+			}
+		} elseif ( -2 === $don && $cfg['tu_tuc'] ) {
+			$kq['phi'][] = array( 'Tự túc đến điểm tập trung (' . ( $nl + $te ) . ' khách)', -$cfg['tu_tuc'] * ( $nl + $te ) );
+		}
+		$hl = (int) ( $c['hl'] ?? 0 );
+		if ( $hl && $cfg['hanh_ly'] ) {
+			$kq['phi'][] = array( 'Hành lý chiếm ghế xe (' . $hl . ' ghế)', $hl * $cfg['hanh_ly'] );
+		}
+		$an_n = $cfg['an_nl'];
+	}
+	if ( ! empty( $c['an'] ) && '' !== $an_n ) {
+		$an_t = '' !== $cfg['an_te'] ? $cfg['an_te'] : $an_n;
+		$ga   = $nl * $an_n + $te * $an_t;
+		if ( $ga ) {
+			$kq['phi'][] = array( 'Không dùng ' . ( $cfg['an_ten'] ?: 'bữa ăn' ) . ' (' . ( $nl + $te ) . ' khách)', -$ga );
+		}
+	}
+	if ( $cfg['seawalker'] ) {
+		foreach ( rooty_tnd_opt()['seawalker'] as $k => $s ) {
+			$q = (int) ( $c['sw'][ $k ] ?? 0 );
+			if ( $q ) {
+				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
+			}
+		}
+	}
+	if ( $eb ) {
+		$kq['ghi'][] = 'Em bé dưới 1m (miễn phí): ' . $eb;
+	}
+	if ( ! empty( $c['cu'] ) ) {
+		$kq['ghi'][] = 'KHÁCH CŨ đặt lại (SĐT đã đi: ' . $c['cu'] . ') – CSKH xác nhận rồi giảm 10% trên giá sau ưu đãi (chưa trừ online)';
+	}
+	$kq['tong'] = max( 0, $kq['tour'] + array_sum( array_column( $kq['phi'], 1 ) ) );
+	$kq['ok']   = $kq['tour'] > 0;
+	return $kq;
+}
+
+function rooty_vtq_chuan_tnd( $s ) {
+	return function_exists( 'rooty_vtq_chuan' ) ? rooty_vtq_chuan( $s ) : mb_strtolower( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $s ) ) ) );
+}
+
+/** Ngày đi trong formData của theme («yyyy/mm/dd» hoặc «dd/mm/yyyy») → Y-m-d. */
+function rooty_tnd_ngay( $s ) {
+	$s = trim( (string) $s );
+	if ( preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $s, $x ) ) {
+		return "$x[1]-$x[2]-$x[3]";
+	}
+	return preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $s, $x ) ? "$x[3]-$x[2]-$x[1]" : '';
+}
+
+function rooty_tnd_form() {
+	$d = array();
+	if ( wp_doing_ajax() && 'created_order_fake' === ( $_POST['action'] ?? '' ) ) {
+		parse_str( wp_unslash( (string) ( $_POST['formData'] ?? '' ) ), $d );
+	}
+	return $d;
+}
+
+/* Tour riêng: theme tạo đơn theo giá ô «Loại gói dịch vụ» (gói riêng để trống = 0đ, bị chốt chặn đơn 0đ) →
+   trong lúc tạo đơn, gói riêng mang đơn giá tạm theo bảng giá; shutdown sửa lại số tiền chính xác. */
+add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id ) {
+	$d = rooty_tnd_form();
+	if ( ! $d || ! is_array( $v ) || (int) ( $d['proId'] ?? 0 ) !== (int) $post_id || ! rooty_tnd_la( $post_id ) ) {
+		return $v;
+	}
+	$k = 'type_product_tour';
+	foreach ( $v as $i => $r ) {
+		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '' ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
+			continue;
+		}
+		$c  = rooty_tnd_chon_cookie( $post_id ) ?: array();
+		$kq = rooty_tnd_tinh( $post_id, $r[ 'title_' . $k ], rooty_tnd_ngay( $d['dateStart'] ?? '' ), (int) ( $d['qtyAdult'] ?? 0 ), (int) ( $d['qtyChild'] ?? 0 ), $c );
+		if ( $kq['ok'] ) {
+			$v[ $i ][ 'price_' . $k ]           = (int) round( $kq['tour'] / max( 1, (int) ( $d['qtyAdult'] ?? 1 ) ) );
+			$v[ $i ][ 'price_child_' . $k ]     = 0;
+			$v[ $i ][ 'price_surcharge_' . $k ] = 0;
+		}
+	}
+	return $v;
+}, 20, 2 );
+
+add_action( 'woocommerce_new_order', function ( $oid ) {
+	if ( wp_doing_ajax() && 'created_order_fake' === ( $_POST['action'] ?? '' ) ) {
+		$GLOBALS['rooty_tnd_order'] = (int) $oid;
+	}
+} );
+// Sau «Giá theo ngày đi» (ưu tiên 5) và ưu đãi nhóm #87044 (10): sửa tiền tour riêng + thêm dòng phụ thu / giảm trừ
+add_action( 'shutdown', function () {
+	if ( empty( $GLOBALS['rooty_tnd_order'] ) || ! function_exists( 'wc_get_order' ) ) {
+		return;
+	}
+	$d   = rooty_tnd_form();
+	$pid = (int) ( $d['proId'] ?? 0 );
+	if ( ! $pid || ! rooty_tnd_la( $pid ) || ! rooty_tnd_cfg( $pid ) ) {
+		return;
+	}
+	$c     = rooty_tnd_chon_cookie( $pid );
+	$order = wc_get_order( $GLOBALS['rooty_tnd_order'] );
+	if ( ! $order || $order->get_meta( '_rooty_tnd' ) ) {
+		return;
+	}
+	if ( null === $c ) {
+		$order->add_order_note( 'Khung thanh toán mới: không đọc được lựa chọn của khách (điểm đón, dịch vụ) – CSKH kiểm tra lại với khách.' );
+		$order->update_meta_data( '_rooty_tnd', 'khong-co-lua-chon' );
+		$order->save();
+		return;
+	}
+	$kq = rooty_tnd_tinh( $pid, $d['typeCombo'] ?? '', rooty_tnd_ngay( $d['dateStart'] ?? '' ), (int) ( $d['qtyAdult'] ?? 0 ), (int) ( $d['qtyChild'] ?? 0 ), $c );
+	if ( ! $kq['ok'] ) {
+		$order->add_order_note( 'Khung thanh toán mới: chưa tính được giá (' . $kq['loi'] . ') – CSKH liên hệ khách.' );
+		$order->update_meta_data( '_rooty_tnd', 'loi' );
+		$order->save();
+		return;
+	}
+	foreach ( $order->get_items() as $item ) {
+		if ( $kq['rieng'] ) {
+			$item->set_subtotal( $kq['tour'] );
+			$item->set_total( $kq['tour'] );
+			$item->update_meta_data( 'm-price-people', number_format( $kq['don_gia_nl'], 0, ',', '.' ) );
+			if ( (int) ( $d['qtyChild'] ?? 0 ) ) {
+				$item->update_meta_data( 'm-price-child', number_format( $kq['don_gia_te'], 0, ',', '.' ) );
+			}
+		}
+		foreach ( $kq['ghi'] as $g ) {
+			$item->add_meta_data( 'Ghi chú đặt tour', $g );
+		}
+		$item->save();
+		break; // đơn tour 1 dòng
+	}
+	foreach ( $kq['phi'] as $p ) {
+		$fee = new WC_Order_Item_Fee();
+		$fee->set_name( $p[0] );
+		$fee->set_amount( $p[1] );
+		$fee->set_total( $p[1] );
+		$fee->set_tax_status( 'none' );
+		$order->add_item( $fee );
+	}
+	$order->calculate_totals( false );
+	$order->update_meta_data( '_rooty_tnd', wp_json_encode( array( 'chon' => $c, 'tour' => $kq['tour'], 'phi' => $kq['phi'], 'tong' => $kq['tong'] ), JSON_UNESCAPED_UNICODE ) );
+	$order->add_order_note( 'Khung thanh toán tour mới · tiền tour ' . number_format( $kq['tour'], 0, ',', '.' ) . 'đ' . ( $kq['phi'] ? ' · ' . implode( ' · ', array_map( function ( $p ) { return $p[0] . ': ' . ( $p[1] > 0 ? '+' : '' ) . number_format( $p[1], 0, ',', '.' ) . 'đ'; }, $kq['phi'] ) ) : '' ) . ( $kq['ghi'] ? ' · ' . implode( ' · ', $kq['ghi'] ) : '' ) );
+	$order->save();
+}, 15 );
+
+/* ---------- Nạp bảng giá từ wiki (nút ở «Sản phẩm › Cài đặt tour trong ngày») ---------- */
+function rooty_tnd_du_lieu_nap() {
+	return json_decode( <<<'RTTNAP'
+/*NAP*/
+RTTNAP
+	, true );
+}
+
+add_action( 'admin_notices', function () {
+	$sc = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $sc || false === strpos( (string) $sc->id, 'rooty-tnd-cai-dat' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return;
+	}
+	$nap = rooty_tnd_du_lieu_nap();
+	echo '<div class="notice notice-info"><p><strong>Nạp bảng giá từ wiki</strong> (giá bán 02.1–02.8, đọc ' . esc_html( $nap['_ngay'] ?? '' ) . ') vào khung «Bảng giá đặt tour» của ' . count( $nap['tour'] ?? array() ) . ' tour, kèm loại xe và Seawalker ở trang này. Chỉ ghi ô đang trống, trừ khi chọn ghi đè.</p>'
+		. '<form method="post"><input type="hidden" name="rooty_tnd_nap" value="1">' . wp_nonce_field( 'rooty_tnd_nap', '_rtnap', true, false )
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè số đang có</label> <button class="button button-primary">Nạp bảng giá</button></form></div>';
+	if ( isset( $_GET['rooty_tnd_da_nap'] ) ) {
+		echo '<div class="notice notice-success"><p>Đã nạp bảng giá cho ' . (int) $_GET['rooty_tnd_da_nap'] . ' tour.</p></div>';
+	}
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_tnd_nap'] ) || ! current_user_can( 'manage_woocommerce' ) || ! check_admin_referer( 'rooty_tnd_nap', '_rtnap' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$nap = rooty_tnd_du_lieu_nap();
+	$de  = ! empty( $_POST['ghi_de'] );
+	$rep = function ( $ten, $rows, $cols ) {
+		$out = array();
+		foreach ( (array) $rows as $r ) {
+			$x = array();
+			foreach ( $cols as $c ) {
+				$x[ 'field_rtbt_' . $ten . '_' . $c ] = $r[ $c ] ?? '';
+			}
+			$out[] = $x;
+		}
+		return $out;
+	};
+	$n = 0;
+	foreach ( (array) ( $nap['tour'] ?? array() ) as $pid => $t ) {
+		$pid = (int) $pid;
+		if ( 'product' !== get_post_type( $pid ) ) {
+			continue;
+		}
+		$ghi = function ( $k, $v ) use ( $pid, $de ) {
+			$cu = get_field( 'rt_bt_' . $k, $pid, false );
+			if ( $de || null === $cu || '' === $cu || array() === $cu || false === $cu ) {
+				update_field( 'field_rtbt_' . $k, $v, $pid );
+			}
+		};
+		foreach ( array( 'ma_ghep', 'ma_rieng', 'vat', 'uu_dai', 'huy', 'rieng_min', 'rieng_giam', 'rieng_giam_pt', 've_ten', 've_nl', 've_te', 'tu_tuc', 'hanh_ly', 'an_ten', 'an_nl', 'an_te', 'an_rieng', 'khong_hdv' ) as $k ) {
+			if ( isset( $t[ $k ] ) && '' !== $t[ $k ] ) {
+				$ghi( $k, $t[ $k ] );
+			}
+		}
+		foreach ( array( 'rieng_bat', 've_tu_chon', 'don_mien_phi', 'khong_xe', 'seawalker' ) as $k ) {
+			if ( isset( $t[ $k ] ) && ( $de || ! get_field( 'rt_bt_' . $k, $pid, false ) ) ) {
+				update_field( 'field_rtbt_' . $k, $t[ $k ] ? 1 : 0, $pid );
+			}
+		}
+		$ghi( 'rieng_bac', $rep( 'rieng_bac', $t['rieng_bac'] ?? array(), array( 'tu', 'den', 'nl', 'te' ) ) );
+		$ghi( 'don', $rep( 'don', $t['don'] ?? array(), array( 'ten', 'muc', 'bac' ) ) );
+		$ghi( 'don_rieng', $rep( 'don_rieng', $t['don_rieng'] ?? array(), array( 'ten', 'x7', 'x16', 'x29', 'x34', 'x45' ) ) );
+		$ghi( 'hdv', $rep( 'hdv', $t['hdv'] ?? array(), array( 'ten', 'muc' ) ) );
+		$n++;
+	}
+	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'ten', 'gia', 'goc' ) ) as $k => $cols ) {
+		if ( ! empty( $nap[ $k ] ) && ( $de || ! get_field( 'rt_tnd_' . $k, 'option', false ) ) ) {
+			$rows = array();
+			foreach ( $nap[ $k ] as $r ) {
+				$x = array();
+				foreach ( $cols as $c ) {
+					$x[ 'field_rttnd_' . $k . '_' . $c ] = $r[ $c ] ?? '';
+				}
+				$rows[] = $x;
+			}
+			update_field( 'field_rttnd_' . $k, $rows, 'option' );
+		}
+	}
+	wp_safe_redirect( add_query_arg( 'rooty_tnd_da_nap', $n, wp_get_referer() ?: admin_url( 'edit.php?post_type=product&page=rooty-tnd-cai-dat' ) ) );
+	exit;
+} );

@@ -210,6 +210,614 @@ function rooty_tnd_chieu_cao( $muc ) {
 	return $cao;
 }
 
+/* ===================================================================================================
+ * Bảng giá đặt tour trong ngày (chị Hân 21/12/2026) — khung CMS + bộ tính giá dùng chung cho trang và máy chủ.
+ * Số liệu: wiki KHU 01 · 02.1–02.8 (giá bán, đọc 21/12/2026), nạp bằng nút ở «Sản phẩm › Cài đặt tour trong ngày».
+ * - Tour ghép: giá gói theme (+ «Giá theo ngày đi», − ưu đãi nhóm #87044) + phụ thu đón / hành lý / Seawalker − tự túc / bữa ăn.
+ * - Tour riêng: giá theo bậc số vé (trẻ em = 1/2 vé), tối thiểu N khách, giảm % theo wiki, + vé đi kèm, phụ thu đón theo loại xe, HDV.
+ * - Khách cũ: chỉ ghi nhận SĐT vào đơn để CSKH xác nhận (chị chốt 21/12/2026), không trừ tiền online.
+ * Máy chủ tính lại từ CMS sau khi theme tạo đơn; không dùng số tiền trình duyệt gửi.
+ * =================================================================================================== */
+
+function rooty_tnd_vi( $id ) {
+	$vi = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', true, 'vi' );
+	return $vi ?: (int) $id;
+}
+
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$f   = function ( $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rtbt_' . $n, 'name' => 'rt_bt_' . $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$s   = function ( $p, $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rtbt_' . $p . '_' . $n, 'name' => $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$w   = function ( $x ) {
+		return array( 'wrapper' => array( 'width' => (string) $x ) );
+	};
+	$tab = function ( $n, $l ) {
+		return array( 'key' => 'field_rtbt_tab_' . $n, 'label' => $l, 'name' => '', 'type' => 'tab', 'placement' => 'top' );
+	};
+	acf_add_local_field_group( array(
+		'key'        => 'group_rtbt',
+		'title'      => 'Rooty · Bảng giá đặt tour (theo wiki 02.x) — khung thanh toán trang tour mới',
+		'menu_order' => 31,
+		'location'   => array( array( array( 'param' => 'product_cat', 'operator' => '==', 'value' => 'tour-trong-ngay' ) ) ),
+		'fields'     => array(
+			$tab( 'chung', 'Chung' ),
+			$f( 'ma_ghep', 'Mã tour ghép', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
+			$f( 'ma_rieng', 'Mã tour riêng', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
+			$f( 'vat', 'Ghi chú VAT', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
+			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
+			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
+			$tab( 'rieng', 'Tour riêng (VIP)' ),
+			$f( 'rieng_bat', 'Cho đặt + thanh toán tour riêng online', 'true_false', $w( 25 ) + array( 'ui' => 1 ) ),
+			$f( 'rieng_min', 'Số khách tối thiểu', 'number', $w( 25 ) + array( 'instructions' => 'Đoàn ít hơn trả bằng tổng tiền mức tối thiểu.' ) ),
+			$f( 'rieng_giam', 'Giảm % tour riêng', 'select', $w( 25 ) + array( 'choices' => array( 'khong' => 'Không giảm', 'tu10' => 'Giảm từ 10 vé', 'luon' => 'Luôn giảm' ) ) ),
+			$f( 'rieng_giam_pt', 'Mức giảm (%)', 'number', $w( 25 ) ),
+			$f( 'rieng_bac', 'Bậc giá tour riêng theo số vé (trẻ em 1m–1m4 = 1/2 vé)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array(
+					$s( 'rieng_bac', 'tu', 'Từ (vé)', 'number' ),
+					$s( 'rieng_bac', 'den', 'Đến (vé) · trống = trở lên', 'number' ),
+					$s( 'rieng_bac', 'nl', 'Giá / khách (0 = điều hành báo giá)', 'number' ),
+					$s( 'rieng_bac', 'te', 'Giá trẻ em / khách · trống = 1/2', 'number' ),
+				),
+			) ),
+			$f( 've_ten', 'Vé đi kèm tour riêng (tên)', 'text', $w( 40 ) ),
+			$f( 've_nl', 'Vé đi kèm · người lớn', 'number', $w( 20 ) ),
+			$f( 've_te', 'Vé đi kèm · trẻ em', 'number', $w( 20 ) ),
+			$f( 've_tu_chon', 'Vé đi kèm do khách chọn', 'true_false', $w( 20 ) + array( 'ui' => 1 ) ),
+			$tab( 'don', 'Điểm đón' ),
+			$f( 'don_mien_phi', 'Tour ghép miễn phí đưa đón mọi khu vực', 'true_false', $w( 33 ) + array( 'ui' => 1 ) ),
+			$f( 'tu_tuc', 'Tour ghép · khách tự túc giảm (đ / khách) · 0 = không cho chọn', 'number', $w( 33 ) ),
+			$f( 'hanh_ly', 'Tour ghép · hành lý chiếm ghế (đ / ghế)', 'number', $w( 33 ) ),
+			$f( 'don', 'Phụ thu đón ngoài khu vực · tour ghép', 'repeater', array(
+				'layout'       => 'table',
+				'instructions' => 'Mức theo nhóm khách; -1 = tour ghép không đón ở khu vực này. «Theo khách» (nếu có) thay mức nhóm, dạng 1-2:100000,3-4:50000 (đ / khách theo cỡ nhóm). Khu vực trung tâm luôn miễn phí.',
+				'sub_fields'   => array(
+					$s( 'don', 'ten', 'Khu vực', 'text' ),
+					$s( 'don', 'muc', 'Mức / nhóm', 'number' ),
+					$s( 'don', 'bac', 'Theo khách', 'text' ),
+				),
+			) ),
+			$f( 'don_rieng', 'Phụ thu đón / điểm ngoài lịch trình · tour riêng (đ / xe; -1 = liên hệ vận hành)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array(
+					$s( 'don_rieng', 'ten', 'Khu vực / điểm', 'text' ),
+					$s( 'don_rieng', 'x7', 'Xe 7', 'number' ),
+					$s( 'don_rieng', 'x16', 'Xe 16', 'number' ),
+					$s( 'don_rieng', 'x29', 'Xe 29', 'number' ),
+					$s( 'don_rieng', 'x34', 'Xe 34', 'number' ),
+					$s( 'don_rieng', 'x45', 'Xe 45', 'number' ),
+				),
+			) ),
+			$f( 'khong_xe', 'Tour riêng · cho chọn «không dùng xe» (giảm theo loại xe ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+			$tab( 'dv', 'Dịch vụ' ),
+			$f( 'an_ten', 'Bữa ăn được giảm khi không dùng (tên)', 'text', $w( 25 ) + array( 'placeholder' => 'bữa trưa' ) ),
+			$f( 'an_nl', 'Giảm · người lớn (đ / khách) · trống = không có mục này', 'number', $w( 25 ) ),
+			$f( 'an_te', 'Giảm · trẻ em · trống = như người lớn', 'number', $w( 25 ) ),
+			$f( 'an_rieng', 'Giảm · tour riêng (nếu khác)', 'number', $w( 25 ) ),
+			$f( 'hdv', 'Phụ thu HDV ngoại ngữ · tour riêng (đ / ngày)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $s( 'hdv', 'ten', 'Ngôn ngữ', 'text' ), $s( 'hdv', 'muc', 'Phụ thu', 'number' ) ),
+			) ),
+			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
+			$f( 'seawalker', 'Bán kèm Seawalker (danh sách ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+		),
+	) );
+	if ( function_exists( 'acf_add_options_sub_page' ) ) {
+		acf_add_options_sub_page( array(
+			'page_title'  => 'Cài đặt đặt tour trong ngày',
+			'menu_title'  => 'Cài đặt tour trong ngày',
+			'menu_slug'   => 'rooty-tnd-cai-dat',
+			'parent_slug' => 'edit.php?post_type=product',
+			'capability'  => 'manage_woocommerce',
+		) );
+	}
+	$o = function ( $n, $l, $t, $x = array() ) {
+		return array_merge( array( 'key' => 'field_rttnd_' . $n, 'name' => 'rt_tnd_' . $n, 'label' => $l, 'type' => $t ), $x );
+	};
+	$q = function ( $p, $n, $l, $t ) {
+		return array( 'key' => 'field_rttnd_' . $p . '_' . $n, 'name' => $n, 'label' => $l, 'type' => $t );
+	};
+	acf_add_local_field_group( array(
+		'key'      => 'group_rttnd',
+		'title'    => 'Khung thanh toán tour trong ngày',
+		'location' => array( array( array( 'param' => 'options_page', 'operator' => '==', 'value' => 'rooty-tnd-cai-dat' ) ) ),
+		'fields'   => array(
+			$o( 'ty_gia', 'Tỷ giá hiển thị (chỉ để khách tham khảo; thanh toán vẫn VNĐ) · trống = ẩn nút đổi tiền', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'ty_gia', 'ma', 'Mã (USD…)', 'text' ), $q( 'ty_gia', 'vnd', 'VNĐ cho 1 đơn vị', 'number' ) ),
+			) ),
+			$o( 'xe', 'Loại xe tour riêng theo số khách (phụ thu đón theo xe, giảm khi không dùng xe)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
+			) ),
+			$o( 'seawalker', 'Seawalker bán kèm tour cano (giá / khách, một giá mọi khách)', 'repeater', array(
+				'layout'     => 'table',
+				'sub_fields' => array( $q( 'seawalker', 'ten', 'Gói', 'text' ), $q( 'seawalker', 'gia', 'Giá', 'number' ), $q( 'seawalker', 'goc', 'Giá gạch (nếu có)', 'number' ) ),
+			) ),
+		),
+	) );
+} );
+
+/** Số nguyên từ ô CMS; '' giữ nguyên rỗng khi $rong. */
+function rooty_tnd_so( $v, $rong = false ) {
+	if ( $rong && ( null === $v || '' === $v ) ) {
+		return '';
+	}
+	return (int) round( (float) $v );
+}
+
+/** Cấu hình bảng giá của tour (đọc từ bản tiếng Việt). null = tour chưa có bảng giá. */
+function rooty_tnd_cfg( $pid ) {
+	static $c = array();
+	$vi = rooty_tnd_vi( $pid );
+	if ( isset( $c[ $vi ] ) ) {
+		return $c[ $vi ];
+	}
+	$g = function ( $k ) use ( $vi ) {
+		return get_field( 'rt_bt_' . $k, $vi );
+	};
+	$bac = array();
+	foreach ( (array) $g( 'rieng_bac' ) as $r ) {
+		if ( is_array( $r ) && (int) ( $r['tu'] ?? 0 ) > 0 ) {
+			$bac[] = array( 'tu' => (int) $r['tu'], 'den' => rooty_tnd_so( $r['den'] ?? '', true ), 'nl' => rooty_tnd_so( $r['nl'] ?? 0 ), 'te' => rooty_tnd_so( $r['te'] ?? '', true ) );
+		}
+	}
+	usort( $bac, function ( $a, $b ) { return $a['tu'] <=> $b['tu']; } );
+	$don = array();
+	foreach ( (array) $g( 'don' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$don[] = array( 'ten' => trim( $r['ten'] ), 'muc' => rooty_tnd_so( $r['muc'] ?? 0 ), 'bac' => trim( (string) ( $r['bac'] ?? '' ) ) );
+		}
+	}
+	$dr = array();
+	foreach ( (array) $g( 'don_rieng' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$x = array( 'ten' => trim( $r['ten'] ) );
+			foreach ( array( 7, 16, 29, 34, 45 ) as $ch ) {
+				$x[ 'x' . $ch ] = rooty_tnd_so( $r[ 'x' . $ch ] ?? -1, true );
+			}
+			$dr[] = $x;
+		}
+	}
+	$hdv = array();
+	foreach ( (array) $g( 'hdv' ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$hdv[] = array( 'ten' => trim( $r['ten'] ), 'muc' => rooty_tnd_so( $r['muc'] ?? 0 ) );
+		}
+	}
+	$cfg = array(
+		'ma_ghep' => trim( (string) $g( 'ma_ghep' ) ), 'ma_rieng' => trim( (string) $g( 'ma_rieng' ) ), 'vat' => trim( (string) $g( 'vat' ) ),
+		'uu_dai' => trim( (string) $g( 'uu_dai' ) ), 'huy' => trim( (string) $g( 'huy' ) ),
+		'rieng_bat' => (bool) $g( 'rieng_bat' ) && $bac, 'rieng_min' => max( 1, (int) $g( 'rieng_min' ) ), 'rieng_giam' => (string) ( $g( 'rieng_giam' ) ?: 'khong' ),
+		'rieng_giam_pt' => (float) $g( 'rieng_giam_pt' ), 'rieng_bac' => $bac,
+		've_ten' => trim( (string) $g( 've_ten' ) ), 've_nl' => rooty_tnd_so( $g( 've_nl' ) ), 've_te' => rooty_tnd_so( $g( 've_te' ) ), 've_tu_chon' => (bool) $g( 've_tu_chon' ),
+		'don_mien_phi' => (bool) $g( 'don_mien_phi' ), 'tu_tuc' => rooty_tnd_so( $g( 'tu_tuc' ) ), 'hanh_ly' => rooty_tnd_so( $g( 'hanh_ly' ) ),
+		'don' => $don, 'don_rieng' => $dr, 'khong_xe' => (bool) $g( 'khong_xe' ),
+		'an_ten' => trim( (string) $g( 'an_ten' ) ), 'an_nl' => rooty_tnd_so( $g( 'an_nl' ), true ), 'an_te' => rooty_tnd_so( $g( 'an_te' ), true ), 'an_rieng' => rooty_tnd_so( $g( 'an_rieng' ), true ),
+		'hdv' => $hdv, 'khong_hdv' => rooty_tnd_so( $g( 'khong_hdv' ) ), 'seawalker' => (bool) $g( 'seawalker' ),
+	);
+	$co = $cfg['ma_ghep'] || $bac || $don || $cfg['hanh_ly'] || '' !== $cfg['an_nl'];
+	return $c[ $vi ] = $co ? $cfg : null;
+}
+
+/** Cài đặt chung: tỷ giá, loại xe, Seawalker. */
+function rooty_tnd_opt() {
+	static $o = null;
+	if ( null !== $o ) {
+		return $o;
+	}
+	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array() );
+	if ( ! function_exists( 'get_field' ) ) {
+		return $o;
+	}
+	foreach ( (array) get_field( 'rt_tnd_ty_gia', 'option' ) as $r ) {
+		if ( is_array( $r ) && trim( (string) ( $r['ma'] ?? '' ) ) && (float) ( $r['vnd'] ?? 0 ) > 0 ) {
+			$o['ty_gia'][] = array( 'ma' => strtoupper( trim( $r['ma'] ) ), 'vnd' => (float) $r['vnd'] );
+		}
+	}
+	foreach ( (array) get_field( 'rt_tnd_xe', 'option' ) as $r ) {
+		if ( is_array( $r ) && (int) ( $r['cho'] ?? 0 ) > 0 ) {
+			$o['xe'][] = array( 'cho' => (int) $r['cho'], 'den' => (int) ( $r['den'] ?? 0 ) ?: 999, 'giam' => rooty_tnd_so( $r['giam'] ?? 0 ) );
+		}
+	}
+	usort( $o['xe'], function ( $a, $b ) { return $a['den'] <=> $b['den']; } );
+	foreach ( (array) get_field( 'rt_tnd_seawalker', 'option' ) as $r ) {
+		if ( is_array( $r ) && trim( (string) ( $r['ten'] ?? '' ) ) && (int) ( $r['gia'] ?? 0 ) > 0 ) {
+			$o['seawalker'][] = array( 'ten' => trim( $r['ten'] ), 'gia' => rooty_tnd_so( $r['gia'] ), 'goc' => rooty_tnd_so( $r['goc'] ?? 0 ) );
+		}
+	}
+	return $o;
+}
+
+function rooty_tnd_la_ghep( $ten ) {
+	return (bool) preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) );
+}
+
+/** Loại xe theo tổng số người trên xe. */
+function rooty_tnd_xe( $nguoi ) {
+	foreach ( rooty_tnd_opt()['xe'] as $x ) {
+		if ( $nguoi <= $x['den'] ) {
+			return $x;
+		}
+	}
+	return null;
+}
+
+/** «1-2:100000,3-4:50000» → mức theo cỡ nhóm. */
+function rooty_tnd_theo_bac( $s, $n ) {
+	foreach ( explode( ',', (string) $s ) as $p ) {
+		if ( preg_match( '/^\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)/', $p, $m ) && $n >= (int) $m[1] && $n <= (int) $m[2] ) {
+			return (int) $m[3];
+		}
+	}
+	return null;
+}
+
+/** Lựa chọn của khách (cookie rtt_chon do trang tour mới đặt ngay trước khi tạo đơn) — chỉ nhận số / chuỗi ngắn. */
+function rooty_tnd_chon_cookie( $pid ) {
+	$c = json_decode( wp_unslash( (string) ( $_COOKIE['rtt_chon'] ?? '' ) ), true );
+	if ( ! is_array( $c ) || rooty_tnd_vi( (int) ( $c['pid'] ?? 0 ) ) !== rooty_tnd_vi( $pid ) ) {
+		return null;
+	}
+	$sw = array();
+	foreach ( (array) ( $c['sw'] ?? array() ) as $k => $v ) {
+		$sw[ (int) $k ] = max( 0, min( 50, (int) $v ) );
+	}
+	return array(
+		'don' => (int) ( $c['don'] ?? -1 ), 'hl' => max( 0, min( 20, (int) ( $c['hl'] ?? 0 ) ) ), 'an' => ! empty( $c['an'] ), 'hdv' => (int) ( $c['hdv'] ?? -1 ),
+		've' => ! empty( $c['ve'] ), 'eb' => max( 0, min( 50, (int) ( $c['eb'] ?? 0 ) ) ), 'sw' => $sw,
+		'cu' => substr( preg_replace( '/[^0-9+ .()-]/', '', (string) ( $c['cu'] ?? '' ) ), 0, 20 ),
+	);
+}
+
+/**
+ * Tính giá một lựa chọn (máy chủ). Trả về:
+ * ok · loi · rieng · tour (tiền dòng tour) · phi [[tên, tiền]] · tong · ghi [ghi chú cho đơn] · don_gia_nl / don_gia_te (đơn giá tour để ghi đơn)
+ */
+function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
+	$cfg = rooty_tnd_cfg( $pid );
+	$kq  = array( 'ok' => false, 'loi' => '', 'rieng' => false, 'tour' => 0, 'phi' => array(), 'tong' => 0, 'ghi' => array(), 'don_gia_nl' => 0, 'don_gia_te' => 0 );
+	if ( ! $cfg ) {
+		$kq['loi'] = 'Tour chưa có bảng giá';
+		return $kq;
+	}
+	$nl   = max( 0, (int) $nl );
+	$te   = max( 0, (int) $te );
+	$eb   = (int) ( $c['eb'] ?? 0 );
+	$tien = function ( $n ) {
+		return number_format( (float) $n, 0, ',', '.' ) . 'đ';
+	};
+	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi );
+	if ( $kq['rieng'] ) {
+		if ( ! $cfg['rieng_bat'] ) {
+			$kq['loi'] = 'Tour riêng chưa mở đặt online';
+			return $kq;
+		}
+		$ve  = $nl + $te / 2;
+		$bv  = max( (int) floor( $ve ), $cfg['rieng_min'] ); // bậc theo số vé quy đổi, làm tròn xuống (NEED VERIFICATION); dưới mức tối thiểu dùng bậc tối thiểu
+		$bac = null;
+		foreach ( $cfg['rieng_bac'] as $b ) {
+			if ( $bv >= $b['tu'] && ( '' === $b['den'] || 0 === $b['den'] || $bv <= $b['den'] ) ) {
+				$bac = $b;
+			}
+		}
+		if ( ! $bac || ! $bac['nl'] ) {
+			$kq['loi'] = 'Số khách này cần điều hành báo giá';
+			return $kq;
+		}
+		$g_nl = $bac['nl'];
+		$g_te = '' !== $bac['te'] ? $bac['te'] : (int) round( $g_nl / 2 );
+		$tour = $ve < $cfg['rieng_min'] ? $g_nl * $cfg['rieng_min'] : $nl * $g_nl + $te * $g_te;
+		$kq['ghi'][] = 'Tour riêng ' . $cfg['ma_rieng'] . ': bậc ' . $bv . ' vé · ' . $tien( $g_nl ) . '/khách' . ( $te ? ' · trẻ em ' . $tien( $g_te ) : '' ) . ( $ve < $cfg['rieng_min'] ? ' · tính mức tối thiểu ' . $cfg['rieng_min'] . ' khách' : '' );
+		if ( $cfg['rieng_giam_pt'] > 0 && ( 'luon' === $cfg['rieng_giam'] || ( 'tu10' === $cfg['rieng_giam'] && $ve >= 10 ) ) ) {
+			$gg    = (int) ( round( $tour * $cfg['rieng_giam_pt'] / 100 / 1000 ) * 1000 );
+			$tour -= $gg;
+			$kq['ghi'][] = 'Ưu đãi tour riêng −' . rtrim( rtrim( number_format( $cfg['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ) . '%: −' . $tien( $gg );
+		}
+		if ( $cfg['ve_nl'] && ( ! $cfg['ve_tu_chon'] || ! empty( $c['ve'] ) ) ) {
+			$tv    = $nl * $cfg['ve_nl'] + $te * $cfg['ve_te'];
+			$tour += $tv;
+			$kq['ghi'][] = $cfg['ve_ten'] . ': ' . $nl . ' × ' . $tien( $cfg['ve_nl'] ) . ( $te ? ' + ' . $te . ' × ' . $tien( $cfg['ve_te'] ) : '' );
+		}
+		$kq['tour']       = $tour;
+		$kq['don_gia_nl'] = $g_nl;
+		$kq['don_gia_te'] = $g_te;
+		$xe   = rooty_tnd_xe( $nl + $te + $eb );
+		$don  = (int) ( $c['don'] ?? -1 );
+		if ( $don >= 0 ) {
+			$d = $cfg['don_rieng'][ $don ] ?? null;
+			$m = ( $d && $xe ) ? ( $d[ 'x' . $xe['cho'] ] ?? -1 ) : -1;
+			if ( '' === $m || $m < 0 ) {
+				$kq['loi'] = 'Điểm đón này cần liên hệ vận hành';
+				return $kq;
+			}
+			if ( $m > 0 ) {
+				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (xe ' . $xe['cho'] . ' chỗ)', $m );
+			}
+		} elseif ( -2 === $don && $cfg['khong_xe'] && $xe && $xe['giam'] ) {
+			$kq['phi'][] = array( 'Không dùng xe đưa đón (xe ' . $xe['cho'] . ' chỗ)', -$xe['giam'] );
+		}
+		$h = (int) ( $c['hdv'] ?? -1 );
+		if ( $h >= 0 && isset( $cfg['hdv'][ $h ] ) ) {
+			$kq['phi'][] = array( 'HDV ' . $cfg['hdv'][ $h ]['ten'], $cfg['hdv'][ $h ]['muc'] );
+		} elseif ( -2 === $h && $cfg['khong_hdv'] ) {
+			$kq['phi'][] = array( 'Không dùng hướng dẫn viên', -$cfg['khong_hdv'] );
+		}
+		$an_n = '' !== $cfg['an_rieng'] ? $cfg['an_rieng'] : $cfg['an_nl'];
+	} else {
+		$goi = null;
+		foreach ( rooty_tnd_goi( $pid ) as $g ) {
+			if ( rooty_vtq_chuan_tnd( $g['ten'] ) === rooty_vtq_chuan_tnd( $ten_goi ) ) {
+				$goi = $g;
+			}
+		}
+		if ( ! $goi ) {
+			$kq['loi'] = 'Gói không khớp';
+			return $kq;
+		}
+		$p_nl = $goi['nl'];
+		$p_te = $goi['te'];
+		foreach ( $goi['lich'] as $l ) {
+			if ( $ngay && $ngay >= $l['tu'] && $ngay <= ( $l['den'] ?: '9999-12-31' ) ) {
+				$p_nl = $l['nl'];
+				$p_te = $l['te'];
+			}
+		}
+		$vq   = $nl + $te / 2;
+		$tour = $nl * $p_nl + $te * $p_te - ( $goi['giam'] && $vq > 4 ? (int) round( ( $vq - 4 ) * $goi['giam'] ) : 0 );
+		$kq['tour']       = $tour;
+		$kq['don_gia_nl'] = $p_nl;
+		$kq['don_gia_te'] = $p_te;
+		$don = (int) ( $c['don'] ?? -1 );
+		if ( $don >= 0 && ! $cfg['don_mien_phi'] ) {
+			$d = $cfg['don'][ $don ] ?? null;
+			if ( ! $d || $d['muc'] < 0 ) {
+				$kq['loi'] = 'Tour ghép không đón ở khu vực này';
+				return $kq;
+			}
+			if ( $d['bac'] ) {
+				$m = rooty_tnd_theo_bac( $d['bac'], $nl + $te );
+				if ( null === $m ) {
+					$kq['loi'] = 'Nhóm đông, cần liên hệ để báo phụ thu đón';
+					return $kq;
+				}
+				if ( $m ) {
+					$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (' . ( $nl + $te ) . ' khách × ' . $tien( $m ) . ')', $m * ( $nl + $te ) );
+				}
+			} elseif ( $d['muc'] > 0 ) {
+				$kq['phi'][] = array( 'Phụ thu đón ' . $d['ten'] . ' (theo nhóm)', $d['muc'] );
+			}
+		} elseif ( -2 === $don && $cfg['tu_tuc'] ) {
+			$kq['phi'][] = array( 'Tự túc đến điểm tập trung (' . ( $nl + $te ) . ' khách)', -$cfg['tu_tuc'] * ( $nl + $te ) );
+		}
+		$hl = (int) ( $c['hl'] ?? 0 );
+		if ( $hl && $cfg['hanh_ly'] ) {
+			$kq['phi'][] = array( 'Hành lý chiếm ghế xe (' . $hl . ' ghế)', $hl * $cfg['hanh_ly'] );
+		}
+		$an_n = $cfg['an_nl'];
+	}
+	if ( ! empty( $c['an'] ) && '' !== $an_n ) {
+		$an_t = '' !== $cfg['an_te'] ? $cfg['an_te'] : $an_n;
+		$ga   = $nl * $an_n + $te * $an_t;
+		if ( $ga ) {
+			$kq['phi'][] = array( 'Không dùng ' . ( $cfg['an_ten'] ?: 'bữa ăn' ) . ' (' . ( $nl + $te ) . ' khách)', -$ga );
+		}
+	}
+	if ( $cfg['seawalker'] ) {
+		foreach ( rooty_tnd_opt()['seawalker'] as $k => $s ) {
+			$q = (int) ( $c['sw'][ $k ] ?? 0 );
+			if ( $q ) {
+				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
+			}
+		}
+	}
+	if ( $eb ) {
+		$kq['ghi'][] = 'Em bé dưới 1m (miễn phí): ' . $eb;
+	}
+	if ( ! empty( $c['cu'] ) ) {
+		$kq['ghi'][] = 'KHÁCH CŨ đặt lại (SĐT đã đi: ' . $c['cu'] . ') – CSKH xác nhận rồi giảm 10% trên giá sau ưu đãi (chưa trừ online)';
+	}
+	$kq['tong'] = max( 0, $kq['tour'] + array_sum( array_column( $kq['phi'], 1 ) ) );
+	$kq['ok']   = $kq['tour'] > 0;
+	return $kq;
+}
+
+function rooty_vtq_chuan_tnd( $s ) {
+	return function_exists( 'rooty_vtq_chuan' ) ? rooty_vtq_chuan( $s ) : mb_strtolower( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $s ) ) ) );
+}
+
+/** Ngày đi trong formData của theme («yyyy/mm/dd» hoặc «dd/mm/yyyy») → Y-m-d. */
+function rooty_tnd_ngay( $s ) {
+	$s = trim( (string) $s );
+	if ( preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $s, $x ) ) {
+		return "$x[1]-$x[2]-$x[3]";
+	}
+	return preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $s, $x ) ? "$x[3]-$x[2]-$x[1]" : '';
+}
+
+function rooty_tnd_form() {
+	$d = array();
+	if ( wp_doing_ajax() && 'created_order_fake' === ( $_POST['action'] ?? '' ) ) {
+		parse_str( wp_unslash( (string) ( $_POST['formData'] ?? '' ) ), $d );
+	}
+	return $d;
+}
+
+/* Tour riêng: theme tạo đơn theo giá ô «Loại gói dịch vụ» (gói riêng để trống = 0đ, bị chốt chặn đơn 0đ) →
+   trong lúc tạo đơn, gói riêng mang đơn giá tạm theo bảng giá; shutdown sửa lại số tiền chính xác. */
+add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id ) {
+	$d = rooty_tnd_form();
+	if ( ! $d || ! is_array( $v ) || (int) ( $d['proId'] ?? 0 ) !== (int) $post_id || ! rooty_tnd_la( $post_id ) ) {
+		return $v;
+	}
+	$k = 'type_product_tour';
+	foreach ( $v as $i => $r ) {
+		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '' ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
+			continue;
+		}
+		$c  = rooty_tnd_chon_cookie( $post_id ) ?: array();
+		$kq = rooty_tnd_tinh( $post_id, $r[ 'title_' . $k ], rooty_tnd_ngay( $d['dateStart'] ?? '' ), (int) ( $d['qtyAdult'] ?? 0 ), (int) ( $d['qtyChild'] ?? 0 ), $c );
+		if ( $kq['ok'] ) {
+			$v[ $i ][ 'price_' . $k ]           = (int) round( $kq['tour'] / max( 1, (int) ( $d['qtyAdult'] ?? 1 ) ) );
+			$v[ $i ][ 'price_child_' . $k ]     = 0;
+			$v[ $i ][ 'price_surcharge_' . $k ] = 0;
+		}
+	}
+	return $v;
+}, 20, 2 );
+
+add_action( 'woocommerce_new_order', function ( $oid ) {
+	if ( wp_doing_ajax() && 'created_order_fake' === ( $_POST['action'] ?? '' ) ) {
+		$GLOBALS['rooty_tnd_order'] = (int) $oid;
+	}
+} );
+// Sau «Giá theo ngày đi» (ưu tiên 5) và ưu đãi nhóm #87044 (10): sửa tiền tour riêng + thêm dòng phụ thu / giảm trừ
+add_action( 'shutdown', function () {
+	if ( empty( $GLOBALS['rooty_tnd_order'] ) || ! function_exists( 'wc_get_order' ) ) {
+		return;
+	}
+	$d   = rooty_tnd_form();
+	$pid = (int) ( $d['proId'] ?? 0 );
+	if ( ! $pid || ! rooty_tnd_la( $pid ) || ! rooty_tnd_cfg( $pid ) ) {
+		return;
+	}
+	$c     = rooty_tnd_chon_cookie( $pid );
+	$order = wc_get_order( $GLOBALS['rooty_tnd_order'] );
+	if ( ! $order || $order->get_meta( '_rooty_tnd' ) ) {
+		return;
+	}
+	if ( null === $c ) {
+		$order->add_order_note( 'Khung thanh toán mới: không đọc được lựa chọn của khách (điểm đón, dịch vụ) – CSKH kiểm tra lại với khách.' );
+		$order->update_meta_data( '_rooty_tnd', 'khong-co-lua-chon' );
+		$order->save();
+		return;
+	}
+	$kq = rooty_tnd_tinh( $pid, $d['typeCombo'] ?? '', rooty_tnd_ngay( $d['dateStart'] ?? '' ), (int) ( $d['qtyAdult'] ?? 0 ), (int) ( $d['qtyChild'] ?? 0 ), $c );
+	if ( ! $kq['ok'] ) {
+		$order->add_order_note( 'Khung thanh toán mới: chưa tính được giá (' . $kq['loi'] . ') – CSKH liên hệ khách.' );
+		$order->update_meta_data( '_rooty_tnd', 'loi' );
+		$order->save();
+		return;
+	}
+	foreach ( $order->get_items() as $item ) {
+		if ( $kq['rieng'] ) {
+			$item->set_subtotal( $kq['tour'] );
+			$item->set_total( $kq['tour'] );
+			$item->update_meta_data( 'm-price-people', number_format( $kq['don_gia_nl'], 0, ',', '.' ) );
+			if ( (int) ( $d['qtyChild'] ?? 0 ) ) {
+				$item->update_meta_data( 'm-price-child', number_format( $kq['don_gia_te'], 0, ',', '.' ) );
+			}
+		}
+		foreach ( $kq['ghi'] as $g ) {
+			$item->add_meta_data( 'Ghi chú đặt tour', $g );
+		}
+		$item->save();
+		break; // đơn tour 1 dòng
+	}
+	foreach ( $kq['phi'] as $p ) {
+		$fee = new WC_Order_Item_Fee();
+		$fee->set_name( $p[0] );
+		$fee->set_amount( $p[1] );
+		$fee->set_total( $p[1] );
+		$fee->set_tax_status( 'none' );
+		$order->add_item( $fee );
+	}
+	$order->calculate_totals( false );
+	$order->update_meta_data( '_rooty_tnd', wp_json_encode( array( 'chon' => $c, 'tour' => $kq['tour'], 'phi' => $kq['phi'], 'tong' => $kq['tong'] ), JSON_UNESCAPED_UNICODE ) );
+	$order->add_order_note( 'Khung thanh toán tour mới · tiền tour ' . number_format( $kq['tour'], 0, ',', '.' ) . 'đ' . ( $kq['phi'] ? ' · ' . implode( ' · ', array_map( function ( $p ) { return $p[0] . ': ' . ( $p[1] > 0 ? '+' : '' ) . number_format( $p[1], 0, ',', '.' ) . 'đ'; }, $kq['phi'] ) ) : '' ) . ( $kq['ghi'] ? ' · ' . implode( ' · ', $kq['ghi'] ) : '' ) );
+	$order->save();
+}, 15 );
+
+/* ---------- Nạp bảng giá từ wiki (nút ở «Sản phẩm › Cài đặt tour trong ngày») ---------- */
+function rooty_tnd_du_lieu_nap() {
+	return json_decode( <<<'RTTNAP'
+{"_ngay": "21/12/2026", "tour": {"514": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 200000, "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G4", "ma_rieng": "V4", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2600000, "te": ""}, {"tu": 4, "den": 4, "nl": 2100000, "te": ""}, {"tu": 5, "den": 5, "nl": 1700000, "te": ""}, {"tu": 6, "den": 6, "nl": 1500000, "te": ""}, {"tu": 7, "den": 7, "nl": 1300000, "te": ""}, {"tu": 8, "den": 8, "nl": 1200000, "te": ""}, {"tu": 9, "den": 9, "nl": 1100000, "te": ""}, {"tu": 10, "den": 10, "nl": 1100000, "te": ""}, {"tu": 11, "den": 11, "nl": 990000, "te": ""}, {"tu": 12, "den": 12, "nl": 900000, "te": ""}, {"tu": 13, "den": 13, "nl": 900000, "te": ""}, {"tu": 14, "den": 14, "nl": 850000, "te": ""}, {"tu": 15, "den": 15, "nl": 850000, "te": ""}, {"tu": 16, "den": 16, "nl": 850000, "te": ""}, {"tu": 17, "den": 17, "nl": 800000, "te": ""}, {"tu": 18, "den": 18, "nl": 800000, "te": ""}, {"tu": 19, "den": 19, "nl": 750000, "te": ""}, {"tu": 20, "den": 20, "nl": 750000, "te": ""}, {"tu": 21, "den": 21, "nl": 750000, "te": ""}, {"tu": 22, "den": 22, "nl": 700000, "te": ""}, {"tu": 23, "den": 23, "nl": 700000, "te": ""}, {"tu": 24, "den": 0, "nl": 700000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "30393": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango", "ve_nl": 1070000, "ve_te": 800000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": true, "ma_ghep": "G2", "ma_rieng": "V2", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "tu10", "rieng_bac": [{"tu": 2, "den": 2, "nl": 3500000, "te": ""}, {"tu": 3, "den": 3, "nl": 2500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1800000, "te": ""}, {"tu": 5, "den": 5, "nl": 1500000, "te": ""}, {"tu": 6, "den": 6, "nl": 1200000, "te": ""}, {"tu": 7, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 8, "nl": 1050000, "te": ""}, {"tu": 9, "den": 9, "nl": 900000, "te": ""}, {"tu": 10, "den": 10, "nl": 900000, "te": ""}, {"tu": 11, "den": 11, "nl": 800000, "te": ""}, {"tu": 12, "den": 12, "nl": 800000, "te": ""}, {"tu": 13, "den": 13, "nl": 700000, "te": ""}, {"tu": 14, "den": 14, "nl": 700000, "te": ""}, {"tu": 15, "den": 15, "nl": 650000, "te": ""}, {"tu": 16, "den": 16, "nl": 650000, "te": ""}, {"tu": 17, "den": 17, "nl": 650000, "te": ""}, {"tu": 18, "den": 18, "nl": 550000, "te": ""}, {"tu": 19, "den": 19, "nl": 550000, "te": ""}, {"tu": 20, "den": 20, "nl": 550000, "te": ""}, {"tu": 21, "den": 21, "nl": 500000, "te": ""}, {"tu": 22, "den": 22, "nl": 500000, "te": ""}, {"tu": 23, "den": 23, "nl": 500000, "te": ""}, {"tu": 24, "den": 0, "nl": 450000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "64237": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé Show Symphony of The Sea", "ve_nl": 700000, "ve_te": 700000, "ve_tu_chon": true, "an_ten": "bữa tối set menu", "an_nl": 240000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND5", "ma_rieng": "VLAND5", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 5, "nl": 1200000, "te": ""}, {"tu": 6, "den": 7, "nl": 1100000, "te": ""}, {"tu": 8, "den": 9, "nl": 990000, "te": ""}, {"tu": 10, "den": 11, "nl": 890000, "te": ""}, {"tu": 12, "den": 13, "nl": 790000, "te": ""}, {"tu": 14, "den": 17, "nl": 690000, "te": ""}, {"tu": 18, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 0, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "12496": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 225000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_RV", "ma_rieng": "VLAND_RV", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 2600000, "te": ""}, {"tu": 3, "den": 3, "nl": 2100000, "te": ""}, {"tu": 4, "den": 4, "nl": 1600000, "te": ""}, {"tu": 5, "den": 5, "nl": 1400000, "te": ""}, {"tu": 6, "den": 6, "nl": 1300000, "te": ""}, {"tu": 7, "den": 9, "nl": 1200000, "te": ""}, {"tu": 10, "den": 12, "nl": 1090000, "te": ""}, {"tu": 13, "den": 14, "nl": 990000, "te": ""}, {"tu": 15, "den": 18, "nl": 890000, "te": ""}, {"tu": 19, "den": 24, "nl": 790000, "te": ""}, {"tu": 25, "den": 0, "nl": 750000, "te": ""}], "don_mien_phi": true, "don": [], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Suối Đá Bàn", "x7": 200000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Premier Village", "x7": 300000, "x16": 300000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 300000, "x16": 400000, "x29": 400000, "x34": 400000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "31893": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Vé VinWonders + Buffet 350K", "ve_nl": 1330000, "ve_te": 930000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé VinWonders không ăn)", "an_nl": 150000, "an_te": 0, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN", "ma_rieng": "VLAND_VIN", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "85570": {"tu_tuc": 0, "khong_hdv": 500000, "khong_xe": false, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K", "ve_nl": 1760000, "ve_te": 1210000, "ve_tu_chon": false, "an_ten": "bữa trưa (đổi vé combo không ăn)", "an_nl": 240000, "an_te": 101200, "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND_VIN_SAF", "ma_rieng": "VLAND_VIN_SAF", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1650000, "te": 825000}, {"tu": 3, "den": 3, "nl": 1150000, "te": 575000}, {"tu": 4, "den": 4, "nl": 1050000, "te": 525000}, {"tu": 5, "den": 5, "nl": 950000, "te": 475000}, {"tu": 6, "den": 6, "nl": 840000, "te": 420000}, {"tu": 7, "den": 7, "nl": 740000, "te": 370000}, {"tu": 8, "den": 9, "nl": 640000, "te": 320000}, {"tu": 10, "den": 11, "nl": 550000, "te": 275000}, {"tu": 12, "den": 13, "nl": 500000, "te": 250000}, {"tu": 14, "den": 16, "nl": 450000, "te": 225000}, {"tu": 17, "den": 19, "nl": 400000, "te": 200000}, {"tu": 20, "den": 24, "nl": 350000, "te": 175000}, {"tu": 25, "den": 0, "nl": 300000, "te": 150000}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Cửa Cạn", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "31814": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 16h30 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango", "ve_nl": 1150000, "ve_te": 900000, "ve_tu_chon": false, "an_ten": "", "an_nl": "", "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "G2CHONTHOM", "ma_rieng": "V2CHONTHOM", "uu_dai": "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1500000, "te": ""}, {"tu": 3, "den": 3, "nl": 990000, "te": ""}, {"tu": 4, "den": 4, "nl": 890000, "te": ""}, {"tu": 5, "den": 5, "nl": 790000, "te": ""}, {"tu": 6, "den": 6, "nl": 690000, "te": ""}, {"tu": 7, "den": 7, "nl": 590000, "te": ""}, {"tu": 8, "den": 8, "nl": 490000, "te": ""}, {"tu": 9, "den": 12, "nl": 390000, "te": ""}, {"tu": 13, "den": 17, "nl": 350000, "te": ""}, {"tu": 18, "den": 23, "nl": 290000, "te": ""}, {"tu": 24, "den": 0, "nl": 250000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Premier Village", "muc": -1, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 100000, "bac": ""}, {"ten": "Ông Lang", "muc": -1, "bac": ""}, {"ten": "Cửa Cạn", "muc": -1, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": -1, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bánh Xèo Đại Đức", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "79728": {"tu_tuc": 100000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 80000, "an_te": "", "an_rieng": 200000, "seawalker": false, "ma_ghep": "GTAUGO", "ma_rieng": "VTAUGO", "uu_dai": "", "rieng_min": 4, "rieng_giam": "khong", "rieng_bac": [{"tu": 4, "den": 4, "nl": 1450000, "te": ""}, {"tu": 5, "den": 5, "nl": 1300000, "te": ""}, {"tu": 6, "den": 6, "nl": 1230000, "te": ""}, {"tu": 7, "den": 7, "nl": 980000, "te": ""}, {"tu": 8, "den": 8, "nl": 910000, "te": ""}, {"tu": 9, "den": 9, "nl": 850000, "te": ""}, {"tu": 10, "den": 10, "nl": 810000, "te": ""}, {"tu": 11, "den": 11, "nl": 770000, "te": ""}, {"tu": 12, "den": 12, "nl": 750000, "te": ""}, {"tu": 13, "den": 13, "nl": 720000, "te": ""}, {"tu": 14, "den": 14, "nl": 770000, "te": ""}, {"tu": 15, "den": 15, "nl": 740000, "te": ""}, {"tu": 16, "den": 16, "nl": 720000, "te": ""}, {"tu": 17, "den": 17, "nl": 700000, "te": ""}, {"tu": 18, "den": 18, "nl": 680000, "te": ""}, {"tu": 19, "den": 19, "nl": 670000, "te": ""}, {"tu": 20, "den": 20, "nl": 660000, "te": ""}, {"tu": 21, "den": 21, "nl": 650000, "te": ""}, {"tu": 22, "den": 22, "nl": 640000, "te": ""}, {"tu": 23, "den": 23, "nl": 630000, "te": ""}, {"tu": 24, "den": 24, "nl": 620000, "te": ""}, {"tu": 25, "den": 25, "nl": 620000, "te": ""}, {"tu": 26, "den": 26, "nl": 610000, "te": ""}, {"tu": 27, "den": 27, "nl": 610000, "te": ""}, {"tu": 28, "den": 28, "nl": 630000, "te": ""}, {"tu": 29, "den": 29, "nl": 620000, "te": ""}, {"tu": 30, "den": 30, "nl": 610000, "te": ""}, {"tu": 31, "den": 0, "nl": 600000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Bánh Xèo Đại Đức", "muc": 0, "bac": "1-2:100000,3-4:50000,5-7:40000,8-10:30000"}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}, {"ten": "Sân bay", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Suối Đá Bàn", "muc": -1, "bac": ""}, {"ten": "Premier Village", "muc": 0, "bac": "1-2:0,3-4:0,5-7:0,8-10:0"}, {"ten": "Khu vực Suối Đá", "muc": -1, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": "1-2:100000,3-4:70000,5-7:50000,8-10:20000"}, {"ten": "Cửa Cạn", "muc": 0, "bac": "1-2:150000,3-4:100000,5-7:50000,8-10:30000"}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": "1-2:200000,3-4:150000,5-7:100000,8-10:50000"}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}, "509": {"tu_tuc": 50000, "khong_hdv": 500000, "khong_xe": true, "huy": "Hủy miễn phí trước 22h00 ngày trước ngày đi", "vat": "Đã gồm VAT 8%", "rieng_bat": true, "rieng_giam_pt": 10, "ve_ten": "", "ve_nl": "", "ve_te": "", "ve_tu_chon": false, "an_ten": "bữa trưa", "an_nl": 140000, "an_te": "", "an_rieng": "", "seawalker": false, "ma_ghep": "GLAND1", "ma_rieng": "VLAND1", "uu_dai": "Giảm 50.000đ/vé", "rieng_min": 2, "rieng_giam": "luon", "rieng_bac": [{"tu": 2, "den": 2, "nl": 1900000, "te": ""}, {"tu": 3, "den": 3, "nl": 1500000, "te": ""}, {"tu": 4, "den": 4, "nl": 1200000, "te": ""}, {"tu": 5, "den": 5, "nl": 1100000, "te": ""}, {"tu": 6, "den": 7, "nl": 990000, "te": ""}, {"tu": 8, "den": 9, "nl": 890000, "te": ""}, {"tu": 10, "den": 11, "nl": 790000, "te": ""}, {"tu": 12, "den": 13, "nl": 690000, "te": ""}, {"tu": 14, "den": 20, "nl": 590000, "te": ""}, {"tu": 21, "den": 0, "nl": 550000, "te": ""}], "don_mien_phi": false, "don": [{"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn", "muc": 200000, "bac": ""}, {"ten": "Bánh Xèo Đại Đức", "muc": 100000, "bac": ""}, {"ten": "Hàm Ninh (Cây Sao)", "muc": 200000, "bac": ""}, {"ten": "Sân bay", "muc": 0, "bac": ""}, {"ten": "Suối Đá Bàn", "muc": 0, "bac": ""}, {"ten": "Khu vực Suối Đá", "muc": 0, "bac": ""}, {"ten": "Ông Lang", "muc": 0, "bac": ""}, {"ten": "Cửa Cạn", "muc": 0, "bac": ""}, {"ten": "Vũng Bầu → Vinpearl", "muc": 0, "bac": ""}], "don_rieng": [{"ten": "Ăn bún quậy", "x7": 0, "x16": 0, "x29": 0, "x34": 0, "x45": 0}, {"ten": "Bánh Xèo Đại Đức (điểm đón)", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Hàm Ninh (Cây Sao)", "x7": 150000, "x16": 200000, "x29": 350000, "x34": 350000, "x45": 500000}, {"ten": "Sân bay", "x7": 100000, "x16": 100000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Premier Village", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Bãi Sao / Chùa Hộ Quốc", "x7": 100000, "x16": 150000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Ông Lang", "x7": 100000, "x16": 200000, "x29": 300000, "x34": 300000, "x45": 500000}, {"ten": "Cửa Cạn", "x7": 200000, "x16": 300000, "x29": 500000, "x34": 500000, "x45": -1}, {"ten": "Vũng Bầu → Vinpearl", "x7": 300000, "x16": 400000, "x29": 900000, "x34": 900000, "x45": -1}, {"ten": "Khu vực UBND xã Cửa Dương / Bến Tràm / Suối Đá Bàn / Bến tàu", "x7": 100000, "x16": 200000, "x29": 400000, "x34": 400000, "x45": 600000}, {"ten": "Khu vực tuyến tránh", "x7": 0, "x16": 100000, "x29": 200000, "x34": 200000, "x45": 200000}], "hdv": [{"ten": "Tiếng Anh", "muc": 500000}, {"ten": "Tiếng Trung", "muc": 1000000}, {"ten": "Tiếng Hàn", "muc": 1200000}], "hanh_ly": 100000}}, "xe": [{"cho": 7, "den": 6, "giam": 700000}, {"cho": 16, "den": 14, "giam": 1000000}, {"cho": 29, "den": 26, "giam": 1200000}, {"cho": 34, "den": 31, "giam": 1500000}, {"cho": 45, "den": 999, "giam": 2200000}], "seawalker": [{"ten": "Seawalker gói Trải nghiệm 10 phút", "gia": 1250000}, {"ten": "Seawalker gói Tiêu chuẩn 15 phút + chụp hình", "gia": 1550000}, {"ten": "Seawalker gói VIP 20 phút", "gia": 2150000}]}
+RTTNAP
+	, true );
+}
+
+add_action( 'admin_notices', function () {
+	$sc = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $sc || false === strpos( (string) $sc->id, 'rooty-tnd-cai-dat' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return;
+	}
+	$nap = rooty_tnd_du_lieu_nap();
+	echo '<div class="notice notice-info"><p><strong>Nạp bảng giá từ wiki</strong> (giá bán 02.1–02.8, đọc ' . esc_html( $nap['_ngay'] ?? '' ) . ') vào khung «Bảng giá đặt tour» của ' . count( $nap['tour'] ?? array() ) . ' tour, kèm loại xe và Seawalker ở trang này. Chỉ ghi ô đang trống, trừ khi chọn ghi đè.</p>'
+		. '<form method="post"><input type="hidden" name="rooty_tnd_nap" value="1">' . wp_nonce_field( 'rooty_tnd_nap', '_rtnap', true, false )
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè số đang có</label> <button class="button button-primary">Nạp bảng giá</button></form></div>';
+	if ( isset( $_GET['rooty_tnd_da_nap'] ) ) {
+		echo '<div class="notice notice-success"><p>Đã nạp bảng giá cho ' . (int) $_GET['rooty_tnd_da_nap'] . ' tour.</p></div>';
+	}
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_tnd_nap'] ) || ! current_user_can( 'manage_woocommerce' ) || ! check_admin_referer( 'rooty_tnd_nap', '_rtnap' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$nap = rooty_tnd_du_lieu_nap();
+	$de  = ! empty( $_POST['ghi_de'] );
+	$rep = function ( $ten, $rows, $cols ) {
+		$out = array();
+		foreach ( (array) $rows as $r ) {
+			$x = array();
+			foreach ( $cols as $c ) {
+				$x[ 'field_rtbt_' . $ten . '_' . $c ] = $r[ $c ] ?? '';
+			}
+			$out[] = $x;
+		}
+		return $out;
+	};
+	$n = 0;
+	foreach ( (array) ( $nap['tour'] ?? array() ) as $pid => $t ) {
+		$pid = (int) $pid;
+		if ( 'product' !== get_post_type( $pid ) ) {
+			continue;
+		}
+		$ghi = function ( $k, $v ) use ( $pid, $de ) {
+			$cu = get_field( 'rt_bt_' . $k, $pid, false );
+			if ( $de || null === $cu || '' === $cu || array() === $cu || false === $cu ) {
+				update_field( 'field_rtbt_' . $k, $v, $pid );
+			}
+		};
+		foreach ( array( 'ma_ghep', 'ma_rieng', 'vat', 'uu_dai', 'huy', 'rieng_min', 'rieng_giam', 'rieng_giam_pt', 've_ten', 've_nl', 've_te', 'tu_tuc', 'hanh_ly', 'an_ten', 'an_nl', 'an_te', 'an_rieng', 'khong_hdv' ) as $k ) {
+			if ( isset( $t[ $k ] ) && '' !== $t[ $k ] ) {
+				$ghi( $k, $t[ $k ] );
+			}
+		}
+		foreach ( array( 'rieng_bat', 've_tu_chon', 'don_mien_phi', 'khong_xe', 'seawalker' ) as $k ) {
+			if ( isset( $t[ $k ] ) && ( $de || ! get_field( 'rt_bt_' . $k, $pid, false ) ) ) {
+				update_field( 'field_rtbt_' . $k, $t[ $k ] ? 1 : 0, $pid );
+			}
+		}
+		$ghi( 'rieng_bac', $rep( 'rieng_bac', $t['rieng_bac'] ?? array(), array( 'tu', 'den', 'nl', 'te' ) ) );
+		$ghi( 'don', $rep( 'don', $t['don'] ?? array(), array( 'ten', 'muc', 'bac' ) ) );
+		$ghi( 'don_rieng', $rep( 'don_rieng', $t['don_rieng'] ?? array(), array( 'ten', 'x7', 'x16', 'x29', 'x34', 'x45' ) ) );
+		$ghi( 'hdv', $rep( 'hdv', $t['hdv'] ?? array(), array( 'ten', 'muc' ) ) );
+		$n++;
+	}
+	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'ten', 'gia', 'goc' ) ) as $k => $cols ) {
+		if ( ! empty( $nap[ $k ] ) && ( $de || ! get_field( 'rt_tnd_' . $k, 'option', false ) ) ) {
+			$rows = array();
+			foreach ( $nap[ $k ] as $r ) {
+				$x = array();
+				foreach ( $cols as $c ) {
+					$x[ 'field_rttnd_' . $k . '_' . $c ] = $r[ $c ] ?? '';
+				}
+				$rows[] = $x;
+			}
+			update_field( 'field_rttnd_' . $k, $rows, 'option' );
+		}
+	}
+	wp_safe_redirect( add_query_arg( 'rooty_tnd_da_nap', $n, wp_get_referer() ?: admin_url( 'edit.php?post_type=product&page=rooty-tnd-cai-dat' ) ) );
+	exit;
+} );
+
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
 	$ten  = get_the_title( $pid );
@@ -383,6 +991,9 @@ function rooty_tnd_trang( $pid ) {
 	}
 	$g0  = $goi[ $chon ] ?? array( 'nl' => 0, 'te' => 0, 'goc' => 0, 'ghi' => '' );
 	$cao = rooty_tnd_chieu_cao( $muc );
+	$cfg = rooty_tnd_cfg( $pid );
+	$opt = rooty_tnd_opt();
+	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array() ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
 	$img = function ( $id, $size, $attr = '' ) {
 		$src = wp_get_attachment_image_src( $id, $size );
@@ -429,16 +1040,17 @@ function rooty_tnd_trang( $pid ) {
         <?php endforeach; ?>
       </div>
       <aside class="rtt-book" id="dat-tour" aria-label="Đặt tour">
-        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>">
+        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>" data-pid="<?php echo (int) $pid; ?>" data-cfg="<?php echo esc_attr( wp_json_encode( $bt ) ); ?>">
           <div class="rtt-price-box">
-            <p class="rtt-lbl">Đơn giá / người lớn</p>
+            <div class="rtt-lbl-hang"><p class="rtt-lbl">Đơn giá / người lớn</p><?php if ( $bt && $bt['opt']['ty_gia'] ) : ?><div class="rtt-tt" role="group" aria-label="Tiền tệ"><button type="button" data-tt="VND" aria-pressed="true">VND</button><?php foreach ( $bt['opt']['ty_gia'] as $t ) : ?><button type="button" data-tt="<?php echo esc_attr( $t['ma'] ); ?>" aria-pressed="false"><?php echo esc_html( $t['ma'] ); ?></button><?php endforeach; ?></div><?php endif; ?></div>
             <div class="rtt-price"><strong data-gia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong><s data-goc hidden></s><span class="rtt-giam-tag" data-giam-tag hidden></span></div>
             <p class="rtt-ngay-ghi" data-ngay-ghi hidden></p>
+            <p class="rtt-tt-ghi" data-tt-ghi hidden>Giá quy đổi để tham khảo · thanh toán bằng VNĐ</p>
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
             <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required></div>
-          <div class="rtt-step"><p class="rtt-step-t">2. Chọn loại tour</p>
-            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] ); ?></button><?php endforeach; ?></div>
+          <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' (' . esc_html( $bt['cfg']['ma_rieng'] ) . ')' : ''; ?> →</button><?php endif; ?></p>
+            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : $ma = $bt ? ( rooty_tnd_la_ghep( $g['ten'] ) ? $bt['cfg']['ma_ghep'] : $bt['cfg']['ma_rieng'] ) : ''; ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] . ( $ma ? ' (' . $ma . ')' : '' ) ); ?></button><?php endforeach; ?></div>
             <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
           <div class="rtt-dat" data-dat>
             <div class="rtt-step"><p class="rtt-step-t">3. Số lượng hành khách</p>
@@ -447,16 +1059,29 @@ function rooty_tnd_trang( $pid ) {
                 <div class="rtt-sl-i" data-loai="te"><p>Trẻ em</p><small><?php echo esc_html( $cao['te'] ); ?></small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt trẻ em">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm trẻ em">+</button></div></div>
                 <?php if ( $cao['free'] ) : ?><div class="rtt-sl-i" data-loai="eb"><p>Em bé</p><small><?php echo esc_html( $cao['free'] ); ?> (miễn phí)</small><div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt em bé">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm em bé">+</button></div></div><?php endif; ?>
               </div></div>
-            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-don">4. Điểm đón / trả khách</label>
-              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required></div>
-            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi">5. Ghi chú cho Rooty Trip</label>
+            <div class="rtt-step rtt-box"><p class="rtt-step-t"><label for="rtt-don">4. Điểm đón / trả khách</label><span class="rtt-don-nhan" data-don-nhan hidden></span></p>
+              <select class="rtt-don-chon" data-don-chon aria-label="Khu vực đón" hidden></select>
+              <p class="rtt-don-ghi" data-don-ghi hidden></p>
+              <input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="street-address" required>
+              <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
+            <div class="rtt-step rtt-box" data-dv><p class="rtt-step-t">5. Tùy chọn dịch vụ, HDV &amp; khách cũ</p>
+              <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>
+              <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
+              <div class="rtt-hdv" data-hdv hidden><label for="rtt-hdv">Hướng dẫn viên (tour riêng):</label><select id="rtt-hdv" data-hdv-chon></select></div>
+              <div class="rtt-cu"><p><span>Khách cũ đặt lại tour (−10%):</span><a href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo CSKH</a></p>
+                <input type="tel" name="khach_cu" inputmode="tel" placeholder="Nhập SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
+                <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
+            <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm mở rộng tại đảo</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
+              <small class="rtt-sw-phu">Giá vé Seawalker, một giá mọi khách</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
+            <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>
               <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
-            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t">6. Tạm tính giá tour <span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
-              <div class="rtt-tong"><span>Tổng thanh toán</span><strong data-tong></strong></div></div>
+            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
+              <div class="rtt-tong"><div><span>Tổng thanh toán trọn gói</span><?php if ( $bt && $bt['cfg']['vat'] ) : ?><small><?php echo esc_html( $bt['cfg']['vat'] ); ?></small><?php endif; ?></div><strong data-tong></strong></div></div>
             <div class="rtt-nut"><button type="submit" class="rtt-pay">Thanh toán ngay →</button><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Tư vấn</a></div>
             <p class="rtt-msg" role="status" aria-live="polite" hidden></p>
+            <?php if ( $bt && $bt['cfg']['huy'] ) : ?><p class="rtt-huy"><?php echo esc_html( $bt['cfg']['huy'] ); ?></p><?php endif; ?>
           </div>
-          <div class="rtt-lh" data-lh hidden><p>Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.</p>
+          <div class="rtt-lh" data-lh hidden><p data-lh-chu>Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.</p>
             <div class="rtt-nut"><a class="rtt-pay" href="tel:0886068886">Gọi 088.606.8886</a><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo</a></div></div>
         </form>
       </aside>
@@ -475,6 +1100,24 @@ function rooty_tnd_trang( $pid ) {
       <div class="rtt-human" hidden></div><p class="rtt-msg" role="status" aria-live="polite" hidden></p>
     </form>
   </div>
+  <?php if ( $bt && $bt['cfg']['rieng_bat'] ) : $co_te = (bool) array_filter( array_column( $bt['cfg']['rieng_bac'], 'te' ), 'is_int' ); $pt = rtrim( rtrim( number_format( (float) $bt['cfg']['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ); ?>
+  <div class="rtt-bg" hidden role="dialog" aria-modal="true" aria-labelledby="rtt-bg-t"><div class="rtt-bg-box">
+    <div class="rtt-pm-dau"><div><span class="rtt-pm-nho">Tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' · ' . esc_html( $bt['cfg']['ma_rieng'] ) : ''; ?></span><p class="rtt-pm-t" id="rtt-bg-t">Bảng giá tour riêng theo số khách</p></div><button type="button" class="rtt-pm-x" data-bg-x aria-label="Đóng">✕</button></div>
+    <table class="rtt-bg-bang"><thead><tr><th>Số khách (vé)</th><th>Giá / khách</th><?php if ( $co_te ) : ?><th>Trẻ em 1m–1m4</th><?php endif; ?></tr></thead><tbody>
+    <?php foreach ( $bt['cfg']['rieng_bac'] as $b2 ) : ?><tr><td><?php echo (int) $b2['tu'] . ( '' === $b2['den'] || 0 === $b2['den'] ? '+' : ( $b2['den'] > $b2['tu'] ? '–' . (int) $b2['den'] : '' ) ); ?></td><td><?php echo $b2['nl'] ? esc_html( rooty_tnd_tien( $b2['nl'] ) ) : 'Điều hành báo giá'; ?></td><?php if ( $co_te ) : ?><td><?php echo '' !== $b2['te'] ? esc_html( rooty_tnd_tien( $b2['te'] ) ) : ''; ?></td><?php endif; ?></tr><?php endforeach; ?>
+    </tbody></table>
+    <p class="rtt-bg-ghi">Trẻ em 1m–dưới 1m4 tính 1/2 vé, em bé dưới 1m miễn phí. Tối thiểu <?php echo (int) $bt['cfg']['rieng_min']; ?> khách (đoàn ít hơn trả bằng tổng tiền mức <?php echo (int) $bt['cfg']['rieng_min']; ?> khách).<?php
+	if ( (float) $bt['cfg']['rieng_giam_pt'] > 0 && 'luon' === $bt['cfg']['rieng_giam'] ) {
+		echo ' Giá trên chưa trừ ưu đãi tour riêng ' . esc_html( $pt ) . '%.';
+	} elseif ( (float) $bt['cfg']['rieng_giam_pt'] > 0 && 'tu10' === $bt['cfg']['rieng_giam'] ) {
+		echo ' Từ 10 vé giảm ' . esc_html( $pt ) . '%.';
+	}
+	if ( $bt['cfg']['ve_nl'] ) {
+		echo ' Chưa gồm ' . esc_html( $bt['cfg']['ve_ten'] ) . ' (' . esc_html( rooty_tnd_tien( $bt['cfg']['ve_nl'] ) ) . ' / người lớn' . ( $bt['cfg']['ve_te'] ? ', ' . esc_html( rooty_tnd_tien( $bt['cfg']['ve_te'] ) ) . ' / trẻ em' : '' ) . ( $bt['cfg']['ve_tu_chon'] ? ', khách chọn thêm' : '' ) . ').';
+	}
+	?></p>
+  </div></div>
+  <?php endif; ?>
   <div class="rtt-mbar"><p><small>Giá từ</small><strong data-mgia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong></p><a href="#dat-tour">Đặt tour ngay</a></div>
   <div class="rtt-lb" hidden><button type="button" class="rtt-lb-x" aria-label="Đóng">×</button><button type="button" class="rtt-lb-p" aria-label="Ảnh trước">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="rtt-lb-n" aria-label="Ảnh sau">›</button></div>
 </main>
@@ -644,6 +1287,7 @@ RTTND;
   color: var(--t-ink); background: var(--t-bg); font-size: 15px; line-height: 1.65; padding: 0 0 56px;
 }
 .rt-tour-v2 * { box-sizing: border-box; }
+.rt-tour-v2 [hidden] { display: none !important; } /* thuộc tính hidden thắng display:flex/grid của từng khối */
 .rt-tour-v2 img { max-width: 100%; height: auto; display: block; }
 .rt-tour-v2 button, .rt-tour-v2 input, .rt-tour-v2 textarea { font: inherit; color: inherit; }
 .rtt-wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 0; } /* khung 1280px như mẫu */
@@ -714,7 +1358,7 @@ RTTND;
 .rtt-hl { background: #f3fbf9; border: 1px solid var(--t-line); border-radius: var(--t-r); padding: 16px 18px; margin: 16px 0 10px; }
 .rtt-hl-t { margin: 0 0 8px; font-weight: 800; }
 .rtt-hl ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.rtt-hl li { padding-left: 22px; position: relative; font-size: 14.5px; }
+.rtt-hl li { padding-left: 22px; position: relative; font-size: 14.5px; list-style: none !important; }
 .rtt-hl li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 
 /* Lịch trình dạng mốc giờ */
@@ -857,6 +1501,52 @@ RTTND;
   .rtt-mbar strong { color: var(--t-gia); font-size: 18px; }
   .rtt-mbar a { background: var(--t-dk); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 12px; text-decoration: none; }
 }
+
+/* Khung thanh toán đủ mục như mẫu (chị Hân 21/12/2026) */
+.rtt-lbl-hang { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rtt-tt { display: flex; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 2px; }
+.rtt-tt button { border: 0; background: transparent; font-size: 10.5px; font-weight: 700; color: #64748b; padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+.rtt-tt button[aria-pressed="true"] { background: var(--t-dk); color: #fff; }
+.rtt-tt-ghi { margin: 4px 0 0; font-size: 11px; color: #64748b; }
+.rtt-step-t > span:first-child { flex: 1; }
+.rtt-bg-mo { border: 0; background: none; padding: 0; font-size: 11px; font-weight: 700; color: #d97706; cursor: pointer; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.rtt-bg-mo:hover { text-decoration: underline; }
+.rtt-goi-ghi { color: #15803d; }
+.rtt-don-nhan { font-size: 10.5px; font-weight: 700; color: var(--t-dk); background: #eef6f5; border: 1px solid #c9e1de; border-radius: 6px; padding: 2px 8px; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.rtt-don-nhan.rtt-don-phu { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
+.rtt-don-chon { width: 100%; border: 2px solid var(--t-dk); border-radius: 12px; padding: 10px 12px; background: #fff; font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 8px; }
+.rtt-don-ghi { margin: 0 0 8px; font-size: 11.5px; color: #c2410c; }
+.rtt-hl-hang { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 10px; }
+.rtt-hl-hang p { margin: 0; font-size: 12.5px; font-weight: 700; color: #0f172a; }
+.rtt-hl-hang small { font-size: 10.5px; color: #64748b; }
+.rtt-chk { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #334155; margin: 0 0 10px; cursor: pointer; }
+.rtt-chk input { width: 18px; height: 18px; accent-color: var(--t-dk); }
+.rtt-hdv { display: grid; gap: 6px; margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: #0f172a; }
+.rtt-hdv select { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; background: #fff; font-size: 13px; }
+.rtt-cu { border-top: 1px solid #e2e8f0; padding-top: 10px; }
+.rtt-cu p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: #d97706; }
+.rtt-cu a { color: var(--t-dk); font-size: 11.5px; text-decoration: none; }
+.rtt-cu small { display: block; margin-top: 6px; font-size: 10.5px; color: #64748b; }
+.rtt-form .rtt-cu input { background: #fff; font-weight: 500; font-size: 13px; }
+.rtt-them-dv { background: #fffbeb; border-color: #fcd34d; }
+.rtt-them-dv .rtt-step-t { color: #b45309; }
+.rtt-sw-mo { border: 0; background: none; font-size: 11px; font-weight: 700; color: #b45309; text-decoration: underline; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.rtt-sw-phu { font-size: 11px; color: #92400e; }
+.rtt-sw-ds { margin-top: 10px; display: grid; gap: 8px; }
+.rtt-sw-i { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; }
+.rtt-sw-i p { margin: 0; font-size: 12.5px; font-weight: 700; color: #0f172a; }
+.rtt-sw-i small { font-size: 11px; color: #b45309; }
+.rtt-sw-i small s { color: #94a3b8; font-weight: 500; }
+.rtt-tong small { display: block; font-size: 11px; font-weight: 600; color: #15803d; }
+.rtt-huy { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: #64748b; }
+.rtt-bg { position: fixed; inset: 0; z-index: 99998; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rtt-bg[hidden] { display: none; }
+.rtt-bg-box { background: #fff; border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 22px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+.rtt-bg-bang { width: 100%; border-collapse: collapse; margin: 14px 0 10px; font-size: 13.5px; }
+.rtt-bg-bang th, .rtt-bg-bang td { border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
+.rtt-bg-bang th { background: #f8fafc; font-size: 12px; color: #475569; }
+.rtt-bg-bang td:nth-child(n+2) { font-weight: 700; color: #0f172a; }
+.rtt-bg-ghi { margin: 0; font-size: 12px; color: #64748b; line-height: 1.55; }
 RTTND;
 ?>
 </style>
@@ -923,17 +1613,42 @@ RTTND;
     tabs.forEach(function (a) { var s = main.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
   }
 
-  /* ---- Khung đặt tour (theo mẫu netlify) ---- */
+  /* ---- Khung đặt tour (theo mẫu netlify) · giá theo «Bảng giá đặt tour» trong CMS — máy chủ tính lại khi tạo đơn ---- */
   var form = main.querySelector('.rtt-form');
   var goi = JSON.parse(form.dataset.goi || '[]');
-  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0 };
+  var BT = JSON.parse(form.dataset.cfg || 'null');
+  var C = BT ? BT.cfg : null, O = BT ? BT.opt : { ty_gia: [], xe: [], seawalker: [] };
+  var st = { i: Number(form.dataset.chon || 0), ngay: '', nl: 1, te: 0, eb: 0, hl: 0, don: -1, an: false, ve: false, hdv: -1, sw: {}, tt: 'VND' };
   var $ = function (s) { return form.querySelector(s); };
   var ngay = $('[name="ngay"]'), msg = $('.rtt-msg');
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
+  var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
+  var rieng = function () { return !laGhep((goi[st.i] || {}).ten); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  // Giá theo ngày đi: dòng «Giá theo ngày đi» khớp sau cùng; không có thì giá gói
-  var gia = function () {
+  // Tiền tệ: chỉ quy đổi để xem, thanh toán vẫn VNĐ (tỷ giá nhập ở «Sản phẩm › Cài đặt tour trong ngày»)
+  var tt = function (n) {
+    if (st.tt === 'VND') return tien(n);
+    var r = (O.ty_gia || []).filter(function (x) { return x.ma === st.tt; })[0];
+    if (!r) return tien(n);
+    var v = n / r.vnd;
+    return (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('vi-VN') : v.toFixed(2)) + ' ' + st.tt;
+  };
+  var xe = function () {
+    var n = st.nl + st.te + st.eb;
+    return (O.xe || []).filter(function (x) { return n <= x.den; })[0] || null;
+  };
+  var theoBac = function (s, n) {
+    var kq = null;
+    String(s || '').split(',').forEach(function (p) {
+      var m = p.match(/^\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)/);
+      if (m && n >= +m[1] && n <= +m[2]) kq = +m[3];
+    });
+    return kq;
+  };
+  // Giá gói tour ghép theo ngày đi: dòng «Giá theo ngày đi» khớp sau cùng; không có thì giá gói
+  var giaGhep = function () {
     var g = goi[st.i] || { nl: 0, te: 0, lich: [] }, out = { nl: g.nl, te: g.te, ghi: '' };
     if (st.ngay) {
       (g.lich || []).forEach(function (l) {
@@ -942,56 +1657,213 @@ RTTND;
     }
     return out;
   };
-  var giam = function () {
-    var g = goi[st.i] || {}, ve = st.nl + st.te / 2;
-    return g.giam && ve > 4 ? Math.round((ve - 4) * g.giam) : 0;
+
+  // Cùng công thức với rooty_tnd_tinh() ở máy chủ
+  var tinh = function () {
+    var g = goi[st.i] || {}, nl = st.nl, te = st.te, kq = { ok: false, loi: '', lh: false, tour: 0, dong: [], phi: [], tk: 0, don_nl: 0, don_te: 0, ghi: '' };
+    if (rieng()) {
+      if (!C || !C.rieng_bat) { kq.lh = true; return kq; }
+      var ve = nl + te / 2, bv = Math.max(Math.floor(ve), C.rieng_min), b = null;
+      C.rieng_bac.forEach(function (x) { if (bv >= x.tu && (x.den === '' || x.den === 0 || bv <= x.den)) b = x; });
+      if (!b || !b.nl) { kq.lh = true; kq.loi = 'Đoàn ' + bv + ' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'; return kq; }
+      var gn = b.nl, gt = b.te !== '' ? b.te : Math.round(gn / 2);
+      var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
+      kq.don_nl = gn; kq.don_te = gt;
+      kq.dong.push([ve < C.rieng_min ? 'Tour riêng ' + C.ma_rieng + ' · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
+      if (C.rieng_giam_pt > 0 && (C.rieng_giam === 'luon' || (C.rieng_giam === 'tu10' && ve >= 10))) {
+        var gg = Math.round(tour * C.rieng_giam_pt / 100 / 1000) * 1000;
+        tour -= gg; kq.tk += gg;
+        kq.dong.push(['Ưu đãi tour riêng −' + C.rieng_giam_pt + '%', -gg]);
+      }
+      if (C.ve_nl && (!C.ve_tu_chon || st.ve)) {
+        var tv = nl * C.ve_nl + te * C.ve_te;
+        tour += tv;
+        kq.dong.push([C.ve_ten + ' (' + nl + ' × ' + tt(C.ve_nl) + (te ? ' + ' + te + ' × ' + tt(C.ve_te) : '') + ')', tv]);
+      }
+      kq.tour = tour;
+      var x = xe();
+      if (st.don >= 0) {
+        var d = C.don_rieng[st.don], m = d && x ? d['x' + x.cho] : -1;
+        if (m === '' || m < 0) { kq.loi = 'Điểm đón này cần liên hệ vận hành để báo phụ thu.'; return kq; }
+        if (m > 0) kq.phi.push(['Phụ thu đón ' + d.ten + ' (xe ' + x.cho + ' chỗ)', m]);
+      } else if (st.don === -2 && C.khong_xe && x && x.giam) {
+        kq.phi.push(['Không dùng xe đưa đón (xe ' + x.cho + ' chỗ)', -x.giam]);
+      }
+      if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push(['HDV ' + C.hdv[st.hdv].ten, C.hdv[st.hdv].muc]);
+      else if (st.hdv === -2 && C.khong_hdv) kq.phi.push(['Không dùng hướng dẫn viên', -C.khong_hdv]);
+      var anN = C.an_rieng !== '' ? C.an_rieng : C.an_nl;
+    } else {
+      var p = giaGhep();
+      if (!p.nl) { kq.lh = true; return kq; }
+      kq.don_nl = p.nl; kq.don_te = p.te; kq.ghi = p.ghi;
+      var vq = nl + te / 2, nhom = g.giam && vq > 4 ? Math.round((vq - 4) * g.giam) : 0;
+      kq.tour = nl * p.nl + te * p.te - nhom;
+      kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
+      if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
+      if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
+      kq.tk += nhom + (g.goc > p.nl ? (g.goc - p.nl) * nl : 0);
+      if (C && st.don >= 0 && !C.don_mien_phi) {
+        var z = C.don[st.don];
+        if (!z || z.muc < 0) { kq.loi = 'Tour ghép không đón ở khu vực này.'; return kq; }
+        if (z.bac) {
+          var mk = theoBac(z.bac, nl + te);
+          if (mk === null) { kq.loi = 'Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'; return kq; }
+          if (mk) kq.phi.push(['Phụ thu đón ' + z.ten + ' (' + (nl + te) + ' khách × ' + tt(mk) + ')', mk * (nl + te)]);
+        } else if (z.muc > 0) kq.phi.push(['Phụ thu đón ' + z.ten + ' (theo nhóm)', z.muc]);
+      } else if (C && st.don === -2 && C.tu_tuc) {
+        kq.phi.push(['Tự túc đến điểm tập trung (' + (nl + te) + ' khách)', -C.tu_tuc * (nl + te)]);
+      }
+      if (C && st.hl && C.hanh_ly) kq.phi.push(['Hành lý chiếm ghế xe (' + st.hl + ' ghế)', st.hl * C.hanh_ly]);
+      var anN = C ? C.an_nl : '';
+    }
+    if (C && st.an && anN !== '') {
+      var anT = C.an_te !== '' ? C.an_te : anN, ga = nl * anN + te * anT;
+      if (ga) kq.phi.push(['Không dùng ' + (C.an_ten || 'bữa ăn') + ' (' + (nl + te) + ' khách)', -ga]);
+    }
+    if (C && C.seawalker) {
+      (O.seawalker || []).forEach(function (s, k) {
+        var q = st.sw[k] || 0;
+        if (q) kq.phi.push([s.ten + ' (' + q + ' × ' + tt(s.gia) + ')', q * s.gia]);
+      });
+    }
+    kq.tong = Math.max(0, kq.tour + kq.phi.reduce(function (a, x) { return a + x[1]; }, 0));
+    kq.ok = kq.tour > 0;
+    return kq;
   };
-  var tong = function () { var p = gia(); return st.nl * p.nl + st.te * p.te - giam(); };
-  var dongTom = function () {
-    var g = goi[st.i] || {}, p = gia();
-    return '<p class="rtt-tam-goi"><span>' + (g.ten || '') + '</span><span>' + (st.ngay ? vnDate(st.ngay) : 'Chưa chọn ngày') + '</span></p>'
-      + '<p><span>' + st.nl + ' người lớn × ' + tien(p.nl) + '</span><strong>' + tien(st.nl * p.nl) + '</strong></p>'
-      + (st.te ? '<p><span>' + st.te + ' trẻ em × ' + tien(p.te) + '</span><strong>' + tien(st.te * p.te) + '</strong></p>' : '')
-      + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '')
-      + (giam() ? '<p class="rtt-giam"><span>Ưu đãi nhóm từ vé thứ 5</span><strong>−' + tien(giam()) + '</strong></p>' : '');
+
+  // Ô chọn điểm đón theo loại tour (Nhóm A miễn phí · Nhóm B phụ thu · Nhóm C tự túc / tour riêng theo loại xe)
+  var veDon = function () {
+    var sel = $('[data-don-chon]'), o = '';
+    if (!C || (!rieng() && C.don_mien_phi)) { sel.hidden = true; st.don = -1; return; }
+    var op = function (v, chu, tat) { return '<option value="' + v + '"' + (st.don === v ? ' selected' : '') + (tat ? ' disabled' : '') + '>' + esc(chu) + '</option>'; };
+    if (rieng()) {
+      var x = xe();
+      o += '<optgroup label="Không phụ thu">' + op(-1, 'Khu vực trung tâm') + '</optgroup>';
+      if (C.don_rieng.length && x) {
+        o += '<optgroup label="Điểm đón / ghé thêm · theo xe ' + x.cho + ' chỗ">';
+        C.don_rieng.forEach(function (d, k) {
+          var m = d['x' + x.cho];
+          o += op(k, d.ten + ' · ' + (m === '' || m < 0 ? 'liên hệ vận hành' : (m ? '+' + tt(m) : 'không phụ thu')), m === '' || m < 0);
+        });
+        o += '</optgroup>';
+      }
+      if (C.khong_xe && x && x.giam) o += '<optgroup label="Tự túc">' + op(-2, 'Không dùng xe đưa đón (−' + tt(x.giam) + ')') + '</optgroup>';
+    } else {
+      var a = op(-1, 'Khu vực trung tâm'), b = '';
+      C.don.forEach(function (z, k) {
+        if (z.muc < 0) return;
+        var mien = !z.bac && !z.muc || (z.bac && !/[1-9]/.test(z.bac.replace(/\d+-\d+:/g, '')));
+        if (mien) a += op(k, z.ten);
+        else b += op(k, z.ten + ' · ' + (z.bac ? 'phụ thu theo khách' : '+' + tt(z.muc) + '/nhóm'));
+      });
+      o += '<optgroup label="Nhóm A · Miễn phí đưa đón">' + a + '</optgroup>';
+      if (b) o += '<optgroup label="Nhóm B · Phụ thu đón ngoài khu vực">' + b + '</optgroup>';
+      if (C.tu_tuc) o += '<optgroup label="Nhóm C · Tự túc">' + op(-2, 'Tự túc đến điểm tập trung (−' + tt(C.tu_tuc) + '/khách)') + '</optgroup>';
+    }
+    sel.innerHTML = o;
+    sel.hidden = false;
+    sel.value = String(st.don);
+    if (sel.value !== String(st.don)) { st.don = -1; sel.value = '-1'; }
+  };
+  $('[data-don-chon]').addEventListener('change', function () { st.don = Number(this.value); if (st.don === -2) st.hl = 0; ve(); });
+
+  var veDv = function () {
+    var vip = rieng(), co = function (s, b) { var e = $(s); if (e) e.hidden = !b; };
+    var anN = C ? (vip && C.an_rieng !== '' ? C.an_rieng : C.an_nl) : '';
+    co('[data-an]', C && anN !== '' && anN > 0);
+    if (C && anN !== '') $('[data-an-chu]').textContent = 'Không dùng ' + (C.an_ten || 'bữa ăn') + ' (−' + tt(anN) + '/khách có suất ăn)';
+    co('[data-ve]', vip && C && C.ve_nl && C.ve_tu_chon);
+    if (C && C.ve_nl) $('[data-ve-chu]').textContent = 'Thêm ' + C.ve_ten + ' (' + tt(C.ve_nl) + '/khách)';
+    var coHdv = vip && C && (C.hdv.length || C.khong_hdv);
+    co('[data-hdv]', coHdv);
+    if (coHdv) {
+      var h = '<option value="-1">Tiếng Việt (đã gồm)</option>';
+      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + '/ngày)</option>'; });
+      if (C.khong_hdv) h += '<option value="-2">Không dùng hướng dẫn viên (−' + tt(C.khong_hdv) + '/đoàn)</option>';
+      $('[data-hdv-chon]').innerHTML = h;
+      $('[data-hdv-chon]').value = String(st.hdv);
+    } else st.hdv = -1;
+    var sw = C && C.seawalker && (O.seawalker || []).length;
+    co('[data-sw]', sw);
+    $('[data-so-ghi]').textContent = sw ? 7 : 6;
+    $('[data-so-tam]').textContent = sw ? 8 : 7;
+    if (sw && !$('[data-sw-ds]').childElementCount) {
+      $('[data-sw-ds]').innerHTML = O.seawalker.map(function (s, k) {
+        return '<div class="rtt-sw-i" data-k="' + k + '"><div><p>' + esc(s.ten) + '</p><small><b>' + tt(s.gia) + '/khách</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + '</small></div>'
+          + '<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('[data-sw-ds]').querySelectorAll('.rtt-sw-i'), function (row) {
+        var k = Number(row.dataset.k);
+        Array.prototype.forEach.call(row.querySelectorAll('[data-b]'), function (b) {
+          b.addEventListener('click', function () { st.sw[k] = Math.max(0, Math.min(50, (st.sw[k] || 0) + Number(b.dataset.b))); row.querySelector('output').textContent = st.sw[k]; ve(); });
+        });
+      });
+    }
   };
 
   var ve = function () {
-    var g = goi[st.i] || {}, p = gia(), lh = !p.nl;
+    var g = goi[st.i] || {}, vip = rieng();
     Array.prototype.forEach.call(form.querySelectorAll('.rtt-goi button'), function (b) {
       b.setAttribute('aria-pressed', Number(b.dataset.i) === st.i ? 'true' : 'false');
     });
-    $('[data-gia]').textContent = lh ? 'Liên hệ' : tien(p.nl);
-    main.querySelector('[data-mgia]').textContent = lh ? 'Liên hệ' : tien(p.nl);
-    var co = g.goc && g.goc > p.nl && !lh, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
-    goc.hidden = !co;
-    goc.textContent = co ? tien(g.goc) : '';
-    tag.hidden = !co;
-    tag.textContent = co ? 'Giảm ' + Math.round((g.goc - p.nl) / 1000) + 'k/khách' : '';
+    veDon();
+    veDv();
+    var r = tinh();
+    $('[data-dat]').hidden = r.lh;
+    $('[data-lh]').hidden = !r.lh;
+    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : 'Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.';
+    var dg = r.don_nl;
+    $('.rtt-lbl').textContent = vip && dg ? 'Đơn giá / khách · tour riêng' : 'Đơn giá / người lớn';
+    $('[data-gia]').textContent = dg ? tt(dg) : 'Liên hệ';
+    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
+    var co = !vip && g.goc && g.goc > dg && dg, goc = $('[data-goc]'), tag = $('[data-giam-tag]');
+    goc.hidden = !co; goc.textContent = co ? tt(g.goc) : '';
+    tag.hidden = !co; tag.textContent = co ? 'Giảm ' + Math.round((g.goc - dg) / 1000) + 'k/khách' : '';
     var ng = $('[data-ngay-ghi]');
-    ng.textContent = p.ghi;
-    ng.hidden = !p.ghi;
-    var gg = $('[data-goi-ghi]');
-    gg.textContent = g.ghi ? '✓ ' + g.ghi : '';
-    gg.hidden = !g.ghi;
-    $('[data-dat]').hidden = lh;
-    $('[data-lh]').hidden = !lh;
-    if (!p.te) st.te = 0;
-    form.querySelector('[data-loai="te"]').hidden = !p.te;
+    ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
+    $('[data-tt-ghi]').hidden = st.tt === 'VND';
+    var gg = $('[data-goi-ghi]'), ma = vip ? (C && C.ma_rieng) : (C && C.ma_ghep), ud = '';
+    if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
+    else if (!vip && C && C.uu_dai) ud = C.uu_dai + '.';
+    var txt = ud ? '✓ ' + (ma ? ma + ': ' : '') + ud : (g.ghi ? '✓ ' + g.ghi : '');
+    gg.textContent = txt; gg.hidden = !txt;
+    if (!r.lh && !(r.don_te || vip)) st.te = 0;
+    form.querySelector('[data-loai="te"]').hidden = !vip && !r.don_te && !r.lh;
     Array.prototype.forEach.call(form.querySelectorAll('.rtt-sl-i'), function (row) {
       var k = row.dataset.loai;
       row.querySelector('output').textContent = st[k];
       row.querySelector('[data-b="-1"]').disabled = st[k] <= (k === 'nl' ? 1 : 0);
     });
-    $('[data-dong]').innerHTML = dongTom();
-    var tk = (co ? (g.goc - p.nl) * st.nl : 0) + giam(), tkEl = $('[data-tk]');
-    tkEl.hidden = !tk;
-    tkEl.textContent = tk ? 'Tiết kiệm ' + tien(tk) : '';
-    $('[data-tong]').textContent = tien(tong());
+    // Nhãn điểm đón + hành lý
+    var nhan = $('[data-don-nhan]'), dp = r.phi.filter(function (x) { return /^Phụ thu đón|^Tự túc|^Không dùng xe/.test(x[0]); })[0];
+    nhan.hidden = !C;
+    nhan.textContent = C && !vip && C.don_mien_phi ? 'Miễn phí đưa đón' : dp ? (dp[1] > 0 ? 'Phụ thu +' : 'Giảm ') + tt(Math.abs(dp[1])) : 'Không phụ thu (0đ)';
+    nhan.classList.toggle('rtt-don-phu', !!(dp && dp[1] > 0));
+    var dgh = $('[data-don-ghi]');
+    dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
+    dgh.hidden = !dgh.textContent;
+    var hlOn = C && !vip && C.hanh_ly && st.don !== -2;
+    if (!hlOn) st.hl = 0;
+    $('[data-hl]').hidden = !hlOn;
+    if (hlOn) {
+      $('[data-hl-gia]').textContent = tt(C.hanh_ly);
+      $('[data-hl-cnt] output').textContent = st.hl;
+      $('[data-hl-cnt] [data-b="-1"]').disabled = st.hl <= 0;
+    }
+    // Tạm tính
+    var dong = '<p class="rtt-tam-goi"><span>' + esc((g.ten || '') + (ma ? ' (' + ma + ')' : '')) + '</span><span>' + (st.ngay ? vnDate(st.ngay) : 'Chưa chọn ngày') + '</span></p>'
+      + r.dong.concat(r.phi).map(function (x, k) { return '<p' + (x[1] < 0 ? ' class="rtt-giam"' : '') + '><span>' + (k + 1) + '. ' + esc(x[0]) + '</span><strong>' + (x[1] < 0 ? '−' + tt(-x[1]) : tt(x[1])) + '</strong></p>'; }).join('')
+      + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '');
+    $('[data-dong]').innerHTML = dong;
+    var tk = $('[data-tk]');
+    tk.hidden = !r.tk; tk.textContent = r.tk ? 'Tiết kiệm ' + tt(r.tk) : '';
+    $('[data-tong]').textContent = tt(r.tong);
+    window.__rttKq = r;
+    return r;
   };
 
   Array.prototype.forEach.call(form.querySelectorAll('.rtt-goi button'), function (b) {
-    b.addEventListener('click', function () { st.i = Number(b.dataset.i); bao(''); ve(); });
+    b.addEventListener('click', function () { st.i = Number(b.dataset.i); st.don = -1; st.hdv = -1; bao(''); ve(); });
   });
   Array.prototype.forEach.call(form.querySelectorAll('.rtt-sl-i'), function (row) {
     Array.prototype.forEach.call(row.querySelectorAll('[data-b]'), function (b) {
@@ -1002,6 +1874,32 @@ RTTND;
       });
     });
   });
+  Array.prototype.forEach.call(form.querySelectorAll('[data-hl-cnt] [data-b]'), function (b) {
+    b.addEventListener('click', function () { st.hl = Math.max(0, Math.min(20, st.hl + Number(b.dataset.b))); ve(); });
+  });
+  form.elements.khong_an.addEventListener('change', function () { st.an = this.checked; ve(); });
+  form.elements.them_ve.addEventListener('change', function () { st.ve = this.checked; ve(); });
+  $('[data-hdv-chon]').addEventListener('change', function () { st.hdv = Number(this.value); ve(); });
+  var swMo = $('[data-sw-mo]');
+  if (swMo) swMo.addEventListener('click', function () {
+    var ds = $('[data-sw-ds]'); ds.hidden = !ds.hidden;
+    swMo.textContent = ds.hidden ? 'Mở chọn' : 'Thu gọn';
+    swMo.setAttribute('aria-expanded', ds.hidden ? 'false' : 'true');
+  });
+  Array.prototype.forEach.call(form.querySelectorAll('[data-tt]'), function (b) {
+    b.addEventListener('click', function () {
+      st.tt = b.dataset.tt;
+      Array.prototype.forEach.call(form.querySelectorAll('[data-tt]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('[data-sw-ds]').innerHTML = '';
+      ve();
+    });
+  });
+  var bgHop = main.querySelector('.rtt-bg');
+  if (bgHop) {
+    $('[data-bg-mo]').addEventListener('click', function () { bgHop.hidden = false; });
+    bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
+    bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
+  }
   ngay.addEventListener('change', function () { st.ngay = ngay.value; bao(''); ve(); });
   ve();
 
@@ -1010,10 +1908,13 @@ RTTND;
     e.preventDefault();
     bao('');
     if (!st.ngay || (ngay.min && st.ngay < ngay.min)) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
+    var r = ve();
+    if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
-    if (!don.value.trim()) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    pm.querySelector('[data-pm-tom]').innerHTML = dongTom() + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tien(tong()) + '</strong></p>'
-      + '<p class="rtt-pm-don">Điểm đón: ' + don.value.trim().replace(/</g, '&lt;') + '</p>';
+    if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
+    pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
+      + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
+      + '<p class="rtt-pm-don">Điểm đón: ' + esc(don.value.trim() || 'Tự túc') + '</p>';
     bao('', pmMsg);
     pay.disabled = false;
     pm.hidden = false;
@@ -1027,14 +1928,18 @@ RTTND;
     e.preventDefault();
     var bad = Array.prototype.filter.call(pmf.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
     if (bad) { bao('Vui lòng điền đủ và đúng các ô có dấu *.', pmMsg); bad.focus(); return; }
-    var p = gia();
-    var note = form.elements.note.value.trim();
-    if (st.eb) note = 'Em bé dưới 1m (miễn phí): ' + st.eb + (note ? ' · ' + note : '');
+    var r = ve();
+    var cu = (form.elements.khach_cu.value || '').trim();
+    var sel = $('[data-don-chon]');
+    var khuVuc = sel.hidden ? '' : (sel.options[sel.selectedIndex] || {}).text || '';
+    var note = [st.eb ? 'Em bé dưới 1m (miễn phí): ' + st.eb : '', khuVuc ? 'Khu vực đón: ' + khuVuc : '', cu ? 'Khách cũ (SĐT đã đi): ' + cu + ' – CSKH xác nhận giảm 10%' : '', form.elements.note.value.trim()].filter(Boolean).join(' · ');
+    // Lựa chọn gửi kèm (cookie) để máy chủ tính lại phụ thu / giảm trừ — không gửi số tiền
+    document.cookie = 'rtt_chon=' + encodeURIComponent(JSON.stringify({ pid: Number(form.dataset.pid), don: st.don, hl: st.hl, an: st.an, hdv: st.hdv, ve: st.ve, eb: st.eb, sw: st.sw, cu: cu })) + ';path=/;max-age=900;SameSite=Lax';
     var d = {
-      typeCombo: goi[st.i].ten, dateStart: vnDate(st.ngay), qtyAdult: st.nl, qtyChild: st.te,
-      priceAdult: p.nl, priceChild: p.te, total: tong(),
+      typeCombo: goi[st.i].ten, dateStart: vnDate(st.ngay), qtyAdult: st.nl, qtyChild: rieng() ? st.te : st.te,
+      priceAdult: rieng() ? Math.round(r.tour / Math.max(1, st.nl)) : r.don_nl, priceChild: rieng() ? 0 : r.don_te, total: r.tong,
       name: pmf.elements.name.value.trim(), phone: pmf.elements.phone.value.trim(), email: pmf.elements.email.value.trim(),
-      address: form.elements.address.value.trim(), note: note
+      address: form.elements.address.value.trim() || 'Tự túc', note: note
     };
     var bridge = document.querySelector('.rt-theme-bridge .m-contact-product');
     var popup = document.querySelector('.m-buy-product-popup');

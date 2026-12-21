@@ -1,0 +1,69 @@
+# Khung thanh toán tour trong ngày — đối chiếu mẫu netlify với bản thử #88097 (21/12/2026)
+
+Chị Hân gửi 2 ảnh khung thanh toán mẫu: «cái nào có thì giữ nguyên, không thì bổ sung, xong bổ thêm dựa vào bảng giá trên wiki».
+
+Nguồn giá: wiki KHU 01 · 02.1–02.8 (bảng giá bán từng tour, đọc lại 21/12/2026). Ngày cập nhật wiki: 02.1 / 02.2 / 02.3 / 02.6 / 02.7 = 25/10/2026; 02.8 = 24/10/2026; 02.4 = 08/11/2026; 02.5 = 10/11/2026. **Wiki chưa có giá mới từ 02/01/2027** — giá ghép mới đang chạy theo khung «Giá theo ngày đi». Kiss of the Sea không có trong wiki. Bản xuất wiki để ngoài repo (có cột giá Net).
+
+## Đối chiếu từng mục
+
+| # | Mục trên khung mẫu | Bản thử hiện tại | Wiki có dữ liệu? |
+|---|---|---|---|
+| 1 | Đơn giá / người lớn, giá gốc gạch, «Giảm 100k/khách» | CÓ | — |
+| 2 | Đổi tiền tệ VND / USD / KRW / JPY / CNY / RUB | THIẾU | Không có tỷ giá trong wiki |
+| 3 | 1. Ngày khởi hành | CÓ | — |
+| 4 | 2. Chọn loại tour kèm mã «Tour ghép (G4) / Tour riêng (V4)» | CÓ nút gói, THIẾU mã | CÓ mã từng tour (G4·V4, G2·V2, GLAND5·VLAND5…) |
+| 5 | Liên kết «Bảng giá tour riêng (V4) →» | THIẾU | CÓ bảng giá tour riêng theo số khách (2 → 24+ khách) |
+| 6 | Dòng ưu đãi «✓ G4: Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé» | Đang hiện ghi chú gói của theme | CÓ khối «Ưu đãi khách lẻ» từng tour |
+| 7 | 3. Số khách Người lớn / Trẻ em / Em bé + chiều cao | CÓ (thiếu chữ «(50%)» ở trẻ em) | CÓ «1m–dưới 1m4: 1/2 vé» |
+| 8 | 4. Điểm đón: chọn nhóm khu vực (A miễn phí / B phụ thu / C tự túc), ô địa chỉ, ghi chú giờ đón | CÓ ô địa chỉ; THIẾU chọn khu vực + phụ thu | CÓ bảng phụ thu đón theo khu vực (tour ghép, theo nhóm); tự túc giảm 50.000đ/khách; tour riêng phụ thu theo loại xe |
+| 9 | Hành lý chiếm ghế xe +100.000đ/ghế | THIẾU | CÓ (chỉ tour ghép) |
+| 10 | 5. Không dùng bữa trưa −200.000đ/khách | THIẾU | CÓ, mức từng tour (3 đảo 200k, Symphony 240k bữa tối, Rạch Vẹm 225k, Nam đảo 140k…) |
+| 11 | Khách cũ đặt lại −10% (ô SĐT + nút Kiểm tra) | THIẾU | CÓ quy tắc «giảm 10% sau mọi ưu đãi, điều kiện 01.1 mục 4» — cách kiểm cần chốt |
+| 12 | Hướng dẫn viên (tour riêng): ngoại ngữ / không dùng HDV | THIẾU | CÓ: Anh 500k · Trung 1tr · Hàn 1,2tr / ngày; không dùng HDV −500k / đoàn |
+| 13 | 6. Trải nghiệm mở rộng tại đảo (Seawalker) | THIẾU | Giá Seawalker ở wiki 04.3 (1.250.000 / 1.550.000 / 2.150.000) |
+| 14 | 7. Ghi chú cho Rooty Trip | CÓ | — |
+| 15 | 8. Tạm tính, nhãn «Tiết kiệm», «Đã gồm VAT 8%» | CÓ, THIẾU dòng VAT | CÓ «Đã gồm VAT 8%» |
+| 16 | Thanh toán ngay / Tư vấn | CÓ | — |
+| 17 | «Hủy miễn phí trước 22h00 ngày trước ngày đi» | THIẾU | CÓ (cáp treo Hòn Thơm: trước 16h30) |
+| 18 | Ngày lễ +20% (không hiện trên khung, ảnh hưởng giá) | Chưa áp cho tour | CÓ «giá sau ưu đãi × 1,2» theo lịch lễ 00/01.1 |
+
+## Cách làm đề xuất (NEED APPROVAL)
+
+- Không gõ cứng: thêm khung CMS «Bảng giá đặt tour» trong trang sửa từng tour (mã tour, bảng giá tour riêng theo số khách, ưu đãi, phụ thu đón theo khu vực, tự túc, hành lý, giảm bữa ăn, HDV, giờ huỷ miễn phí, VAT). Em nạp sẵn số từ wiki; sau này đổi giá sửa trong CMS.
+- Máy chủ tính lại mọi khoản (phụ thu đón, hành lý, giảm bữa ăn, khách cũ, HDV, Seawalker, ngày lễ) sau khi theme tạo đơn, giống cách đang sửa giá theo ngày đi; không tin số trình duyệt gửi. Đặt thử đơn rồi xoá.
+- Làm trên tour 3 đảo trước, chị duyệt rồi áp cho các tour còn lại.
+
+## Cần chị chốt
+
+1. Tour riêng (VIP): cho đặt và thanh toán online theo bảng giá số khách của wiki, hay chỉ gửi yêu cầu chờ Rooty xác nhận?
+2. Khách cũ −10%: kiểm thế nào?
+3. Đổi tiền tệ: chỉ hiển thị giá quy đổi (vẫn thanh toán VND) — tỷ giá lấy ở đâu? hay bỏ?
+4. Seawalker: bán kèm trong đơn tour, hay chỉ ghi chú / tư vấn?
+5. Bảng giá tour riêng, phụ thu… trên wiki là bản 10–11/2026: dùng luôn, hay chờ wiki cập nhật giá 2027?
+
+## Chị chốt (21/12/2026) và đã làm
+
+Chị chốt: tour riêng **đặt + thanh toán online**; khách cũ **chỉ ghi nhận, CSKH xác nhận** (không trừ online); tiền tệ **hiện quy đổi, tỷ giá nhập CMS**; Seawalker **bán kèm trong đơn**.
+
+Đã làm trên WPCode #88097 (bản thử `?giao_dien=moi`, noindex — khách chưa thấy):
+- Khung CMS **«Rooty · Bảng giá đặt tour (theo wiki 02.x)»** trong trang sửa từng tour (4 tab: Chung · Tour riêng · Điểm đón · Dịch vụ) và trang **«Sản phẩm › Cài đặt tour trong ngày»** (tỷ giá, loại xe theo số khách, Seawalker). Nạp sẵn từ wiki bằng nút «Nạp bảng giá» (đã nạp 9 tour; Kiss of the Sea không có trong wiki → vẫn «Liên hệ»). Nguồn: `reports/tour-trong-ngay-moi/lay_bang_gia_wiki.py` → `bang-gia-wiki.json` (chỉ giá bán).
+- Khung thanh toán đủ mục như mẫu: tiền tệ (ẩn tới khi nhập tỷ giá) · mã gói (G4 / V4…) · «Bảng giá tour riêng (V4) →» · dòng ưu đãi · người lớn / trẻ em / em bé · điểm đón Nhóm A miễn phí / B phụ thu / C tự túc (tour riêng: phụ thu theo loại xe, không dùng xe) · hành lý · không dùng bữa ăn · HDV ngoại ngữ / không dùng HDV · vé đi kèm tự chọn · khách cũ (SĐT) · Seawalker · ghi chú · tạm tính + «Tiết kiệm» + «Đã gồm VAT 8%» · dòng huỷ.
+- Máy chủ tính lại theo CMS sau khi theme tạo đơn (không dùng số tiền trình duyệt gửi): tour riêng sửa dòng tour theo bậc số vé; phụ thu / giảm trừ / Seawalker thành **dòng phí riêng** trong đơn; ghi chú em bé, khách cũ, bậc giá vào đơn.
+
+Kiểm (PASS, đơn thử đã vào Thùng rác):
+- #88111 tour ghép 3 đảo 10/01/2027 · 2 NL + 1 em bé · đón Hàm Ninh · 1 ghế hành lý · không ăn trưa · 1 Seawalker · khách cũ → tour 1.600.000 + 200.000 + 100.000 − 400.000 + 1.250.000 = **2.750.000đ**, khớp trang.
+- #88112 tour riêng V4 · 3 NL + 1 TE · đón Sân bay · HDV tiếng Anh → bậc 3 vé 2.600.000 / TE 1.300.000 = 9.100.000 + 100.000 (xe 7 chỗ) + 500.000 = **9.700.000đ**, khớp trang.
+- #88113 tour ghép · đón Bánh Xèo → 800.000 + 100.000, snippet vẫn bật sau khi tạo đơn.
+- 10 tour mở được, noindex; khách (không tham số) vẫn giao diện cũ.
+- Sự cố đã sửa: dòng `setcookie` chạy ở shutdown gây «headers already sent» → WPCode tự tắt snippet (21/12 lúc 11:03); đã bỏ dòng này, bật lại, kiểm lại.
+
+## Cần chị xác nhận (NEED VERIFICATION)
+
+1. **Phí «3% service fee»** của theme chỉ tính trên tiền tour, không tính phụ thu / Seawalker (theme tính lại khoản này ở trang thanh toán). Giữ như vậy hay phải tính cả phụ thu?
+2. **Bậc giá tour riêng khi có trẻ em** (nửa vé): đang làm tròn xuống (3 NL + 1 TE = 3,5 vé → bậc 3 khách). Đúng chưa?
+3. **Loại xe theo số khách** (7 chỗ ≤ 6 khách, 16 chỗ ≤ 14, 29 chỗ ≤ 26, 34 chỗ ≤ 31, 45 chỗ): ngưỡng lấy theo mẫu netlify, wiki không ghi. Sửa được ở trang Cài đặt.
+4. **Em bé tour 4 đảo (riêng)**: wiki ghi «miễn phí phần tour – thu đủ tiền vé cáp treo + buffet» nhưng không ghi giá vé em bé → chưa tính.
+5. **Giá wiki là bản 10–11/2026**; giá tour riêng từ 02/01/2027 chưa có trên wiki. Giá ghép mới đang chạy theo «Giá theo ngày đi».
+6. **Seawalker** dùng giá wiki 04.3 đã đọc đợt 12/2026 (1.250.000 / 1.550.000 / 2.150.000).
+7. **Tỷ giá** chưa nhập → nút đổi tiền đang ẩn; chị / đội nhập ở «Sản phẩm › Cài đặt tour trong ngày».
+8. **Ngày lễ +20%** chưa tự áp cho tour; hiện nhập qua «Giá theo ngày đi».
