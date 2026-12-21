@@ -263,7 +263,7 @@ function rooty_tnd_trang( $pid ) {
 					$ds .= '<details class="rtt-faq"><summary>' . esc_html( $hoi ) . '</summary><div class="rtt-rich">' . rooty_tnd_html( $q['desc_faqs_list_desc_single_product'] ?? '' ) . '</div></details>';
 				}
 			}
-			$faq .= $ds ? ( $td ? '<h2>' . esc_html( $td ) . '</h2>' : '' ) . $ds : '';
+			$faq .= $ds ? ( $td ? '<h3>' . esc_html( $td ) . '</h3>' : '' ) . $ds : '';
 			continue;
 		}
 		if ( 'gal' === $loai || '' === $td ) {
@@ -301,7 +301,7 @@ function rooty_tnd_trang( $pid ) {
 				$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), '<div class="rtt-lt' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '">' . $h3 . $noi . '</div>' );
 			}
 			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
-			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h2 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h2>';
+			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
 			foreach ( $khoi as $vao => $ds ) {
 				if ( ! $ds ) {
 					continue;
@@ -325,7 +325,7 @@ function rooty_tnd_trang( $pid ) {
 		}
 		$vao = rooty_tnd_vao( $td );
 		if ( 'itinerary' === $vao && false === strpos( rooty_tnd_moc( $noi ), 'rtt-moc' ) ) {
-			$them[] = array( $td, '<div class="rtt-muc" id="muc-' . (int) $i . '"><h2>' . esc_html( $td ) . '</h2><div class="rtt-rich">' . $noi . '</div></div>' );
+			$them[] = array( $td, '<div class="rtt-muc" id="muc-' . (int) $i . '"><h3>' . esc_html( $td ) . '</h3><div class="rtt-rich">' . $noi . '</div></div>' );
 			continue;
 		}
 		if ( 'itinerary' === $vao ) {
@@ -338,11 +338,11 @@ function rooty_tnd_trang( $pid ) {
 			}
 			$noi = '<div class="rtt-rich">' . $noi . '</div>';
 		}
-		$the[ $vao ][] = '<div class="rtt-muc' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '" id="muc-' . (int) $i . '"><h2>' . esc_html( $td ) . '</h2>' . $noi . '</div>';
+		$the[ $vao ][] = '<div class="rtt-muc' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '" id="muc-' . (int) $i . '"><h3>' . esc_html( $td ) . '</h3>' . $noi . '</div>';
 	}
 	// «Bao gồm» và «Không bao gồm» là 2 mục riêng → 2 thẻ cạnh nhau, mỗi thẻ giữ H2 của mục
 	if ( 2 === count( $bg ) && 2 === count( $the['included'] ) && preg_match( '/không|chưa/iu', $bg[1][1] ) ) {
-		$the['included'] = array( rooty_tnd_the_doi( $bg[0][2], $bg[1][2], '<h2 id="muc-' . (int) $bg[0][0] . '">' . esc_html( $bg[0][1] ) . '</h2>', '<h2 id="muc-' . (int) $bg[1][0] . '">' . esc_html( $bg[1][1] ) . '</h2>' ) );
+		$the['included'] = array( rooty_tnd_the_doi( $bg[0][2], $bg[1][2], '<h3 id="muc-' . (int) $bg[0][0] . '">' . esc_html( $bg[0][1] ) . '</h3>', '<h3 id="muc-' . (int) $bg[1][0] . '">' . esc_html( $bg[1][1] ) . '</h3>' ) );
 	}
 	// Chính sách & lưu ý: từ 2 thẻ trở lên → đặt cạnh nhau như mẫu (H2 của mục «Chi tiết tour» nếu có đứng trên)
 	foreach ( $the as $vao => $ds ) {
@@ -392,10 +392,10 @@ function rooty_tnd_trang( $pid ) {
 	$opt = rooty_tnd_opt();
 	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'], 'chot_gio' => $opt['chot_gio'], 'chot_ngay' => $opt['chot_ngay'] ) ) : null;
 	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
-	$img = function ( $id, $size, $attr = '' ) {
+	$img = function ( $id, $size, $attr = '' ) use ( $ten ) {
 		$src = wp_get_attachment_image_src( $id, $size );
 		$big = wp_get_attachment_image_src( $id, 'full' );
-		$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+		$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ?: wp_strip_all_tags( $ten ); // ảnh thiếu alt → tên tour
 		return $src ? '<img src="' . esc_url( $src[0] ) . '" data-full="' . esc_url( $big ? $big[0] : $src[0] ) . '" alt="' . esc_attr( $alt ) . '" width="' . (int) $src[1] . '" height="' . (int) $src[2] . '"' . $attr . '>' : '';
 	};
 	ob_start();
@@ -424,14 +424,13 @@ function rooty_tnd_trang( $pid ) {
       <div class="rtt-main">
         <nav class="rtt-tabs" aria-label="Mục lục tour"><?php foreach ( $tab as $k => $t ) : if ( 'overview' !== $k && ! $phan[ $k ] ) { continue; } ?><a href="#sec-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $t[0] ); ?></a><?php endforeach; ?></nav>
         <section id="sec-overview" class="rtt-sec">
-          <span class="rtt-part"><?php echo esc_html( $tab['overview'][1] ); ?></span>
-          <h2><?php echo esc_html( $ten ); ?></h2>
+          <h2 class="rtt-part" data-so="Phần 1 · "><?php echo esc_html( preg_replace( '/^Phần \d+ · /u', '', $tab['overview'][1] ) ); ?></h2>
           <?php if ( trim( wp_strip_all_tags( $bai ) ) ) : ?><div class="rtt-rich rtt-bai"><?php echo $bai; // phpcs:ignore ?></div><?php endif; ?>
           <?php if ( $hl && ! $co_hl ) : ?><div class="rtt-hl"><p class="rtt-hl-t">★ Điểm nổi bật của tour</p><ul><?php foreach ( $hl as $b ) : ?><li><?php echo esc_html( $b ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
         </section>
         <?php foreach ( array( 'itinerary', 'included', 'policy' ) as $k ) : if ( ! $phan[ $k ] ) { continue; } ?>
         <section id="sec-<?php echo esc_attr( $k ); ?>" class="rtt-sec">
-          <span class="rtt-part"><?php echo esc_html( $tab[ $k ][1] ); ?></span>
+          <h2 class="rtt-part" data-so="<?php echo esc_attr( preg_replace( '/^(Phần \d+ · ).*$/u', '$1', $tab[ $k ][1] ) ); ?>"><?php echo esc_html( preg_replace( '/^Phần \d+ · /u', '', $tab[ $k ][1] ) ); ?></h2>
           <?php echo $phan[ $k ]; // phpcs:ignore ?>
         </section>
         <?php endforeach; ?>
