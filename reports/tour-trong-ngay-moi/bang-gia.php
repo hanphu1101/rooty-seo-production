@@ -86,6 +86,34 @@ add_action( 'acf/init', function () {
 				),
 			) ),
 			$f( 'khong_xe', 'Tour riêng · cho chọn «không dùng xe» (giảm theo loại xe ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+			$tab( 'ngay', 'Giá theo ngày / tháng' ),
+			array( 'key' => 'field_rtbt_ngay_ghi', 'label' => 'Cách dùng', 'name' => '', 'type' => 'message', 'message' => 'Thứ tự ưu tiên: giá theo NGÀY → giá theo THÁNG → giá gói / «Giá theo ngày đi». «Đặt giá mới» chỉ áp tour ghép (giá người lớn / trẻ em mới). «Cộng / trừ tiền mỗi khách» áp cả tour ghép và tour riêng (số âm = giảm). Phụ thu lễ tết (%) nhập ở «Sản phẩm › Cài đặt tour trong ngày».' ),
+			$f( 'gia_ngay', 'Giá theo ngày (một ngày hoặc khoảng ngày)', 'repeater', array(
+				'layout'       => 'table',
+				'button_label' => 'Thêm ngày',
+				'sub_fields'   => array(
+					$s( 'gia_ngay', 'ap', 'Áp cho', 'select', array( 'choices' => array( 'ca' => 'Tour ghép + riêng', 'ghep' => 'Tour ghép', 'rieng' => 'Tour riêng' ) ) ),
+					$s( 'gia_ngay', 'tu', 'Từ ngày', 'date_picker', array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d' ) ),
+					$s( 'gia_ngay', 'den', 'Đến ngày (trống = 1 ngày)', 'date_picker', array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d' ) ),
+					$s( 'gia_ngay', 'kieu', 'Kiểu', 'select', array( 'choices' => array( 'gia' => 'Đặt giá mới (tour ghép)', 'cong' => 'Cộng / trừ tiền mỗi khách' ) ) ),
+					$s( 'gia_ngay', 'nl', 'Người lớn (đ)', 'number' ),
+					$s( 'gia_ngay', 'te', 'Trẻ em (đ) · trống = giữ / 0', 'number' ),
+					$s( 'gia_ngay', 'ghi', 'Ghi chú hiện cho khách', 'text' ),
+				),
+			) ),
+			$f( 'gia_thang', 'Giá theo tháng', 'repeater', array(
+				'layout'       => 'table',
+				'button_label' => 'Thêm tháng',
+				'sub_fields'   => array(
+					$s( 'gia_thang', 'ap', 'Áp cho', 'select', array( 'choices' => array( 'ca' => 'Tour ghép + riêng', 'ghep' => 'Tour ghép', 'rieng' => 'Tour riêng' ) ) ),
+					$s( 'gia_thang', 'thang', 'Tháng', 'select', array( 'choices' => array_combine( range( 1, 12 ), array_map( function ( $m ) { return 'Tháng ' . $m; }, range( 1, 12 ) ) ) ) ),
+					$s( 'gia_thang', 'nam', 'Năm (trống = mọi năm)', 'number' ),
+					$s( 'gia_thang', 'kieu', 'Kiểu', 'select', array( 'choices' => array( 'gia' => 'Đặt giá mới (tour ghép)', 'cong' => 'Cộng / trừ tiền mỗi khách' ) ) ),
+					$s( 'gia_thang', 'nl', 'Người lớn (đ)', 'number' ),
+					$s( 'gia_thang', 'te', 'Trẻ em (đ) · trống = giữ / 0', 'number' ),
+					$s( 'gia_thang', 'ghi', 'Ghi chú hiện cho khách', 'text' ),
+				),
+			) ),
 			$tab( 'dv', 'Dịch vụ' ),
 			$f( 'an_ten', 'Bữa ăn được giảm khi không dùng (tên)', 'text', $w( 25 ) + array( 'placeholder' => 'bữa trưa' ) ),
 			$f( 'an_nl', 'Giảm · người lớn (đ / khách) · trống = không có mục này', 'number', $w( 25 ) ),
@@ -122,6 +150,18 @@ add_action( 'acf/init', function () {
 			$o( 'xe', 'Loại xe tour riêng theo số khách (phụ thu đón theo xe, giảm khi không dùng xe)', 'repeater', array(
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
+			) ),
+			$o( 'le', 'Phụ thu lễ tết (% cộng thêm trên tiền tour, áp mọi tour trong ngày)', 'repeater', array(
+				'layout'       => 'table',
+				'button_label' => 'Thêm dịp lễ',
+				'instructions' => 'Vd Tết Nguyên Đán 16/02–22/02/2027 +20%. Tính trên tiền tour (sau ưu đãi, chưa gồm vé đi kèm, phụ thu đón, dịch vụ thêm); hiện thành dòng «Phụ thu lễ tết» trong tạm tính và đơn.',
+				'sub_fields'   => array(
+					$q( 'le', 'ten', 'Tên dịp lễ', 'text' ),
+					array( 'key' => 'field_rttnd_le_tu', 'name' => 'tu', 'label' => 'Từ ngày', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d' ),
+					array( 'key' => 'field_rttnd_le_den', 'name' => 'den', 'label' => 'Đến ngày', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d' ),
+					array( 'key' => 'field_rttnd_le_pt', 'name' => 'pt', 'label' => 'Cộng thêm (%)', 'type' => 'number', 'default_value' => 20 ),
+					array( 'key' => 'field_rttnd_le_ap', 'name' => 'ap', 'label' => 'Áp cho', 'type' => 'select', 'choices' => array( 'ca' => 'Tour ghép + riêng', 'ghep' => 'Tour ghép', 'rieng' => 'Tour riêng' ) ),
+				),
 			) ),
 			$o( 'chot_gio', 'Giờ chốt đặt online (giờ Việt Nam, 0–23)', 'number', array( 'default_value' => 15, 'min' => 0, 'max' => 23, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 15 = phải đặt trước 15:00. Chỉ dùng để khoá ngày, không hiện giờ chốt ra ngoài.' ) ),
 			$o( 'chot_ngay', 'Số ngày phải đặt trước ngày đi', 'number', array( 'default_value' => 1, 'min' => 0, 'max' => 30, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 1 + 15 giờ: đi ngày 22 phải đặt trước 15:00 ngày 21. Ngày bị khoá: khách thấy «không còn nhận đặt online, chọn ngày khác hoặc gọi hotline».' ) ),
@@ -201,6 +241,7 @@ function rooty_tnd_cfg( $pid ) {
 		'don' => $don, 'don_rieng' => $dr, 'khong_xe' => (bool) $g( 'khong_xe' ),
 		'an_ten' => trim( (string) $g( 'an_ten' ) ), 'an_nl' => rooty_tnd_so( $g( 'an_nl' ), true ), 'an_te' => rooty_tnd_so( $g( 'an_te' ), true ), 'an_rieng' => rooty_tnd_so( $g( 'an_rieng' ), true ),
 		'hdv' => $hdv, 'khong_hdv' => rooty_tnd_so( $g( 'khong_hdv' ) ), 'seawalker' => (bool) $g( 'seawalker' ),
+		'gia_ngay' => rooty_tnd_doc_gia( $g( 'gia_ngay' ), false ), 'gia_thang' => rooty_tnd_doc_gia( $g( 'gia_thang' ), true ),
 	);
 	$co = $cfg['ma_ghep'] || $bac || $don || $cfg['hanh_ly'] || '' !== $cfg['an_nl'];
 	return $c[ $vi ] = $co ? $cfg : null;
@@ -247,11 +288,68 @@ function rooty_tnd_opt() {
 			);
 		}
 	}
+	$o['le'] = array();
+	foreach ( (array) get_field( 'rt_tnd_le', 'option' ) as $r ) {
+		if ( is_array( $r ) && ! empty( $r['tu'] ) && (float) ( $r['pt'] ?? 0 ) ) {
+			$o['le'][] = array( 'ten' => trim( (string) ( $r['ten'] ?? '' ) ) ?: 'Lễ tết', 'tu' => (string) $r['tu'], 'den' => (string) ( $r['den'] ?: $r['tu'] ), 'pt' => (float) $r['pt'], 'ap' => (string) ( $r['ap'] ?: 'ca' ) );
+		}
+	}
 	$g             = get_field( 'rt_tnd_chot_gio', 'option' );
 	$n             = get_field( 'rt_tnd_chot_ngay', 'option' );
 	$o['chot_gio']  = '' === (string) $g || null === $g ? 15 : max( 0, min( 23, (int) $g ) );
 	$o['chot_ngay'] = '' === (string) $n || null === $n ? 1 : max( 0, min( 30, (int) $n ) );
 	return $o;
+}
+
+/** Dòng giá theo ngày / tháng từ CMS → mảng gọn (bỏ dòng thiếu dữ liệu). */
+function rooty_tnd_doc_gia( $rows, $thang ) {
+	$out = array();
+	foreach ( (array) $rows as $r ) {
+		if ( ! is_array( $r ) || '' === (string) ( $r['nl'] ?? '' ) || ( $thang ? empty( $r['thang'] ) : empty( $r['tu'] ) ) ) {
+			continue;
+		}
+		$x = array( 'ap' => (string) ( $r['ap'] ?: 'ca' ), 'kieu' => (string) ( $r['kieu'] ?: 'gia' ), 'nl' => (int) $r['nl'], 'te' => '' === (string) ( $r['te'] ?? '' ) ? '' : (int) $r['te'], 'ghi' => trim( (string) ( $r['ghi'] ?? '' ) ) );
+		if ( $thang ) {
+			$x['thang'] = (int) $r['thang'];
+			$x['nam']   = (int) ( $r['nam'] ?? 0 );
+		} else {
+			$x['tu']  = (string) $r['tu'];
+			$x['den'] = (string) ( $r['den'] ?: $r['tu'] );
+		}
+		$out[] = $x;
+	}
+	return $out;
+}
+
+/** Quy tắc giá cho ngày đi: theo ngày (ưu tiên) rồi theo tháng; null = không có. */
+function rooty_tnd_quy_tac( $cfg, $rieng, $ngay ) {
+	if ( ! $ngay ) {
+		return null;
+	}
+	$hop = function ( $r ) use ( $rieng ) {
+		return 'ca' === $r['ap'] || ( $rieng ? 'rieng' : 'ghep' ) === $r['ap'];
+	};
+	foreach ( $cfg['gia_ngay'] as $r ) {
+		if ( $hop( $r ) && $ngay >= $r['tu'] && $ngay <= $r['den'] ) {
+			return $r;
+		}
+	}
+	foreach ( $cfg['gia_thang'] as $r ) {
+		if ( $hop( $r ) && (int) substr( $ngay, 5, 2 ) === $r['thang'] && ( ! $r['nam'] || (int) substr( $ngay, 0, 4 ) === $r['nam'] ) ) {
+			return $r;
+		}
+	}
+	return null;
+}
+
+/** Dịp lễ tết chứa ngày đi (CMS chung); null = không phải lễ. */
+function rooty_tnd_le( $rieng, $ngay ) {
+	foreach ( $ngay ? rooty_tnd_opt()['le'] : array() as $l ) {
+		if ( ( 'ca' === $l['ap'] || ( $rieng ? 'rieng' : 'ghep' ) === $l['ap'] ) && $ngay >= $l['tu'] && $ngay <= $l['den'] ) {
+			return $l;
+		}
+	}
+	return null;
 }
 
 /** Ngày đi sớm nhất còn nhận đặt online (giờ Việt Nam): đi ngày D phải đặt trước «giờ chốt» của ngày D − «số ngày». */
@@ -365,7 +463,7 @@ function rooty_tnd_ten_vung( $lat, $lng ) {
  */
 function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 	$cfg = rooty_tnd_cfg( $pid );
-	$kq  = array( 'ok' => false, 'loi' => '', 'rieng' => false, 'tour' => 0, 'phi' => array(), 'tong' => 0, 'ghi' => array(), 'don_gia_nl' => 0, 'don_gia_te' => 0 );
+	$kq  = array( 'ok' => false, 'loi' => '', 'rieng' => false, 'tour' => 0, 'phi' => array(), 'tong' => 0, 'ghi' => array(), 'don_gia_nl' => 0, 'don_gia_te' => 0, 'dc' => false );
 	if ( ! $cfg ) {
 		$kq['loi'] = 'Tour chưa có bảng giá';
 		return $kq;
@@ -396,6 +494,12 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		}
 		$g_nl = $bac['nl'];
 		$g_te = '' !== $bac['te'] ? $bac['te'] : (int) round( $g_nl / 2 );
+		$qt   = rooty_tnd_quy_tac( $cfg, true, $ngay );
+		if ( $qt && 'cong' === $qt['kieu'] ) { // tour riêng chỉ nhận «cộng / trừ tiền mỗi khách»
+			$g_nl = max( 0, $g_nl + $qt['nl'] );
+			$g_te = max( 0, $g_te + (int) $qt['te'] );
+			$kq['ghi'][] = 'Giá theo ngày đi: ' . ( $qt['ghi'] ?: ( $qt['nl'] >= 0 ? '+' : '' ) . $tien( $qt['nl'] ) . '/khách' );
+		}
 		$tour = $ve < $cfg['rieng_min'] ? $g_nl * $cfg['rieng_min'] : $nl * $g_nl + $te * $g_te;
 		$kq['ghi'][] = 'Tour riêng ' . $cfg['ma_rieng'] . ': bậc ' . $bv . ' vé · ' . $tien( $g_nl ) . '/khách' . ( $te ? ' · trẻ em ' . $tien( $g_te ) : '' ) . ( $ve < $cfg['rieng_min'] ? ' · tính mức tối thiểu ' . $cfg['rieng_min'] . ' khách' : '' );
 		if ( $cfg['rieng_giam_pt'] > 0 && ( 'luon' === $cfg['rieng_giam'] || ( 'tu10' === $cfg['rieng_giam'] && $ve >= 10 ) ) ) {
@@ -403,6 +507,7 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 			$tour -= $gg;
 			$kq['ghi'][] = 'Ưu đãi tour riêng −' . rtrim( rtrim( number_format( $cfg['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ) . '%: −' . $tien( $gg );
 		}
+		$le_goc = $tour; // phụ thu lễ tết tính trên tiền tour, chưa gồm vé đi kèm
 		if ( $cfg['ve_nl'] && ( ! $cfg['ve_tu_chon'] || ! empty( $c['ve'] ) ) ) {
 			$tv    = $nl * $cfg['ve_nl'] + $te * $cfg['ve_te'];
 			$tour += $tv;
@@ -465,12 +570,25 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 				$p_te = $l['te'];
 			}
 		}
+		$qt = rooty_tnd_quy_tac( $cfg, false, $ngay );
+		if ( $qt ) {
+			if ( 'gia' === $qt['kieu'] ) {
+				$p_nl = $qt['nl'];
+				$p_te = '' !== $qt['te'] ? $qt['te'] : $p_te;
+			} else {
+				$p_nl = max( 0, $p_nl + $qt['nl'] );
+				$p_te = max( 0, $p_te + (int) $qt['te'] );
+			}
+			$kq['dc']    = true; // máy chủ ghi lại tiền dòng tour ghép theo giá này
+			$kq['ghi'][] = 'Giá theo ngày đi: ' . ( $qt['ghi'] ?: $tien( $p_nl ) . '/người lớn' );
+		}
 		$vq   = $nl + $te / 2;
 		$b2c  = ! $cfg['b2c_den'] || ! $ngay || $ngay <= $cfg['b2c_den']; // sau mốc «áp đến» bán giá niêm yết, không giảm nhóm
 		$tour = $nl * $p_nl + $te * $p_te - ( $b2c && $goi['giam'] && $vq > 4 ? (int) round( ( $vq - 4 ) * $goi['giam'] ) : 0 );
 		$kq['tour']       = $tour;
 		$kq['don_gia_nl'] = $p_nl;
 		$kq['don_gia_te'] = $p_te;
+		$le_goc           = $tour;
 		$don = rooty_tnd_diem( $cfg, false, $c, 'd', (int) ( $c['don'] ?? -1 ) );
 		$d   = $don >= 0 ? ( $cfg['don'][ $don ] ?? null ) : null;
 		if ( ( -3 === $don || ( $don >= 0 && ( ! $d || $d['muc'] < 0 ) ) ) && ! $cfg['don_mien_phi'] ) {
@@ -496,6 +614,10 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 			$kq['phi'][] = array( 'Hành lý chiếm ghế xe (' . $hl . ' ghế)', $hl * $cfg['hanh_ly'] );
 		}
 		$an_n = $cfg['an_nl'];
+	}
+	$le = rooty_tnd_le( $kq['rieng'], $ngay );
+	if ( $le && $le_goc > 0 ) {
+		$kq['phi'][] = array( 'Phụ thu lễ tết · ' . $le['ten'] . ' +' . rtrim( rtrim( number_format( $le['pt'], 1, ',', '' ), '0' ), ',' ) . '%', (int) ( round( $le_goc * $le['pt'] / 100 / 1000 ) * 1000 ) );
 	}
 	if ( ! empty( $c['an'] ) && '' !== $an_n ) {
 		$an_t = '' !== $cfg['an_te'] ? $cfg['an_te'] : $an_n;
@@ -610,7 +732,7 @@ add_action( 'shutdown', function () {
 		return;
 	}
 	foreach ( $order->get_items() as $item ) {
-		if ( $kq['rieng'] ) {
+		if ( $kq['rieng'] || $kq['dc'] ) {
 			$item->set_subtotal( $kq['tour'] );
 			$item->set_total( $kq['tour'] );
 			$item->update_meta_data( 'm-price-people', number_format( $kq['don_gia_nl'], 0, ',', '.' ) );
