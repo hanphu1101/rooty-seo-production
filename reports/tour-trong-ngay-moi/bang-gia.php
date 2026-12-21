@@ -113,7 +113,7 @@ add_action( 'acf/init', function () {
 			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
 			$f( 'seawalker', 'Bán kèm trải nghiệm mở rộng (danh sách ở «Cài đặt tour trong ngày»)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
 			$tab( 'noidung', '④ Nội dung trang tour' ),
-			array( 'key' => 'field_rtbt_nd_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Nội dung trang tour (thông tin nhanh, điểm nổi bật, lịch trình, bao gồm, chính sách, hỏi đáp, tour liên quan, banner) — giao diện cũ và mới cùng đọc. Bài giới thiệu chính: khung soạn thảo phía trên; ảnh đại diện + thư viện ảnh: khung «Product image» / «Product gallery».</div><div id="rtt-cms-nd"></div>' ),
+			array( 'key' => 'field_rtbt_nd_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Sắp theo đúng Phần 1 – 4 trên trang tour. Giao diện cũ và mới cùng đọc các ô này.</div><div id="rtt-cms-nd"></div>' ),
 		),
 	) );
 	if ( function_exists( 'acf_add_options_sub_page' ) ) {
@@ -1100,6 +1100,19 @@ body.rt-cms-tour #rtt-cms-goi > .acf-field, body.rt-cms-tour #rtt-cms-gnd > .acf
 body.rt-cms-tour #rtt-cms-nd .acf-fields { border: 0; }
 body.rt-cms-tour .postbox.rt-cu > .postbox-header h2 .rt-cu-nhan { font-size: 11px; font-weight: 500; color: #8a6d1d; background: #fff6e5; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
 body.rt-cms-tour .rt-tnd-an { display: none !important; }
+body.rt-cms-tour .rtt-nd-phan { border: 1px solid #e3e9e6; border-radius: 10px; margin: 0 0 16px; overflow: hidden; }
+body.rt-cms-tour .rtt-nd-phan > h3 { margin: 0; padding: 10px 14px; background: #eaf3ef; color: #1b4d3e; font-size: 14px; }
+body.rt-cms-tour .rtt-nd-ghi { margin: 0; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; color: #3d4a45; border-bottom: 1px solid #e3e9e6; }
+body.rt-cms-tour .rtt-nd-o > .acf-field { border-top: 0 !important; }
+body.rt-cms-tour .rtt-nd-khac { border: 1px dashed #cfd8d4; border-radius: 10px; padding: 8px 12px; }
+body.rt-cms-tour .rtt-nd-khac summary { cursor: pointer; font-weight: 600; color: #5f6d68; }
+body.rt-cms-tour .rtt-nd-nhan { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 9px; vertical-align: 1px; }
+body.rt-cms-tour .rtt-nd-p2 { background: #e0f2fe; color: #075985; }
+body.rt-cms-tour .rtt-nd-p3 { background: #dcfce7; color: #166534; }
+body.rt-cms-tour .rtt-nd-p4 { background: #fef3c7; color: #92400e; }
+body.rt-cms-tour .rtt-nd-anh { background: #ede9fe; color: #5b21b6; }
+body.rt-cms-tour .rtt-nd-nhieu { background: #f1f5f9; color: #334155; }
+body.rt-cms-tour .rtt-nd-an { background: #fee2e2; color: #991b1b; }
 .rtgl { border: 1px solid #e3e9e6; border-radius: 8px; padding: 12px; margin: 0 0 12px; background: #fbfdfc; }
 .rtgl-dau { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .rtgl-goi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -1141,14 +1154,71 @@ jQuery(function ($) {
 	$l.appendTo($gnd);
 	$('#acf-group_rtgnd').addClass('rt-tnd-an');
 	/* ④ nội dung: khung theme dời vào tab ④ */
+	/* ④ Nội dung: sắp theo đúng Phần 1–4 của trang tour (chị Hân 21/12/2026: nhập và hiển thị phải khớp nhau).
+	   Ô theme vẫn là ô theme (tên ô, cách lưu không đổi) — chỉ dời vào đúng phần và gắn nhãn «hiện ở Phần …». */
+	var $kho = $('<div></div>');
 	$.each(['#acf-group_62f0caa71b6a2', '#acf-group_672450d7d6396', '#acf-group_64631ce3da417'], function (i, id) {
 		var $b = $(id);
 		if (!$b.length) return;
-		var ten = { 'acf-group_62f0caa71b6a2': 'Thông tin & nội dung trang tour', 'acf-group_672450d7d6396': 'Tour liên quan («Có thể bạn sẽ thích»)', 'acf-group_64631ce3da417': 'Tiêu đề banner' }[id.slice(1)] || $.trim($b.find('.postbox-header h2').first().text());
-		$('<h3 style="margin:16px 0 6px"></h3>').text(ten).appendTo($nd);
-		$b.find('> .inside').children().appendTo($nd);
+		$b.find('> .inside').children().appendTo($kho);
 		$b.addClass('rt-tnd-an');
 	});
+	$kho.appendTo($nd).hide();
+	var phan = function (tieu, ghi) {
+		var $p = $('<div class="rtt-nd-phan"><h3></h3><p class="rtt-nd-ghi"></p><div class="rtt-nd-o"></div></div>').appendTo($nd);
+		$p.find('h3').text(tieu); $p.find('.rtt-nd-ghi').html(ghi);
+		return $p.find('.rtt-nd-o');
+	};
+	var o = function (ten) { return $kho.find('.acf-field[data-name="' + ten + '"]').first(); },
+		nhan = function ($f, t) { $f.find('> .acf-label label').first().contents().filter(function () { return this.nodeType === 3; }).first().replaceWith(t); return $f; };
+	var $p1 = phan('Phần 1 · Giới thiệu & điểm nhấn', 'Đoạn giới thiệu = <b>khung soạn thảo đầu trang</b> (bài viết chính). Trong bài, đoạn in đậm «Điểm nổi bật…» kèm danh sách gạch đầu dòng sẽ hiện thành ô ★ Điểm nổi bật. Không có đoạn đó thì dùng ô «Điểm nổi bật» dưới đây.');
+	nhan(o('endow_single_product'), 'Điểm nổi bật (dùng khi bài không có đoạn «Điểm nổi bật»)').appendTo($p1);
+	nhan(o('time_single_product'), 'Giờ tour (vd 07:30 – 16:00)').appendTo($p1);
+	nhan(o('info_single_product'), 'Thông tin nhanh (thời gian, điểm xuất phát…) — hiện ở đầu trang, dòng «Xuất phát» dùng cho chữ điểm xuất phát').appendTo($p1);
+	var $p24 = phan('Phần 2 · Lịch trình  —  Phần 3 · Bao gồm & không bao gồm  —  Phần 4 · Chính sách & lưu ý',
+		'Mỗi khối hiện ở phần nào là theo <b>tên khối</b> (nhãn màu cạnh mỗi khối cho biết):<br>• tên có «Bao gồm» / «Không bao gồm» → <b>Phần 3</b> · • tên có «Lịch trình», «Menu / Thực đơn», «Điểm đến / tham quan», «Vui chơi», «Video» → <b>Phần 2</b> (mốc giờ dạng «07:30 – 08:00 · …» hiện thành dòng thời gian) · • tên khác → <b>Phần 4</b><br>• Kiểu «Hình ảnh» → ảnh đầu trang · • Kiểu hỏi đáp (FAQs) → cuối Phần 4 · • Kiểu «Chi tiết tour» (journeys): mỗi khối con tự vào phần theo tên khối con.');
+	nhan(o('list_desc_single_product'), 'Các khối nội dung trang tour').appendTo($p24);
+	var $khac = $('<details class="rtt-nd-khac"><summary>Ô khác — chỉ giao diện cũ dùng / ít dùng (tour liên quan, banner, ưu điểm, brochure…)</summary><div class="rtt-nd-o"></div></details>').appendTo($nd);
+	$kho.find('> .acf-fields > .acf-field').appendTo($khac.find('.rtt-nd-o'));
+	$kho.children().appendTo($khac.find('.rtt-nd-o')); // input ẩn của ACF (giữ trong form)
+	$kho.remove();
+	/* nhãn «hiện ở Phần …» cho từng khối (cùng quy tắc với rooty_tnd_vao ở trang ngoài) */
+	var vao = function (t) {
+		t = String(t || '').toLowerCase();
+		if (t.indexOf('bao gồm') >= 0) return ['p3', 'Phần 3 · Bao gồm'];
+		if (/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video/.test(t)) return ['p2', 'Phần 2 · Lịch trình'];
+		return ['p4', 'Phần 4 · Chính sách & lưu ý'];
+	};
+	var vietNd = { title_list_desc_single_product: 'Tên khối (quyết định hiện ở phần nào)', select_type_list_desc_single_product: 'Kiểu khối',
+		faqs_list_desc_single_product: 'Các khối con / câu hỏi (tên + nội dung)', title_faqs_list_desc_single_product: 'Tên khối con', desc_faqs_list_desc_single_product: 'Nội dung',
+		normal_list_desc_single_product: 'Nội dung khối', gallery_list_desc_single_product: 'Ảnh của khối' };
+	function gan() {
+		var $l = $p24.find('[data-name="list_desc_single_product"]');
+		$.each(vietNd, function (k, t) { $l.find('.acf-field[data-name="' + k + '"] > .acf-label label, th[data-name="' + k + '"]').each(function () { var n = $(this).contents().filter(function () { return this.nodeType === 3 && $.trim(this.nodeValue); }).first(); if (n.length && n[0].nodeValue !== t) n.replaceWith(t); }); });
+		$l.find('> .acf-input > .acf-repeater > table > tbody > .acf-row:not(.acf-clone)').each(function () {
+			var $r = $(this), loai = $r.find('[data-name="select_type_list_desc_single_product"] select').first().val() || '',
+				td = $.trim($r.find('[data-name="title_list_desc_single_product"] input').first().val() || ''), n;
+			if (loai === 'gal') n = ['anh', 'Ảnh đầu trang'];
+			else if (loai === 'faqs') n = ['p4', 'Cuối Phần 4 · Hỏi đáp'];
+			else if (loai === 'journeys') n = ['nhieu', 'Chia theo tên từng khối con ↓'];
+			else n = td ? vao(td) : ['an', 'Chưa có tên khối → không hiện'];
+			var $b = $r.find('> .acf-row-handle.order .rtt-nd-nhan, .rtt-nd-nhan-dau').first();
+			var $dau = $r.find('[data-name="title_list_desc_single_product"] > .acf-label').first();
+			$dau.find('.rtt-nd-nhan').remove();
+			$('<span class="rtt-nd-nhan"></span>').addClass('rtt-nd-' + n[0]).text(n[1]).appendTo($dau);
+			if (loai === 'journeys') {
+				$r.find('[data-name="faqs_list_desc_single_product"] .acf-row:not(.acf-clone)').each(function () {
+					var $c = $(this), tc = $.trim($c.find('[data-name="title_faqs_list_desc_single_product"] input').first().val() || '') || td, m = vao(tc),
+						$d = $c.find('[data-name="title_faqs_list_desc_single_product"] > .acf-label').first();
+					$d.find('.rtt-nd-nhan').remove();
+					$('<span class="rtt-nd-nhan"></span>').addClass('rtt-nd-' + m[0]).text(m[1]).appendTo($d);
+				});
+			}
+		});
+	}
+	gan();
+	$(document).on('input change', '#rtt-cms-nd input, #rtt-cms-nd select', function () { clearTimeout(gan.t); gan.t = setTimeout(gan, 200); });
+	if (window.acf) acf.addAction('append', function () { setTimeout(gan, 50); });
 	/* Hộp phụ ít dùng: thu gọn sẵn */
 	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Brands|Hạng Sao|Loại hình nơi ở|Loại hình vé|Loại hình du lịch|WPCode Page Scripts|Reviews|Product data/i;
 	$('#poststuff .postbox').each(function () {
