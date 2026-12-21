@@ -86,7 +86,8 @@
 /* Lịch trình dạng mốc giờ */
 .rtt-tl { position: relative; padding-left: 24px; border-left: 2px solid #c9e1de; margin-left: 7px; }
 /* Thẻ đôi như mẫu: Bao gồm ✓ / Không bao gồm ✕ · Chính sách & lưu ý */
-.rtt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.rtt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; } /* 2 thẻ cạnh nhau cao bằng nhau, đầu thẻ thẳng hàng */
+.rtt-cards > .rtt-card { margin: 0 !important; }
 .rtt-card { border-radius: var(--t-r); padding: 16px 18px; border: 1px solid var(--t-line); background: #f8fbfa; }
 .rtt-muc.rtt-card + .rtt-muc.rtt-card { margin-top: 0; }
 .rtt-card-ok { background: #f3fbf9; }
