@@ -94,6 +94,11 @@ function rooty_tnd_moc( $html ) {
 /** Mục / khối nội dung vào phần nào của trang (theo tên do theme đặt). */
 function rooty_tnd_vao( $ten ) {
 	$t = mb_strtolower( $ten );
+	// chọn tay trong CMS (ô «Hiện ở phần» của khối) được ưu tiên hơn quy tắc theo tên
+	$tay = $GLOBALS['rooty_tnd_phan'][ trim( $t ) ] ?? '';
+	if ( isset( array( 'p2' => 1, 'p3' => 1, 'p4' => 1, 'an' => 1 )[ $tay ] ) ) {
+		return array( 'p2' => 'itinerary', 'p3' => 'included', 'p4' => 'policy', 'an' => 'an' )[ $tay ];
+	}
 	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
 		return 'included';
 	}
@@ -324,6 +329,7 @@ add_action( 'acf/init', function () {
 			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
 			$f( 'seawalker', 'Bán kèm trải nghiệm mở rộng (danh sách ở «Cài đặt tour trong ngày»)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
 			$tab( 'noidung', '④ Nội dung trang tour' ),
+			$f( 'phan', 'Khối nào hiện ở phần nào (máy tự ghi từ ô «Hiện ở phần» của từng khối)', 'textarea', array( 'rows' => 2 ) ),
 			$f( 'h2_ten', 'Tên ngắn của tour dùng trong tiêu đề H2 các phần', 'text', $w( 40 ) + array( 'placeholder' => 'vd: tour 3 đảo Phú Quốc', 'instructions' => 'Trống = tự lấy phần đầu tên tour (trước dấu «–»). Viết thường như giữa câu.' ) ),
 			array( 'key' => 'field_rtbt_h2_ghi', 'label' => 'Tiêu đề H2 của 4 phần (chuẩn SEO / GEO)', 'name' => '', 'type' => 'message', 'wrapper' => array( 'width' => '60' ), 'message' => 'Mỗi phần trên trang là một H2 dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa như «Giới thiệu»). Để trống 4 ô dưới thì tự ghép: «[Tên] có gì nổi bật?» · «Lịch trình [tên]» · «[Tên] bao gồm những gì?» · «Chính sách & lưu ý khi đi [tên]». Nhập chữ vào ô nào thì dùng đúng chữ đó.' ),
 			$f( 'h2_1', 'H2 Phần 1 · Giới thiệu', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] có gì nổi bật?' ) ),
@@ -1330,6 +1336,7 @@ body.rt-cms-tour .rtt-nd-p4 { background: #fef3c7; color: #92400e; }
 body.rt-cms-tour .rtt-nd-anh { background: #ede9fe; color: #5b21b6; }
 body.rt-cms-tour .rtt-nd-nhieu { background: #f1f5f9; color: #334155; }
 body.rt-cms-tour .rtt-nd-an { background: #fee2e2; color: #991b1b; }
+body.rt-cms-tour select.rtt-nd-chon { margin-left: 8px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 0 26px 0 10px; min-height: 26px; border: 1px solid #cfd8d4; vertical-align: middle; }
 .rtgl { border: 1px solid #e3e9e6; border-radius: 8px; padding: 12px; margin: 0 0 12px; background: #fbfdfc; }
 .rtgl-dau { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .rtgl-goi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -1409,6 +1416,21 @@ jQuery(function ($) {
 	var vietNd = { title_list_desc_single_product: 'Tên khối (quyết định hiện ở phần nào)', select_type_list_desc_single_product: 'Kiểu khối',
 		faqs_list_desc_single_product: 'Các khối con / câu hỏi (tên + nội dung)', title_faqs_list_desc_single_product: 'Tên khối con', desc_faqs_list_desc_single_product: 'Nội dung',
 		normal_list_desc_single_product: 'Nội dung khối', gallery_list_desc_single_product: 'Ảnh của khối' };
+	/* Ô «Hiện ở phần» cho từng khối / khối con (chị Hân 21/12/2026): mặc định tự động theo tên, chọn khác thì ghi vào ô ẩn rt_bt_phan (JSON tên khối → phần) */
+	var $pm = $('.acf-field[data-key="field_rtbt_phan"]').addClass('rt-tnd-an').find('textarea'), pmap = {};
+	try { pmap = JSON.parse($pm.val() || '{}') || {}; } catch (e) { pmap = {}; }
+	function chon($dau, ten) {
+		var k = String(ten).toLowerCase().trim(), tu = vao(ten), v = pmap[k] || '', $s = $dau.find('select.rtt-nd-chon');
+		if (!$s.length) {
+			$s = $('<select class="rtt-nd-chon" title="Hiện ở phần nào trên trang tour"></select>').appendTo($dau).on('change', function () {
+				var kk = $(this).data('k');
+				if (this.value) pmap[kk] = this.value; else delete pmap[kk];
+				$pm.val(JSON.stringify(pmap));
+			});
+		}
+		$s.data('k', k).html('<option value="">Tự động theo tên → ' + tu[1] + '</option><option value="p2">Phần 2 · Lịch trình</option><option value="p3">Phần 3 · Bao gồm & không bao gồm</option><option value="p4">Phần 4 · Chính sách & lưu ý</option><option value="an">Ẩn khỏi trang mới</option>').val(v)
+			.attr('class', 'rtt-nd-chon rtt-nd-' + (v || tu[0]));
+	}
 	function gan() {
 		var $l = $p24.find('[data-name="list_desc_single_product"]');
 		$.each(vietNd, function (k, t) { $l.find('.acf-field[data-name="' + k + '"] > .acf-label label, th[data-name="' + k + '"]').each(function () { var n = $(this).contents().filter(function () { return this.nodeType === 3 && $.trim(this.nodeValue); }).first(); if (n.length && n[0].nodeValue !== t) n.replaceWith(t); }); });
@@ -1422,19 +1444,20 @@ jQuery(function ($) {
 			var $b = $r.find('> .acf-row-handle.order .rtt-nd-nhan, .rtt-nd-nhan-dau').first();
 			var $dau = $r.find('[data-name="title_list_desc_single_product"] > .acf-label').first();
 			$dau.find('.rtt-nd-nhan').remove();
-			$('<span class="rtt-nd-nhan"></span>').addClass('rtt-nd-' + n[0]).text(n[1]).appendTo($dau);
+			if (td && loai !== 'gal' && loai !== 'faqs' && loai !== 'journeys') chon($dau, td);
+			else { $dau.find('select.rtt-nd-chon').remove(); $('<span class="rtt-nd-nhan"></span>').addClass('rtt-nd-' + n[0]).text(n[1]).appendTo($dau); }
 			if (loai === 'journeys') {
 				$r.find('[data-name="faqs_list_desc_single_product"] .acf-row:not(.acf-clone)').each(function () {
 					var $c = $(this), tc = $.trim($c.find('[data-name="title_faqs_list_desc_single_product"] input').first().val() || '') || td, m = vao(tc),
 						$d = $c.find('[data-name="title_faqs_list_desc_single_product"] > .acf-label').first();
 					$d.find('.rtt-nd-nhan').remove();
-					$('<span class="rtt-nd-nhan"></span>').addClass('rtt-nd-' + m[0]).text(m[1]).appendTo($d);
+					if (tc) chon($d, tc);
 				});
 			}
 		});
 	}
 	gan();
-	$(document).on('input change', '#rtt-cms-nd input, #rtt-cms-nd select', function () { clearTimeout(gan.t); gan.t = setTimeout(gan, 200); });
+	$(document).on('input change', '#rtt-cms-nd input, #rtt-cms-nd select:not(.rtt-nd-chon)', function () { clearTimeout(gan.t); gan.t = setTimeout(gan, 200); });
 	if (window.acf) acf.addAction('append', function () { setTimeout(gan, 50); });
 	/* Hộp phụ ít dùng: thu gọn sẵn */
 	var phu = /WP Rocket|Cookiebanner|Insert Script|Content AI|Link Suggestions|Brands|Hạng Sao|Loại hình nơi ở|Loại hình vé|Loại hình du lịch|WPCode Page Scripts|Reviews|Product data/i;
@@ -1572,6 +1595,7 @@ jQuery(function ($) {
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
 	$ten  = get_the_title( $pid );
+	$GLOBALS['rooty_tnd_phan'] = (array) ( json_decode( (string) get_field( 'rt_bt_phan', rooty_tnd_vi( $pid ) ), true ) ?: array() );
 	$goi  = rooty_tnd_goi( $pid );
 	$p    = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
 	$sao  = $p && $p->get_review_count() ? array( rtrim( rtrim( number_format( (float) $p->get_average_rating(), 1, ',', '' ), '0' ), ',' ), (int) $p->get_review_count() ) : null;
@@ -1635,6 +1659,9 @@ function rooty_tnd_trang( $pid ) {
 					continue;
 				}
 				$vao = rooty_tnd_vao( $tieu ?: $td );
+				if ( 'an' === $vao ) {
+					continue;
+				}
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
 				$h3  = $tieu && ! preg_match( '/^lịch trình( chi tiết)?$/iu', $tieu ) ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
@@ -1681,6 +1708,9 @@ function rooty_tnd_trang( $pid ) {
 			continue;
 		}
 		$vao = rooty_tnd_vao( $td );
+		if ( 'an' === $vao ) {
+			continue;
+		}
 		if ( 'itinerary' === $vao && false === strpos( rooty_tnd_moc( $noi ), 'rtt-moc' ) ) {
 			$them[] = array( $td, '<div class="rtt-muc" id="muc-' . (int) $i . '"><h3>' . esc_html( $td ) . '</h3><div class="rtt-rich">' . $noi . '</div></div>' );
 			continue;
@@ -2128,10 +2158,8 @@ RTTND;
 .rtt-sec { padding: 22px 0 8px; border-bottom: 1px solid var(--t-line); scroll-margin-top: 120px; }
 .rtt-sec:last-child { border-bottom: 0; }
 .rtt-part, h2.rtt-part { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-dk-2); background: var(--t-soft); border: 1px solid var(--t-line); padding: 4px 10px; border-radius: 999px; margin: 0 0 12px; line-height: 1.4; }
-.rtt-part[data-so]::before { content: attr(data-so); }
 .rtt-sec h2 { margin: 6px 0 12px; font-size: 22px; line-height: 1.3; font-weight: 800; color: var(--t-dk); }
 .rtt-sec h2.rtt-part { font-size: 13px; font-weight: 700; color: var(--t-dk-2); margin: 0 0 12px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
-.rtt-sec h2.rtt-part::before { text-transform: uppercase; letter-spacing: .04em; font-size: 11px; } /* 4 phần là H2 (chuẩn SEO), giữ kiểu nhãn như mẫu */
 .rtt-sec .rtt-muc > h3, .rtt-sec > h3[id^="muc-"] { margin: 6px 0 12px; font-size: 20px; line-height: 1.3; font-weight: 800; color: var(--t-dk); }
 .rtt-sec h3 { margin: 16px 0 8px; font-size: 17px; font-weight: 700; color: var(--t-ink); }
 .rtt-muc + .rtt-muc { margin-top: 22px; }

@@ -94,6 +94,11 @@ function rooty_tnd_moc( $html ) {
 /** Mục / khối nội dung vào phần nào của trang (theo tên do theme đặt). */
 function rooty_tnd_vao( $ten ) {
 	$t = mb_strtolower( $ten );
+	// chọn tay trong CMS (ô «Hiện ở phần» của khối) được ưu tiên hơn quy tắc theo tên
+	$tay = $GLOBALS['rooty_tnd_phan'][ trim( $t ) ] ?? '';
+	if ( isset( array( 'p2' => 1, 'p3' => 1, 'p4' => 1, 'an' => 1 )[ $tay ] ) ) {
+		return array( 'p2' => 'itinerary', 'p3' => 'included', 'p4' => 'policy', 'an' => 'an' )[ $tay ];
+	}
 	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
 		return 'included';
 	}
@@ -215,6 +220,7 @@ function rooty_tnd_chieu_cao( $muc ) {
 /** Trang chi tiết tour mới. */
 function rooty_tnd_trang( $pid ) {
 	$ten  = get_the_title( $pid );
+	$GLOBALS['rooty_tnd_phan'] = (array) ( json_decode( (string) get_field( 'rt_bt_phan', rooty_tnd_vi( $pid ) ), true ) ?: array() );
 	$goi  = rooty_tnd_goi( $pid );
 	$p    = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
 	$sao  = $p && $p->get_review_count() ? array( rtrim( rtrim( number_format( (float) $p->get_average_rating(), 1, ',', '' ), '0' ), ',' ), (int) $p->get_review_count() ) : null;
@@ -278,6 +284,9 @@ function rooty_tnd_trang( $pid ) {
 					continue;
 				}
 				$vao = rooty_tnd_vao( $tieu ?: $td );
+				if ( 'an' === $vao ) {
+					continue;
+				}
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
 				$h3  = $tieu && ! preg_match( '/^lịch trình( chi tiết)?$/iu', $tieu ) ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
@@ -324,6 +333,9 @@ function rooty_tnd_trang( $pid ) {
 			continue;
 		}
 		$vao = rooty_tnd_vao( $td );
+		if ( 'an' === $vao ) {
+			continue;
+		}
 		if ( 'itinerary' === $vao && false === strpos( rooty_tnd_moc( $noi ), 'rtt-moc' ) ) {
 			$them[] = array( $td, '<div class="rtt-muc" id="muc-' . (int) $i . '"><h3>' . esc_html( $td ) . '</h3><div class="rtt-rich">' . $noi . '</div></div>' );
 			continue;
