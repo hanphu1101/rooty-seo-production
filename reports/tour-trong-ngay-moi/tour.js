@@ -332,7 +332,13 @@
       if (this.checked) { $('[data-bd-tra-o]').hidden = false; form.elements.address_tra.focus(); } else { boTra(); ve(); }
     });
     // Tự túc đến điểm tập trung / không dùng xe (mức giảm trong CMS)
-    $('[data-tu-tuc-chk]').addEventListener('change', function () { st.tutuc = this.checked; if (st.tutuc) { st.hl = 0; boTra(); } ve(); });
+    // Tự túc: không cần nhập khách sạn / địa chỉ đón → ẩn ô địa chỉ
+    var hienTuTuc = function () {
+      form.elements.address.closest('.rtt-o-dc').hidden = st.tutuc;
+      form.elements.address.required = !st.tutuc;
+      bdHop.querySelector('.rtt-bd-ghi').hidden = st.tutuc;
+    };
+    $('[data-tu-tuc-chk]').addEventListener('change', function () { st.tutuc = this.checked; if (st.tutuc) { st.hl = 0; boTra(); } hienTuTuc(); ve(); });
   }
 
   var veDv = function () {
@@ -429,7 +435,7 @@
     if (tuO) {
       tuO.hidden = !tuTien;
       if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? 'Đoàn tự đi, không dùng xe đưa đón (−' + tt(tuTien) + ')' : 'Tự túc đến điểm tập trung (−' + tt(tuTien) + '/khách)';
-      else if (st.tutuc) { st.tutuc = false; $('[data-tu-tuc-chk]').checked = false; }
+      else if (st.tutuc) { st.tutuc = false; $('[data-tu-tuc-chk]').checked = false; hienTuTuc(); }
     }
     var trO = $('[data-bd-tra]');
     if (trO) { trO.hidden = !rieng() || st.tutuc; if (trO.hidden && st.tlat !== null) boTra(); }
@@ -519,7 +525,7 @@
     if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
     pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
       + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
-      + '<p class="rtt-pm-don">Điểm đón: ' + esc(don.value.trim() || 'Tự túc') + '</p>';
+      + '<p class="rtt-pm-don">Điểm đón: ' + esc(st.don === -2 ? 'Tự túc đến điểm tập trung' : don.value.trim() || 'Tự túc') + '</p>';
     bao('', pmMsg);
     pay.disabled = false;
     pm.hidden = false;
@@ -548,7 +554,7 @@
       typeCombo: goi[st.i].ten, dateStart: vnDate(st.ngay), qtyAdult: st.nl, qtyChild: rieng() ? st.te : st.te,
       priceAdult: rieng() ? Math.round(r.tour / Math.max(1, st.nl)) : r.don_nl, priceChild: rieng() ? 0 : r.don_te, total: r.tong,
       name: pmf.elements.name.value.trim(), phone: pmf.elements.phone.value.trim(), email: pmf.elements.email.value.trim(),
-      address: form.elements.address.value.trim() || 'Tự túc', note: note
+      address: st.don === -2 ? 'Tự túc đến điểm tập trung' : form.elements.address.value.trim() || 'Tự túc', note: note
     };
     var bridge = document.querySelector('.rt-theme-bridge .m-contact-product');
     var popup = document.querySelector('.m-buy-product-popup');
