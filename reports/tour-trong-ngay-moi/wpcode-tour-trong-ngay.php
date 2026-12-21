@@ -1629,7 +1629,8 @@ function rooty_tnd_trang( $pid ) {
 					continue;
 				}
 				$vao = rooty_tnd_vao( $tieu ?: $td );
-				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
+				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
+				$h3  = $tieu && ! preg_match( '/^lịch trình( chi tiết)?$/iu', $tieu ) ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
 					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
 					$moc  = rooty_tnd_moc( $noi );
@@ -1644,12 +1645,14 @@ function rooty_tnd_trang( $pid ) {
 					$noi = '<div class="rtt-rich rtt-tl">' . $moc . '</div>';
 				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
+					$h3  = ''; // chị Hân 21/12/2026: bỏ tiêu đề «Tour bao gồm» — 2 thẻ đã có tên «Dịch vụ bao gồm / không bao gồm»
 				} else {
 					$noi = '<div class="rtt-rich">' . $noi . '</div>';
 				}
 				$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), '<div class="rtt-lt' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '">' . $h3 . $noi . '</div>' );
 			}
-			$h2 = '<h2 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h2>';
+			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
+			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h2 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h2>';
 			foreach ( $khoi as $vao => $ds ) {
 				if ( ! $ds ) {
 					continue;
