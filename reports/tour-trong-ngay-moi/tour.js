@@ -171,7 +171,7 @@
     if (C && C.seawalker) {
       (O.seawalker || []).forEach(function (s, k) {
         var q = st.sw[k] || 0;
-        if (q) kq.phi.push([s.ten + ' (' + q + ' × ' + tt(s.gia) + ')', q * s.gia]);
+        if (q) kq.phi.push([s.ten + ' (' + q + ' ' + (s.dv || 'khách') + ' × ' + tt(s.gia) + ')', q * s.gia]);
       });
     }
     kq.tong = Math.max(0, kq.tour + kq.phi.reduce(function (a, x) { return a + x[1]; }, 0));
@@ -236,8 +236,12 @@
     $('[data-so-ghi]').textContent = sw ? 7 : 6;
     $('[data-so-tam]').textContent = sw ? 8 : 7;
     if (sw && !$('[data-sw-ds]').childElementCount) {
+      // Danh sách theo nhóm (Lặn biển / Thể thao biển…), mỗi dòng: tên, mô tả, giá / khách hoặc / lượt
+      var nhomTr = null;
       $('[data-sw-ds]').innerHTML = O.seawalker.map(function (s, k) {
-        return '<div class="rtt-sw-i" data-k="' + k + '"><div><p>' + esc(s.ten) + '</p><small><b>' + tt(s.gia) + '/khách</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + '</small></div>'
+        var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(s.nhom) + '</p>' : '';
+        nhomTr = s.nhom;
+        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p>' + esc(s.ten) + '</p>' + (s.mo_ta ? '<span class="rtt-sw-mt">' + esc(s.mo_ta) + '</span>' : '') + '<small><b>' + tt(s.gia) + '/' + esc(s.dv || 'khách') + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + '</small></div>'
           + '<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>';
       }).join('');
       Array.prototype.forEach.call($('[data-sw-ds]').querySelectorAll('.rtt-sw-i'), function (row) {

@@ -96,7 +96,7 @@ add_action( 'acf/init', function () {
 				'sub_fields' => array( $s( 'hdv', 'ten', 'Ngôn ngữ', 'text' ), $s( 'hdv', 'muc', 'Phụ thu', 'number' ) ),
 			) ),
 			$f( 'khong_hdv', 'Tour riêng · không dùng HDV giảm (đ / đoàn) · 0 = không cho chọn', 'number', $w( 50 ) ),
-			$f( 'seawalker', 'Bán kèm Seawalker (danh sách ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
+			$f( 'seawalker', 'Bán kèm trải nghiệm mở rộng OCEAN (danh sách ở Cài đặt)', 'true_false', $w( 50 ) + array( 'ui' => 1 ) ),
 		),
 	) );
 	if ( function_exists( 'acf_add_options_sub_page' ) ) {
@@ -123,9 +123,12 @@ add_action( 'acf/init', function () {
 				'layout'     => 'table',
 				'sub_fields' => array( $q( 'xe', 'cho', 'Xe (chỗ)', 'number' ), $q( 'xe', 'den', 'Đến (khách)', 'number' ), $q( 'xe', 'giam', 'Không dùng xe giảm (đ / tour)', 'number' ) ),
 			) ),
-			$o( 'seawalker', 'Seawalker bán kèm tour cano (giá / khách, một giá mọi khách)', 'repeater', array(
+			$o( 'seawalker', 'Trải nghiệm mở rộng bán kèm tour (wiki 04.3 · OCEAN, giá niêm yết)', 'repeater', array(
 				'layout'     => 'table',
-				'sub_fields' => array( $q( 'seawalker', 'ten', 'Gói', 'text' ), $q( 'seawalker', 'gia', 'Giá', 'number' ), $q( 'seawalker', 'goc', 'Giá gạch (nếu có)', 'number' ) ),
+				'sub_fields' => array(
+					$q( 'seawalker', 'nhom', 'Nhóm (vd Lặn biển / Thể thao biển)', 'text' ), $q( 'seawalker', 'ten', 'Dịch vụ', 'text' ), $q( 'seawalker', 'mo_ta', 'Mô tả ngắn', 'text' ),
+					$q( 'seawalker', 'gia', 'Giá', 'number' ), $q( 'seawalker', 'dv', 'Tính theo (khách / lượt)', 'text' ), $q( 'seawalker', 'goc', 'Giá gạch (nếu có)', 'number' ),
+				),
 			) ),
 		),
 	) );
@@ -217,7 +220,10 @@ function rooty_tnd_opt() {
 	usort( $o['xe'], function ( $a, $b ) { return $a['den'] <=> $b['den']; } );
 	foreach ( (array) get_field( 'rt_tnd_seawalker', 'option' ) as $r ) {
 		if ( is_array( $r ) && trim( (string) ( $r['ten'] ?? '' ) ) && (int) ( $r['gia'] ?? 0 ) > 0 ) {
-			$o['seawalker'][] = array( 'ten' => trim( $r['ten'] ), 'gia' => rooty_tnd_so( $r['gia'] ), 'goc' => rooty_tnd_so( $r['goc'] ?? 0 ) );
+			$o['seawalker'][] = array(
+				'nhom' => trim( (string) ( $r['nhom'] ?? '' ) ), 'ten' => trim( $r['ten'] ), 'mo_ta' => trim( (string) ( $r['mo_ta'] ?? '' ) ),
+				'gia' => rooty_tnd_so( $r['gia'] ), 'dv' => trim( (string) ( $r['dv'] ?? '' ) ) ?: 'khách', 'goc' => rooty_tnd_so( $r['goc'] ?? 0 ),
+			);
 		}
 	}
 	return $o;
@@ -402,7 +408,7 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 		foreach ( rooty_tnd_opt()['seawalker'] as $k => $s ) {
 			$q = (int) ( $c['sw'][ $k ] ?? 0 );
 			if ( $q ) {
-				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
+				$kq['phi'][] = array( $s['ten'] . ' (' . $q . ' ' . $s['dv'] . ' × ' . $tien( $s['gia'] ) . ')', $q * $s['gia'] );
 			}
 		}
 	}
@@ -590,7 +596,7 @@ add_action( 'admin_init', function () {
 		$ghi( 'hdv', $rep( 'hdv', $t['hdv'] ?? array(), array( 'ten', 'muc' ) ) );
 		$n++;
 	}
-	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'ten', 'gia', 'goc' ) ) as $k => $cols ) {
+	foreach ( array( 'xe' => array( 'cho', 'den', 'giam' ), 'seawalker' => array( 'nhom', 'ten', 'mo_ta', 'gia', 'dv', 'goc' ) ) as $k => $cols ) {
 		if ( ! empty( $nap[ $k ] ) && ( $de || ! get_field( 'rt_tnd_' . $k, 'option', false ) ) ) {
 			$rows = array();
 			foreach ( $nap[ $k ] as $r ) {
