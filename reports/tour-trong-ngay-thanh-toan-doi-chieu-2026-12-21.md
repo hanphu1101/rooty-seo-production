@@ -97,3 +97,5 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 **Lưu ý kỹ thuật:** mạng VNPT chặn tên miền openstreetmap.org (DNS «không tồn tại») → nền bản đồ dùng máy chủ cộng đồng OSM France (`tile.openstreetmap.fr`, không cần khoá, dùng nhẹ). CARTO đòi khoá API. Lượng khách lớn nên cân nhắc nguồn nền có hợp đồng (vd MapTiler / Stadia, cần khoá).
 
 **Cập nhật 21/12/2026 (chị Hân):** bản đồ chỉ dùng trong quản trị để vẽ / sửa vùng; ngoài trang **không hiện bản đồ**. Khách gõ địa chỉ → chọn một dòng gợi ý (toạ độ OSM qua Photon) → tự nhận vùng → phụ thu; sửa chữ sau khi chọn thì phải chọn lại gợi ý. Không tìm thấy → «Không tìm thấy địa chỉ trong gợi ý» → chọn khu vực thủ công / tự túc. Đã kiểm lại 4 ca (Long Beach → Vận hành xác nhận; VIP Cửa Cạn +200.000; đón Cửa Cạn + trả Vinpearl +300.000), không lỗi console. Trang khách không còn tải Leaflet / nền bản đồ.
+
+**Chị Hân chốt 21/12/2026:** tour ghép chỉ phụ thu 3 khu (Cửa Dương / Bến Tràm / Suối Đá Bàn 200.000, Bánh Xèo Đại Đức 100.000, Hàm Ninh (Cây Sao) 200.000 / nhóm), còn lại 0đ; bỏ nút «Không tìm thấy địa chỉ»; **tour riêng giữ phụ thu theo loại xe như wiki** (đón / trả 2 điểm lấy mức cao hơn).
