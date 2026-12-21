@@ -260,6 +260,12 @@
       bao(''); ve();
     };
     // Gợi ý địa chỉ: Photon (dữ liệu OpenStreetMap), giới hạn trong khung đảo Phú Quốc
+    var tim = function (q, xong) {
+      fetch('https://photon.komoot.io/api/?limit=6&lat=10.22&lon=103.96&bbox=103.82,9.85,104.12,10.47&q=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (j) { xong((j.features || []).filter(function (f) { var c = f.geometry && f.geometry.coordinates; return c && c[1] > 9.85 && c[1] < 10.47 && c[0] > 103.82 && c[0] < 104.12; })); })
+        .catch(function () { xong(null); });
+    };
     var goiY = function (inp, ul, p) {
       var hen, lan = 0;
       inp.addEventListener('input', function () {
@@ -270,19 +276,28 @@
         if (q.length < 3) { ul.hidden = true; return; }
         hen = setTimeout(function () {
           var so = ++lan;
-          fetch('https://photon.komoot.io/api/?limit=6&lat=10.22&lon=103.96&bbox=103.82,9.85,104.12,10.47&q=' + encodeURIComponent(q))
-            .then(function (r) { return r.json(); })
-            .then(function (j) {
+          tim(q, function (ds) {
               if (so !== lan) return;
-              var ds = (j.features || []).filter(function (f) { var c = f.geometry && f.geometry.coordinates; return c && c[1] > 9.85 && c[1] < 10.47 && c[0] > 103.82 && c[0] < 104.12; });
+              if (!ds || document.activeElement !== inp) { ul.hidden = true; return; }
               ul.innerHTML = ds.map(function (f) {
                 var a = f.properties || {}, chu = [a.name, [a.housenumber, a.street].filter(Boolean).join(' '), a.district || a.locality || a.city].filter(Boolean).join(', ');
                 return '<li data-lat="' + f.geometry.coordinates[1] + '" data-lng="' + f.geometry.coordinates[0] + '" data-chu="' + esc(chu) + '">' + esc(chu) + '</li>';
               }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>';
               ul.hidden = false;
-            })
-            .catch(function () { ul.hidden = true; });
+          });
         }, 350);
+      });
+      ul.addEventListener('mousedown', function (e) { e.preventDefault(); }); // giữ con trỏ trong ô khi bấm gợi ý
+      // Rời ô mà chưa chọn gợi ý: tự lấy kết quả đầu tiên của chữ đã gõ để vẫn tính được phụ thu
+      inp.addEventListener('blur', function () {
+        setTimeout(function () {
+          var q = inp.value.trim();
+          ul.hidden = true;
+          if (q.length < 3 || st.tay || (p === 't' ? st.tlat !== null : st.lat !== null)) return;
+          tim(q, function (ds) {
+            if (ds && ds[0] && (p === 't' ? st.tlat === null : st.lat === null) && inp.value.trim() === q) datDiem(p, ds[0].geometry.coordinates[1], ds[0].geometry.coordinates[0]);
+          });
+        }, 250);
       });
       ul.addEventListener('click', function (e) {
         var li = e.target.closest('li[data-lat]');
@@ -392,7 +407,8 @@
     dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
     if (!dgh.textContent && BD && !st.tay && st.lat !== null) {
       var kd = khu(st.lat, st.lng), kt = st.tlat !== null ? khu(st.tlat, st.tlng) : -2;
-      dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '');
+      dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '')
+        + ' · ' + (r.vh ? 'phụ thu: Vận hành xác nhận qua Zalo' : dp && dp[1] > 0 ? 'phụ thu +' + tt(dp[1]) : 'không phụ thu (0đ)');
     }
     dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tay && st.lat !== null);
     dgh.hidden = !dgh.textContent;
