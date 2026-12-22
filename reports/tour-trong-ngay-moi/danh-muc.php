@@ -179,6 +179,19 @@ function rooty_tnd_dm_trang( $page ) {
 		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 		'tax_query'      => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $tid ) ), // phpcs:ignore
 	) ) : array();
+	// Thứ tự theo trang «Re-order» (plugin ReOrder Post Within Categories: meta «_rpwc2» = mã danh mục, xếp theo meta_id) như trang danh mục cũ — chị Hân 22/12/2026
+	if ( $ids ) {
+		global $wpdb;
+		$hang = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_rpwc2' AND meta_value = %s ORDER BY meta_id ASC", (string) $tid ) ) ) );
+		if ( $hang ) {
+			$goc = array_flip( $ids );
+			usort( $ids, function ( $a, $b ) use ( $hang, $goc ) {
+				$x = isset( $hang[ $a ] ) ? $hang[ $a ] : PHP_INT_MAX;
+				$y = isset( $hang[ $b ] ) ? $hang[ $b ] : PHP_INT_MAX;
+				return $x === $y ? $goc[ $a ] <=> $goc[ $b ] : $x <=> $y;
+			} );
+		}
+	}
 	$ds = array();
 	foreach ( $ids as $id ) {
 		if ( ( function_exists( 'rooty_tnd_la' ) && ! rooty_tnd_la( $id ) ) || ( function_exists( 'rooty_tnd_cfg' ) && ! rooty_tnd_cfg( $id ) ) ) {
