@@ -18,6 +18,73 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const ROOTY_TND_CF7 = 66867; // form đặt tour tiếng Việt của theme (có ô your-address, your-message)
 
+/* ---- Bản dịch (chị Hân 22/12/2026): EN · RU · ZH · KO · JA ----
+   Chữ khung giao diện dịch theo bảng i18n.json (dựng vào đây bằng build.py); nội dung tour lấy từ bản dịch của sản phẩm. */
+function rooty_tnd_ng() {
+	$l = defined( 'ICL_LANGUAGE_CODE' ) ? (string) ICL_LANGUAGE_CODE : 'vi';
+	return 'zh-hans' === $l ? 'zh' : $l;
+}
+
+function rooty_tnd_tu_dien() {
+	static $d = null;
+	if ( null === $d ) {
+		$d = (array) json_decode( <<<'RTTI18N'
+/*I18N*/
+RTTI18N
+		, true );
+	}
+	return $d;
+}
+
+/** «Không bao gồm» các thứ tiếng (tách 2 thẻ bao gồm / không bao gồm). */
+function rooty_tnd_re_khong() {
+	return '/(chưa|không)\s+bao\s+gồm|not\s+includ|exclud|не\s+входит|не\s+включ|不包含|不含|费用不含|불포함|포함되지\s*않|含まれない|含まれません/iu';
+}
+
+/** Dịch chữ khung giao diện trong HTML trang (chữ giữa thẻ + placeholder / aria-label / title / label). Bỏ qua <script>, <style>. */
+function rooty_tnd_dich_html( $html ) {
+	$ng = rooty_tnd_ng();
+	$d  = rooty_tnd_tu_dien()[ $ng ] ?? null;
+	if ( 'vi' === $ng || ! $d ) {
+		return $html;
+	}
+	$re  = array();
+	$cum = array();
+	foreach ( $d as $vi => $tr ) {
+		if ( '~' === substr( $vi, 0, 1 ) ) {
+			$re[ '#' . str_replace( '#', '\#', substr( $vi, 1 ) ) . '#u' ] = $tr; // mẫu có «/» (vd «1/2 vé») → dùng dấu # bao mẫu
+		} elseif ( mb_strlen( $vi ) >= 6 ) {
+			$cum[ $vi ] = $tr;
+		}
+	}
+	uksort( $cum, function ( $a, $b ) { return mb_strlen( $b ) <=> mb_strlen( $a ); } );
+	$dich = function ( $t ) use ( $d, $re, $cum ) {
+		$x = trim( html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === $x || ! preg_match( '/[^\x00-\x7F]/', $x ) ) {
+			return $t;
+		}
+		if ( isset( $d[ $x ] ) ) {
+			return str_replace( $x, esc_html( $d[ $x ] ), html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+		}
+		$y = $x;
+		foreach ( $re as $p => $r ) {
+			$z = @preg_replace( $p, $r, $y ); // mẫu lỗi → bỏ qua, không xoá chữ
+			$y = null === $z ? $y : $z;
+		}
+		$y = strtr( $y, $cum );
+		return $y === $x ? $t : str_replace( $x, esc_html( $y ), html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+	};
+	$phan = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $phan as $i => $p ) {
+		if ( $i % 2 ) {
+			continue;
+		}
+		$p          = preg_replace_callback( '/>([^<>]+)</u', function ( $m ) use ( $dich ) { return '>' . $dich( $m[1] ) . '<'; }, $p );
+		$phan[ $i ] = preg_replace_callback( '/\s(placeholder|aria-label|title|label|data-no-price|data-submit-button)="([^"]*)"/u', function ( $m ) use ( $dich ) { return ' ' . $m[1] . '="' . esc_attr( html_entity_decode( $dich( $m[2] ), ENT_QUOTES, 'UTF-8' ) ) . '"'; }, $p );
+	}
+	return implode( '', $phan );
+}
+
 /** Tour trong ngày (bản tiếng Việt). */
 function rooty_tnd_la( $id ) {
 	$id = (int) $id;
@@ -43,7 +110,19 @@ function rooty_tnd_muc( $id ) {
 
 /** Gói = các dòng «Loại gói dịch vụ» của theme; giá theo ngày đi + ưu đãi nhóm tour ghép. */
 function rooty_tnd_goi( $pid ) {
-	$k   = 'type_product_tour';
+	$k  = 'type_product_tour';
+	$vi = function_exists( 'rooty_tnd_vi' ) ? rooty_tnd_vi( $pid ) : (int) $pid;
+	if ( $vi !== (int) $pid ) { // bản dịch: giá, giá theo ngày, ưu đãi theo bản tiếng Việt; tên gói theo dòng cùng vị trí của bản dịch
+		$dich = array_values( array_filter( (array) get_field( $k, $pid ), function ( $r ) use ( $k ) { return is_array( $r ) && '' !== trim( (string) ( $r[ 'title_' . $k ] ?? '' ) ); } ) );
+		$out  = rooty_tnd_goi( $vi );
+		foreach ( $out as $j => $g ) {
+			if ( isset( $dich[ $j ] ) ) {
+				$out[ $j ]['ten'] = trim( (string) $dich[ $j ][ 'title_' . $k ] );
+				$out[ $j ]['ghi'] = trim( wp_strip_all_tags( (string) ( $dich[ $j ][ 'note_' . $k ] ?? '' ) ) ) ?: $g['ghi']; // ghi chú gói của bản dịch
+			}
+		}
+		return $out;
+	}
 	$gnd = function_exists( 'rooty_gnd_theo_goi' ) ? rooty_gnd_theo_goi( $pid ) : array();
 	$udn = function_exists( 'rooty_udn_tours' ) && function_exists( 'rooty_udn_id_vi' ) && function_exists( 'rooty_udn_la_tour_ghep' )
 		&& in_array( rooty_udn_id_vi( $pid ), rooty_udn_tours(), true );
@@ -65,6 +144,7 @@ function rooty_tnd_goi( $pid ) {
 			'ghi'  => trim( wp_strip_all_tags( (string) ( $r[ 'note_' . $k ] ?? '' ) ) ),
 			'giam' => $udn && rooty_udn_la_tour_ghep( $ten ) ? 50000 : 0,
 			'lich' => $lich,
+			'ghep' => rooty_tnd_la_ghep( $ten ),
 		);
 	}
 	return $out;
@@ -100,16 +180,17 @@ function rooty_tnd_vao( $ten ) {
 	if ( isset( array( 'p2' => 1, 'p3' => 1, 'p4' => 1, 'an' => 1 )[ $tay ] ) ) {
 		return array( 'p2' => 'itinerary', 'p3' => 'included', 'p4' => 'policy', 'an' => 'an' )[ $tay ];
 	}
-	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
+	if ( preg_match( '/bao gồm|includ|exclud|входит|включ|包含|包括|不含|포함|含まれ|料金に含/u', $t ) ) {
 		return 'included';
 	}
-	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video/u', $t ) ? 'itinerary' : 'policy';
+	// bản dịch (chị Hân 22/12/2026): từ khoá EN / RU / ZH / KO / JA
+	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video|itinerar|schedule|program|route|destination|attraction|программ|маршрут|меню|достопримечат|видео|行程|路线|菜单|景点|视频|일정|동선|메뉴|명소|관광지|영상|スケジュール|行程|ルート|メニュー|観光|スポット|動画/u', $t ) ? 'itinerary' : 'policy';
 }
 
 /** Thứ tự khối trong phần lịch trình: lịch trình chi tiết trước, rồi tuyến cano, thực đơn, điểm đến, video. */
 function rooty_tnd_thu_tu( $ten ) {
 	$t = mb_strtolower( $ten );
-	foreach ( array( 'lịch trình chi tiết', 'lịch trình', 'menu|thực đơn', 'điểm đến', 'video' ) as $k => $p ) {
+	foreach ( array( 'lịch trình chi tiết|detailed itinerary|подробная программа|详细行程|상세 일정', 'lịch trình|itinerar|schedule|программ|行程|일정|スケジュール', 'menu|thực đơn|меню|菜单|메뉴|メニュー', 'điểm đến|destination|attraction|достопримечат|景点|명소|관광지|観光', 'video|видео|视频|영상|動画' ) as $k => $p ) {
 		if ( preg_match( '/' . $p . '/u', $t ) ) {
 			return $k;
 		}
@@ -155,7 +236,7 @@ function rooty_tnd_gio_html( $html ) {
 function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
 	$le  = '';
 	$lay = function ( $h ) use ( &$le ) {
-		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
+		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết|❌)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
 			$le .= str_replace( array( '❌', '✖' ), '', $m[0] );
 			return '';
 		}, $h );
@@ -211,7 +292,7 @@ function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
  * Không thấy chữ đó → giữ một khối như cũ.
  */
 function rooty_tnd_tach_bao_gom( $html ) {
-	if ( ! preg_match( '/(chưa|không)\s+bao\s+gồm/iu', wp_strip_all_tags( $html ) ) || ! class_exists( 'DOMDocument' ) ) {
+	if ( ! preg_match( rooty_tnd_re_khong(), wp_strip_all_tags( $html ) ) || ! class_exists( 'DOMDocument' ) ) {
 		return null;
 	}
 	$doc = new DOMDocument();
@@ -225,7 +306,7 @@ function rooty_tnd_tach_bao_gom( $html ) {
 	$hai = array( '', '' );
 	$k   = 0;
 	foreach ( iterator_to_array( $goc->childNodes ) as $n ) {
-		if ( ! $k && preg_match( '/(chưa|không)\s+bao\s+gồm/iu', $n->textContent ) ) {
+		if ( ! $k && preg_match( rooty_tnd_re_khong(), $n->textContent ) ) {
 			$k = 1;
 		}
 		$hai[ $k ] .= $doc->saveHTML( $n );
@@ -254,7 +335,7 @@ function rooty_tnd_chieu_cao( $muc ) {
 			continue;
 		}
 		$sau = mb_strtolower( $p[2] );
-		$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
+		$k   = preg_match( '/miễn phí|free|бесплатн|免费|무료|無料/u', $sau ) ? 'free' : ( preg_match( '/trẻ em|child|детск|儿童|아동|어린이|子供|小人/u', $sau ) ? 'te' : ( preg_match( '/100\s*%|người lớn|adult|взросл|成人|성인|大人/u', $sau ) ? 'nl' : '' ) );
 		if ( $k && '' === $cao[ $k ] ) {
 			$v         = trim( preg_replace( '/^bé\s+cao\s+/iu', '', trim( $p[1] ) ) );
 			$cao[ $k ] = mb_strtoupper( mb_substr( $v, 0, 1 ) ) . mb_substr( $v, 1 );
@@ -339,7 +420,7 @@ function rooty_tnd_trang( $pid ) {
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
 				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
-					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
+					$menu = preg_match( '/menu|thực đơn|меню|菜单|메뉴|メニュー/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
 					$moc  = rooty_tnd_moc( $noi );
 					if ( $menu ) {
 						$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), $menu );
@@ -365,7 +446,7 @@ function rooty_tnd_trang( $pid ) {
 				$no = '';
 				$t1 = '';
 				foreach ( $bgj as $x ) {
-					if ( preg_match( '/không|chưa/iu', $x[0] ) ) {
+					if ( preg_match( '/không|chưa|not|exclud|не входит|не включ|不含|不包|불포함|포함되지|含まれない|含まれません/iu', $x[0] ) ) {
 						$no .= $x[1];
 					} else {
 						$t1  = $t1 ?: $x[0];
@@ -376,7 +457,7 @@ function rooty_tnd_trang( $pid ) {
 				$bgj = array();
 			}
 			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
-			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
+			$h2 = preg_match( '/^(chi tiết tour|tour details?|детали тура|行程详情|투어 상세|ツアー詳細)$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
 			foreach ( $khoi as $vao => $ds ) {
 				if ( ! $ds ) {
 					continue;
@@ -458,16 +539,29 @@ function rooty_tnd_trang( $pid ) {
 	);
 	// H2 từng phần dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa) — sửa ở CMS tab ④, trống thì tự ghép
 	$vi_id = rooty_tnd_vi( $pid );
-	$tn    = trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) );
+	$ng    = rooty_tnd_ng();
+	$tn    = 'vi' === $ng ? trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) ) : ''; // tên ngắn / H2 nhập ở CMS là tiếng Việt
 	if ( '' === $tn ) {
 		$tn = trim( (string) preg_split( '/\s+[–—-]\s+|:/u', html_entity_decode( wp_strip_all_tags( $ten ), ENT_QUOTES, 'UTF-8' ) )[0] );
 	}
 	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
+	$mau_h2  = array(
+		'en' => array( 1 => 'What are the highlights of the %s?', 2 => '%s itinerary', 3 => 'What does the %s include?', 4 => 'Policies & notes for the %s' ),
+		'ru' => array( 1 => 'Чем интересен тур «%s»?', 2 => 'Программа тура «%s»', 3 => 'Что входит в тур «%s»?', 4 => 'Правила и советы для тура «%s»' ),
+		'zh' => array( 1 => '%s有什么亮点？', 2 => '%s行程', 3 => '%s包含哪些内容？', 4 => '%s须知与政策' ),
+		'ko' => array( 1 => '%s의 하이라이트는?', 2 => '%s 일정', 3 => '%s에는 무엇이 포함되나요?', 4 => '%s 정책 및 유의사항' ),
+		'ja' => array( 1 => '%sの見どころは？', 2 => '%sのスケジュール', 3 => '%sには何が含まれますか？', 4 => '%sの規定と注意事項' ),
+	);
+	if ( isset( $mau_h2[ $ng ] ) ) {
+		foreach ( $mau_h2[ $ng ] as $n => $m ) {
+			$h2_mac[ $n ] = sprintf( $m, $tn );
+		}
+	}
 	// Phần 1: ô «H2 Phần 1» (CMS) hoặc tự ghép. Phần 2–4 (chị Hân 22/12/2026): H2 = tên khối đầu tiên của phần (sửa thẳng ô «Tên khối»),
 	// khối đó không lặp lại tiêu đề H3; khối đầu nằm trong 2 thẻ cạnh nhau (vd «Lưu ý» / «Chính sách») thì giữ tên thẻ, H2 tự ghép.
-	$tab['overview'][1] = 'Phần 1 · ' . ( trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) ?: $h2_mac[1] );
+	$tab['overview'][1] = 'Phần 1 · ' . ( ( 'vi' === $ng ? trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) : '' ) ?: $h2_mac[1] );
 	foreach ( array( 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
 		$tieu = '';
 		if ( preg_match( '#<h3[^>]*>(.*?)</h3>#su', $phan[ $k ], $x, PREG_OFFSET_CAPTURE ) && false === strpos( substr( $phan[ $k ], 0, $x[0][1] ), 'rtt-cards' ) ) {
@@ -489,7 +583,10 @@ function rooty_tnd_trang( $pid ) {
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
 	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'], 'chot_gio' => $opt['chot_gio'], 'chot_ngay' => $opt['chot_ngay'] ) ) : null;
-	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
+	do_action( 'wpml_switch_language', 'vi' ); // trang danh mục «Tour Phú Quốc trong ngày» (bản tiếng Việt) → bản cùng ngôn ngữ với trang đang xem
+	$dm = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
+	do_action( 'wpml_switch_language', null );
+	$dm = $dm ? (int) apply_filters( 'wpml_object_id', $dm, 'page', true ) : 0;
 	$img = function ( $id, $size, $attr = '' ) use ( $ten ) {
 		$src = wp_get_attachment_image_src( $id, $size );
 		$big = wp_get_attachment_image_src( $id, 'full' );
@@ -659,10 +756,13 @@ add_action( 'template_redirect', function () {
 	}
 	$xem = isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
 	$id  = get_queried_object_id();
-	if ( ! $xem && ! rooty_tnd_bat( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
+	if ( ! $xem && ! rooty_tnd_hien_moi( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
 		return;
 	}
-	if ( ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) || ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
+	if ( ! isset( rooty_tnd_tu_dien()[ rooty_tnd_ng() ] ) && 'vi' !== rooty_tnd_ng() ) { // ngôn ngữ chưa có bảng dịch giao diện
+		return;
+	}
+	if ( ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
 		return;
 	}
 	// Link xem thử ?giao_dien=moi: noindex. Trang đã bật cho khách: robots theo Rank Math. URL / title / canonical / schema giữ nguyên
@@ -673,6 +773,7 @@ add_action( 'template_redirect', function () {
 		} );
 	}
 	get_header();
+	ob_start(); // bản dịch: chữ khung giao diện dịch theo bảng (nội dung tour lấy từ bản dịch của sản phẩm)
 	echo rooty_tnd_trang( $id ); // phpcs:ignore
 	?>
 <div class="rt-theme-bridge" hidden>
@@ -695,7 +796,9 @@ RTTND;
 		'{{TITLE}}' => esc_html( get_the_title( $id ) ),
 		'{{THUMB}}' => get_the_post_thumbnail( $id, 'medium', array( 'class' => 'thumbnail-type-hotel-form', 'alt' => '' ) ),
 	) );
+	echo rooty_tnd_dich_html( ob_get_clean() ); // phpcs:ignore
 	?>
+<script>window.RTT_T = <?php echo wp_json_encode( (object) ( rooty_tnd_tu_dien()[ rooty_tnd_ng() ] ?? array() ), JSON_UNESCAPED_UNICODE ); ?>;</script>
 <style id="rt-tour-css">
 <?php echo <<<'RTTND'
 /*CSS*/

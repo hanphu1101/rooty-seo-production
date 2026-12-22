@@ -167,3 +167,14 @@ Làm trong `rooty_tnd_the_doi()` (snippet-template.php) + CSS `.rtt-cards-bg` �
 - Kiểm khách (không đăng nhập, không cache): 2 URL hiện giao diện mới, robots «follow, index…», canonical = URL, title + H1 giữ nguyên, không lỗi PHP. Tour chưa bật (33685) vẫn giao diện cũ. PASS.
 - NOT TESTED: đặt + thanh toán một đơn thật trên URL thường (cần chị cho phép đặt đơn thử rồi xoá). NEED APPROVAL: 10 vùng phụ thu điểm đón nháp vẫn chờ Vận hành duyệt.
 - Ngôn ngữ khác (EN/RU/ZH/KO…): chưa bật — chữ giao diện mới đang viết cứng tiếng Việt; cần dịch giao diện + lấy nội dung bản dịch trước khi bật.
+
+## 22/12/2026 · Giao diện mới cho các ngôn ngữ khác (EN · RU · ZH · KO · JA) — bật 2 tour (chị Hân: «các ngôn ngữ khác luôn»)
+
+- **Chữ khung giao diện**: bảng dịch `reports/tour-trong-ngay-moi/i18n.json` (236 chuỗi × 5 ngôn ngữ, gồm chữ nhập ở CMS đang dùng: ưu đãi, huỷ, VAT, vé đi kèm, HDV, dịch vụ lặn biển, ghi chú giá Lễ Tết). PHP dịch chữ trong HTML trang (chữ giữa thẻ + placeholder/aria-label/title/label; khoá «~» là mẫu có số); JS dùng `T('…')` theo `window.RTT_T`. Trang tiếng Việt không đổi (bảng rỗng). Chuỗi gửi Vận hành trong ghi chú đơn giữ tiếng Việt.
+- **Nội dung tour** lấy từ bản dịch của sản phẩm (tên khối, lịch trình, bao gồm, chính sách); tên gói + ghi chú gói theo bản dịch; **giá, giá theo ngày, ưu đãi, phụ thu theo bản tiếng Việt** (`rooty_tnd_goi`); gói ghép/riêng nhận theo vị trí gói tiếng Việt (`ghep`, `rooty_tnd_la_ghep($ten,$pid)`) để máy chủ tính lại giá đúng khi tên gói là «Групповой тур», «VIPツアー»…
+- Nhận diện khối (bao gồm / không bao gồm / lịch trình / thực đơn / chính sách trẻ em) thêm từ khoá EN/RU/ZH/KO/JA; H2 tự ghép theo mẫu từng ngôn ngữ; tên ngắn / H2 nhập ở CMS (tiếng Việt) chỉ dùng cho trang tiếng Việt; breadcrumb trỏ trang danh mục cùng ngôn ngữ.
+- Ô CMS mới **«Bật cả các ngôn ngữ khác»** (tab ①, `rt_bt_bat_ngoai`, cần bật kèm ô «Bật giao diện mới cho khách»). Đã bật ở 514 và 30393.
+- Lỗi gặp khi xem thử: mẫu dịch có «/» làm hỏng biểu thức → chữ không phải Latin (tiếng Nhật…) bị xoá trắng ở link xem thử (chưa tới khách) → đổi dấu bao mẫu, mẫu lỗi thì bỏ qua. Đã sửa trước khi bật.
+- #88097: 891650050 → 363810225 → 838954968 → 601938917. Xoá cache WP Rocket 10 URL bản dịch.
+- Kiểm khách 12 URL (2 tour × VI/EN/RU/ZH/KO/JA): giao diện mới, robots index, canonical = URL, hreflang 7, không lỗi PHP. JA 4 đảo: gói «混載ツアー / VIPツアー», 15/01/2027 → 1.650.000đ; VIP 3.500.000đ/名, tối thiểu 2 = 7.000.000đ + combo vé 1.070.000đ — khớp bản tiếng Việt. Chữ tiếng Việt còn lại: tên địa danh điểm đón (giữ), chú thích ảnh lấy từ thư viện ảnh. PASS.
+- NOT TESTED: đặt + thanh toán đơn thật ở trang bản dịch (cần chị cho phép đặt đơn thử rồi xoá). Chuỗi CMS mới nhập sau này cần thêm vào i18n.json, chưa có thì hiện tiếng Việt.

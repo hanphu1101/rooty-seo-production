@@ -4,6 +4,8 @@
   if (!main) return;
   var tien = function (n) { return Number(n).toLocaleString('vi-VN') + 'đ'; };
   var vnDate = function (iso) { return iso.split('-').reverse().join('/'); };
+  // bản dịch (chị Hân 22/12/2026): chữ khách nhìn thấy dịch theo bảng window.RTT_T (trang tiếng Việt: bảng rỗng → giữ nguyên)
+  var T = function (s) { var d = window.RTT_T || {}; return Object.prototype.hasOwnProperty.call(d, s) ? d[s] : s; };
 
   /* ---- Ảnh: bấm để phóng to, chuyển ảnh ---- */
   var all = Array.prototype.map.call(main.querySelectorAll('.rtt-gal-all i'), function (i) {
@@ -92,11 +94,11 @@
     return d.toISOString().slice(0, 10);
   };
   if (BT) ngay.min = ngaySom();
-  var KHOA = 'Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.';
+  var KHOA = T('Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.');
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
-  var rieng = function () { return !laGhep((goi[st.i] || {}).ten); };
+  var rieng = function () { var g = goi[st.i] || {}; return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   // Tiền tệ: chỉ quy đổi để xem, thanh toán vẫn VNĐ (tỷ giá nhập ở «Sản phẩm › Cài đặt tour trong ngày»)
@@ -125,7 +127,7 @@
     if (st.ngay) {
       (g.lich || []).forEach(function (l) {
         // dòng trên được ưu tiên, ô trống = giữ giá gói (giống máy chủ / #87722)
-        if (!out.ghi && st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl || g.nl, te: l.te || g.te, ghi: l.ghi || ('Giá áp dụng từ ' + vnDate(l.tu)) };
+        if (!out.ghi && st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl || g.nl, te: l.te || g.te, ghi: l.ghi || (T('Giá áp dụng từ ') + vnDate(l.tu)) };
       });
     }
     return out;
@@ -151,21 +153,21 @@
       if (!C || !C.rieng_bat) { kq.lh = true; return kq; }
       var ve = nl + te / 2, bv = Math.max(Math.floor(ve), C.rieng_min), b = null;
       C.rieng_bac.forEach(function (x) { if (bv >= x.tu && (x.den === '' || x.den === 0 || bv <= x.den)) b = x; });
-      if (!b || !b.nl) { kq.lh = true; kq.loi = 'Đoàn ' + bv + ' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'; return kq; }
+      if (!b || !b.nl) { kq.lh = true; kq.loi = T('Đoàn ') + bv + T(' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'); return kq; }
       var gn = b.nl, gt = b.te !== '' ? b.te : Math.round(gn / 2), qv = quyTac();
-      if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
+      if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || (T('Giá theo ngày đi ') + vnDate(st.ngay)); }
       var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
       kq.don_nl = gn; kq.don_te = gt;
-      kq.dong.push([ve < C.rieng_min ? 'Tour riêng · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
+      kq.dong.push([ve < C.rieng_min ? T('Tour riêng · mức tối thiểu ') + C.rieng_min + T(' khách × ') + tt(gn) : nl + T(' người lớn × ') + tt(gn) + (te ? ' + ' + te + T(' trẻ em × ') + tt(gt) : ''), tour]);
       if (C.rieng_giam_pt > 0 && (C.rieng_giam === 'luon' || (C.rieng_giam === 'tu10' && ve >= 10))) {
         var gg = Math.round(tour * C.rieng_giam_pt / 100 / 1000) * 1000;
         tour -= gg; kq.tk += gg;
-        kq.dong.push(['Ưu đãi tour riêng −' + C.rieng_giam_pt + '%', -gg]);
+        kq.dong.push([T('Ưu đãi tour riêng −') + C.rieng_giam_pt + '%', -gg]);
       }
       if (C.ve_nl && (!C.ve_tu_chon || st.ve)) {
         var tv = nl * C.ve_nl + te * C.ve_te;
         tour += tv;
-        kq.dong.push([C.ve_ten + ' (' + nl + ' × ' + tt(C.ve_nl) + (te ? ' + ' + te + ' × ' + tt(C.ve_te) : '') + ')', tv]);
+        kq.dong.push([T(C.ve_ten) + ' (' + nl + ' × ' + tt(C.ve_nl) + (te ? ' + ' + te + ' × ' + tt(C.ve_te) : '') + ')', tv]);
       }
       kq.tour = tour;
       var x = xe();
@@ -176,15 +178,15 @@
         return m === '' || m < 0 || m === undefined ? null : m;
       };
       if (st.don === -2) {
-        if (C.khong_xe && x && x.giam) kq.phi.push(['Không dùng xe đưa đón (xe ' + x.cho + ' chỗ)', -x.giam]);
+        if (C.khong_xe && x && x.giam) kq.phi.push([T('Không dùng xe đưa đón (xe ') + x.cho + T(' chỗ)'), -x.giam]);
       } else {
         var m1 = mv(st.don), m2 = mv(st.tra);
         if (m1 === null || m2 === null) kq.vh = true;
         var mm = Math.max(m1 || 0, m2 || 0);
-        if (mm > 0) kq.phi.push(['Phụ thu đón / trả ' + C.don_rieng[(m1 || 0) >= (m2 || 0) ? st.don : st.tra].ten + ' (xe ' + x.cho + ' chỗ)', mm]);
+        if (mm > 0) kq.phi.push([T('Phụ thu đón / trả ') + C.don_rieng[(m1 || 0) >= (m2 || 0) ? st.don : st.tra].ten + ' (xe ' + x.cho + T(' chỗ)'), mm]);
       }
-      if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push(['HDV ' + C.hdv[st.hdv].ten, C.hdv[st.hdv].muc]);
-      else if (st.hdv === -2 && C.khong_hdv) kq.phi.push(['Không dùng hướng dẫn viên', -C.khong_hdv]);
+      if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push([T('HDV ') + T(C.hdv[st.hdv].ten), C.hdv[st.hdv].muc]);
+      else if (st.hdv === -2 && C.khong_hdv) kq.phi.push([T('Không dùng hướng dẫn viên'), -C.khong_hdv]);
       var anN = C.an_rieng !== '' ? C.an_rieng : C.an_nl;
     } else {
       var p = giaGhep();
@@ -192,9 +194,9 @@
       kq.don_nl = p.nl; kq.don_te = p.te; kq.ghi = p.ghi;
       var vq = nl + te / 2, nhom = g.giam && vq > 4 && b2cCon() ? Math.round((vq - 4) * g.giam) : 0;
       kq.tour = nl * p.nl + te * p.te - nhom;
-      kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
-      if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
-      if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
+      kq.dong.push([nl + T(' người lớn × ') + tt(p.nl), nl * p.nl]);
+      if (te) kq.dong.push([te + T(' trẻ em × ') + tt(p.te), te * p.te]);
+      if (nhom) kq.dong.push([T('Ưu đãi nhóm từ vé thứ 5'), -nhom]);
       kq.tk += nhom + (C && C.b2c ? (b2cCon() ? C.b2c * nl : 0) : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
       var z = C && st.don >= 0 ? C.don[st.don] : null;
       if (C && !C.don_mien_phi && (st.don === -3 || (st.don >= 0 && (!z || z.muc < 0)))) {
@@ -202,23 +204,23 @@
       } else if (C && st.don >= 0 && !C.don_mien_phi) {
         if (z.bac) {
           var mk = theoBac(z.bac, nl + te);
-          if (mk === null) { kq.loi = 'Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'; return kq; }
-          if (mk) kq.phi.push(['Phụ thu đón ' + z.ten + ' (' + (nl + te) + ' khách × ' + tt(mk) + ')', mk * (nl + te)]);
-        } else if (z.muc > 0) kq.phi.push(['Phụ thu đón ' + z.ten + ' (theo nhóm)', z.muc]);
+          if (mk === null) { kq.loi = T('Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'); return kq; }
+          if (mk) kq.phi.push([T('Phụ thu đón ') + z.ten + ' (' + (nl + te) + T(' khách × ') + tt(mk) + ')', mk * (nl + te)]);
+        } else if (z.muc > 0) kq.phi.push([T('Phụ thu đón ') + z.ten + T(' (theo nhóm)'), z.muc]);
       } else if (C && st.don === -2 && C.tu_tuc) {
-        kq.phi.push(['Tự túc đến điểm tập trung (' + (nl + te) + ' khách)', -C.tu_tuc * (nl + te)]);
+        kq.phi.push([T('Tự túc đến điểm tập trung (') + (nl + te) + T(' khách)'), -C.tu_tuc * (nl + te)]);
       }
-      if (C && st.hl && C.hanh_ly) kq.phi.push(['Hành lý chiếm ghế xe (' + st.hl + ' ghế)', st.hl * C.hanh_ly]);
+      if (C && st.hl && C.hanh_ly) kq.phi.push([T('Hành lý chiếm ghế xe (') + st.hl + T(' ghế)'), st.hl * C.hanh_ly]);
       var anN = C ? C.an_nl : '';
     }
     if (C && st.an && anN !== '') {
       var anT = C.an_te !== '' ? C.an_te : anN, ga = nl * anN + te * anT;
-      if (ga) kq.phi.push(['Không dùng ' + (C.an_ten || 'bữa ăn') + ' (' + (nl + te) + ' khách)', -ga]);
+      if (ga) kq.phi.push([T('Không dùng ') + T(C.an_ten || 'bữa ăn') + ' (' + (nl + te) + T(' khách)'), -ga]);
     }
     if (C && C.seawalker) {
       (O.seawalker || []).forEach(function (s, k) {
         var q = st.sw[k] || 0;
-        if (q) kq.phi.push([s.ten + ' (' + q + ' ' + (s.dv || 'khách') + ' × ' + tt(s.gia) + ')', q * s.gia]);
+        if (q) kq.phi.push([T(s.ten) + ' (' + q + ' ' + T(s.dv || 'khách') + ' × ' + tt(s.gia) + ')', q * s.gia]);
       });
     }
     kq.tong = Math.max(0, kq.tour + kq.phi.reduce(function (a, x) { return a + x[1]; }, 0));
@@ -233,27 +235,27 @@
     var op = function (v, chu, tat) { return '<option value="' + v + '"' + (st.don === v ? ' selected' : '') + (tat ? ' disabled' : '') + '>' + esc(chu) + '</option>'; };
     if (rieng()) {
       var x = xe();
-      o += '<optgroup label="Không phụ thu">' + op(-1, 'Khu vực trung tâm') + '</optgroup>';
+      o += T('<optgroup label="Không phụ thu">') + op(-1, T('Khu vực trung tâm')) + '</optgroup>';
       if (C.don_rieng.length && x) {
-        o += '<optgroup label="Điểm đón / ghé thêm · theo xe ' + x.cho + ' chỗ">';
+        o += T('<optgroup label="Điểm đón / ghé thêm · theo xe ') + x.cho + T(' chỗ">');
         C.don_rieng.forEach(function (d, k) {
           var m = d['x' + x.cho];
-          o += op(k, d.ten + ' · ' + (m === '' || m < 0 ? 'liên hệ vận hành' : (m ? '+' + tt(m) : 'không phụ thu')), m === '' || m < 0);
+          o += op(k, d.ten + ' · ' + (m === '' || m < 0 ? T('liên hệ vận hành') : (m ? '+' + tt(m) : T('không phụ thu'))), m === '' || m < 0);
         });
         o += '</optgroup>';
       }
-      if (C.khong_xe && x && x.giam) o += '<optgroup label="Tự túc">' + op(-2, 'Không dùng xe đưa đón (−' + tt(x.giam) + ')') + '</optgroup>';
+      if (C.khong_xe && x && x.giam) o += T('<optgroup label="Tự túc">') + op(-2, T('Không dùng xe đưa đón (−') + tt(x.giam) + ')') + '</optgroup>';
     } else {
-      var a = op(-1, 'Khu vực trung tâm'), b = '';
+      var a = op(-1, T('Khu vực trung tâm')), b = '';
       C.don.forEach(function (z, k) {
         if (z.muc < 0) return;
         var mien = !z.bac && !z.muc || (z.bac && !/[1-9]/.test(z.bac.replace(/\d+-\d+:/g, '')));
         if (mien) a += op(k, z.ten);
-        else b += op(k, z.ten + ' · ' + (z.bac ? 'phụ thu theo khách' : '+' + tt(z.muc) + '/nhóm'));
+        else b += op(k, z.ten + ' · ' + (z.bac ? T('phụ thu theo khách') : '+' + tt(z.muc) + T('/nhóm')));
       });
-      o += '<optgroup label="Nhóm A · Miễn phí đưa đón">' + a + '</optgroup>';
-      if (b) o += '<optgroup label="Nhóm B · Phụ thu đón ngoài khu vực">' + b + '</optgroup>';
-      if (C.tu_tuc) o += '<optgroup label="Nhóm C · Tự túc">' + op(-2, 'Tự túc đến điểm tập trung (−' + tt(C.tu_tuc) + '/khách)') + '</optgroup>';
+      o += T('<optgroup label="Nhóm A · Miễn phí đưa đón">') + a + '</optgroup>';
+      if (b) o += T('<optgroup label="Nhóm B · Phụ thu đón ngoài khu vực">') + b + '</optgroup>';
+      if (C.tu_tuc) o += T('<optgroup label="Nhóm C · Tự túc">') + op(-2, T('Tự túc đến điểm tập trung (−') + tt(C.tu_tuc) + T('/khách)')) + '</optgroup>';
     }
     sel.innerHTML = o;
     sel.hidden = BD;
@@ -317,7 +319,7 @@
               ul.innerHTML = ds.map(function (f) {
                 var a = f.properties || {}, chu = [a.name, [a.housenumber, a.street].filter(Boolean).join(' '), a.district || a.locality || a.city].filter(Boolean).join(', ');
                 return '<li data-lat="' + f.geometry.coordinates[1] + '" data-lng="' + f.geometry.coordinates[0] + '" data-chu="' + esc(chu) + '">' + esc(chu) + '</li>';
-              }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>';
+              }).join('') || T('<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>');
               ul.hidden = false;
           });
         }, 350);
@@ -362,20 +364,20 @@
   var veChon = function () {
     var o = $('[data-chon-tom]');
     if (!o) return;
-    var f = form.elements, kh = [st.nl + ' người lớn'];
-    if (st.te) kh.push(st.te + ' trẻ em');
-    if (st.eb) kh.push(st.eb + ' em bé');
-    var don = st.tutuc ? 'Tự túc đến điểm tập trung' : (f.address && f.address.value.trim()) || '',
+    var f = form.elements, kh = [st.nl + T(' người lớn')];
+    if (st.te) kh.push(st.te + T(' trẻ em'));
+    if (st.eb) kh.push(st.eb + T(' em bé'));
+    var don = st.tutuc ? T('Tự túc đến điểm tập trung') : (f.address && f.address.value.trim()) || '',
       tra = !st.tutuc && f.address_tra && f.address_tra.value.trim(),
       cu = f.khach_cu && f.khach_cu.value.trim(), gh = f.note && f.note.value.trim(),
       d = [
-        ['Ngày đi', st.ngay ? vnDate(st.ngay) : '', 'Chưa chọn ngày'],
-        ['Loại tour', (goi[st.i] || {}).ten || ''],
-        ['Số khách', kh.join(' · ')],
-        ['Điểm đón', don, 'Chưa nhập điểm đón'],
-        tra ? ['Trả khách', tra] : null,
-        cu ? ['Khách cũ', 'Có (CSKH xác nhận giảm 10%)'] : null,
-        gh ? ['Ghi chú', gh.length > 80 ? gh.slice(0, 80) + '…' : gh] : null
+        [T('Ngày đi'), st.ngay ? vnDate(st.ngay) : '', T('Chưa chọn ngày')],
+        [T('Loại tour'), (goi[st.i] || {}).ten || ''],
+        [T('Số khách'), kh.join(' · ')],
+        [T('Điểm đón'), don, T('Chưa nhập điểm đón')],
+        tra ? [T('Trả khách'), tra] : null,
+        cu ? [T('Khách cũ'), T('Có (CSKH xác nhận giảm 10%)')] : null,
+        gh ? [T('Ghi chú'), gh.length > 80 ? gh.slice(0, 80) + '…' : gh] : null
       ];
     o.innerHTML = d.filter(Boolean).map(function (x) {
       return '<p><span>' + esc(x[0]) + '</span><strong' + (x[1] ? '' : ' class="rtt-tam-thieu"') + '>' + esc(x[1] || x[2] || '') + '</strong></p>';
@@ -387,15 +389,15 @@
     var vip = rieng(), co = function (s, b) { var e = $(s); if (e) e.hidden = !b; };
     var anN = C ? (vip && C.an_rieng !== '' ? C.an_rieng : C.an_nl) : '';
     co('[data-an]', C && anN !== '' && anN > 0);
-    if (C && anN !== '') $('[data-an-chu]').textContent = 'Không dùng ' + (C.an_ten || 'bữa ăn') + ' (−' + tt(anN) + '/khách có suất ăn)';
+    if (C && anN !== '') $('[data-an-chu]').textContent = T('Không dùng ') + T(C.an_ten || 'bữa ăn') + ' (−' + tt(anN) + T('/khách có suất ăn)');
     co('[data-ve]', vip && C && C.ve_nl && C.ve_tu_chon);
-    if (C && C.ve_nl) $('[data-ve-chu]').textContent = 'Thêm ' + C.ve_ten + ' (' + tt(C.ve_nl) + '/khách)';
+    if (C && C.ve_nl) $('[data-ve-chu]').textContent = T('Thêm ') + T(C.ve_ten) + ' (' + tt(C.ve_nl) + T('/khách)');
     var coHdv = vip && C && (C.hdv.length || C.khong_hdv);
     co('[data-hdv]', coHdv);
     if (coHdv) {
-      var h = '<option value="-1">Tiếng Việt (đã gồm)</option>';
-      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + '/ngày)</option>'; });
-      if (C.khong_hdv) h += '<option value="-2">Không dùng hướng dẫn viên (−' + tt(C.khong_hdv) + '/đoàn)</option>';
+      var h = T('<option value="-1">Tiếng Việt (đã gồm)</option>');
+      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + T('/ngày)</option>'); });
+      if (C.khong_hdv) h += T('<option value="-2">Không dùng hướng dẫn viên (−') + tt(C.khong_hdv) + T('/đoàn)</option>');
       $('[data-hdv-chon]').innerHTML = h;
       $('[data-hdv-chon]').value = String(st.hdv);
     } else st.hdv = -1;
@@ -407,10 +409,10 @@
       // Danh sách theo nhóm (Lặn biển / Thể thao biển…), mỗi dòng: tên, mô tả, giá / khách hoặc / lượt
       var nhomTr = null;
       $('[data-sw-ds]').innerHTML = O.seawalker.map(function (s, k) {
-        var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(s.nhom) + '</p>' : '';
+        var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(T(s.nhom)) + '</p>' : '';
         nhomTr = s.nhom;
-        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p title="' + esc(s.ten) + '">' + esc(s.ten) + '</p><small><b>' + tt(s.gia) + '/' + esc(s.dv || 'khách') + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + (s.mo_ta ? '<span class="rtt-sw-mt"> · ' + esc(s.mo_ta) + '</span>' : '') + '</small></div>'
-          + '<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>';
+        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p title="' + esc(T(s.ten)) + '">' + esc(T(s.ten)) + '</p><small><b>' + tt(s.gia) + '/' + esc(T(s.dv || 'khách')) + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + (s.mo_ta ? '<span class="rtt-sw-mt"> · ' + esc(T(s.mo_ta)) + '</span>' : '') + '</small></div>'
+          + T('<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>');
       }).join('');
       Array.prototype.forEach.call($('[data-sw-ds]').querySelectorAll('.rtt-sw-i'), function (row) {
         var k = Number(row.dataset.k);
@@ -431,22 +433,22 @@
     var r = tinh();
     $('[data-dat]').hidden = r.lh;
     $('[data-lh]').hidden = !r.lh;
-    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : 'Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.';
+    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : T('Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.');
     var dg = r.don_nl;
     // tour riêng: bỏ nhãn, giá ghi liền «…đ/khách» (chị Hân 22/12/2026)
     $('.rtt-lbl-hang').hidden = !!(vip && dg);
-    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? '/khách' : '') : 'Liên hệ';
-    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
+    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? T('/khách') : '') : T('Liên hệ');
+    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : T('Liên hệ');
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
     var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;
     var co = gocGia > dg, goc = $('[data-goc]');
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     var ng = $('[data-ngay-ghi]');
-    ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
+    ng.textContent = T(r.ghi || ''); ng.hidden = !r.ghi;
     var gg = $('[data-goi-ghi]'), ud = '';
-    if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
-    else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
-    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + g.ghi : '');
+    if (vip && C && C.rieng_bat) ud = T('Giá theo số khách trong đoàn') + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? T(' · giảm ') + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? T(' · từ 10 vé giảm ') + C.rieng_giam_pt + '%' : '') + '.';
+    else if (!vip && C && C.uu_dai && b2cCon()) ud = T(C.uu_dai) + '.';
+    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + T(g.ghi) : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;
     form.querySelector('[data-loai="te"]').hidden = !vip && !r.don_te && !r.lh;
@@ -458,24 +460,24 @@
     // Nhãn điểm đón + hành lý
     var nhan = $('[data-don-nhan]'), dp = r.phi.filter(function (x) { return /^Phụ thu đón|^Tự túc|^Không dùng xe/.test(x[0]); })[0];
     nhan.hidden = !C;
-    nhan.textContent = C && !vip && C.don_mien_phi ? 'Miễn phí đưa đón' : dp ? (dp[1] > 0 ? 'Phụ thu +' : 'Giảm ') + tt(Math.abs(dp[1])) : 'Không phụ thu (0đ)';
+    nhan.textContent = C && !vip && C.don_mien_phi ? T('Miễn phí đưa đón') : dp ? (dp[1] > 0 ? T('Phụ thu +') : T('Giảm ')) + tt(Math.abs(dp[1])) : T('Không phụ thu (0đ)');
     nhan.classList.toggle('rtt-don-phu', !!(dp && dp[1] > 0));
     var dgh = $('[data-don-ghi]');
-    dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
+    dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? T('Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.') : T('Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.')) : '';
     if (!dgh.textContent && BD && !st.tutuc && st.lat !== null) {
       var kd = khu(st.lat, st.lng), kt = st.tlat !== null ? khu(st.tlat, st.tlng) : -2;
-      dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '')
-        + ' · ' + (r.vh ? 'phụ thu: Vận hành xác nhận qua Zalo' : dp && dp[1] > 0 ? 'phụ thu +' + tt(dp[1]) : 'không phụ thu (0đ)');
+      dgh.textContent = T('Khu vực đón: ') + (kd >= 0 ? VUNG[kd].ten : T('ngoài các vùng đã có')) + (kt > -2 ? T(' · trả: ') + (kt >= 0 ? VUNG[kt].ten : T('ngoài các vùng đã có')) : '')
+        + ' · ' + (r.vh ? T('phụ thu: Vận hành xác nhận qua Zalo') : dp && dp[1] > 0 ? T('phụ thu +') + tt(dp[1]) : T('không phụ thu (0đ)'));
     }
     dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tutuc && st.lat !== null);
     dgh.hidden = !dgh.textContent;
     $('[data-bd-vh]').hidden = !r.vh;
-    if (r.vh) { nhan.textContent = 'Phụ thu: Vận hành xác nhận'; nhan.classList.add('rtt-don-phu'); }
-    else if (BD && !st.tutuc && st.lat === null && C && !form.elements.address.value.trim()) { nhan.textContent = 'Nhập địa chỉ đón'; nhan.classList.remove('rtt-don-phu'); }
+    if (r.vh) { nhan.textContent = T('Phụ thu: Vận hành xác nhận'); nhan.classList.add('rtt-don-phu'); }
+    else if (BD && !st.tutuc && st.lat === null && C && !form.elements.address.value.trim()) { nhan.textContent = T('Nhập địa chỉ đón'); nhan.classList.remove('rtt-don-phu'); }
     var tuO = $('[data-tu-tuc]'), xx = xe(), tuTien = C ? (vip ? (C.khong_xe && xx && xx.giam ? xx.giam : 0) : (!C.don_mien_phi && C.tu_tuc ? C.tu_tuc : 0)) : 0;
     if (tuO) {
       tuO.hidden = !tuTien;
-      if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? 'Đoàn tự đi, không dùng xe đưa đón (−' + tt(tuTien) + ')' : 'Tự túc đến điểm tập trung (−' + tt(tuTien) + '/khách)';
+      if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? T('Đoàn tự đi, không dùng xe đưa đón (−') + tt(tuTien) + ')' : T('Tự túc đến điểm tập trung (−') + tt(tuTien) + T('/khách)');
       else if (st.tutuc) { st.tutuc = false; $('[data-tu-tuc-chk]').checked = false; hienTuTuc(); }
     }
     var trO = $('[data-bd-tra]');
@@ -491,10 +493,10 @@
     // Tạm tính
     veChon();
     var dong = r.dong.concat(r.phi).map(function (x, k) { return '<p' + (x[1] < 0 ? ' class="rtt-giam"' : '') + '><span>' + (k + 1) + '. ' + esc(x[0]) + '</span><strong>' + (x[1] < 0 ? '−' + tt(-x[1]) : tt(x[1])) + '</strong></p>'; }).join('')
-      + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '');
+      + (st.eb ? '<p><span>' + st.eb + T(' em bé</span><strong>Miễn phí</strong></p>') : '');
     $('[data-dong]').innerHTML = dong;
     var tk = $('[data-tk]');
-    tk.hidden = !r.tk; tk.textContent = r.tk ? 'Tiết kiệm ' + tt(r.tk) : '';
+    tk.hidden = !r.tk; tk.textContent = r.tk ? T('Tiết kiệm ') + tt(r.tk) : '';
     $('[data-tong]').textContent = tt(r.tong);
     window.__rttKq = r;
     return r;
@@ -521,7 +523,7 @@
   var swMo = $('[data-sw-mo]');
   if (swMo) swMo.addEventListener('click', function () {
     var ds = $('[data-sw-ds]'); ds.hidden = !ds.hidden;
-    swMo.textContent = ds.hidden ? 'Mở chọn' : 'Thu gọn';
+    swMo.textContent = ds.hidden ? T('Mở chọn') : T('Thu gọn');
     swMo.setAttribute('aria-expanded', ds.hidden ? 'false' : 'true');
   });
   var bgHop = main.querySelector('.rtt-bg');
@@ -537,13 +539,13 @@
       var c = [];
       Array.prototype.forEach.call(tc.querySelectorAll('input[type=checkbox]'), function (k) { if (k.checked && !k.closest('[hidden]')) c.push((k.closest('label') || {}).textContent.trim().split(/[(:]/)[0].trim()); });
       var cu = tc.querySelector('[name="khach_cu"]');
-      if (cu && cu.value.trim()) c.push('khách cũ');
+      if (cu && cu.value.trim()) c.push(T('khách cũ'));
       var sl = 0;
       Array.prototype.forEach.call(tc.querySelectorAll('[data-sw-ds] output'), function (o) { sl += Number(o.textContent) || 0; });
-      if (sl) c.push(sl + ' trải nghiệm');
+      if (sl) c.push(sl + T(' trải nghiệm'));
       var gh = tc.querySelector('#rtt-ghi');
-      if (gh && gh.value.trim()) c.push('có ghi chú');
-      tc.querySelector('[data-tc-tom]').textContent = c.length ? 'Đã chọn: ' + c.join(' · ') : 'Dịch vụ, khách cũ, lặn biển, ghi chú';
+      if (gh && gh.value.trim()) c.push(T('có ghi chú'));
+      tc.querySelector('[data-tc-tom]').textContent = c.length ? T('Đã chọn: ') + c.join(' · ') : T('Dịch vụ, khách cũ, lặn biển, ghi chú');
     };
     tc.addEventListener('input', tcTom);
     tc.addEventListener('change', tcTom);
@@ -562,14 +564,14 @@
     bao('');
     if (BT) ngay.min = ngaySom();
     if (st.ngay && st.ngay < ngay.min) { bao(KHOA); ngay.focus(); return; }
-    if (!st.ngay) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
+    if (!st.ngay) { bao(T('Vui lòng chọn ngày khởi hành.')); ngay.focus(); return; }
     var r = ve();
-    if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
+    if (!r.ok || r.loi) { bao(r.loi || T('Gói này cần liên hệ Rooty Trip để báo giá.')); return; }
     var don = form.elements.address;
-    if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
-      + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
-      + '<p class="rtt-pm-don">Điểm đón: ' + esc(st.don === -2 ? 'Tự túc đến điểm tập trung' : don.value.trim() || 'Tự túc') + '</p>';
+    if (!don.value.trim() && st.don !== -2) { bao(T('Vui lòng nhập điểm đón.')); don.focus(); return; }
+    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + T('<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>') + tt(r.tong) + '</strong></p>'
+      + (st.tt !== 'VND' ? T('<p class="rtt-pm-don">Thanh toán bằng VNĐ: ') + tien(r.tong) + '</p>' : '')
+      + T('<p class="rtt-pm-don">Điểm đón: ') + esc(st.don === -2 ? T('Tự túc đến điểm tập trung') : don.value.trim() || T('Tự túc')) + '</p>';
     bao('', pmMsg);
     pay.disabled = false;
     pm.hidden = false;
@@ -582,7 +584,7 @@
   pmf.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = Array.prototype.filter.call(pmf.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
-    if (bad) { bao('Vui lòng điền đủ và đúng các ô có dấu *.', pmMsg); bad.focus(); return; }
+    if (bad) { bao(T('Vui lòng điền đủ và đúng các ô có dấu *.'), pmMsg); bad.focus(); return; }
     var r = ve();
     var cu = (form.elements.khach_cu.value || '').trim();
     var sel = $('[data-don-chon]');
@@ -604,7 +606,7 @@
     var popup = document.querySelector('.m-buy-product-popup');
     var cf = popup && popup.querySelector('form.wpcf7-form');
     var human = pm.querySelector('.rtt-human'), lan = 0;
-    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.'); popup.classList.add('open'); };
+    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao(T('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.')); popup.classList.add('open'); };
     var gui = function () {
       var nghe = function (ev) {
         if (!cf.contains(ev.target)) return;
@@ -621,19 +623,19 @@
       var het = false;
       try { het = ts.isExpired('#' + w.id); } catch (x) { het = false; }
       if (o.value && !het) { gui(); return; }
-      bao('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.', pmMsg);
+      bao(T('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.'), pmMsg);
       human.hidden = false;
       human.innerHTML = '';
       ts.render(human, { sitekey: w.getAttribute('data-sitekey'), action: w.getAttribute('data-action') || 'contact-form-7',
         language: w.getAttribute('data-language') || 'auto',
-        callback: function (tok) { o.value = tok; human.hidden = true; bao('Đang chuyển sang trang thanh toán…', pmMsg); gui(); } });
+        callback: function (tok) { o.value = tok; human.hidden = true; bao(T('Đang chuyển sang trang thanh toán…'), pmMsg); gui(); } });
     };
     // WP Rocket tải jQuery / script theme trễ → chờ tới khi nút của theme đã gắn sự kiện
     var go = function () {
       var jq = window.jQuery;
       var san = jq && jq._data && (jq._data(bridge, 'events') || {}).click;
       if (!san) {
-        if (++lan < 40) setTimeout(go, 250); else bao('Trang chưa tải xong, vui lòng thử lại sau vài giây.', pmMsg);
+        if (++lan < 40) setTimeout(go, 250); else bao(T('Trang chưa tải xong, vui lòng thử lại sau vài giây.'), pmMsg);
         return;
       }
       var box = jq('.rt-theme-bridge');
@@ -649,7 +651,7 @@
       jq("[data-name='your-address'] input").val(d.address);
       jq("[data-name='your-message'] textarea").val(d.note);
       pay.disabled = true;
-      bao('Đang chuyển sang trang thanh toán…', pmMsg);
+      bao(T('Đang chuyển sang trang thanh toán…'), pmMsg);
       popup.classList.remove('open');
       jq(bridge).trigger('click');
       // Theme tạo đơn tạm (created_order_fake) xong thì mở khung → đóng ngay, tự gửi form
@@ -663,7 +665,7 @@
         }
       }, 200);
     };
-    if (!bridge || !popup) { bao('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.', pmMsg); return; }
+    if (!bridge || !popup) { bao(T('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.'), pmMsg); return; }
     go();
   });
 })();

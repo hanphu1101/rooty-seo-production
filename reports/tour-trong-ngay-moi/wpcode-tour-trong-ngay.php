@@ -18,6 +18,73 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const ROOTY_TND_CF7 = 66867; // form đặt tour tiếng Việt của theme (có ô your-address, your-message)
 
+/* ---- Bản dịch (chị Hân 22/12/2026): EN · RU · ZH · KO · JA ----
+   Chữ khung giao diện dịch theo bảng i18n.json (dựng vào đây bằng build.py); nội dung tour lấy từ bản dịch của sản phẩm. */
+function rooty_tnd_ng() {
+	$l = defined( 'ICL_LANGUAGE_CODE' ) ? (string) ICL_LANGUAGE_CODE : 'vi';
+	return 'zh-hans' === $l ? 'zh' : $l;
+}
+
+function rooty_tnd_tu_dien() {
+	static $d = null;
+	if ( null === $d ) {
+		$d = (array) json_decode( <<<'RTTI18N'
+{"en": {"Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Online booking is closed for this date. Please choose another date or call our hotline 088.606.8886.", "Giá áp dụng từ ": "Price valid from ", "Đoàn ": "Groups of ", " khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.": " guests need a quote from our operations team. Please contact Rooty Trip.", "Giá theo ngày đi ": "Price for departure on ", "Tour riêng · mức tối thiểu ": "Private Tour · minimum ", " khách × ": " guests × ", " người lớn × ": " adults × ", " trẻ em × ": " children × ", "Ưu đãi tour riêng −": "Private Tour discount −", "Không dùng xe đưa đón (xe ": "No pick-up/drop-off (vehicle: ", " chỗ)": " seats)", "Phụ thu đón / trả ": "Pick-up / drop-off surcharge ", "Không dùng hướng dẫn viên": "No tour guide", "Ưu đãi nhóm từ vé thứ 5": "Group discount from the 5th ticket", "Nhóm đông, vui lòng liên hệ để báo phụ thu đón.": "Large group: please contact us for the pick-up surcharge.", "Phụ thu đón ": "Pick-up surcharge ", " (theo nhóm)": " (per group)", "Tự túc đến điểm tập trung (": "Own way to the meeting point (", " khách)": " guests)", "Hành lý chiếm ghế xe (": "Luggage taking vehicle seats (", " ghế)": " seats)", "Không dùng ": "No ", "bữa ăn": "meal", "khách": "guests", "<optgroup label=\"Không phụ thu\">": "<optgroup label=\"No surcharge\">", "Khu vực trung tâm": "Central area", "<optgroup label=\"Điểm đón / ghé thêm · theo xe ": "<optgroup label=\"Extra pick-up / stops · vehicle with ", " chỗ\">": " seats\">", "liên hệ vận hành": "contact operations", "không phụ thu": "no surcharge", "<optgroup label=\"Tự túc\">": "<optgroup label=\"Make your own way\">", "Không dùng xe đưa đón (−": "No pick-up/drop-off (−", "phụ thu theo khách": "surcharge per guest", "/nhóm": "/group", "<optgroup label=\"Nhóm A · Miễn phí đưa đón\">": "<optgroup label=\"Group A · Free pick-up and drop-off\">", "<optgroup label=\"Nhóm B · Phụ thu đón ngoài khu vực\">": "<optgroup label=\"Group B · Surcharge for pick-up outside the area\">", "<optgroup label=\"Nhóm C · Tự túc\">": "<optgroup label=\"Group C · Make your own way\">", "Tự túc đến điểm tập trung (−": "Own way to the meeting point (−", "/khách)": "/guest)", "<li class=\"rtt-goiy-0\">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>": "<li class=\"rtt-goiy-0\">No suggestions – try another name, or tap «Address not found in suggestions».</li>", " người lớn": " adults", " trẻ em": " children", " em bé": " infants", "Tự túc đến điểm tập trung": "Make your own way to the meeting point", "Ngày đi": "Date", "Chưa chọn ngày": "No date selected", "Loại tour": "Tour type", "Số khách": "Guests", "Điểm đón": "Pick-up point", "Chưa nhập điểm đón": "No pick-up point entered", "Trả khách": "Drop-off", "Khách cũ": "Returning customer", "Có (CSKH xác nhận giảm 10%)": "Yes (customer service confirms 10% off)", "Ghi chú": "Notes", "/khách có suất ăn)": "/guest with a meal)", "Thêm ": "Add ", "<option value=\"-1\">Tiếng Việt (đã gồm)</option>": "<option value=\"-1\">Vietnamese-speaking guide (included)</option>", "/ngày)</option>": "/day)</option>", "<option value=\"-2\">Không dùng hướng dẫn viên (−": "<option value=\"-2\">No tour guide (−", "/đoàn)</option>": "/group)</option>", "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Bớt\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Thêm\">+</button></div></div>": "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Decrease\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Increase\">+</button></div></div>", "Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.": "This package has no online price yet. Please contact Rooty Trip for a quote.", "/khách": "/guest", "Liên hệ": "Contact us", "Giá theo số khách trong đoàn": "Price by group size", " · giảm ": " · discount ", " · từ 10 vé giảm ": " · 10+ tickets: discount ", "Miễn phí đưa đón": "Free pick-up & drop-off", "Phụ thu +": "Surcharge +", "Giảm ": "Discount ", "Không phụ thu (0đ)": "No surcharge (0đ)", "Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.": "Your group makes its own way to the tour starting point, without pick-up/drop-off.", "Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.": "Guests make their own way to the tour meeting point, without pick-up/drop-off.", "Khu vực đón: ": "Pick-up area: ", "ngoài các vùng đã có": "outside the listed areas", " · trả: ": " · drop-off: ", "phụ thu: Vận hành xác nhận qua Zalo": "surcharge: confirmed by our operations team via Zalo", "phụ thu +": "surcharge +", "không phụ thu (0đ)": "no surcharge (0đ)", "Phụ thu: Vận hành xác nhận": "Surcharge: confirmed by our operations team", "Nhập địa chỉ đón": "Enter pick-up address", "Đoàn tự đi, không dùng xe đưa đón (−": "Own way for the group, no pick-up/drop-off (−", " em bé</span><strong>Miễn phí</strong></p>": " infants</span><strong>Free</strong></p>", "Tiết kiệm ": "Save ", "Mở chọn": "Show options", "Thu gọn": "Hide", "khách cũ": "returning customer", " trải nghiệm": " activities", "có ghi chú": "with notes", "Đã chọn: ": "Selected: ", "Dịch vụ, khách cũ, lặn biển, ghi chú": "Services, returning customer, diving, notes", "Vui lòng chọn ngày khởi hành.": "Please select a departure date.", "Gói này cần liên hệ Rooty Trip để báo giá.": "Please contact Rooty Trip for a quote for this package.", "Vui lòng nhập điểm đón.": "Please enter a pick-up point.", "<p class=\"rtt-pm-tong\"><span>Tổng thanh toán</span><strong>": "<p class=\"rtt-pm-tong\"><span>Total payment</span><strong>", "<p class=\"rtt-pm-don\">Thanh toán bằng VNĐ: ": "<p class=\"rtt-pm-don\">Payment in VND: ", "<p class=\"rtt-pm-don\">Điểm đón: ": "<p class=\"rtt-pm-don\">Pick-up point: ", "Tự túc": "Own way", "Vui lòng điền đủ và đúng các ô có dấu *.": "Please fill in all fields marked * correctly.", "Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.": "We couldn't send your booking details. Please check the fields in the form that just opened.", "Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.": "Please complete the verification below; you'll be taken to payment automatically.", "Đang chuyển sang trang thanh toán…": "Redirecting to the payment page…", "Trang chưa tải xong, vui lòng thử lại sau vài giây.": "The page hasn't finished loading. Please try again in a few seconds.", "Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.": "Couldn't open the booking form. Please call 088.606.8886.", "Trang chủ": "Home", "Tour Phú Quốc trong ngày": "Phu Quoc Day Tours", "🚤 Tour trong ngày": "🚤 Day Tour", "⬇ Tải lịch trình": "⬇ Download itinerary", "Mục lục tour": "Tour contents", "Giới thiệu": "Overview", "Lịch trình": "Itinerary", "Bao gồm & Không bao gồm": "Inclusions & Exclusions", "Chính sách": "Policies", "Dịch vụ bao gồm": "Included", "Dịch vụ không bao gồm": "Not included", "Đặt tour": "Book tour", "Đơn giá / người lớn": "Price / adult", "1. Ngày khởi hành": "1. Departure date", "2. Chọn loại tour": "2. Choose tour type", "Bảng giá tour riêng →": "Private Tour prices →", "3. Số lượng hành khách": "3. Number of travellers", "Người lớn": "Adults", "Bớt người lớn": "Remove adult", "Thêm người lớn": "Add adult", "Trẻ em": "Children", "Bớt trẻ em": "Remove child", "Thêm trẻ em": "Add child", "Em bé": "Infants", "Bớt em bé": "Remove infant", "Thêm em bé": "Add infant", "Dưới 1m (miễn phí)": "Under 1 m (free)", "Từ 1.4m trở lên": "1.4 m and above", "Từ 1m đến 1.39m": "1 m – 1.39 m", "Từ 1m4 trở lên": "1.4 m and above", "Từ 1m – 1m39": "1 m – 1.39 m", "Từ 1m đến dưới 1.4m": "1 m to under 1.4 m", "4. Điểm đón / trả khách": "4. Pick-up / drop-off point", "Khu vực đón": "Pick-up area", "Nhập tên khách sạn / resort / địa chỉ đón *": "Enter hotel / resort name or pick-up address *", "(chỉ một số khu ngoài trung tâm có phụ thu).": "(only some areas outside the centre have a surcharge).", "Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)": "Drop off at a different point (only the higher surcharge applies)", "Địa chỉ trả khách": "Drop-off address", "Vận hành sẽ xác nhận phụ thu qua Zalo": "Our operations team will confirm the surcharge via Zalo", "Hành lý chiếm ghế xe (+": "Luggage taking vehicle seats (+", "/ghế)": "/seat)", "Chỉ tính khi dùng ghế xe ghép để hành lý": "Charged only when luggage takes a seat in the shared vehicle", "Bớt ghế hành lý": "Remove luggage seat", "Thêm ghế hành lý": "Add luggage seat", "Thêm tuỳ chọn": "More options", "5. Tùy chọn dịch vụ, HDV & khách cũ": "5. Service options, guide & returning customer", "Hướng dẫn viên (tour riêng):": "Tour guide (Private Tour):", "Khách cũ đặt lại tour (−10%):": "Returning customer rebooking (−10%):", "SĐT đã đi tour với Rooty Trip": "Phone number used on a previous Rooty Trip tour", "SĐT khách cũ": "Returning customer's phone", "Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính": "10% off the tour price after discounts · confirmed by customer service after booking, not yet deducted in the estimate", "🤿 6. Trải nghiệm lặn biển & thể thao biển": "🤿 6. Diving & water sports", "Chọn số lượng muốn thêm vào đơn": "Choose how many to add to your booking", ". Ghi chú cho Rooty Trip": ". Notes for Rooty Trip", "Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…": "E.g.: 1 vegetarian meal, elderly travellers, invoice required, preferred pick-up time…", ". Tạm tính giá tour": ". Price estimate", "Tổng thanh toán trọn gói": "Total (all-inclusive)", "Thanh toán ngay": "Pay now", "Tư vấn": "Ask us", "Gọi 088.606.8886": "Call 088.606.8886", "Xác nhận đặt tour": "Confirm booking", "Đóng": "Close", "Họ và tên *": "Full name *", "Số điện thoại / Zalo *": "Phone / Zalo *", "Email nhận xác nhận *": "Email for confirmation *", "Xác nhận & thanh toán": "Confirm & pay", "Trọn gói": "All-inclusive", "Bảng giá tour riêng": "Private Tour prices", "Giá / khách": "Price / guest", "Tổng đoàn (người lớn)": "Group total (adults)", "Ưu đãi": "Discount", "Lưu ý tour riêng:": "Private Tour notes:", "Trẻ em (1m00 – 1m39):": "Children (1 m – 1.39 m):", "tính 1/2 vé;": "half price;", "em bé (< 1m):": "infants (< 1 m):", "miễn phí.": "free.", "Ưu đãi:": "Discount:", "Chưa gồm": "Not included", " / người lớn": " / adult", " / trẻ em": " / child", "Giá từ": "From", "Đặt tour ngay": "Book now", "Xác nhận thông tin": "Confirm details", "Đã gồm VAT 8%": "VAT 8% included", "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé": "Tickets 1–4: 100k off each · from the 5th ticket: 150k off each", "Hủy miễn phí trước 22h00 ngày trước ngày đi": "Free cancellation until 22:00 the day before departure", "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango": "One-way Hon Thom cable car ticket + Mango buffet combo", "HDV ": "Guide: ", "Tiếng Anh": "English", "Tiếng Trung": "Chinese", "Tiếng Hàn": "Korean", "Tết Dương Lịch, +20%": "New Year's Day, +20%", "Lễ Quốc Khách, +20%": "National Day, +20%", "Giải phóng Miền Nam, +20%": "Reunification Day, +20%", "Tết Nguyên Đán, +20%": "Tet (Lunar New Year), +20%", "Noel, +20%": "Christmas, +20%", "Giá mới từ 02/01/2027 (đã gồm phí bến cảng)": "New prices from 02/01/2027 (port fee included)", "Giá không áp dụng vào các dịp Lễ, Tết.": "Prices do not apply on public holidays and Tet.", "Lặn biển (giá / khách, giá người lớn)": "Diving (price per guest, adult price)", "Lặn bình khí 3–4 m": "Scuba diving 3–4 m", "Lặn bình khí 5–7 m": "Scuba diving 5–7 m", "Có media · 20 phút": "With photos/videos · 20 min", "Có media · 15 phút": "With photos/videos · 15 min", "Không gồm media · 10 phút": "Without photos/videos · 10 min", "Đi bộ dưới biển · mũ VIP": "Sea walking · VIP helmet", "Đi bộ dưới biển · mũ tiêu chuẩn": "Sea walking · standard helmet", "Đi bộ dưới biển · mũ trải nghiệm": "Sea walking · basic helmet", "Thể thao biển (giá / lượt)": "Water sports (price per ride)", "lượt": "ride", "Dù bay 2 người": "Parasailing (2 people)", "Dù bay 1 người": "Parasailing (1 person)", "Phao bay": "Fly fish ride", "Phao chuối 8 người": "Banana boat (8 people)", "Phao chuối 5 người": "Banana boat (5 people)", "Sofa bay": "Flying sofa", "Mô tô nước": "Jet ski", "bữa trưa": "lunch", "~^Xem thêm: ": "See more: ", "~^(\\d+) hạng mục$": "$1 items", "~\\((\\d+) đánh giá\\)": "($1 reviews)", "~^(\\d+\\+?) khách$": "$1 guests", "~^Giảm ([\\d,]+)%$": "$1% off", "~^Đoàn dưới (\\d+) khách:$": "Groups under $1 guests:", "~^trả bằng tổng tiền mức (\\d+) khách\\.$": "pay the total price of the $1-guest level.", "~^giá trong bảng là giá trước ưu đãi; phần giảm ([\\d,]+)% trừ khi đặt\\.$": "prices in the table are before the discount; the $1% discount is deducted when you book.", "~^Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm\\. Giá mỗi khách tính theo tổng số khách trong đoàn \\(tối thiểu (\\d+) khách\\); trẻ em 1m – dưới 1m4 tính 1/2 vé": "Private Tours follow the tour itinerary, with flexible timing at each stop. The price per guest depends on the total number of guests in the group (minimum $1 guests); children from 1 m to under 1.4 m pay half price", "~; từ (\\d+) vé giảm ([\\d,]+)%": "; $2% off from $1 tickets", "~; giảm ([\\d,]+)%": "; $1% off", "~^\\+(\\d+) ảnh$": "+$1 photos", "★ Điểm nổi bật của tour": "★ Tour highlights", "(miễn phí)": "(free)"}, "ru": {"Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Онлайн-бронирование на эту дату закрыто. Выберите другую дату или позвоните по номеру 088.606.8886.", "Giá áp dụng từ ": "Цена действует с ", "Đoàn ": "Группа из ", " khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.": " гостей: стоимость рассчитывает наш отдел операций. Свяжитесь с Rooty Trip.", "Giá theo ngày đi ": "Цена на дату поездки ", "Tour riêng · mức tối thiểu ": "Индивидуальный тур · минимум ", " khách × ": " чел. × ", " người lớn × ": " взр. × ", " trẻ em × ": " дет. × ", "Ưu đãi tour riêng −": "Скидка на индивидуальный тур −", "Không dùng xe đưa đón (xe ": "Без трансфера (автомобиль на ", " chỗ)": " мест)", "Phụ thu đón / trả ": "Доплата за трансфер ", "Không dùng hướng dẫn viên": "Без гида", "Ưu đãi nhóm từ vé thứ 5": "Групповая скидка с 5-го билета", "Nhóm đông, vui lòng liên hệ để báo phụ thu đón.": "Большая группа: свяжитесь с нами, чтобы узнать доплату за трансфер.", "Phụ thu đón ": "Доплата за трансфер ", " (theo nhóm)": " (за группу)", "Tự túc đến điểm tập trung (": "Самостоятельно до места сбора (", " khách)": " чел.)", "Hành lý chiếm ghế xe (": "Багаж на местах в автомобиле (", " ghế)": " мест)", "Không dùng ": "Не нужно: ", "bữa ăn": "питание", "khách": "гости", "<optgroup label=\"Không phụ thu\">": "<optgroup label=\"Без доплаты\">", "Khu vực trung tâm": "Центральный район", "<optgroup label=\"Điểm đón / ghé thêm · theo xe ": "<optgroup label=\"Доп. точки посадки / остановки · автомобиль на ", " chỗ\">": " мест\">", "liên hệ vận hành": "уточняйте у отдела операций", "không phụ thu": "без доплаты", "<optgroup label=\"Tự túc\">": "<optgroup label=\"Самостоятельно\">", "Không dùng xe đưa đón (−": "Без трансфера (−", "phụ thu theo khách": "доплата за человека", "/nhóm": "/группа", "<optgroup label=\"Nhóm A · Miễn phí đưa đón\">": "<optgroup label=\"Группа A · Бесплатный трансфер\">", "<optgroup label=\"Nhóm B · Phụ thu đón ngoài khu vực\">": "<optgroup label=\"Группа B · Доплата за трансфер вне зоны\">", "<optgroup label=\"Nhóm C · Tự túc\">": "<optgroup label=\"Группа C · Самостоятельно\">", "Tự túc đến điểm tập trung (−": "Самостоятельно до места сбора (−", "/khách)": "/чел.)", "<li class=\"rtt-goiy-0\">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>": "<li class=\"rtt-goiy-0\">Нет подсказок – попробуйте другое название или нажмите «Адреса нет в подсказках».</li>", " người lớn": " взр.", " trẻ em": " дет.", " em bé": " млад.", "Tự túc đến điểm tập trung": "Самостоятельно до места сбора", "Ngày đi": "Дата", "Chưa chọn ngày": "Дата не выбрана", "Loại tour": "Тип тура", "Số khách": "Гости", "Điểm đón": "Место посадки", "Chưa nhập điểm đón": "Место посадки не указано", "Trả khách": "Высадка", "Khách cũ": "Постоянный клиент", "Có (CSKH xác nhận giảm 10%)": "Да (скидку 10% подтверждает служба поддержки)", "Ghi chú": "Примечания", "/khách có suất ăn)": "/чел. с питанием)", "Thêm ": "Добавить ", "<option value=\"-1\">Tiếng Việt (đã gồm)</option>": "<option value=\"-1\">Вьетнамоязычный гид (включено)</option>", "/ngày)</option>": "/день)</option>", "<option value=\"-2\">Không dùng hướng dẫn viên (−": "<option value=\"-2\">Без гида (−", "/đoàn)</option>": "/группа)</option>", "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Bớt\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Thêm\">+</button></div></div>": "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Меньше\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Больше\">+</button></div></div>", "Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.": "Для этого пакета пока нет онлайн-цены. Свяжитесь с Rooty Trip, чтобы узнать стоимость.", "/khách": "/чел.", "Liên hệ": "Связаться", "Giá theo số khách trong đoàn": "Цена зависит от размера группы", " · giảm ": " · скидка ", " · từ 10 vé giảm ": " · от 10 билетов скидка ", "Miễn phí đưa đón": "Бесплатный трансфер", "Phụ thu +": "Доплата +", "Giảm ": "Скидка ", "Không phụ thu (0đ)": "Без доплаты (0đ)", "Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.": "Группа добирается до места начала тура самостоятельно, без трансфера.", "Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.": "Гости добираются до места сбора тура самостоятельно, без трансфера.", "Khu vực đón: ": "Зона посадки: ", "ngoài các vùng đã có": "вне указанных зон", " · trả: ": " · высадка: ", "phụ thu: Vận hành xác nhận qua Zalo": "доплата: подтвердит наш отдел операций через Zalo", "phụ thu +": "доплата +", "không phụ thu (0đ)": "без доплаты (0đ)", "Phụ thu: Vận hành xác nhận": "Доплата: подтвердит наш отдел операций", "Nhập địa chỉ đón": "Введите адрес посадки", "Đoàn tự đi, không dùng xe đưa đón (−": "Группа самостоятельно, без трансфера (−", " em bé</span><strong>Miễn phí</strong></p>": " млад.</span><strong>Бесплатно</strong></p>", "Tiết kiệm ": "Экономия ", "Mở chọn": "Показать", "Thu gọn": "Свернуть", "khách cũ": "постоянный клиент", " trải nghiệm": " развлеч.", "có ghi chú": "есть примечание", "Đã chọn: ": "Выбрано: ", "Dịch vụ, khách cũ, lặn biển, ghi chú": "Услуги, постоянный клиент, дайвинг, примечания", "Vui lòng chọn ngày khởi hành.": "Выберите дату отправления.", "Gói này cần liên hệ Rooty Trip để báo giá.": "Стоимость этого пакета уточняйте в Rooty Trip.", "Vui lòng nhập điểm đón.": "Укажите место посадки.", "<p class=\"rtt-pm-tong\"><span>Tổng thanh toán</span><strong>": "<p class=\"rtt-pm-tong\"><span>Итого к оплате</span><strong>", "<p class=\"rtt-pm-don\">Thanh toán bằng VNĐ: ": "<p class=\"rtt-pm-don\">Оплата в VND: ", "<p class=\"rtt-pm-don\">Điểm đón: ": "<p class=\"rtt-pm-don\">Место посадки: ", "Tự túc": "Самостоятельно", "Vui lòng điền đủ và đúng các ô có dấu *.": "Заполните правильно все поля, отмеченные *.", "Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.": "Не удалось отправить данные бронирования. Проверьте поля в открывшейся форме.", "Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.": "Пройдите проверку ниже — система автоматически перейдёт к оплате.", "Đang chuyển sang trang thanh toán…": "Переход на страницу оплаты…", "Trang chưa tải xong, vui lòng thử lại sau vài giây.": "Страница ещё загружается. Повторите попытку через несколько секунд.", "Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.": "Не удалось открыть форму бронирования. Позвоните по номеру 088.606.8886.", "Trang chủ": "Главная", "Tour Phú Quốc trong ngày": "Однодневные туры по Фукуоку", "🚤 Tour trong ngày": "🚤 Однодневный тур", "⬇ Tải lịch trình": "⬇ Скачать программу", "Mục lục tour": "Содержание", "Giới thiệu": "Описание", "Lịch trình": "Программа", "Bao gồm & Không bao gồm": "Включено и не включено", "Chính sách": "Правила", "Dịch vụ bao gồm": "Включено", "Dịch vụ không bao gồm": "Не включено", "Đặt tour": "Бронирование", "Đơn giá / người lớn": "Цена / взрослый", "1. Ngày khởi hành": "1. Дата отправления", "2. Chọn loại tour": "2. Тип тура", "Bảng giá tour riêng →": "Цены на индивидуальный тур →", "3. Số lượng hành khách": "3. Количество гостей", "Người lớn": "Взрослые", "Bớt người lớn": "Убрать взрослого", "Thêm người lớn": "Добавить взрослого", "Trẻ em": "Дети", "Bớt trẻ em": "Убрать ребёнка", "Thêm trẻ em": "Добавить ребёнка", "Em bé": "Младенцы", "Bớt em bé": "Убрать младенца", "Thêm em bé": "Добавить младенца", "Dưới 1m (miễn phí)": "До 1 м (бесплатно)", "Từ 1.4m trở lên": "1,4 м и выше", "Từ 1m đến 1.39m": "1 м – 1,39 м", "Từ 1m4 trở lên": "1,4 м и выше", "Từ 1m – 1m39": "1 м – 1,39 м", "Từ 1m đến dưới 1.4m": "От 1 м до 1,4 м", "4. Điểm đón / trả khách": "4. Место посадки / высадки", "Khu vực đón": "Зона посадки", "Nhập tên khách sạn / resort / địa chỉ đón *": "Название отеля / курорта или адрес посадки *", "(chỉ một số khu ngoài trung tâm có phụ thu).": "(доплата только для некоторых районов за пределами центра).", "Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)": "Высадка в другом месте (взимается только бо́льшая доплата)", "Địa chỉ trả khách": "Адрес высадки", "Vận hành sẽ xác nhận phụ thu qua Zalo": "Доплату подтвердит наш отдел операций через Zalo", "Hành lý chiếm ghế xe (+": "Багаж на местах в автомобиле (+", "/ghế)": "/место)", "Chỉ tính khi dùng ghế xe ghép để hành lý": "Взимается, только если багаж занимает место в общем автомобиле", "Bớt ghế hành lý": "Убрать место для багажа", "Thêm ghế hành lý": "Добавить место для багажа", "Thêm tuỳ chọn": "Дополнительные опции", "5. Tùy chọn dịch vụ, HDV & khách cũ": "5. Услуги, гид и постоянный клиент", "Hướng dẫn viên (tour riêng):": "Гид (индивидуальный тур):", "Khách cũ đặt lại tour (−10%):": "Повторное бронирование постоянного клиента (−10%):", "SĐT đã đi tour với Rooty Trip": "Номер телефона, с которым вы ездили в тур с Rooty Trip", "SĐT khách cũ": "Телефон постоянного клиента", "Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính": "Скидка 10% от цены тура после других скидок · подтверждает служба поддержки после бронирования, в предварительный расчёт не входит", "🤿 6. Trải nghiệm lặn biển & thể thao biển": "🤿 6. Дайвинг и водные развлечения", "Chọn số lượng muốn thêm vào đơn": "Выберите, сколько добавить в заказ", ". Ghi chú cho Rooty Trip": ". Примечания для Rooty Trip", "Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…": "Например: 1 вегетарианское питание, есть пожилые гости, нужен счёт-фактура, желаемое время посадки…", ". Tạm tính giá tour": ". Предварительный расчёт", "Tổng thanh toán trọn gói": "Итого (всё включено)", "Thanh toán ngay": "Оплатить сейчас", "Tư vấn": "Задать вопрос", "Gọi 088.606.8886": "Позвонить 088.606.8886", "Xác nhận đặt tour": "Подтверждение бронирования", "Đóng": "Закрыть", "Họ và tên *": "Имя и фамилия *", "Số điện thoại / Zalo *": "Телефон / Zalo *", "Email nhận xác nhận *": "Email для подтверждения *", "Xác nhận & thanh toán": "Подтвердить и оплатить", "Trọn gói": "Всё включено", "Bảng giá tour riêng": "Цены на индивидуальный тур", "Giá / khách": "Цена / чел.", "Tổng đoàn (người lớn)": "Итого за группу (взрослые)", "Ưu đãi": "Скидка", "Lưu ý tour riêng:": "Примечания к индивидуальному туру:", "Trẻ em (1m00 – 1m39):": "Дети (1 м – 1,39 м):", "tính 1/2 vé;": "50% стоимости;", "em bé (< 1m):": "младенцы (< 1 м):", "miễn phí.": "бесплатно.", "Ưu đãi:": "Скидка:", "Chưa gồm": "Не включено", " / người lớn": " / взрослый", " / trẻ em": " / ребёнок", "Giá từ": "От", "Đặt tour ngay": "Забронировать", "Xác nhận thông tin": "Подтвердить данные", "Đã gồm VAT 8%": "VAT 8% включён", "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé": "Билеты 1–4: скидка 100k/билет · с 5-го билета: скидка 150k/билет", "Hủy miễn phí trước 22h00 ngày trước ngày đi": "Бесплатная отмена до 22:00 накануне поездки", "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango": "Комбо: билет на канатную дорогу Хон Тхом в одну сторону + буфет Mango", "HDV ": "Гид: ", "Tiếng Anh": "английский", "Tiếng Trung": "китайский", "Tiếng Hàn": "корейский", "Tết Dương Lịch, +20%": "Новый год, +20%", "Lễ Quốc Khách, +20%": "День независимости, +20%", "Giải phóng Miền Nam, +20%": "День освобождения Юга, +20%", "Tết Nguyên Đán, +20%": "Тет (Лунный Новый год), +20%", "Noel, +20%": "Рождество, +20%", "Giá mới từ 02/01/2027 (đã gồm phí bến cảng)": "Новые цены с 02/01/2027 (портовый сбор включён)", "Giá không áp dụng vào các dịp Lễ, Tết.": "Цены не действуют в праздники и на Тет.", "Lặn biển (giá / khách, giá người lớn)": "Дайвинг (цена за человека, взрослый тариф)", "Lặn bình khí 3–4 m": "Дайвинг с аквалангом 3–4 м", "Lặn bình khí 5–7 m": "Дайвинг с аквалангом 5–7 м", "Có media · 20 phút": "С фото/видео · 20 мин", "Có media · 15 phút": "С фото/видео · 15 мин", "Không gồm media · 10 phút": "Без фото/видео · 10 мин", "Đi bộ dưới biển · mũ VIP": "Подводная прогулка · шлем VIP", "Đi bộ dưới biển · mũ tiêu chuẩn": "Подводная прогулка · стандартный шлем", "Đi bộ dưới biển · mũ trải nghiệm": "Подводная прогулка · базовый шлем", "Thể thao biển (giá / lượt)": "Водные развлечения (цена за заезд)", "lượt": "заезд", "Dù bay 2 người": "Парасейлинг (2 человека)", "Dù bay 1 người": "Парасейлинг (1 человек)", "Phao bay": "Флай-фиш", "Phao chuối 8 người": "Банан (8 человек)", "Phao chuối 5 người": "Банан (5 человек)", "Sofa bay": "Летающий диван", "Mô tô nước": "Гидроцикл", "bữa trưa": "обед", "~^Xem thêm: ": "Подробнее: ", "~^(\\d+) hạng mục$": "$1 пунктов", "~\\((\\d+) đánh giá\\)": "($1 отзывов)", "~^(\\d+\\+?) khách$": "$1 чел.", "~^Giảm ([\\d,]+)%$": "Скидка $1%", "~^Đoàn dưới (\\d+) khách:$": "Группа менее $1 чел.:", "~^trả bằng tổng tiền mức (\\d+) khách\\.$": "оплачивают общую стоимость уровня $1 чел.", "~^giá trong bảng là giá trước ưu đãi; phần giảm ([\\d,]+)% trừ khi đặt\\.$": "цены в таблице указаны без скидки; скидка $1% вычитается при бронировании.", "~^Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm\\. Giá mỗi khách tính theo tổng số khách trong đoàn \\(tối thiểu (\\d+) khách\\); trẻ em 1m – dưới 1m4 tính 1/2 vé": "Индивидуальный тур проходит по программе тура, время на каждой точке гибкое. Цена за человека зависит от общего числа гостей в группе (минимум $1 чел.); дети от 1 м до 1,4 м — 50% стоимости", "~; từ (\\d+) vé giảm ([\\d,]+)%": "; скидка $2% от $1 билетов", "~; giảm ([\\d,]+)%": "; скидка $1%", "~^\\+(\\d+) ảnh$": "+$1 фото", "★ Điểm nổi bật của tour": "★ Главное в туре", "(miễn phí)": "(бесплатно)"}, "zh": {"Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "该日期已不接受在线预订。请选择其他日期或拨打热线 088.606.8886。", "Giá áp dụng từ ": "价格适用起始日 ", "Đoàn ": "团队 ", " khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.": " 位客人需由运营团队报价。请联系 Rooty Trip。", "Giá theo ngày đi ": "出发日期价格 ", "Tour riêng · mức tối thiểu ": "包团游 · 最低 ", " khách × ": " 位 × ", " người lớn × ": " 位成人 × ", " trẻ em × ": " 位儿童 × ", "Ưu đãi tour riêng −": "包团游优惠 −", "Không dùng xe đưa đón (xe ": "不用接送 (车型 ", " chỗ)": " 座)", "Phụ thu đón / trả ": "接送附加费 ", "Không dùng hướng dẫn viên": "不需要导游", "Ưu đãi nhóm từ vé thứ 5": "第5张票起享团体优惠", "Nhóm đông, vui lòng liên hệ để báo phụ thu đón.": "人数较多，请联系我们确认接送附加费。", "Phụ thu đón ": "接送附加费 ", " (theo nhóm)": " (按团计)", "Tự túc đến điểm tập trung (": "自行前往集合点 (", " khách)": " 位)", "Hành lý chiếm ghế xe (": "行李占用座位 (", " ghế)": " 个座位)", "Không dùng ": "不需要 ", "bữa ăn": "餐食", "khách": "客人", "<optgroup label=\"Không phụ thu\">": "<optgroup label=\"无附加费\">", "Khu vực trung tâm": "中心区域", "<optgroup label=\"Điểm đón / ghé thêm · theo xe ": "<optgroup label=\"额外接送 / 停靠点 · 车型 ", " chỗ\">": " 座\">", "liên hệ vận hành": "请联系运营团队", "không phụ thu": "无附加费", "<optgroup label=\"Tự túc\">": "<optgroup label=\"自行前往\">", "Không dùng xe đưa đón (−": "不用接送车 (−", "phụ thu theo khách": "按人收附加费", "/nhóm": "/团", "<optgroup label=\"Nhóm A · Miễn phí đưa đón\">": "<optgroup label=\"A组 · 免费接送\">", "<optgroup label=\"Nhóm B · Phụ thu đón ngoài khu vực\">": "<optgroup label=\"B组 · 区域外接送附加费\">", "<optgroup label=\"Nhóm C · Tự túc\">": "<optgroup label=\"C组 · 自行前往\">", "Tự túc đến điểm tập trung (−": "自行前往集合点 (−", "/khách)": "/位)", "<li class=\"rtt-goiy-0\">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>": "<li class=\"rtt-goiy-0\">没有找到建议 – 请换个名称，或点击«建议中找不到地址»。</li>", " người lớn": " 位成人", " trẻ em": " 位儿童", " em bé": " 位婴儿", "Tự túc đến điểm tập trung": "自行前往集合点", "Ngày đi": "出发日期", "Chưa chọn ngày": "未选择日期", "Loại tour": "行程类型", "Số khách": "人数", "Điểm đón": "接客地点", "Chưa nhập điểm đón": "未填写接客地点", "Trả khách": "送客地点", "Khách cũ": "老客户", "Có (CSKH xác nhận giảm 10%)": "是（客服确认后优惠10%）", "Ghi chú": "备注", "/khách có suất ăn)": "/位用餐客人)", "Thêm ": "添加 ", "<option value=\"-1\">Tiếng Việt (đã gồm)</option>": "<option value=\"-1\">越南语导游（已含）</option>", "/ngày)</option>": "/天)</option>", "<option value=\"-2\">Không dùng hướng dẫn viên (−": "<option value=\"-2\">不需要导游 (−", "/đoàn)</option>": "/团)</option>", "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Bớt\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Thêm\">+</button></div></div>": "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"减少\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"增加\">+</button></div></div>", "Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.": "该套餐暂无在线价格。请联系 Rooty Trip 获取报价。", "/khách": "/位", "Liên hệ": "联系我们", "Giá theo số khách trong đoàn": "价格按团队人数计算", " · giảm ": " · 优惠 ", " · từ 10 vé giảm ": " · 10张起优惠 ", "Miễn phí đưa đón": "免费接送", "Phụ thu +": "附加费 +", "Giảm ": "优惠 ", "Không phụ thu (0đ)": "无附加费 (0đ)", "Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.": "团队自行前往行程出发点，不使用接送车。", "Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.": "客人自行前往行程集合点，不使用接送车。", "Khu vực đón: ": "接客区域： ", "ngoài các vùng đã có": "不在已列区域内", " · trả: ": " · 送客： ", "phụ thu: Vận hành xác nhận qua Zalo": "附加费：由运营团队通过 Zalo 确认", "phụ thu +": "附加费 +", "không phụ thu (0đ)": "无附加费 (0đ)", "Phụ thu: Vận hành xác nhận": "附加费：由运营团队确认", "Nhập địa chỉ đón": "输入接客地址", "Đoàn tự đi, không dùng xe đưa đón (−": "团队自行前往，不用接送车 (−", " em bé</span><strong>Miễn phí</strong></p>": " 位婴儿</span><strong>免费</strong></p>", "Tiết kiệm ": "节省 ", "Mở chọn": "展开", "Thu gọn": "收起", "khách cũ": "老客户", " trải nghiệm": " 项体验", "có ghi chú": "有备注", "Đã chọn: ": "已选： ", "Dịch vụ, khách cũ, lặn biển, ghi chú": "服务、老客户、潜水、备注", "Vui lòng chọn ngày khởi hành.": "请选择出发日期。", "Gói này cần liên hệ Rooty Trip để báo giá.": "该套餐需联系 Rooty Trip 报价。", "Vui lòng nhập điểm đón.": "请填写接客地点。", "<p class=\"rtt-pm-tong\"><span>Tổng thanh toán</span><strong>": "<p class=\"rtt-pm-tong\"><span>应付总额</span><strong>", "<p class=\"rtt-pm-don\">Thanh toán bằng VNĐ: ": "<p class=\"rtt-pm-don\">以越南盾 (VND) 支付： ", "<p class=\"rtt-pm-don\">Điểm đón: ": "<p class=\"rtt-pm-don\">接客地点： ", "Tự túc": "自行前往", "Vui lòng điền đủ và đúng các ô có dấu *.": "请正确填写所有带 * 的栏目。", "Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.": "预订信息未能提交。请检查刚打开的表单中的各栏。", "Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.": "请完成下方验证，系统将自动跳转至付款。", "Đang chuyển sang trang thanh toán…": "正在跳转至付款页面…", "Trang chưa tải xong, vui lòng thử lại sau vài giây.": "页面尚未加载完成，请几秒后再试。", "Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.": "无法打开预订表单，请拨打 088.606.8886。", "Trang chủ": "首页", "Tour Phú Quốc trong ngày": "富国岛一日游", "🚤 Tour trong ngày": "🚤 一日游", "⬇ Tải lịch trình": "⬇ 下载行程", "Mục lục tour": "行程目录", "Giới thiệu": "简介", "Lịch trình": "行程", "Bao gồm & Không bao gồm": "费用包含与不包含", "Chính sách": "政策", "Dịch vụ bao gồm": "费用包含", "Dịch vụ không bao gồm": "费用不含", "Đặt tour": "预订行程", "Đơn giá / người lớn": "单价 / 成人", "1. Ngày khởi hành": "1. 出发日期", "2. Chọn loại tour": "2. 选择行程类型", "Bảng giá tour riêng →": "包团游价格表 →", "3. Số lượng hành khách": "3. 出行人数", "Người lớn": "成人", "Bớt người lớn": "减少成人", "Thêm người lớn": "增加成人", "Trẻ em": "儿童", "Bớt trẻ em": "减少儿童", "Thêm trẻ em": "增加儿童", "Em bé": "婴儿", "Bớt em bé": "减少婴儿", "Thêm em bé": "增加婴儿", "Dưới 1m (miễn phí)": "1米以下（免费）", "Từ 1.4m trở lên": "1.4米及以上", "Từ 1m đến 1.39m": "1米 – 1.39米", "Từ 1m4 trở lên": "1.4米及以上", "Từ 1m – 1m39": "1米 – 1.39米", "Từ 1m đến dưới 1.4m": "1米至1.4米以下", "4. Điểm đón / trả khách": "4. 接送地点", "Khu vực đón": "接客区域", "Nhập tên khách sạn / resort / địa chỉ đón *": "输入酒店 / 度假村名称或接客地址 *", "(chỉ một số khu ngoài trung tâm có phụ thu).": "（仅部分中心区域以外的地点收取附加费）。", "Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)": "在其他地点送客（仅按较高的附加费计算）", "Địa chỉ trả khách": "送客地址", "Vận hành sẽ xác nhận phụ thu qua Zalo": "运营团队将通过 Zalo 确认附加费", "Hành lý chiếm ghế xe (+": "行李占用座位 (+", "/ghế)": "/座)", "Chỉ tính khi dùng ghế xe ghép để hành lý": "仅在行李占用拼车座位时收费", "Bớt ghế hành lý": "减少行李座位", "Thêm ghế hành lý": "增加行李座位", "Thêm tuỳ chọn": "更多选项", "5. Tùy chọn dịch vụ, HDV & khách cũ": "5. 服务选项、导游与老客户", "Hướng dẫn viên (tour riêng):": "导游（包团游）：", "Khách cũ đặt lại tour (−10%):": "老客户再次预订 (−10%)：", "SĐT đã đi tour với Rooty Trip": "曾随 Rooty Trip 出游的电话号码", "SĐT khách cũ": "老客户电话", "Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính": "在优惠后的行程价格上再减10% · 预订后由客服确认，暂未在预估价中扣除", "🤿 6. Trải nghiệm lặn biển & thể thao biển": "🤿 6. 潜水与水上运动体验", "Chọn số lượng muốn thêm vào đơn": "选择要加入订单的数量", ". Ghi chú cho Rooty Trip": ". 给 Rooty Trip 的备注", "Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…": "例如：1份素食、有长者同行、需要开发票、希望的接客时间…", ". Tạm tính giá tour": ". 预估价格", "Tổng thanh toán trọn gói": "总计（全包）", "Thanh toán ngay": "立即付款", "Tư vấn": "咨询", "Gọi 088.606.8886": "致电 088.606.8886", "Xác nhận đặt tour": "确认预订", "Đóng": "关闭", "Họ và tên *": "姓名 *", "Số điện thoại / Zalo *": "电话 / Zalo *", "Email nhận xác nhận *": "接收确认的邮箱 *", "Xác nhận & thanh toán": "确认并付款", "Trọn gói": "全包", "Bảng giá tour riêng": "包团游价格表", "Giá / khách": "价格 / 位", "Tổng đoàn (người lớn)": "团队总价（成人）", "Ưu đãi": "优惠", "Lưu ý tour riêng:": "包团游须知：", "Trẻ em (1m00 – 1m39):": "儿童（1米 – 1.39米）：", "tính 1/2 vé;": "半价；", "em bé (< 1m):": "婴儿（< 1米）：", "miễn phí.": "免费。", "Ưu đãi:": "优惠：", "Chưa gồm": "不含", " / người lớn": " / 成人", " / trẻ em": " / 儿童", "Giá từ": "起价", "Đặt tour ngay": "立即预订", "Xác nhận thông tin": "确认信息", "Đã gồm VAT 8%": "已含 8% VAT", "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé": "第1–4张票每张减100k · 第5张起每张减150k", "Hủy miễn phí trước 22h00 ngày trước ngày đi": "出发前一天 22:00 前可免费取消", "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango": "香岛缆车单程票 + Mango 自助餐套票", "HDV ": "导游 ", "Tiếng Anh": "英语", "Tiếng Trung": "中文", "Tiếng Hàn": "韩语", "Tết Dương Lịch, +20%": "元旦, +20%", "Lễ Quốc Khách, +20%": "国庆节, +20%", "Giải phóng Miền Nam, +20%": "南方解放日, +20%", "Tết Nguyên Đán, +20%": "春节, +20%", "Noel, +20%": "圣诞节, +20%", "Giá mới từ 02/01/2027 (đã gồm phí bến cảng)": "自 02/01/2027 起新价格（已含码头费）", "Giá không áp dụng vào các dịp Lễ, Tết.": "价格不适用于节假日及春节。", "Lặn biển (giá / khách, giá người lớn)": "潜水（每位价格，成人价）", "Lặn bình khí 3–4 m": "水肺潜水 3–4米", "Lặn bình khí 5–7 m": "水肺潜水 5–7米", "Có media · 20 phút": "含照片/视频 · 20分钟", "Có media · 15 phút": "含照片/视频 · 15分钟", "Không gồm media · 10 phút": "不含照片/视频 · 10分钟", "Đi bộ dưới biển · mũ VIP": "海底漫步 · VIP头盔", "Đi bộ dưới biển · mũ tiêu chuẩn": "海底漫步 · 标准头盔", "Đi bộ dưới biển · mũ trải nghiệm": "海底漫步 · 体验头盔", "Thể thao biển (giá / lượt)": "水上运动（每次价格）", "lượt": "次", "Dù bay 2 người": "双人滑翔伞", "Dù bay 1 người": "单人滑翔伞", "Phao bay": "飞鱼艇", "Phao chuối 8 người": "8人香蕉船", "Phao chuối 5 người": "5人香蕉船", "Sofa bay": "飞天沙发", "Mô tô nước": "水上摩托", "bữa trưa": "午餐", "~^Xem thêm: ": "查看更多： ", "~^(\\d+) hạng mục$": "$1 项", "~\\((\\d+) đánh giá\\)": "($1 条评价)", "~^(\\d+\\+?) khách$": "$1 位", "~^Giảm ([\\d,]+)%$": "优惠 $1%", "~^Đoàn dưới (\\d+) khách:$": "团队少于 $1 位：", "~^trả bằng tổng tiền mức (\\d+) khách\\.$": "按 $1 位档的总价支付。", "~^giá trong bảng là giá trước ưu đãi; phần giảm ([\\d,]+)% trừ khi đặt\\.$": "表中价格为优惠前价格；$1% 优惠在预订时扣除。", "~^Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm\\. Giá mỗi khách tính theo tổng số khách trong đoàn \\(tối thiểu (\\d+) khách\\); trẻ em 1m – dưới 1m4 tính 1/2 vé": "包团游按行程路线进行，各景点停留时间灵活。每位价格按团队总人数计算（最少 $1 位）；1米至1.4米以下儿童半价", "~; từ (\\d+) vé giảm ([\\d,]+)%": "；$1 张起优惠 $2%", "~; giảm ([\\d,]+)%": "；优惠 $1%", "~^\\+(\\d+) ảnh$": "+$1 张照片", "★ Điểm nổi bật của tour": "★ 行程亮点", "(miễn phí)": "（免费）"}, "ko": {"Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "이 날짜는 온라인 예약이 마감되었습니다. 다른 날짜를 선택하시거나 핫라인 088.606.8886으로 전화해 주세요.", "Giá áp dụng từ ": "적용 시작일 ", "Đoàn ": "단체 ", " khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.": " 명은 운영팀의 견적이 필요합니다. Rooty Trip에 문의해 주세요.", "Giá theo ngày đi ": "출발일 요금 ", "Tour riêng · mức tối thiểu ": "프라이빗 투어 · 최소 ", " khách × ": " 명 × ", " người lớn × ": " 명(성인) × ", " trẻ em × ": " 명(아동) × ", "Ưu đãi tour riêng −": "프라이빗 투어 할인 −", "Không dùng xe đưa đón (xe ": "픽업 차량 미이용 (차량 ", " chỗ)": " 인승)", "Phụ thu đón / trả ": "픽업/드롭 추가 요금 ", "Không dùng hướng dẫn viên": "가이드 없음", "Ưu đãi nhóm từ vé thứ 5": "5번째 티켓부터 단체 할인", "Nhóm đông, vui lòng liên hệ để báo phụ thu đón.": "인원이 많은 경우 픽업 추가 요금은 문의해 주세요.", "Phụ thu đón ": "픽업 추가 요금 ", " (theo nhóm)": " (단체당)", "Tự túc đến điểm tập trung (": "집합 장소까지 개별 이동 (", " khách)": " 명)", "Hành lý chiếm ghế xe (": "짐이 차지하는 좌석 (", " ghế)": " 석)", "Không dùng ": "이용 안 함: ", "bữa ăn": "식사", "khách": "인원", "<optgroup label=\"Không phụ thu\">": "<optgroup label=\"추가 요금 없음\">", "Khu vực trung tâm": "중심 지역", "<optgroup label=\"Điểm đón / ghé thêm · theo xe ": "<optgroup label=\"추가 픽업 / 경유지 · 차량 ", " chỗ\">": " 인승\">", "liên hệ vận hành": "운영팀 문의", "không phụ thu": "추가 요금 없음", "<optgroup label=\"Tự túc\">": "<optgroup label=\"개별 이동\">", "Không dùng xe đưa đón (−": "픽업 차량 미이용 (−", "phụ thu theo khách": "1인당 추가 요금", "/nhóm": "/단체", "<optgroup label=\"Nhóm A · Miễn phí đưa đón\">": "<optgroup label=\"A 그룹 · 무료 픽업·드롭\">", "<optgroup label=\"Nhóm B · Phụ thu đón ngoài khu vực\">": "<optgroup label=\"B 그룹 · 지역 외 픽업 추가 요금\">", "<optgroup label=\"Nhóm C · Tự túc\">": "<optgroup label=\"C 그룹 · 개별 이동\">", "Tự túc đến điểm tập trung (−": "집합 장소까지 개별 이동 (−", "/khách)": "/인)", "<li class=\"rtt-goiy-0\">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>": "<li class=\"rtt-goiy-0\">추천 결과가 없습니다 – 다른 이름으로 검색하거나 «추천 목록에 주소가 없음»을 누르세요.</li>", " người lớn": " 명(성인)", " trẻ em": " 명(아동)", " em bé": " 명(유아)", "Tự túc đến điểm tập trung": "집합 장소까지 개별 이동", "Ngày đi": "출발일", "Chưa chọn ngày": "날짜 미선택", "Loại tour": "투어 유형", "Số khách": "인원", "Điểm đón": "픽업 장소", "Chưa nhập điểm đón": "픽업 장소 미입력", "Trả khách": "드롭 장소", "Khách cũ": "재방문 고객", "Có (CSKH xác nhận giảm 10%)": "예 (고객센터 확인 후 10% 할인)", "Ghi chú": "메모", "/khách có suất ăn)": "/식사 인원 1인)", "Thêm ": "추가 ", "<option value=\"-1\">Tiếng Việt (đã gồm)</option>": "<option value=\"-1\">베트남어 가이드 (포함)</option>", "/ngày)</option>": "/일)</option>", "<option value=\"-2\">Không dùng hướng dẫn viên (−": "<option value=\"-2\">가이드 없음 (−", "/đoàn)</option>": "/단체)</option>", "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Bớt\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Thêm\">+</button></div></div>": "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"줄이기\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"늘리기\">+</button></div></div>", "Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.": "이 상품은 아직 온라인 요금이 없습니다. Rooty Trip에 견적을 문의해 주세요.", "/khách": "/인", "Liên hệ": "문의하기", "Giá theo số khách trong đoàn": "인원수별 요금", " · giảm ": " · 할인 ", " · từ 10 vé giảm ": " · 10매 이상 할인 ", "Miễn phí đưa đón": "무료 픽업·드롭", "Phụ thu +": "추가 요금 +", "Giảm ": "할인 ", "Không phụ thu (0đ)": "추가 요금 없음 (0đ)", "Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.": "단체가 투어 출발 장소까지 직접 이동하며 픽업 차량을 이용하지 않습니다.", "Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.": "고객이 투어 집합 장소까지 직접 이동하며 픽업 차량을 이용하지 않습니다.", "Khu vực đón: ": "픽업 지역: ", "ngoài các vùng đã có": "목록 외 지역", " · trả: ": " · 드롭: ", "phụ thu: Vận hành xác nhận qua Zalo": "추가 요금: 운영팀이 Zalo로 확인", "phụ thu +": "추가 요금 +", "không phụ thu (0đ)": "추가 요금 없음 (0đ)", "Phụ thu: Vận hành xác nhận": "추가 요금: 운영팀 확인", "Nhập địa chỉ đón": "픽업 주소 입력", "Đoàn tự đi, không dùng xe đưa đón (−": "단체 개별 이동, 픽업 차량 미이용 (−", " em bé</span><strong>Miễn phí</strong></p>": " 명(유아)</span><strong>무료</strong></p>", "Tiết kiệm ": "절약 ", "Mở chọn": "펼치기", "Thu gọn": "접기", "khách cũ": "재방문 고객", " trải nghiệm": " 개 체험", "có ghi chú": "메모 있음", "Đã chọn: ": "선택됨: ", "Dịch vụ, khách cũ, lặn biển, ghi chú": "서비스, 재방문 고객, 다이빙, 메모", "Vui lòng chọn ngày khởi hành.": "출발일을 선택해 주세요.", "Gói này cần liên hệ Rooty Trip để báo giá.": "이 상품은 Rooty Trip에 견적을 문의해 주세요.", "Vui lòng nhập điểm đón.": "픽업 장소를 입력해 주세요.", "<p class=\"rtt-pm-tong\"><span>Tổng thanh toán</span><strong>": "<p class=\"rtt-pm-tong\"><span>총 결제 금액</span><strong>", "<p class=\"rtt-pm-don\">Thanh toán bằng VNĐ: ": "<p class=\"rtt-pm-don\">VND 결제: ", "<p class=\"rtt-pm-don\">Điểm đón: ": "<p class=\"rtt-pm-don\">픽업 장소: ", "Tự túc": "개별 이동", "Vui lòng điền đủ và đúng các ô có dấu *.": "* 표시된 항목을 모두 정확히 입력해 주세요.", "Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.": "예약 정보를 보내지 못했습니다. 방금 열린 창의 항목을 다시 확인해 주세요.", "Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.": "아래 인증을 완료하시면 자동으로 결제 단계로 이동합니다.", "Đang chuyển sang trang thanh toán…": "결제 페이지로 이동 중…", "Trang chưa tải xong, vui lòng thử lại sau vài giây.": "페이지가 아직 로딩 중입니다. 잠시 후 다시 시도해 주세요.", "Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.": "예약 창을 열지 못했습니다. 088.606.8886으로 전화해 주세요.", "Trang chủ": "홈", "Tour Phú Quốc trong ngày": "푸꾸옥 일일 투어", "🚤 Tour trong ngày": "🚤 일일 투어", "⬇ Tải lịch trình": "⬇ 일정표 다운로드", "Mục lục tour": "투어 목차", "Giới thiệu": "소개", "Lịch trình": "일정", "Bao gồm & Không bao gồm": "포함 및 불포함", "Chính sách": "규정", "Dịch vụ bao gồm": "포함 사항", "Dịch vụ không bao gồm": "불포함 사항", "Đặt tour": "투어 예약", "Đơn giá / người lớn": "요금 / 성인", "1. Ngày khởi hành": "1. 출발일", "2. Chọn loại tour": "2. 투어 유형 선택", "Bảng giá tour riêng →": "프라이빗 투어 요금표 →", "3. Số lượng hành khách": "3. 인원수", "Người lớn": "성인", "Bớt người lớn": "성인 줄이기", "Thêm người lớn": "성인 늘리기", "Trẻ em": "아동", "Bớt trẻ em": "아동 줄이기", "Thêm trẻ em": "아동 늘리기", "Em bé": "유아", "Bớt em bé": "유아 줄이기", "Thêm em bé": "유아 늘리기", "Dưới 1m (miễn phí)": "1m 미만 (무료)", "Từ 1.4m trở lên": "1.4m 이상", "Từ 1m đến 1.39m": "1m – 1.39m", "Từ 1m4 trở lên": "1.4m 이상", "Từ 1m – 1m39": "1m – 1.39m", "Từ 1m đến dưới 1.4m": "1m 이상 1.4m 미만", "4. Điểm đón / trả khách": "4. 픽업 / 드롭 장소", "Khu vực đón": "픽업 지역", "Nhập tên khách sạn / resort / địa chỉ đón *": "호텔 / 리조트 이름 또는 픽업 주소 입력 *", "(chỉ một số khu ngoài trung tâm có phụ thu).": "(중심 외 일부 지역만 추가 요금이 있습니다).", "Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)": "다른 장소에서 하차 (더 높은 추가 요금만 적용)", "Địa chỉ trả khách": "드롭 주소", "Vận hành sẽ xác nhận phụ thu qua Zalo": "운영팀이 Zalo로 추가 요금을 확인해 드립니다", "Hành lý chiếm ghế xe (+": "짐이 차지하는 좌석 (+", "/ghế)": "/석)", "Chỉ tính khi dùng ghế xe ghép để hành lý": "합승 차량 좌석에 짐을 둘 때만 부과됩니다", "Bớt ghế hành lý": "짐 좌석 줄이기", "Thêm ghế hành lý": "짐 좌석 늘리기", "Thêm tuỳ chọn": "옵션 추가", "5. Tùy chọn dịch vụ, HDV & khách cũ": "5. 서비스 옵션, 가이드 및 재방문 고객", "Hướng dẫn viên (tour riêng):": "가이드 (프라이빗 투어):", "Khách cũ đặt lại tour (−10%):": "재방문 고객 재예약 (−10%):", "SĐT đã đi tour với Rooty Trip": "Rooty Trip 투어 이용 시 사용한 전화번호", "SĐT khách cũ": "재방문 고객 전화번호", "Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính": "할인 적용 후 투어 요금에서 10% 추가 할인 · 예약 후 고객센터가 확인하며 예상 금액에는 아직 반영되지 않습니다", "🤿 6. Trải nghiệm lặn biển & thể thao biển": "🤿 6. 다이빙 & 해양 스포츠 체험", "Chọn số lượng muốn thêm vào đơn": "예약에 추가할 수량을 선택하세요", ". Ghi chú cho Rooty Trip": ". Rooty Trip에 남길 메모", "Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…": "예: 채식 1인분, 어르신 동반, 세금계산서 필요, 희망 픽업 시간…", ". Tạm tính giá tour": ". 예상 요금", "Tổng thanh toán trọn gói": "총 결제 금액 (전체 포함)", "Thanh toán ngay": "지금 결제", "Tư vấn": "문의하기", "Gọi 088.606.8886": "전화 088.606.8886", "Xác nhận đặt tour": "예약 확인", "Đóng": "닫기", "Họ và tên *": "이름 *", "Số điện thoại / Zalo *": "전화번호 / Zalo *", "Email nhận xác nhận *": "확인 메일 받을 이메일 *", "Xác nhận & thanh toán": "확인 및 결제", "Trọn gói": "전체 포함", "Bảng giá tour riêng": "프라이빗 투어 요금표", "Giá / khách": "요금 / 1인", "Tổng đoàn (người lớn)": "단체 합계 (성인)", "Ưu đãi": "할인", "Lưu ý tour riêng:": "프라이빗 투어 안내:", "Trẻ em (1m00 – 1m39):": "아동 (1m – 1.39m):", "tính 1/2 vé;": "요금 50%;", "em bé (< 1m):": "유아 (< 1m):", "miễn phí.": "무료.", "Ưu đãi:": "할인:", "Chưa gồm": "불포함", " / người lớn": " / 성인", " / trẻ em": " / 아동", "Giá từ": "최저가", "Đặt tour ngay": "지금 예약", "Xác nhận thông tin": "정보 확인", "Đã gồm VAT 8%": "VAT 8% 포함", "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé": "1–4매: 매당 100k 할인 · 5번째 티켓부터: 매당 150k 할인", "Hủy miễn phí trước 22h00 ngày trước ngày đi": "출발 전날 22:00 이전 무료 취소", "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango": "혼텀 케이블카 편도 + Mango 뷔페 콤보", "HDV ": "가이드 ", "Tiếng Anh": "영어", "Tiếng Trung": "중국어", "Tiếng Hàn": "한국어", "Tết Dương Lịch, +20%": "신정, +20%", "Lễ Quốc Khách, +20%": "국경절, +20%", "Giải phóng Miền Nam, +20%": "남부 해방 기념일, +20%", "Tết Nguyên Đán, +20%": "뗏(음력 설), +20%", "Noel, +20%": "크리스마스, +20%", "Giá mới từ 02/01/2027 (đã gồm phí bến cảng)": "02/01/2027부터 새 요금 (항구 이용료 포함)", "Giá không áp dụng vào các dịp Lễ, Tết.": "공휴일 및 뗏(설) 기간에는 적용되지 않는 요금입니다.", "Lặn biển (giá / khách, giá người lớn)": "다이빙 (1인 요금, 성인 기준)", "Lặn bình khí 3–4 m": "스쿠버 다이빙 3–4m", "Lặn bình khí 5–7 m": "스쿠버 다이빙 5–7m", "Có media · 20 phút": "사진/영상 포함 · 20분", "Có media · 15 phút": "사진/영상 포함 · 15분", "Không gồm media · 10 phút": "사진/영상 미포함 · 10분", "Đi bộ dưới biển · mũ VIP": "씨워킹 · VIP 헬멧", "Đi bộ dưới biển · mũ tiêu chuẩn": "씨워킹 · 스탠다드 헬멧", "Đi bộ dưới biển · mũ trải nghiệm": "씨워킹 · 체험용 헬멧", "Thể thao biển (giá / lượt)": "해양 스포츠 (1회 요금)", "lượt": "회", "Dù bay 2 người": "패러세일링 2인", "Dù bay 1 người": "패러세일링 1인", "Phao bay": "플라이피쉬", "Phao chuối 8 người": "바나나보트 8인", "Phao chuối 5 người": "바나나보트 5인", "Sofa bay": "플라잉 소파", "Mô tô nước": "제트스키", "bữa trưa": "점심", "~^Xem thêm: ": "더 보기: ", "~^(\\d+) hạng mục$": "$1개 항목", "~\\((\\d+) đánh giá\\)": "(리뷰 $1개)", "~^(\\d+\\+?) khách$": "$1명", "~^Giảm ([\\d,]+)%$": "$1% 할인", "~^Đoàn dưới (\\d+) khách:$": "$1명 미만 단체:", "~^trả bằng tổng tiền mức (\\d+) khách\\.$": "$1명 기준 총액으로 결제합니다.", "~^giá trong bảng là giá trước ưu đãi; phần giảm ([\\d,]+)% trừ khi đặt\\.$": "표의 요금은 할인 전 요금이며, $1% 할인은 예약 시 차감됩니다.", "~^Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm\\. Giá mỗi khách tính theo tổng số khách trong đoàn \\(tối thiểu (\\d+) khách\\); trẻ em 1m – dưới 1m4 tính 1/2 vé": "프라이빗 투어는 투어 일정대로 진행되며 각 장소에서 시간을 유연하게 조정할 수 있습니다. 1인 요금은 단체 총인원에 따라 달라집니다(최소 $1명). 1m 이상 1.4m 미만 아동은 요금 50%", "~; từ (\\d+) vé giảm ([\\d,]+)%": "; $1매 이상 $2% 할인", "~; giảm ([\\d,]+)%": "; $1% 할인", "~^\\+(\\d+) ảnh$": "+$1장", "★ Điểm nổi bật của tour": "★ 투어 하이라이트", "(miễn phí)": "(무료)"}, "ja": {"Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "この日はオンライン予約を受け付けておりません。別の日を選ぶか、ホットライン 088.606.8886 までお電話ください。", "Giá áp dụng từ ": "適用開始日 ", "Đoàn ": "団体 ", " khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.": " 名様は運営チームによるお見積もりが必要です。Rooty Tripまでお問い合わせください。", "Giá theo ngày đi ": "出発日料金 ", "Tour riêng · mức tối thiểu ": "プライベートツアー · 最少 ", " khách × ": " 名 × ", " người lớn × ": " 名(大人) × ", " trẻ em × ": " 名(子供) × ", "Ưu đãi tour riêng −": "プライベートツアー割引 −", "Không dùng xe đưa đón (xe ": "送迎車なし (車両 ", " chỗ)": " 人乗り)", "Phụ thu đón / trả ": "送迎追加料金 ", "Không dùng hướng dẫn viên": "ガイドなし", "Ưu đãi nhóm từ vé thứ 5": "5枚目からグループ割引", "Nhóm đông, vui lòng liên hệ để báo phụ thu đón.": "大人数の場合は、送迎追加料金についてお問い合わせください。", "Phụ thu đón ": "送迎追加料金 ", " (theo nhóm)": " (グループ単位)", "Tự túc đến điểm tập trung (": "集合場所まで各自移動 (", " khách)": " 名)", "Hành lý chiếm ghế xe (": "荷物で使う座席 (", " ghế)": " 席)", "Không dùng ": "利用なし: ", "bữa ăn": "食事", "khách": "名", "<optgroup label=\"Không phụ thu\">": "<optgroup label=\"追加料金なし\">", "Khu vực trung tâm": "中心エリア", "<optgroup label=\"Điểm đón / ghé thêm · theo xe ": "<optgroup label=\"追加の送迎 / 立ち寄り · 車両 ", " chỗ\">": " 人乗り\">", "liên hệ vận hành": "運営チームに確認", "không phụ thu": "追加料金なし", "<optgroup label=\"Tự túc\">": "<optgroup label=\"各自移動\">", "Không dùng xe đưa đón (−": "送迎車なし (−", "phụ thu theo khách": "1名あたり追加料金", "/nhóm": "/グループ", "<optgroup label=\"Nhóm A · Miễn phí đưa đón\">": "<optgroup label=\"グループA · 送迎無料\">", "<optgroup label=\"Nhóm B · Phụ thu đón ngoài khu vực\">": "<optgroup label=\"グループB · エリア外送迎の追加料金\">", "<optgroup label=\"Nhóm C · Tự túc\">": "<optgroup label=\"グループC · 各自移動\">", "Tự túc đến điểm tập trung (−": "集合場所まで各自移動 (−", "/khách)": "/名)", "<li class=\"rtt-goiy-0\">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>": "<li class=\"rtt-goiy-0\">候補が見つかりません – 別の名前で試すか、«候補に住所がない» を押してください。</li>", " người lớn": " 名(大人)", " trẻ em": " 名(子供)", " em bé": " 名(幼児)", "Tự túc đến điểm tập trung": "集合場所まで各自移動", "Ngày đi": "出発日", "Chưa chọn ngày": "日付未選択", "Loại tour": "ツアータイプ", "Số khách": "人数", "Điểm đón": "お迎え場所", "Chưa nhập điểm đón": "お迎え場所未入力", "Trả khách": "お送り先", "Khách cũ": "リピーター", "Có (CSKH xác nhận giảm 10%)": "はい（カスタマーサービス確認後10%割引）", "Ghi chú": "備考", "/khách có suất ăn)": "/食事付きの方1名)", "Thêm ": "追加 ", "<option value=\"-1\">Tiếng Việt (đã gồm)</option>": "<option value=\"-1\">ベトナム語ガイド（込み）</option>", "/ngày)</option>": "/日)</option>", "<option value=\"-2\">Không dùng hướng dẫn viên (−": "<option value=\"-2\">ガイドなし (−", "/đoàn)</option>": "/グループ)</option>", "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"Bớt\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"Thêm\">+</button></div></div>": "<div class=\"rtt-cnt\"><button type=\"button\" data-b=\"-1\" aria-label=\"減らす\">−</button><output>0</output><button type=\"button\" data-b=\"1\" aria-label=\"増やす\">+</button></div></div>", "Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.": "このプランはオンライン料金がまだありません。お見積もりは Rooty Trip までお問い合わせください。", "/khách": "/名", "Liên hệ": "お問い合わせ", "Giá theo số khách trong đoàn": "人数別料金", " · giảm ": " · 割引 ", " · từ 10 vé giảm ": " · 10枚以上で割引 ", "Miễn phí đưa đón": "送迎無料", "Phụ thu +": "追加料金 +", "Giảm ": "割引 ", "Không phụ thu (0đ)": "追加料金なし (0đ)", "Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.": "グループで各自ツアー出発地点へ向かい、送迎車は利用しません。", "Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.": "お客様ご自身でツアーの集合場所へ向かい、送迎車は利用しません。", "Khu vực đón: ": "お迎えエリア： ", "ngoài các vùng đã có": "掲載エリア外", " · trả: ": " · お送り先： ", "phụ thu: Vận hành xác nhận qua Zalo": "追加料金：運営チームが Zalo で確認", "phụ thu +": "追加料金 +", "không phụ thu (0đ)": "追加料金なし (0đ)", "Phụ thu: Vận hành xác nhận": "追加料金：運営チームが確認", "Nhập địa chỉ đón": "お迎え先の住所を入力", "Đoàn tự đi, không dùng xe đưa đón (−": "グループで各自移動、送迎車なし (−", " em bé</span><strong>Miễn phí</strong></p>": " 名(幼児)</span><strong>無料</strong></p>", "Tiết kiệm ": "お得 ", "Mở chọn": "開く", "Thu gọn": "閉じる", "khách cũ": "リピーター", " trải nghiệm": " 件の体験", "có ghi chú": "備考あり", "Đã chọn: ": "選択済み： ", "Dịch vụ, khách cũ, lặn biển, ghi chú": "サービス・リピーター・ダイビング・備考", "Vui lòng chọn ngày khởi hành.": "出発日を選択してください。", "Gói này cần liên hệ Rooty Trip để báo giá.": "このプランは Rooty Trip にお見積もりをご依頼ください。", "Vui lòng nhập điểm đón.": "お迎え場所を入力してください。", "<p class=\"rtt-pm-tong\"><span>Tổng thanh toán</span><strong>": "<p class=\"rtt-pm-tong\"><span>お支払い合計</span><strong>", "<p class=\"rtt-pm-don\">Thanh toán bằng VNĐ: ": "<p class=\"rtt-pm-don\">VND でのお支払い： ", "<p class=\"rtt-pm-don\">Điểm đón: ": "<p class=\"rtt-pm-don\">お迎え場所： ", "Tự túc": "各自移動", "Vui lòng điền đủ và đúng các ô có dấu *.": "* の付いた項目をすべて正しく入力してください。", "Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.": "予約情報を送信できませんでした。開いたフォームの項目をご確認ください。", "Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.": "下の認証を完了すると、自動的にお支払いへ進みます。", "Đang chuyển sang trang thanh toán…": "お支払いページへ移動中…", "Trang chưa tải xong, vui lòng thử lại sau vài giây.": "ページの読み込みが完了していません。数秒後にもう一度お試しください。", "Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.": "予約フォームを開けませんでした。088.606.8886 までお電話ください。", "Trang chủ": "ホーム", "Tour Phú Quốc trong ngày": "フーコック日帰りツアー", "🚤 Tour trong ngày": "🚤 日帰りツアー", "⬇ Tải lịch trình": "⬇ 旅程をダウンロード", "Mục lục tour": "ツアー目次", "Giới thiệu": "概要", "Lịch trình": "旅程", "Bao gồm & Không bao gồm": "含まれるもの・含まれないもの", "Chính sách": "規約", "Dịch vụ bao gồm": "含まれるもの", "Dịch vụ không bao gồm": "含まれないもの", "Đặt tour": "ツアー予約", "Đơn giá / người lớn": "料金 / 大人", "1. Ngày khởi hành": "1. 出発日", "2. Chọn loại tour": "2. ツアータイプを選択", "Bảng giá tour riêng →": "プライベートツアー料金表 →", "3. Số lượng hành khách": "3. 人数", "Người lớn": "大人", "Bớt người lớn": "大人を減らす", "Thêm người lớn": "大人を増やす", "Trẻ em": "子供", "Bớt trẻ em": "子供を減らす", "Thêm trẻ em": "子供を増やす", "Em bé": "幼児", "Bớt em bé": "幼児を減らす", "Thêm em bé": "幼児を増やす", "Dưới 1m (miễn phí)": "1m未満（無料）", "Từ 1.4m trở lên": "1.4m以上", "Từ 1m đến 1.39m": "1m～1.39m", "Từ 1m4 trở lên": "1.4m以上", "Từ 1m – 1m39": "1m～1.39m", "Từ 1m đến dưới 1.4m": "1m以上1.4m未満", "4. Điểm đón / trả khách": "4. お迎え / お送り場所", "Khu vực đón": "お迎えエリア", "Nhập tên khách sạn / resort / địa chỉ đón *": "ホテル / リゾート名またはお迎え先住所を入力 *", "(chỉ một số khu ngoài trung tâm có phụ thu).": "（中心部以外の一部エリアのみ追加料金あり）。", "Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)": "別の場所でお送り（高い方の追加料金のみ適用）", "Địa chỉ trả khách": "お送り先住所", "Vận hành sẽ xác nhận phụ thu qua Zalo": "追加料金は運営チームが Zalo でご連絡します", "Hành lý chiếm ghế xe (+": "荷物で使う座席 (+", "/ghế)": "/席)", "Chỉ tính khi dùng ghế xe ghép để hành lý": "相乗り車の座席に荷物を置く場合のみ料金がかかります", "Bớt ghế hành lý": "荷物席を減らす", "Thêm ghế hành lý": "荷物席を増やす", "Thêm tuỳ chọn": "オプションを追加", "5. Tùy chọn dịch vụ, HDV & khách cũ": "5. サービスオプション・ガイド・リピーター", "Hướng dẫn viên (tour riêng):": "ガイド（プライベートツアー）：", "Khách cũ đặt lại tour (−10%):": "リピーターの再予約 (−10%)：", "SĐT đã đi tour với Rooty Trip": "以前 Rooty Trip のツアーで使った電話番号", "SĐT khách cũ": "リピーターの電話番号", "Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính": "割引後のツアー料金からさらに10%割引 · 予約後にカスタマーサービスが確認し、概算には未反映", "🤿 6. Trải nghiệm lặn biển & thể thao biển": "🤿 6. ダイビング＆マリンスポーツ体験", "Chọn số lượng muốn thêm vào đơn": "予約に追加する数を選択してください", ". Ghi chú cho Rooty Trip": ". Rooty Trip への備考", "Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…": "例：ベジタリアン食1名分、高齢の方同行、領収書（インボイス）が必要、希望のお迎え時間…", ". Tạm tính giá tour": ". 料金の概算", "Tổng thanh toán trọn gói": "お支払い合計（すべて込み）", "Thanh toán ngay": "今すぐ支払う", "Tư vấn": "相談する", "Gọi 088.606.8886": "電話 088.606.8886", "Xác nhận đặt tour": "予約の確認", "Đóng": "閉じる", "Họ và tên *": "氏名 *", "Số điện thoại / Zalo *": "電話番号 / Zalo *", "Email nhận xác nhận *": "確認メールの送信先 *", "Xác nhận & thanh toán": "確認して支払う", "Trọn gói": "すべて込み", "Bảng giá tour riêng": "プライベートツアー料金表", "Giá / khách": "料金 / 1名", "Tổng đoàn (người lớn)": "グループ合計（大人）", "Ưu đãi": "割引", "Lưu ý tour riêng:": "プライベートツアーの注意事項：", "Trẻ em (1m00 – 1m39):": "子供（1m～1.39m）：", "tính 1/2 vé;": "半額；", "em bé (< 1m):": "幼児（< 1m）：", "miễn phí.": "無料。", "Ưu đãi:": "割引：", "Chưa gồm": "含まれない", " / người lớn": " / 大人", " / trẻ em": " / 子供", "Giá từ": "料金", "Đặt tour ngay": "今すぐ予約", "Xác nhận thông tin": "情報を確認", "Đã gồm VAT 8%": "VAT 8%込み", "Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé": "1～4枚目：1枚100k割引 · 5枚目から：1枚150k割引", "Hủy miễn phí trước 22h00 ngày trước ngày đi": "出発前日22:00までキャンセル無料", "Combo vé cáp treo Hòn Thơm 1 chiều + Buffet Mango": "ホントム島ロープウェイ片道 + Mango ビュッフェ セット", "HDV ": "ガイド ", "Tiếng Anh": "英語", "Tiếng Trung": "中国語", "Tiếng Hàn": "韓国語", "Tết Dương Lịch, +20%": "元日, +20%", "Lễ Quốc Khách, +20%": "国慶節, +20%", "Giải phóng Miền Nam, +20%": "南部解放記念日, +20%", "Tết Nguyên Đán, +20%": "テト（旧正月）, +20%", "Noel, +20%": "クリスマス, +20%", "Giá mới từ 02/01/2027 (đã gồm phí bến cảng)": "02/01/2027からの新料金（港湾使用料込み）", "Giá không áp dụng vào các dịp Lễ, Tết.": "祝日およびテト（旧正月）期間は適用されません。", "Lặn biển (giá / khách, giá người lớn)": "ダイビング（1名料金・大人料金）", "Lặn bình khí 3–4 m": "スキューバダイビング 3～4m", "Lặn bình khí 5–7 m": "スキューバダイビング 5～7m", "Có media · 20 phút": "写真・動画付き · 20分", "Có media · 15 phút": "写真・動画付き · 15分", "Không gồm media · 10 phút": "写真・動画なし · 10分", "Đi bộ dưới biển · mũ VIP": "シーウォーカー · VIPヘルメット", "Đi bộ dưới biển · mũ tiêu chuẩn": "シーウォーカー · スタンダードヘルメット", "Đi bộ dưới biển · mũ trải nghiệm": "シーウォーカー · 体験用ヘルメット", "Thể thao biển (giá / lượt)": "マリンスポーツ（1回料金）", "lượt": "回", "Dù bay 2 người": "パラセーリング 2名", "Dù bay 1 người": "パラセーリング 1名", "Phao bay": "フライフィッシュ", "Phao chuối 8 người": "バナナボート 8名", "Phao chuối 5 người": "バナナボート 5名", "Sofa bay": "フライングソファ", "Mô tô nước": "ジェットスキー", "bữa trưa": "昼食", "~^Xem thêm: ": "もっと見る： ", "~^(\\d+) hạng mục$": "$1項目", "~\\((\\d+) đánh giá\\)": "(口コミ$1件)", "~^(\\d+\\+?) khách$": "$1名", "~^Giảm ([\\d,]+)%$": "$1%割引", "~^Đoàn dưới (\\d+) khách:$": "$1名未満のグループ：", "~^trả bằng tổng tiền mức (\\d+) khách\\.$": "$1名料金の合計額でお支払いいただきます。", "~^giá trong bảng là giá trước ưu đãi; phần giảm ([\\d,]+)% trừ khi đặt\\.$": "表の料金は割引前の料金です。$1%の割引はご予約時に差し引かれます。", "~^Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm\\. Giá mỗi khách tính theo tổng số khách trong đoàn \\(tối thiểu (\\d+) khách\\); trẻ em 1m – dưới 1m4 tính 1/2 vé": "プライベートツアーはツアーの旅程どおりに進み、各スポットでの時間は柔軟に調整できます。1名あたりの料金はグループの総人数によって決まります（最少$1名）。1m以上1.4m未満の子供は半額", "~; từ (\\d+) vé giảm ([\\d,]+)%": "; $1枚以上で$2%割引", "~; giảm ([\\d,]+)%": "; $1%割引", "~^\\+(\\d+) ảnh$": "+$1枚", "★ Điểm nổi bật của tour": "★ ツアーの見どころ", "(miễn phí)": "（無料）"}}
+RTTI18N
+		, true );
+	}
+	return $d;
+}
+
+/** «Không bao gồm» các thứ tiếng (tách 2 thẻ bao gồm / không bao gồm). */
+function rooty_tnd_re_khong() {
+	return '/(chưa|không)\s+bao\s+gồm|not\s+includ|exclud|не\s+входит|не\s+включ|不包含|不含|费用不含|불포함|포함되지\s*않|含まれない|含まれません/iu';
+}
+
+/** Dịch chữ khung giao diện trong HTML trang (chữ giữa thẻ + placeholder / aria-label / title / label). Bỏ qua <script>, <style>. */
+function rooty_tnd_dich_html( $html ) {
+	$ng = rooty_tnd_ng();
+	$d  = rooty_tnd_tu_dien()[ $ng ] ?? null;
+	if ( 'vi' === $ng || ! $d ) {
+		return $html;
+	}
+	$re  = array();
+	$cum = array();
+	foreach ( $d as $vi => $tr ) {
+		if ( '~' === substr( $vi, 0, 1 ) ) {
+			$re[ '#' . str_replace( '#', '\#', substr( $vi, 1 ) ) . '#u' ] = $tr; // mẫu có «/» (vd «1/2 vé») → dùng dấu # bao mẫu
+		} elseif ( mb_strlen( $vi ) >= 6 ) {
+			$cum[ $vi ] = $tr;
+		}
+	}
+	uksort( $cum, function ( $a, $b ) { return mb_strlen( $b ) <=> mb_strlen( $a ); } );
+	$dich = function ( $t ) use ( $d, $re, $cum ) {
+		$x = trim( html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === $x || ! preg_match( '/[^\x00-\x7F]/', $x ) ) {
+			return $t;
+		}
+		if ( isset( $d[ $x ] ) ) {
+			return str_replace( $x, esc_html( $d[ $x ] ), html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+		}
+		$y = $x;
+		foreach ( $re as $p => $r ) {
+			$z = @preg_replace( $p, $r, $y ); // mẫu lỗi → bỏ qua, không xoá chữ
+			$y = null === $z ? $y : $z;
+		}
+		$y = strtr( $y, $cum );
+		return $y === $x ? $t : str_replace( $x, esc_html( $y ), html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) );
+	};
+	$phan = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $phan as $i => $p ) {
+		if ( $i % 2 ) {
+			continue;
+		}
+		$p          = preg_replace_callback( '/>([^<>]+)</u', function ( $m ) use ( $dich ) { return '>' . $dich( $m[1] ) . '<'; }, $p );
+		$phan[ $i ] = preg_replace_callback( '/\s(placeholder|aria-label|title|label|data-no-price|data-submit-button)="([^"]*)"/u', function ( $m ) use ( $dich ) { return ' ' . $m[1] . '="' . esc_attr( html_entity_decode( $dich( $m[2] ), ENT_QUOTES, 'UTF-8' ) ) . '"'; }, $p );
+	}
+	return implode( '', $phan );
+}
+
 /** Tour trong ngày (bản tiếng Việt). */
 function rooty_tnd_la( $id ) {
 	$id = (int) $id;
@@ -43,7 +110,19 @@ function rooty_tnd_muc( $id ) {
 
 /** Gói = các dòng «Loại gói dịch vụ» của theme; giá theo ngày đi + ưu đãi nhóm tour ghép. */
 function rooty_tnd_goi( $pid ) {
-	$k   = 'type_product_tour';
+	$k  = 'type_product_tour';
+	$vi = function_exists( 'rooty_tnd_vi' ) ? rooty_tnd_vi( $pid ) : (int) $pid;
+	if ( $vi !== (int) $pid ) { // bản dịch: giá, giá theo ngày, ưu đãi theo bản tiếng Việt; tên gói theo dòng cùng vị trí của bản dịch
+		$dich = array_values( array_filter( (array) get_field( $k, $pid ), function ( $r ) use ( $k ) { return is_array( $r ) && '' !== trim( (string) ( $r[ 'title_' . $k ] ?? '' ) ); } ) );
+		$out  = rooty_tnd_goi( $vi );
+		foreach ( $out as $j => $g ) {
+			if ( isset( $dich[ $j ] ) ) {
+				$out[ $j ]['ten'] = trim( (string) $dich[ $j ][ 'title_' . $k ] );
+				$out[ $j ]['ghi'] = trim( wp_strip_all_tags( (string) ( $dich[ $j ][ 'note_' . $k ] ?? '' ) ) ) ?: $g['ghi']; // ghi chú gói của bản dịch
+			}
+		}
+		return $out;
+	}
 	$gnd = function_exists( 'rooty_gnd_theo_goi' ) ? rooty_gnd_theo_goi( $pid ) : array();
 	$udn = function_exists( 'rooty_udn_tours' ) && function_exists( 'rooty_udn_id_vi' ) && function_exists( 'rooty_udn_la_tour_ghep' )
 		&& in_array( rooty_udn_id_vi( $pid ), rooty_udn_tours(), true );
@@ -65,6 +144,7 @@ function rooty_tnd_goi( $pid ) {
 			'ghi'  => trim( wp_strip_all_tags( (string) ( $r[ 'note_' . $k ] ?? '' ) ) ),
 			'giam' => $udn && rooty_udn_la_tour_ghep( $ten ) ? 50000 : 0,
 			'lich' => $lich,
+			'ghep' => rooty_tnd_la_ghep( $ten ),
 		);
 	}
 	return $out;
@@ -100,16 +180,17 @@ function rooty_tnd_vao( $ten ) {
 	if ( isset( array( 'p2' => 1, 'p3' => 1, 'p4' => 1, 'an' => 1 )[ $tay ] ) ) {
 		return array( 'p2' => 'itinerary', 'p3' => 'included', 'p4' => 'policy', 'an' => 'an' )[ $tay ];
 	}
-	if ( false !== mb_strpos( $t, 'bao gồm' ) ) {
+	if ( preg_match( '/bao gồm|includ|exclud|входит|включ|包含|包括|不含|포함|含まれ|料金に含/u', $t ) ) {
 		return 'included';
 	}
-	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video/u', $t ) ? 'itinerary' : 'policy';
+	// bản dịch (chị Hân 22/12/2026): từ khoá EN / RU / ZH / KO / JA
+	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video|itinerar|schedule|program|route|destination|attraction|программ|маршрут|меню|достопримечат|видео|行程|路线|菜单|景点|视频|일정|동선|메뉴|명소|관광지|영상|スケジュール|行程|ルート|メニュー|観光|スポット|動画/u', $t ) ? 'itinerary' : 'policy';
 }
 
 /** Thứ tự khối trong phần lịch trình: lịch trình chi tiết trước, rồi tuyến cano, thực đơn, điểm đến, video. */
 function rooty_tnd_thu_tu( $ten ) {
 	$t = mb_strtolower( $ten );
-	foreach ( array( 'lịch trình chi tiết', 'lịch trình', 'menu|thực đơn', 'điểm đến', 'video' ) as $k => $p ) {
+	foreach ( array( 'lịch trình chi tiết|detailed itinerary|подробная программа|详细行程|상세 일정', 'lịch trình|itinerar|schedule|программ|行程|일정|スケジュール', 'menu|thực đơn|меню|菜单|메뉴|メニュー', 'điểm đến|destination|attraction|достопримечат|景点|명소|관광지|観光', 'video|видео|视频|영상|動画' ) as $k => $p ) {
 		if ( preg_match( '/' . $p . '/u', $t ) ) {
 			return $k;
 		}
@@ -155,7 +236,7 @@ function rooty_tnd_gio_html( $html ) {
 function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
 	$le  = '';
 	$lay = function ( $h ) use ( &$le ) {
-		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
+		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết|❌)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
 			$le .= str_replace( array( '❌', '✖' ), '', $m[0] );
 			return '';
 		}, $h );
@@ -211,7 +292,7 @@ function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
  * Không thấy chữ đó → giữ một khối như cũ.
  */
 function rooty_tnd_tach_bao_gom( $html ) {
-	if ( ! preg_match( '/(chưa|không)\s+bao\s+gồm/iu', wp_strip_all_tags( $html ) ) || ! class_exists( 'DOMDocument' ) ) {
+	if ( ! preg_match( rooty_tnd_re_khong(), wp_strip_all_tags( $html ) ) || ! class_exists( 'DOMDocument' ) ) {
 		return null;
 	}
 	$doc = new DOMDocument();
@@ -225,7 +306,7 @@ function rooty_tnd_tach_bao_gom( $html ) {
 	$hai = array( '', '' );
 	$k   = 0;
 	foreach ( iterator_to_array( $goc->childNodes ) as $n ) {
-		if ( ! $k && preg_match( '/(chưa|không)\s+bao\s+gồm/iu', $n->textContent ) ) {
+		if ( ! $k && preg_match( rooty_tnd_re_khong(), $n->textContent ) ) {
 			$k = 1;
 		}
 		$hai[ $k ] .= $doc->saveHTML( $n );
@@ -254,7 +335,7 @@ function rooty_tnd_chieu_cao( $muc ) {
 			continue;
 		}
 		$sau = mb_strtolower( $p[2] );
-		$k   = false !== mb_strpos( $sau, 'miễn phí' ) ? 'free' : ( false !== mb_strpos( $sau, 'trẻ em' ) ? 'te' : ( preg_match( '/100\s*%|người lớn/u', $sau ) ? 'nl' : '' ) );
+		$k   = preg_match( '/miễn phí|free|бесплатн|免费|무료|無料/u', $sau ) ? 'free' : ( preg_match( '/trẻ em|child|детск|儿童|아동|어린이|子供|小人/u', $sau ) ? 'te' : ( preg_match( '/100\s*%|người lớn|adult|взросл|成人|성인|大人/u', $sau ) ? 'nl' : '' ) );
 		if ( $k && '' === $cao[ $k ] ) {
 			$v         = trim( preg_replace( '/^bé\s+cao\s+/iu', '', trim( $p[1] ) ) );
 			$cao[ $k ] = mb_strtoupper( mb_substr( $v, 0, 1 ) ) . mb_substr( $v, 1 );
@@ -306,7 +387,8 @@ add_action( 'acf/init', function () {
 		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
-			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi). Chỉ bản tiếng Việt.' ) ),
+			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour (tiếng Việt) thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi).' ) ),
+			$f( 'bat_ngoai', 'Bật cả các ngôn ngữ khác (EN · RU · ZH · KO · JA)', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Cần bật ô bên trái. Trang bản dịch dùng giao diện mới: chữ giao diện dịch sẵn, nội dung lấy từ bản dịch của tour, giá / gói / phụ thu theo bản tiếng Việt. Chỉ nhập ở bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
 			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
 			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
@@ -591,8 +673,27 @@ function rooty_tnd_ngay_som() {
 	return $som->format( 'Y-m-d' );
 }
 
-function rooty_tnd_la_ghep( $ten ) {
-	return (bool) preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) );
+function rooty_tnd_la_ghep( $ten, $pid = 0 ) {
+	if ( preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) ) ) {
+		return true;
+	}
+	// bản dịch («Групповой тур», «拼团游»…): theo gói cùng vị trí ở bản tiếng Việt
+	if ( $pid && rooty_tnd_vi( $pid ) !== (int) $pid && function_exists( 'rooty_tnd_goi' ) ) {
+		foreach ( rooty_tnd_goi( $pid ) as $g ) {
+			if ( rooty_vtq_chuan_tnd( $g['ten'] ) === rooty_vtq_chuan_tnd( $ten ) ) {
+				return ! empty( $g['ghep'] );
+			}
+		}
+	}
+	return false;
+}
+
+/** Trang này hiện giao diện mới cho khách: bản tiếng Việt theo ô «Bật giao diện mới cho khách»; bản dịch cần thêm ô «Bật cả các ngôn ngữ khác». */
+function rooty_tnd_hien_moi( $id ) {
+	if ( ! rooty_tnd_bat( $id ) ) {
+		return false;
+	}
+	return 'vi' === rooty_tnd_ng() || (bool) get_field( 'rt_bt_bat_ngoai', rooty_tnd_vi( $id ) );
 }
 
 /** Loại xe theo tổng số người trên xe. */
@@ -705,7 +806,7 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 	$tien = function ( $n ) {
 		return number_format( (float) $n, 0, ',', '.' ) . 'đ';
 	};
-	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi );
+	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi, $pid );
 	if ( $kq['rieng'] ) {
 		if ( ! $cfg['rieng_bat'] ) {
 			$kq['loi'] = 'Tour riêng chưa mở đặt online';
@@ -894,7 +995,7 @@ add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id )
 	}
 	$k = 'type_product_tour';
 	foreach ( $v as $i => $r ) {
-		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '' ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
+		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '', $post_id ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
 			continue;
 		}
 		$c  = rooty_tnd_chon_cookie( $post_id ) ?: array();
@@ -1065,7 +1166,7 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$id  = get_queried_object_id();
-	if ( rooty_tnd_bat( $id ) && ( ! defined( 'ICL_LANGUAGE_CODE' ) || 'vi' === ICL_LANGUAGE_CODE ) ) { // trang đang hiện giao diện mới
+	if ( rooty_tnd_hien_moi( $id ) ) { // trang đang hiện giao diện mới
 		return;
 	}
 	$cfg = rooty_tnd_la( $id ) ? rooty_tnd_cfg( $id ) : null;
@@ -1720,7 +1821,7 @@ function rooty_tnd_trang( $pid ) {
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
 				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
-					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
+					$menu = preg_match( '/menu|thực đơn|меню|菜单|메뉴|メニュー/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
 					$moc  = rooty_tnd_moc( $noi );
 					if ( $menu ) {
 						$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), $menu );
@@ -1746,7 +1847,7 @@ function rooty_tnd_trang( $pid ) {
 				$no = '';
 				$t1 = '';
 				foreach ( $bgj as $x ) {
-					if ( preg_match( '/không|chưa/iu', $x[0] ) ) {
+					if ( preg_match( '/không|chưa|not|exclud|не входит|не включ|不含|不包|불포함|포함되지|含まれない|含まれません/iu', $x[0] ) ) {
 						$no .= $x[1];
 					} else {
 						$t1  = $t1 ?: $x[0];
@@ -1757,7 +1858,7 @@ function rooty_tnd_trang( $pid ) {
 				$bgj = array();
 			}
 			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
-			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
+			$h2 = preg_match( '/^(chi tiết tour|tour details?|детали тура|行程详情|투어 상세|ツアー詳細)$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
 			foreach ( $khoi as $vao => $ds ) {
 				if ( ! $ds ) {
 					continue;
@@ -1839,16 +1940,29 @@ function rooty_tnd_trang( $pid ) {
 	);
 	// H2 từng phần dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa) — sửa ở CMS tab ④, trống thì tự ghép
 	$vi_id = rooty_tnd_vi( $pid );
-	$tn    = trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) );
+	$ng    = rooty_tnd_ng();
+	$tn    = 'vi' === $ng ? trim( (string) get_field( 'rt_bt_h2_ten', $vi_id ) ) : ''; // tên ngắn / H2 nhập ở CMS là tiếng Việt
 	if ( '' === $tn ) {
 		$tn = trim( (string) preg_split( '/\s+[–—-]\s+|:/u', html_entity_decode( wp_strip_all_tags( $ten ), ENT_QUOTES, 'UTF-8' ) )[0] );
 	}
 	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
+	$mau_h2  = array(
+		'en' => array( 1 => 'What are the highlights of the %s?', 2 => '%s itinerary', 3 => 'What does the %s include?', 4 => 'Policies & notes for the %s' ),
+		'ru' => array( 1 => 'Чем интересен тур «%s»?', 2 => 'Программа тура «%s»', 3 => 'Что входит в тур «%s»?', 4 => 'Правила и советы для тура «%s»' ),
+		'zh' => array( 1 => '%s有什么亮点？', 2 => '%s行程', 3 => '%s包含哪些内容？', 4 => '%s须知与政策' ),
+		'ko' => array( 1 => '%s의 하이라이트는?', 2 => '%s 일정', 3 => '%s에는 무엇이 포함되나요?', 4 => '%s 정책 및 유의사항' ),
+		'ja' => array( 1 => '%sの見どころは？', 2 => '%sのスケジュール', 3 => '%sには何が含まれますか？', 4 => '%sの規定と注意事項' ),
+	);
+	if ( isset( $mau_h2[ $ng ] ) ) {
+		foreach ( $mau_h2[ $ng ] as $n => $m ) {
+			$h2_mac[ $n ] = sprintf( $m, $tn );
+		}
+	}
 	// Phần 1: ô «H2 Phần 1» (CMS) hoặc tự ghép. Phần 2–4 (chị Hân 22/12/2026): H2 = tên khối đầu tiên của phần (sửa thẳng ô «Tên khối»),
 	// khối đó không lặp lại tiêu đề H3; khối đầu nằm trong 2 thẻ cạnh nhau (vd «Lưu ý» / «Chính sách») thì giữ tên thẻ, H2 tự ghép.
-	$tab['overview'][1] = 'Phần 1 · ' . ( trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) ?: $h2_mac[1] );
+	$tab['overview'][1] = 'Phần 1 · ' . ( ( 'vi' === $ng ? trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) : '' ) ?: $h2_mac[1] );
 	foreach ( array( 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
 		$tieu = '';
 		if ( preg_match( '#<h3[^>]*>(.*?)</h3>#su', $phan[ $k ], $x, PREG_OFFSET_CAPTURE ) && false === strpos( substr( $phan[ $k ], 0, $x[0][1] ), 'rtt-cards' ) ) {
@@ -1870,7 +1984,10 @@ function rooty_tnd_trang( $pid ) {
 	$cfg = rooty_tnd_cfg( $pid );
 	$opt = rooty_tnd_opt();
 	$bt  = $cfg ? array( 'cfg' => $cfg, 'opt' => array( 'ty_gia' => $opt['ty_gia'], 'xe' => $opt['xe'], 'seawalker' => $cfg['seawalker'] ? $opt['seawalker'] : array(), 'vung' => $opt['vung'], 'chot_gio' => $opt['chot_gio'], 'chot_ngay' => $opt['chot_ngay'] ) ) : null;
-	$dm  = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
+	do_action( 'wpml_switch_language', 'vi' ); // trang danh mục «Tour Phú Quốc trong ngày» (bản tiếng Việt) → bản cùng ngôn ngữ với trang đang xem
+	$dm = url_to_postid( home_url( '/tour-phu-quoc-trong-ngay/' ) );
+	do_action( 'wpml_switch_language', null );
+	$dm = $dm ? (int) apply_filters( 'wpml_object_id', $dm, 'page', true ) : 0;
 	$img = function ( $id, $size, $attr = '' ) use ( $ten ) {
 		$src = wp_get_attachment_image_src( $id, $size );
 		$big = wp_get_attachment_image_src( $id, 'full' );
@@ -2040,10 +2157,13 @@ add_action( 'template_redirect', function () {
 	}
 	$xem = isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
 	$id  = get_queried_object_id();
-	if ( ! $xem && ! rooty_tnd_bat( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
+	if ( ! $xem && ! rooty_tnd_hien_moi( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
 		return;
 	}
-	if ( ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) || ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
+	if ( ! isset( rooty_tnd_tu_dien()[ rooty_tnd_ng() ] ) && 'vi' !== rooty_tnd_ng() ) { // ngôn ngữ chưa có bảng dịch giao diện
+		return;
+	}
+	if ( ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
 		return;
 	}
 	// Link xem thử ?giao_dien=moi: noindex. Trang đã bật cho khách: robots theo Rank Math. URL / title / canonical / schema giữ nguyên
@@ -2054,6 +2174,7 @@ add_action( 'template_redirect', function () {
 		} );
 	}
 	get_header();
+	ob_start(); // bản dịch: chữ khung giao diện dịch theo bảng (nội dung tour lấy từ bản dịch của sản phẩm)
 	echo rooty_tnd_trang( $id ); // phpcs:ignore
 	?>
 <div class="rt-theme-bridge" hidden>
@@ -2188,7 +2309,9 @@ RTTND;
 		'{{TITLE}}' => esc_html( get_the_title( $id ) ),
 		'{{THUMB}}' => get_the_post_thumbnail( $id, 'medium', array( 'class' => 'thumbnail-type-hotel-form', 'alt' => '' ) ),
 	) );
+	echo rooty_tnd_dich_html( ob_get_clean() ); // phpcs:ignore
 	?>
+<script>window.RTT_T = <?php echo wp_json_encode( (object) ( rooty_tnd_tu_dien()[ rooty_tnd_ng() ] ?? array() ), JSON_UNESCAPED_UNICODE ); ?>;</script>
 <style id="rt-tour-css">
 <?php echo <<<'RTTND'
 /* Rooty · Tour trong ngày giao diện mới (snippet riêng, chị Hân 19/12/2026) — theo mẫu rootyphuquoc.netlify.app/chi-tiet-tour/
@@ -2541,6 +2664,8 @@ RTTND;
   if (!main) return;
   var tien = function (n) { return Number(n).toLocaleString('vi-VN') + 'đ'; };
   var vnDate = function (iso) { return iso.split('-').reverse().join('/'); };
+  // bản dịch (chị Hân 22/12/2026): chữ khách nhìn thấy dịch theo bảng window.RTT_T (trang tiếng Việt: bảng rỗng → giữ nguyên)
+  var T = function (s) { var d = window.RTT_T || {}; return Object.prototype.hasOwnProperty.call(d, s) ? d[s] : s; };
 
   /* ---- Ảnh: bấm để phóng to, chuyển ảnh ---- */
   var all = Array.prototype.map.call(main.querySelectorAll('.rtt-gal-all i'), function (i) {
@@ -2629,11 +2754,11 @@ RTTND;
     return d.toISOString().slice(0, 10);
   };
   if (BT) ngay.min = ngaySom();
-  var KHOA = 'Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.';
+  var KHOA = T('Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.');
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
-  var rieng = function () { return !laGhep((goi[st.i] || {}).ten); };
+  var rieng = function () { var g = goi[st.i] || {}; return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   // Tiền tệ: chỉ quy đổi để xem, thanh toán vẫn VNĐ (tỷ giá nhập ở «Sản phẩm › Cài đặt tour trong ngày»)
@@ -2662,7 +2787,7 @@ RTTND;
     if (st.ngay) {
       (g.lich || []).forEach(function (l) {
         // dòng trên được ưu tiên, ô trống = giữ giá gói (giống máy chủ / #87722)
-        if (!out.ghi && st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl || g.nl, te: l.te || g.te, ghi: l.ghi || ('Giá áp dụng từ ' + vnDate(l.tu)) };
+        if (!out.ghi && st.ngay >= l.tu && st.ngay <= (l.den || '9999-12-31')) out = { nl: l.nl || g.nl, te: l.te || g.te, ghi: l.ghi || (T('Giá áp dụng từ ') + vnDate(l.tu)) };
       });
     }
     return out;
@@ -2688,21 +2813,21 @@ RTTND;
       if (!C || !C.rieng_bat) { kq.lh = true; return kq; }
       var ve = nl + te / 2, bv = Math.max(Math.floor(ve), C.rieng_min), b = null;
       C.rieng_bac.forEach(function (x) { if (bv >= x.tu && (x.den === '' || x.den === 0 || bv <= x.den)) b = x; });
-      if (!b || !b.nl) { kq.lh = true; kq.loi = 'Đoàn ' + bv + ' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'; return kq; }
+      if (!b || !b.nl) { kq.lh = true; kq.loi = T('Đoàn ') + bv + T(' khách cần điều hành báo giá. Vui lòng liên hệ Rooty Trip.'); return kq; }
       var gn = b.nl, gt = b.te !== '' ? b.te : Math.round(gn / 2), qv = quyTac();
-      if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
+      if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || (T('Giá theo ngày đi ') + vnDate(st.ngay)); }
       var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
       kq.don_nl = gn; kq.don_te = gt;
-      kq.dong.push([ve < C.rieng_min ? 'Tour riêng · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
+      kq.dong.push([ve < C.rieng_min ? T('Tour riêng · mức tối thiểu ') + C.rieng_min + T(' khách × ') + tt(gn) : nl + T(' người lớn × ') + tt(gn) + (te ? ' + ' + te + T(' trẻ em × ') + tt(gt) : ''), tour]);
       if (C.rieng_giam_pt > 0 && (C.rieng_giam === 'luon' || (C.rieng_giam === 'tu10' && ve >= 10))) {
         var gg = Math.round(tour * C.rieng_giam_pt / 100 / 1000) * 1000;
         tour -= gg; kq.tk += gg;
-        kq.dong.push(['Ưu đãi tour riêng −' + C.rieng_giam_pt + '%', -gg]);
+        kq.dong.push([T('Ưu đãi tour riêng −') + C.rieng_giam_pt + '%', -gg]);
       }
       if (C.ve_nl && (!C.ve_tu_chon || st.ve)) {
         var tv = nl * C.ve_nl + te * C.ve_te;
         tour += tv;
-        kq.dong.push([C.ve_ten + ' (' + nl + ' × ' + tt(C.ve_nl) + (te ? ' + ' + te + ' × ' + tt(C.ve_te) : '') + ')', tv]);
+        kq.dong.push([T(C.ve_ten) + ' (' + nl + ' × ' + tt(C.ve_nl) + (te ? ' + ' + te + ' × ' + tt(C.ve_te) : '') + ')', tv]);
       }
       kq.tour = tour;
       var x = xe();
@@ -2713,15 +2838,15 @@ RTTND;
         return m === '' || m < 0 || m === undefined ? null : m;
       };
       if (st.don === -2) {
-        if (C.khong_xe && x && x.giam) kq.phi.push(['Không dùng xe đưa đón (xe ' + x.cho + ' chỗ)', -x.giam]);
+        if (C.khong_xe && x && x.giam) kq.phi.push([T('Không dùng xe đưa đón (xe ') + x.cho + T(' chỗ)'), -x.giam]);
       } else {
         var m1 = mv(st.don), m2 = mv(st.tra);
         if (m1 === null || m2 === null) kq.vh = true;
         var mm = Math.max(m1 || 0, m2 || 0);
-        if (mm > 0) kq.phi.push(['Phụ thu đón / trả ' + C.don_rieng[(m1 || 0) >= (m2 || 0) ? st.don : st.tra].ten + ' (xe ' + x.cho + ' chỗ)', mm]);
+        if (mm > 0) kq.phi.push([T('Phụ thu đón / trả ') + C.don_rieng[(m1 || 0) >= (m2 || 0) ? st.don : st.tra].ten + ' (xe ' + x.cho + T(' chỗ)'), mm]);
       }
-      if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push(['HDV ' + C.hdv[st.hdv].ten, C.hdv[st.hdv].muc]);
-      else if (st.hdv === -2 && C.khong_hdv) kq.phi.push(['Không dùng hướng dẫn viên', -C.khong_hdv]);
+      if (st.hdv >= 0 && C.hdv[st.hdv]) kq.phi.push([T('HDV ') + T(C.hdv[st.hdv].ten), C.hdv[st.hdv].muc]);
+      else if (st.hdv === -2 && C.khong_hdv) kq.phi.push([T('Không dùng hướng dẫn viên'), -C.khong_hdv]);
       var anN = C.an_rieng !== '' ? C.an_rieng : C.an_nl;
     } else {
       var p = giaGhep();
@@ -2729,9 +2854,9 @@ RTTND;
       kq.don_nl = p.nl; kq.don_te = p.te; kq.ghi = p.ghi;
       var vq = nl + te / 2, nhom = g.giam && vq > 4 && b2cCon() ? Math.round((vq - 4) * g.giam) : 0;
       kq.tour = nl * p.nl + te * p.te - nhom;
-      kq.dong.push([nl + ' người lớn × ' + tt(p.nl), nl * p.nl]);
-      if (te) kq.dong.push([te + ' trẻ em × ' + tt(p.te), te * p.te]);
-      if (nhom) kq.dong.push(['Ưu đãi nhóm từ vé thứ 5', -nhom]);
+      kq.dong.push([nl + T(' người lớn × ') + tt(p.nl), nl * p.nl]);
+      if (te) kq.dong.push([te + T(' trẻ em × ') + tt(p.te), te * p.te]);
+      if (nhom) kq.dong.push([T('Ưu đãi nhóm từ vé thứ 5'), -nhom]);
       kq.tk += nhom + (C && C.b2c ? (b2cCon() ? C.b2c * nl : 0) : (g.goc > p.nl ? (g.goc - p.nl) * nl : 0));
       var z = C && st.don >= 0 ? C.don[st.don] : null;
       if (C && !C.don_mien_phi && (st.don === -3 || (st.don >= 0 && (!z || z.muc < 0)))) {
@@ -2739,23 +2864,23 @@ RTTND;
       } else if (C && st.don >= 0 && !C.don_mien_phi) {
         if (z.bac) {
           var mk = theoBac(z.bac, nl + te);
-          if (mk === null) { kq.loi = 'Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'; return kq; }
-          if (mk) kq.phi.push(['Phụ thu đón ' + z.ten + ' (' + (nl + te) + ' khách × ' + tt(mk) + ')', mk * (nl + te)]);
-        } else if (z.muc > 0) kq.phi.push(['Phụ thu đón ' + z.ten + ' (theo nhóm)', z.muc]);
+          if (mk === null) { kq.loi = T('Nhóm đông, vui lòng liên hệ để báo phụ thu đón.'); return kq; }
+          if (mk) kq.phi.push([T('Phụ thu đón ') + z.ten + ' (' + (nl + te) + T(' khách × ') + tt(mk) + ')', mk * (nl + te)]);
+        } else if (z.muc > 0) kq.phi.push([T('Phụ thu đón ') + z.ten + T(' (theo nhóm)'), z.muc]);
       } else if (C && st.don === -2 && C.tu_tuc) {
-        kq.phi.push(['Tự túc đến điểm tập trung (' + (nl + te) + ' khách)', -C.tu_tuc * (nl + te)]);
+        kq.phi.push([T('Tự túc đến điểm tập trung (') + (nl + te) + T(' khách)'), -C.tu_tuc * (nl + te)]);
       }
-      if (C && st.hl && C.hanh_ly) kq.phi.push(['Hành lý chiếm ghế xe (' + st.hl + ' ghế)', st.hl * C.hanh_ly]);
+      if (C && st.hl && C.hanh_ly) kq.phi.push([T('Hành lý chiếm ghế xe (') + st.hl + T(' ghế)'), st.hl * C.hanh_ly]);
       var anN = C ? C.an_nl : '';
     }
     if (C && st.an && anN !== '') {
       var anT = C.an_te !== '' ? C.an_te : anN, ga = nl * anN + te * anT;
-      if (ga) kq.phi.push(['Không dùng ' + (C.an_ten || 'bữa ăn') + ' (' + (nl + te) + ' khách)', -ga]);
+      if (ga) kq.phi.push([T('Không dùng ') + T(C.an_ten || 'bữa ăn') + ' (' + (nl + te) + T(' khách)'), -ga]);
     }
     if (C && C.seawalker) {
       (O.seawalker || []).forEach(function (s, k) {
         var q = st.sw[k] || 0;
-        if (q) kq.phi.push([s.ten + ' (' + q + ' ' + (s.dv || 'khách') + ' × ' + tt(s.gia) + ')', q * s.gia]);
+        if (q) kq.phi.push([T(s.ten) + ' (' + q + ' ' + T(s.dv || 'khách') + ' × ' + tt(s.gia) + ')', q * s.gia]);
       });
     }
     kq.tong = Math.max(0, kq.tour + kq.phi.reduce(function (a, x) { return a + x[1]; }, 0));
@@ -2770,27 +2895,27 @@ RTTND;
     var op = function (v, chu, tat) { return '<option value="' + v + '"' + (st.don === v ? ' selected' : '') + (tat ? ' disabled' : '') + '>' + esc(chu) + '</option>'; };
     if (rieng()) {
       var x = xe();
-      o += '<optgroup label="Không phụ thu">' + op(-1, 'Khu vực trung tâm') + '</optgroup>';
+      o += T('<optgroup label="Không phụ thu">') + op(-1, T('Khu vực trung tâm')) + '</optgroup>';
       if (C.don_rieng.length && x) {
-        o += '<optgroup label="Điểm đón / ghé thêm · theo xe ' + x.cho + ' chỗ">';
+        o += T('<optgroup label="Điểm đón / ghé thêm · theo xe ') + x.cho + T(' chỗ">');
         C.don_rieng.forEach(function (d, k) {
           var m = d['x' + x.cho];
-          o += op(k, d.ten + ' · ' + (m === '' || m < 0 ? 'liên hệ vận hành' : (m ? '+' + tt(m) : 'không phụ thu')), m === '' || m < 0);
+          o += op(k, d.ten + ' · ' + (m === '' || m < 0 ? T('liên hệ vận hành') : (m ? '+' + tt(m) : T('không phụ thu'))), m === '' || m < 0);
         });
         o += '</optgroup>';
       }
-      if (C.khong_xe && x && x.giam) o += '<optgroup label="Tự túc">' + op(-2, 'Không dùng xe đưa đón (−' + tt(x.giam) + ')') + '</optgroup>';
+      if (C.khong_xe && x && x.giam) o += T('<optgroup label="Tự túc">') + op(-2, T('Không dùng xe đưa đón (−') + tt(x.giam) + ')') + '</optgroup>';
     } else {
-      var a = op(-1, 'Khu vực trung tâm'), b = '';
+      var a = op(-1, T('Khu vực trung tâm')), b = '';
       C.don.forEach(function (z, k) {
         if (z.muc < 0) return;
         var mien = !z.bac && !z.muc || (z.bac && !/[1-9]/.test(z.bac.replace(/\d+-\d+:/g, '')));
         if (mien) a += op(k, z.ten);
-        else b += op(k, z.ten + ' · ' + (z.bac ? 'phụ thu theo khách' : '+' + tt(z.muc) + '/nhóm'));
+        else b += op(k, z.ten + ' · ' + (z.bac ? T('phụ thu theo khách') : '+' + tt(z.muc) + T('/nhóm')));
       });
-      o += '<optgroup label="Nhóm A · Miễn phí đưa đón">' + a + '</optgroup>';
-      if (b) o += '<optgroup label="Nhóm B · Phụ thu đón ngoài khu vực">' + b + '</optgroup>';
-      if (C.tu_tuc) o += '<optgroup label="Nhóm C · Tự túc">' + op(-2, 'Tự túc đến điểm tập trung (−' + tt(C.tu_tuc) + '/khách)') + '</optgroup>';
+      o += T('<optgroup label="Nhóm A · Miễn phí đưa đón">') + a + '</optgroup>';
+      if (b) o += T('<optgroup label="Nhóm B · Phụ thu đón ngoài khu vực">') + b + '</optgroup>';
+      if (C.tu_tuc) o += T('<optgroup label="Nhóm C · Tự túc">') + op(-2, T('Tự túc đến điểm tập trung (−') + tt(C.tu_tuc) + T('/khách)')) + '</optgroup>';
     }
     sel.innerHTML = o;
     sel.hidden = BD;
@@ -2854,7 +2979,7 @@ RTTND;
               ul.innerHTML = ds.map(function (f) {
                 var a = f.properties || {}, chu = [a.name, [a.housenumber, a.street].filter(Boolean).join(' '), a.district || a.locality || a.city].filter(Boolean).join(', ');
                 return '<li data-lat="' + f.geometry.coordinates[1] + '" data-lng="' + f.geometry.coordinates[0] + '" data-chu="' + esc(chu) + '">' + esc(chu) + '</li>';
-              }).join('') || '<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>';
+              }).join('') || T('<li class="rtt-goiy-0">Không thấy gợi ý – thử tên khác, hoặc bấm «Không tìm thấy địa chỉ trong gợi ý».</li>');
               ul.hidden = false;
           });
         }, 350);
@@ -2899,20 +3024,20 @@ RTTND;
   var veChon = function () {
     var o = $('[data-chon-tom]');
     if (!o) return;
-    var f = form.elements, kh = [st.nl + ' người lớn'];
-    if (st.te) kh.push(st.te + ' trẻ em');
-    if (st.eb) kh.push(st.eb + ' em bé');
-    var don = st.tutuc ? 'Tự túc đến điểm tập trung' : (f.address && f.address.value.trim()) || '',
+    var f = form.elements, kh = [st.nl + T(' người lớn')];
+    if (st.te) kh.push(st.te + T(' trẻ em'));
+    if (st.eb) kh.push(st.eb + T(' em bé'));
+    var don = st.tutuc ? T('Tự túc đến điểm tập trung') : (f.address && f.address.value.trim()) || '',
       tra = !st.tutuc && f.address_tra && f.address_tra.value.trim(),
       cu = f.khach_cu && f.khach_cu.value.trim(), gh = f.note && f.note.value.trim(),
       d = [
-        ['Ngày đi', st.ngay ? vnDate(st.ngay) : '', 'Chưa chọn ngày'],
-        ['Loại tour', (goi[st.i] || {}).ten || ''],
-        ['Số khách', kh.join(' · ')],
-        ['Điểm đón', don, 'Chưa nhập điểm đón'],
-        tra ? ['Trả khách', tra] : null,
-        cu ? ['Khách cũ', 'Có (CSKH xác nhận giảm 10%)'] : null,
-        gh ? ['Ghi chú', gh.length > 80 ? gh.slice(0, 80) + '…' : gh] : null
+        [T('Ngày đi'), st.ngay ? vnDate(st.ngay) : '', T('Chưa chọn ngày')],
+        [T('Loại tour'), (goi[st.i] || {}).ten || ''],
+        [T('Số khách'), kh.join(' · ')],
+        [T('Điểm đón'), don, T('Chưa nhập điểm đón')],
+        tra ? [T('Trả khách'), tra] : null,
+        cu ? [T('Khách cũ'), T('Có (CSKH xác nhận giảm 10%)')] : null,
+        gh ? [T('Ghi chú'), gh.length > 80 ? gh.slice(0, 80) + '…' : gh] : null
       ];
     o.innerHTML = d.filter(Boolean).map(function (x) {
       return '<p><span>' + esc(x[0]) + '</span><strong' + (x[1] ? '' : ' class="rtt-tam-thieu"') + '>' + esc(x[1] || x[2] || '') + '</strong></p>';
@@ -2924,15 +3049,15 @@ RTTND;
     var vip = rieng(), co = function (s, b) { var e = $(s); if (e) e.hidden = !b; };
     var anN = C ? (vip && C.an_rieng !== '' ? C.an_rieng : C.an_nl) : '';
     co('[data-an]', C && anN !== '' && anN > 0);
-    if (C && anN !== '') $('[data-an-chu]').textContent = 'Không dùng ' + (C.an_ten || 'bữa ăn') + ' (−' + tt(anN) + '/khách có suất ăn)';
+    if (C && anN !== '') $('[data-an-chu]').textContent = T('Không dùng ') + T(C.an_ten || 'bữa ăn') + ' (−' + tt(anN) + T('/khách có suất ăn)');
     co('[data-ve]', vip && C && C.ve_nl && C.ve_tu_chon);
-    if (C && C.ve_nl) $('[data-ve-chu]').textContent = 'Thêm ' + C.ve_ten + ' (' + tt(C.ve_nl) + '/khách)';
+    if (C && C.ve_nl) $('[data-ve-chu]').textContent = T('Thêm ') + T(C.ve_ten) + ' (' + tt(C.ve_nl) + T('/khách)');
     var coHdv = vip && C && (C.hdv.length || C.khong_hdv);
     co('[data-hdv]', coHdv);
     if (coHdv) {
-      var h = '<option value="-1">Tiếng Việt (đã gồm)</option>';
-      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + '/ngày)</option>'; });
-      if (C.khong_hdv) h += '<option value="-2">Không dùng hướng dẫn viên (−' + tt(C.khong_hdv) + '/đoàn)</option>';
+      var h = T('<option value="-1">Tiếng Việt (đã gồm)</option>');
+      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + T('/ngày)</option>'); });
+      if (C.khong_hdv) h += T('<option value="-2">Không dùng hướng dẫn viên (−') + tt(C.khong_hdv) + T('/đoàn)</option>');
       $('[data-hdv-chon]').innerHTML = h;
       $('[data-hdv-chon]').value = String(st.hdv);
     } else st.hdv = -1;
@@ -2944,10 +3069,10 @@ RTTND;
       // Danh sách theo nhóm (Lặn biển / Thể thao biển…), mỗi dòng: tên, mô tả, giá / khách hoặc / lượt
       var nhomTr = null;
       $('[data-sw-ds]').innerHTML = O.seawalker.map(function (s, k) {
-        var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(s.nhom) + '</p>' : '';
+        var dau = s.nhom && s.nhom !== nhomTr ? '<p class="rtt-sw-nhom">' + esc(T(s.nhom)) + '</p>' : '';
         nhomTr = s.nhom;
-        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p title="' + esc(s.ten) + '">' + esc(s.ten) + '</p><small><b>' + tt(s.gia) + '/' + esc(s.dv || 'khách') + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + (s.mo_ta ? '<span class="rtt-sw-mt"> · ' + esc(s.mo_ta) + '</span>' : '') + '</small></div>'
-          + '<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>';
+        return dau + '<div class="rtt-sw-i" data-k="' + k + '"><div><p title="' + esc(T(s.ten)) + '">' + esc(T(s.ten)) + '</p><small><b>' + tt(s.gia) + '/' + esc(T(s.dv || 'khách')) + '</b>' + (s.goc > s.gia ? ' <s>' + tt(s.goc) + '</s>' : '') + (s.mo_ta ? '<span class="rtt-sw-mt"> · ' + esc(T(s.mo_ta)) + '</span>' : '') + '</small></div>'
+          + T('<div class="rtt-cnt"><button type="button" data-b="-1" aria-label="Bớt">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm">+</button></div></div>');
       }).join('');
       Array.prototype.forEach.call($('[data-sw-ds]').querySelectorAll('.rtt-sw-i'), function (row) {
         var k = Number(row.dataset.k);
@@ -2968,22 +3093,22 @@ RTTND;
     var r = tinh();
     $('[data-dat]').hidden = r.lh;
     $('[data-lh]').hidden = !r.lh;
-    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : 'Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.';
+    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : T('Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.');
     var dg = r.don_nl;
     // tour riêng: bỏ nhãn, giá ghi liền «…đ/khách» (chị Hân 22/12/2026)
     $('.rtt-lbl-hang').hidden = !!(vip && dg);
-    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? '/khách' : '') : 'Liên hệ';
-    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
+    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? T('/khách') : '') : T('Liên hệ');
+    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : T('Liên hệ');
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
     var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;
     var co = gocGia > dg, goc = $('[data-goc]');
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     var ng = $('[data-ngay-ghi]');
-    ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
+    ng.textContent = T(r.ghi || ''); ng.hidden = !r.ghi;
     var gg = $('[data-goi-ghi]'), ud = '';
-    if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
-    else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
-    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + g.ghi : '');
+    if (vip && C && C.rieng_bat) ud = T('Giá theo số khách trong đoàn') + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? T(' · giảm ') + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? T(' · từ 10 vé giảm ') + C.rieng_giam_pt + '%' : '') + '.';
+    else if (!vip && C && C.uu_dai && b2cCon()) ud = T(C.uu_dai) + '.';
+    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + T(g.ghi) : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;
     form.querySelector('[data-loai="te"]').hidden = !vip && !r.don_te && !r.lh;
@@ -2995,24 +3120,24 @@ RTTND;
     // Nhãn điểm đón + hành lý
     var nhan = $('[data-don-nhan]'), dp = r.phi.filter(function (x) { return /^Phụ thu đón|^Tự túc|^Không dùng xe/.test(x[0]); })[0];
     nhan.hidden = !C;
-    nhan.textContent = C && !vip && C.don_mien_phi ? 'Miễn phí đưa đón' : dp ? (dp[1] > 0 ? 'Phụ thu +' : 'Giảm ') + tt(Math.abs(dp[1])) : 'Không phụ thu (0đ)';
+    nhan.textContent = C && !vip && C.don_mien_phi ? T('Miễn phí đưa đón') : dp ? (dp[1] > 0 ? T('Phụ thu +') : T('Giảm ')) + tt(Math.abs(dp[1])) : T('Không phụ thu (0đ)');
     nhan.classList.toggle('rtt-don-phu', !!(dp && dp[1] > 0));
     var dgh = $('[data-don-ghi]');
-    dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? 'Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.' : 'Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.') : '';
+    dgh.textContent = r.loi && !r.lh ? r.loi : st.don === -2 ? (vip ? T('Đoàn tự đi đến điểm bắt đầu tour, không dùng xe đưa đón.') : T('Khách tự đến điểm tập trung của tour, không dùng xe đưa đón.')) : '';
     if (!dgh.textContent && BD && !st.tutuc && st.lat !== null) {
       var kd = khu(st.lat, st.lng), kt = st.tlat !== null ? khu(st.tlat, st.tlng) : -2;
-      dgh.textContent = 'Khu vực đón: ' + (kd >= 0 ? VUNG[kd].ten : 'ngoài các vùng đã có') + (kt > -2 ? ' · trả: ' + (kt >= 0 ? VUNG[kt].ten : 'ngoài các vùng đã có') : '')
-        + ' · ' + (r.vh ? 'phụ thu: Vận hành xác nhận qua Zalo' : dp && dp[1] > 0 ? 'phụ thu +' + tt(dp[1]) : 'không phụ thu (0đ)');
+      dgh.textContent = T('Khu vực đón: ') + (kd >= 0 ? VUNG[kd].ten : T('ngoài các vùng đã có')) + (kt > -2 ? T(' · trả: ') + (kt >= 0 ? VUNG[kt].ten : T('ngoài các vùng đã có')) : '')
+        + ' · ' + (r.vh ? T('phụ thu: Vận hành xác nhận qua Zalo') : dp && dp[1] > 0 ? T('phụ thu +') + tt(dp[1]) : T('không phụ thu (0đ)'));
     }
     dgh.classList.toggle('rtt-don-ghi-vung', !r.loi && BD && !st.tutuc && st.lat !== null);
     dgh.hidden = !dgh.textContent;
     $('[data-bd-vh]').hidden = !r.vh;
-    if (r.vh) { nhan.textContent = 'Phụ thu: Vận hành xác nhận'; nhan.classList.add('rtt-don-phu'); }
-    else if (BD && !st.tutuc && st.lat === null && C && !form.elements.address.value.trim()) { nhan.textContent = 'Nhập địa chỉ đón'; nhan.classList.remove('rtt-don-phu'); }
+    if (r.vh) { nhan.textContent = T('Phụ thu: Vận hành xác nhận'); nhan.classList.add('rtt-don-phu'); }
+    else if (BD && !st.tutuc && st.lat === null && C && !form.elements.address.value.trim()) { nhan.textContent = T('Nhập địa chỉ đón'); nhan.classList.remove('rtt-don-phu'); }
     var tuO = $('[data-tu-tuc]'), xx = xe(), tuTien = C ? (vip ? (C.khong_xe && xx && xx.giam ? xx.giam : 0) : (!C.don_mien_phi && C.tu_tuc ? C.tu_tuc : 0)) : 0;
     if (tuO) {
       tuO.hidden = !tuTien;
-      if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? 'Đoàn tự đi, không dùng xe đưa đón (−' + tt(tuTien) + ')' : 'Tự túc đến điểm tập trung (−' + tt(tuTien) + '/khách)';
+      if (tuTien) $('[data-tu-tuc-chu]').textContent = vip ? T('Đoàn tự đi, không dùng xe đưa đón (−') + tt(tuTien) + ')' : T('Tự túc đến điểm tập trung (−') + tt(tuTien) + T('/khách)');
       else if (st.tutuc) { st.tutuc = false; $('[data-tu-tuc-chk]').checked = false; hienTuTuc(); }
     }
     var trO = $('[data-bd-tra]');
@@ -3028,10 +3153,10 @@ RTTND;
     // Tạm tính
     veChon();
     var dong = r.dong.concat(r.phi).map(function (x, k) { return '<p' + (x[1] < 0 ? ' class="rtt-giam"' : '') + '><span>' + (k + 1) + '. ' + esc(x[0]) + '</span><strong>' + (x[1] < 0 ? '−' + tt(-x[1]) : tt(x[1])) + '</strong></p>'; }).join('')
-      + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '');
+      + (st.eb ? '<p><span>' + st.eb + T(' em bé</span><strong>Miễn phí</strong></p>') : '');
     $('[data-dong]').innerHTML = dong;
     var tk = $('[data-tk]');
-    tk.hidden = !r.tk; tk.textContent = r.tk ? 'Tiết kiệm ' + tt(r.tk) : '';
+    tk.hidden = !r.tk; tk.textContent = r.tk ? T('Tiết kiệm ') + tt(r.tk) : '';
     $('[data-tong]').textContent = tt(r.tong);
     window.__rttKq = r;
     return r;
@@ -3058,7 +3183,7 @@ RTTND;
   var swMo = $('[data-sw-mo]');
   if (swMo) swMo.addEventListener('click', function () {
     var ds = $('[data-sw-ds]'); ds.hidden = !ds.hidden;
-    swMo.textContent = ds.hidden ? 'Mở chọn' : 'Thu gọn';
+    swMo.textContent = ds.hidden ? T('Mở chọn') : T('Thu gọn');
     swMo.setAttribute('aria-expanded', ds.hidden ? 'false' : 'true');
   });
   var bgHop = main.querySelector('.rtt-bg');
@@ -3074,13 +3199,13 @@ RTTND;
       var c = [];
       Array.prototype.forEach.call(tc.querySelectorAll('input[type=checkbox]'), function (k) { if (k.checked && !k.closest('[hidden]')) c.push((k.closest('label') || {}).textContent.trim().split(/[(:]/)[0].trim()); });
       var cu = tc.querySelector('[name="khach_cu"]');
-      if (cu && cu.value.trim()) c.push('khách cũ');
+      if (cu && cu.value.trim()) c.push(T('khách cũ'));
       var sl = 0;
       Array.prototype.forEach.call(tc.querySelectorAll('[data-sw-ds] output'), function (o) { sl += Number(o.textContent) || 0; });
-      if (sl) c.push(sl + ' trải nghiệm');
+      if (sl) c.push(sl + T(' trải nghiệm'));
       var gh = tc.querySelector('#rtt-ghi');
-      if (gh && gh.value.trim()) c.push('có ghi chú');
-      tc.querySelector('[data-tc-tom]').textContent = c.length ? 'Đã chọn: ' + c.join(' · ') : 'Dịch vụ, khách cũ, lặn biển, ghi chú';
+      if (gh && gh.value.trim()) c.push(T('có ghi chú'));
+      tc.querySelector('[data-tc-tom]').textContent = c.length ? T('Đã chọn: ') + c.join(' · ') : T('Dịch vụ, khách cũ, lặn biển, ghi chú');
     };
     tc.addEventListener('input', tcTom);
     tc.addEventListener('change', tcTom);
@@ -3099,14 +3224,14 @@ RTTND;
     bao('');
     if (BT) ngay.min = ngaySom();
     if (st.ngay && st.ngay < ngay.min) { bao(KHOA); ngay.focus(); return; }
-    if (!st.ngay) { bao('Vui lòng chọn ngày khởi hành.'); ngay.focus(); return; }
+    if (!st.ngay) { bao(T('Vui lòng chọn ngày khởi hành.')); ngay.focus(); return; }
     var r = ve();
-    if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
+    if (!r.ok || r.loi) { bao(r.loi || T('Gói này cần liên hệ Rooty Trip để báo giá.')); return; }
     var don = form.elements.address;
-    if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
-      + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
-      + '<p class="rtt-pm-don">Điểm đón: ' + esc(st.don === -2 ? 'Tự túc đến điểm tập trung' : don.value.trim() || 'Tự túc') + '</p>';
+    if (!don.value.trim() && st.don !== -2) { bao(T('Vui lòng nhập điểm đón.')); don.focus(); return; }
+    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + T('<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>') + tt(r.tong) + '</strong></p>'
+      + (st.tt !== 'VND' ? T('<p class="rtt-pm-don">Thanh toán bằng VNĐ: ') + tien(r.tong) + '</p>' : '')
+      + T('<p class="rtt-pm-don">Điểm đón: ') + esc(st.don === -2 ? T('Tự túc đến điểm tập trung') : don.value.trim() || T('Tự túc')) + '</p>';
     bao('', pmMsg);
     pay.disabled = false;
     pm.hidden = false;
@@ -3119,7 +3244,7 @@ RTTND;
   pmf.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = Array.prototype.filter.call(pmf.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
-    if (bad) { bao('Vui lòng điền đủ và đúng các ô có dấu *.', pmMsg); bad.focus(); return; }
+    if (bad) { bao(T('Vui lòng điền đủ và đúng các ô có dấu *.'), pmMsg); bad.focus(); return; }
     var r = ve();
     var cu = (form.elements.khach_cu.value || '').trim();
     var sel = $('[data-don-chon]');
@@ -3141,7 +3266,7 @@ RTTND;
     var popup = document.querySelector('.m-buy-product-popup');
     var cf = popup && popup.querySelector('form.wpcf7-form');
     var human = pm.querySelector('.rtt-human'), lan = 0;
-    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.'); popup.classList.add('open'); };
+    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao(T('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.')); popup.classList.add('open'); };
     var gui = function () {
       var nghe = function (ev) {
         if (!cf.contains(ev.target)) return;
@@ -3158,19 +3283,19 @@ RTTND;
       var het = false;
       try { het = ts.isExpired('#' + w.id); } catch (x) { het = false; }
       if (o.value && !het) { gui(); return; }
-      bao('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.', pmMsg);
+      bao(T('Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.'), pmMsg);
       human.hidden = false;
       human.innerHTML = '';
       ts.render(human, { sitekey: w.getAttribute('data-sitekey'), action: w.getAttribute('data-action') || 'contact-form-7',
         language: w.getAttribute('data-language') || 'auto',
-        callback: function (tok) { o.value = tok; human.hidden = true; bao('Đang chuyển sang trang thanh toán…', pmMsg); gui(); } });
+        callback: function (tok) { o.value = tok; human.hidden = true; bao(T('Đang chuyển sang trang thanh toán…'), pmMsg); gui(); } });
     };
     // WP Rocket tải jQuery / script theme trễ → chờ tới khi nút của theme đã gắn sự kiện
     var go = function () {
       var jq = window.jQuery;
       var san = jq && jq._data && (jq._data(bridge, 'events') || {}).click;
       if (!san) {
-        if (++lan < 40) setTimeout(go, 250); else bao('Trang chưa tải xong, vui lòng thử lại sau vài giây.', pmMsg);
+        if (++lan < 40) setTimeout(go, 250); else bao(T('Trang chưa tải xong, vui lòng thử lại sau vài giây.'), pmMsg);
         return;
       }
       var box = jq('.rt-theme-bridge');
@@ -3186,7 +3311,7 @@ RTTND;
       jq("[data-name='your-address'] input").val(d.address);
       jq("[data-name='your-message'] textarea").val(d.note);
       pay.disabled = true;
-      bao('Đang chuyển sang trang thanh toán…', pmMsg);
+      bao(T('Đang chuyển sang trang thanh toán…'), pmMsg);
       popup.classList.remove('open');
       jq(bridge).trigger('click');
       // Theme tạo đơn tạm (created_order_fake) xong thì mở khung → đóng ngay, tự gửi form
@@ -3200,7 +3325,7 @@ RTTND;
         }
       }, 200);
     };
-    if (!bridge || !popup) { bao('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.', pmMsg); return; }
+    if (!bridge || !popup) { bao(T('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.'), pmMsg); return; }
     go();
   });
 })();

@@ -42,7 +42,8 @@ add_action( 'acf/init', function () {
 		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
-			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi). Chỉ bản tiếng Việt.' ) ),
+			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour (tiếng Việt) thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi).' ) ),
+			$f( 'bat_ngoai', 'Bật cả các ngôn ngữ khác (EN · RU · ZH · KO · JA)', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Cần bật ô bên trái. Trang bản dịch dùng giao diện mới: chữ giao diện dịch sẵn, nội dung lấy từ bản dịch của tour, giá / gói / phụ thu theo bản tiếng Việt. Chỉ nhập ở bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
 			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
 			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
@@ -327,8 +328,27 @@ function rooty_tnd_ngay_som() {
 	return $som->format( 'Y-m-d' );
 }
 
-function rooty_tnd_la_ghep( $ten ) {
-	return (bool) preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) );
+function rooty_tnd_la_ghep( $ten, $pid = 0 ) {
+	if ( preg_match( '/gh[eé]p|join|shared|group/iu', wp_strip_all_tags( (string) $ten ) ) ) {
+		return true;
+	}
+	// bản dịch («Групповой тур», «拼团游»…): theo gói cùng vị trí ở bản tiếng Việt
+	if ( $pid && rooty_tnd_vi( $pid ) !== (int) $pid && function_exists( 'rooty_tnd_goi' ) ) {
+		foreach ( rooty_tnd_goi( $pid ) as $g ) {
+			if ( rooty_vtq_chuan_tnd( $g['ten'] ) === rooty_vtq_chuan_tnd( $ten ) ) {
+				return ! empty( $g['ghep'] );
+			}
+		}
+	}
+	return false;
+}
+
+/** Trang này hiện giao diện mới cho khách: bản tiếng Việt theo ô «Bật giao diện mới cho khách»; bản dịch cần thêm ô «Bật cả các ngôn ngữ khác». */
+function rooty_tnd_hien_moi( $id ) {
+	if ( ! rooty_tnd_bat( $id ) ) {
+		return false;
+	}
+	return 'vi' === rooty_tnd_ng() || (bool) get_field( 'rt_bt_bat_ngoai', rooty_tnd_vi( $id ) );
 }
 
 /** Loại xe theo tổng số người trên xe. */
@@ -441,7 +461,7 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 	$tien = function ( $n ) {
 		return number_format( (float) $n, 0, ',', '.' ) . 'đ';
 	};
-	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi );
+	$kq['rieng'] = ! rooty_tnd_la_ghep( $ten_goi, $pid );
 	if ( $kq['rieng'] ) {
 		if ( ! $cfg['rieng_bat'] ) {
 			$kq['loi'] = 'Tour riêng chưa mở đặt online';
@@ -630,7 +650,7 @@ add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id )
 	}
 	$k = 'type_product_tour';
 	foreach ( $v as $i => $r ) {
-		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '' ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
+		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '', $post_id ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
 			continue;
 		}
 		$c  = rooty_tnd_chon_cookie( $post_id ) ?: array();
@@ -801,7 +821,7 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$id  = get_queried_object_id();
-	if ( rooty_tnd_bat( $id ) && ( ! defined( 'ICL_LANGUAGE_CODE' ) || 'vi' === ICL_LANGUAGE_CODE ) ) { // trang đang hiện giao diện mới
+	if ( rooty_tnd_hien_moi( $id ) ) { // trang đang hiện giao diện mới
 		return;
 	}
 	$cfg = rooty_tnd_la( $id ) ? rooty_tnd_cfg( $id ) : null;
