@@ -122,6 +122,10 @@
 .rtt-rich ul.rtt-chip { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 0; list-style: none; }
 .rtt-rich ul.rtt-chip li { padding: 3px 11px; border-radius: 999px; background: var(--t-soft); font-size: 13px; margin: 0; list-style: none; }
 .rtt-rich ul.rtt-chip li::before { content: none !important; }
+/* phần chính sách: danh sách ngắn 2 cột, dấu ✓ như thẻ Bao gồm (chị Hân 22/12/2026) */
+.rtt-rich ul.rtt-ds2-cs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; padding-left: 0; list-style: none; margin: 0 0 12px; }
+.rtt-rich ul.rtt-ds2-cs li { position: relative; padding-left: 22px; margin: 0; line-height: 1.5; list-style: none; }
+.rtt-rich ul.rtt-ds2-cs li::before { content: "✓" !important; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-cards-bg .rtt-card-no { padding: 14px 20px; }
 .rtt-cards-bg .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
 .rtt-cards-bg .rtt-card-no .rtt-rich > :last-child { margin-bottom: 0; }
@@ -255,6 +259,7 @@
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
   .rtt-card .rtt-rich ul.rtt-ds2 { grid-template-columns: 1fr; }
+  .rtt-rich ul.rtt-ds2-cs { grid-template-columns: 1fr 1fr; }
   .rtt-pm-2 { grid-template-columns: 1fr; }
   .rtt-menu-o { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtt-book { position: static; max-height: none; overflow: visible; }
