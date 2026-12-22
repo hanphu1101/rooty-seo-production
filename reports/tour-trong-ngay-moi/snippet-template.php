@@ -556,7 +556,7 @@ function rooty_tnd_trang( $pid ) {
               <p class="rtt-don-ghi" data-don-ghi hidden></p>
               <div class="rtt-o-dc"><input type="text" id="rtt-don" name="address" placeholder="Nhập tên khách sạn / resort / địa chỉ đón *" autocomplete="off" required><ul class="rtt-goiy" data-goiy hidden></ul></div>
               <?php if ( $bt && $bt['opt']['vung'] ) : ?><div class="rtt-bd" data-bd>
-                <p class="rtt-bd-ghi">Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính theo khu vực (chỉ một số khu ngoài trung tâm có phụ thu).</p>
+                <p class="rtt-bd-ghi">(chỉ một số khu ngoài trung tâm có phụ thu).</p>
                 <label class="rtt-chk rtt-bd-tra" data-bd-tra hidden><span>Trả khách ở điểm khác (chỉ tính phụ thu mức cao hơn)</span><input type="checkbox" data-bd-tra-chk></label>
                 <div class="rtt-o-dc" data-bd-tra-o hidden><input type="text" name="address_tra" placeholder="Địa chỉ trả khách" autocomplete="off" aria-label="Địa chỉ trả khách"><ul class="rtt-goiy" data-goiy-tra hidden></ul></div>
                 <label class="rtt-chk" data-tu-tuc hidden><span data-tu-tuc-chu></span><input type="checkbox" data-tu-tuc-chk></label>

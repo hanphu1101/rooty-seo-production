@@ -62,7 +62,13 @@
   // Khung đặt tour cố định khi cuộn trang mà không cuộn trong khung: cao hơn màn hình thì dính theo đáy khung
   var book = main.querySelector('.rtt-book');
   if (book) {
-    var dinh = function () { book.style.top = Math.min(76, window.innerHeight - book.offsetHeight - 16) + 'px'; };
+    // chị Hân 22/12/2026: đầu khung ngang đầu phần Giới thiệu (dưới hàng tab), chỉ khi 2 cột
+    var dauGt = main.querySelector('#sec-overview') || main.querySelector('.rtt-main .rtt-sec'), cot = main.querySelector('.rtt-main');
+    var dinh = function () {
+      var hai = cot && book.getBoundingClientRect().left >= cot.getBoundingClientRect().right;
+      book.style.marginTop = hai && dauGt ? Math.max(0, Math.round(dauGt.getBoundingClientRect().top - cot.getBoundingClientRect().top)) + 'px' : '';
+      book.style.top = Math.min(76, window.innerHeight - book.offsetHeight - 16) + 'px';
+    };
     dinh();
     window.addEventListener('resize', dinh);
     if ('ResizeObserver' in window) new ResizeObserver(dinh).observe(book);
