@@ -2260,7 +2260,8 @@ add_action( 'acf/init', function () {
 			array( 'key' => $k( 'ck_ds' ), 'label' => 'Các ô cam kết (kéo để đổi thứ tự)', 'name' => 'rt_dm_ck_ds', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm ô',
 				'instructions' => 'Để trống cả danh sách = hiện 4 ô mặc định (Chụp hình & Flycam · Đưa đón tận nơi · Giá rõ ràng · Hoàn hủy theo chính sách). Chỉ ghi điều có thật, có nguồn; chính sách hoàn hủy phải khớp trang chính sách.',
 				'sub_fields'   => array(
-					array( 'key' => $k( 'ck_icon' ), 'label' => 'Biểu tượng', 'name' => 'icon', 'type' => 'text', 'placeholder' => '📸', 'wrapper' => array( 'width' => '12' ) ),
+					array( 'key' => $k( 'ck_anh' ), 'label' => 'Ảnh biểu tượng (vuông, nền trong)', 'name' => 'anh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'library' => 'all', 'wrapper' => array( 'width' => '14' ) ),
+					array( 'key' => $k( 'ck_icon' ), 'label' => 'Hoặc emoji (khi không có ảnh)', 'name' => 'icon', 'type' => 'text', 'placeholder' => '📸', 'instructions' => 'Windows: bấm phím Windows + dấu chấm (.) để chọn emoji.', 'wrapper' => array( 'width' => '14' ) ),
 					array( 'key' => $k( 'ck_ten' ), 'label' => 'Tiêu đề (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => array( 'width' => '28' ) ),
 					array( 'key' => $k( 'ck_noi' ), 'label' => 'Nội dung', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
 				),
@@ -2382,7 +2383,7 @@ function rooty_tnd_dm_trang( $page ) {
 	$ck  = array();
 	foreach ( (array) get_field( 'rt_dm_ck_ds', $page ) as $r ) {
 		if ( is_array( $r ) && '' !== trim( (string) ( $r['tieu_de'] ?? '' ) ) ) {
-			$ck[] = array( trim( (string) ( $r['icon'] ?? '' ) ), trim( $r['tieu_de'] ), trim( (string) ( $r['mo_ta'] ?? '' ) ) );
+			$ck[] = array( trim( (string) ( $r['icon'] ?? '' ) ), trim( $r['tieu_de'] ), trim( (string) ( $r['mo_ta'] ?? '' ) ), (int) ( $r['anh'] ?? 0 ) );
 		}
 	}
 	if ( ! $ck ) {
@@ -2487,7 +2488,7 @@ function rooty_tnd_dm_trang( $page ) {
   <section id="sec-trust" class="trust-section"><div class="container"><div class="trust-banner">
     <div class="trust-header"><span class="trust-badge"><?php echo esc_html( $c( 'ck_nhan', '🌿 Cam kết của Rooty Trip' ) ); ?></span><h2><?php echo esc_html( $c( 'ck_td', 'Vì sao du khách chọn Tour trong ngày của Rooty Trip?' ) ); ?></h2><p><?php echo esc_html( $c( 'ck_mt', 'Rooty Trip trực tiếp tổ chức và điều hành tour tại Phú Quốc, lịch trình và giá niêm yết rõ trên từng trang tour.' ) ); ?></p></div>
     <div class="trust-grid">
-      <?php foreach ( $ck as $x ) : ?><div class="trust-item"><div class="trust-icon"><?php echo esc_html( $x[0] ); ?></div><h3><?php echo esc_html( $x[1] ); ?></h3><p><?php echo esc_html( $x[2] ); ?></p></div><?php endforeach; ?>
+      <?php foreach ( $ck as $x ) : ?><div class="trust-item"><div class="trust-icon"><?php echo ! empty( $x[3] ) ? wp_get_attachment_image( $x[3], 'thumbnail', false, array( 'class' => 'rt-ck-anh', 'alt' => '', 'loading' => 'lazy' ) ) : esc_html( $x[0] ); ?></div><h3><?php echo esc_html( $x[1] ); ?></h3><p><?php echo esc_html( $x[2] ); ?></p></div><?php endforeach; ?>
     </div>
   </div></div></section>
   <?php if ( trim( wp_strip_all_tags( $seo ) ) ) : ?><section class="rt-dm-seo"><div class="container rtt-rich"><?php echo $seo; // phpcs:ignore ?></div></section><?php endif; ?>
@@ -3563,6 +3564,7 @@ add_action( 'template_redirect', function () {
 @media (max-width: 1024px) { .rt-v2 .sp-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .rt-v2 .sp-grid { grid-template-columns: 1fr; } .rt-v2 .sp-thumb { width: 96px; } }
 .rt-v2 .spotlight-box .sp-card { border-color: #F3E3CC; }
+.rt-v2 .trust-icon img.rt-ck-anh { width: 30px; height: 30px; object-fit: contain; display: block; }
 RTTND;
 ?>
 </style>

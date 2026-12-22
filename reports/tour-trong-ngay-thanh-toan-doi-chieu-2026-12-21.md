@@ -224,3 +224,4 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Ô «tiêu đề khối gợi ý» chuyển từ «Cài đặt tour trong ngày» về khung trang (bỏ ô option rt_tnd_sp_td). Nút lọc: ô trang → ô cũ ở «Cài đặt tour trong ngày» → mặc định.
 - Trước khi đưa lên: bản live bị sửa tay 1 dòng (nút thẻ gợi ý «Đặt ngay →» → «Đặt ngay») — đã gộp vào nguồn (mặc định «Đặt ngay»).
 - #88097 hash 480092598 (sửa tay → 848049146) → 251201354. Kiểm khách: chữ mặc định đủ, 9 thẻ, 4 ô cam kết, 1 H1; kiểm quản trị: khung hiện 4 tab, 31 ô. PASS (bản xem thử ?giao_dien=moi).
+- 22/12 (sau): ô cam kết thêm «Ảnh biểu tượng» (tải ảnh từ thư viện, hiện 30×30 trong ô tròn xanh); emoji giữ làm lựa chọn phụ khi không có ảnh (ghi chú Windows + dấu chấm). #88097 hash 251201354 → 287428393; kiểm: quản trị có nút «Add Image» trong dòng cam kết; khách vẫn 4 ô mặc định, 9 tour. PASS (bản xem thử).

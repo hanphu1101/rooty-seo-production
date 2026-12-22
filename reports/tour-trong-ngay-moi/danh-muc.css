@@ -1044,3 +1044,4 @@
 @media (max-width: 1024px) { .rt-v2 .sp-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .rt-v2 .sp-grid { grid-template-columns: 1fr; } .rt-v2 .sp-thumb { width: 96px; } }
 .rt-v2 .spotlight-box .sp-card { border-color: #F3E3CC; }
+.rt-v2 .trust-icon img.rt-ck-anh { width: 30px; height: 30px; object-fit: contain; display: block; }
