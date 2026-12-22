@@ -288,7 +288,7 @@ function rooty_tnd_trang( $pid ) {
 					continue;
 				}
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
-				$h3  = $tieu && ! preg_match( '/^lịch trình( chi tiết)?$/iu', $tieu ) ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
+				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
 					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
 					$moc  = rooty_tnd_moc( $noi );
@@ -303,7 +303,6 @@ function rooty_tnd_trang( $pid ) {
 					$noi = '<div class="rtt-rich rtt-tl">' . $moc . '</div>';
 				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
-					$h3  = ''; // chị Hân 21/12/2026: bỏ tiêu đề «Tour bao gồm» — 2 thẻ đã có tên «Dịch vụ bao gồm / không bao gồm»
 				} else {
 					$noi = '<div class="rtt-rich">' . $noi . '</div>';
 				}
@@ -399,8 +398,16 @@ function rooty_tnd_trang( $pid ) {
 	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
-	foreach ( array( 'overview' => 1, 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
-		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( trim( (string) get_field( 'rt_bt_h2_' . $n, $vi_id ) ) ?: $h2_mac[ $n ] );
+	// Phần 1: ô «H2 Phần 1» (CMS) hoặc tự ghép. Phần 2–4 (chị Hân 22/12/2026): H2 = tên khối đầu tiên của phần (sửa thẳng ô «Tên khối»),
+	// khối đó không lặp lại tiêu đề H3; khối đầu nằm trong 2 thẻ cạnh nhau (vd «Lưu ý» / «Chính sách») thì giữ tên thẻ, H2 tự ghép.
+	$tab['overview'][1] = 'Phần 1 · ' . ( trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) ?: $h2_mac[1] );
+	foreach ( array( 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
+		$tieu = '';
+		if ( preg_match( '#<h3[^>]*>(.*?)</h3>#su', $phan[ $k ], $x, PREG_OFFSET_CAPTURE ) && false === strpos( substr( $phan[ $k ], 0, $x[0][1] ), 'rtt-cards' ) ) {
+			$tieu       = trim( html_entity_decode( wp_strip_all_tags( $x[1][0] ), ENT_QUOTES, 'UTF-8' ) );
+			$phan[ $k ] = substr_replace( $phan[ $k ], '', $x[0][1], strlen( $x[0][0] ) );
+		}
+		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( $tieu ?: $h2_mac[ $n ] );
 	}
 	// Gói mặc định: gói đầu tiên có giá
 	$chon = 0;

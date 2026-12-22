@@ -117,3 +117,5 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 **H2 dạng câu hỏi (21/12/2026):** 4 phần thành H2 có tên tour: «[Tên] có gì nổi bật?» · «Lịch trình [tên]» · «[Tên] bao gồm những gì?» · «Chính sách & lưu ý khi đi [tên]»; tên = phần đầu tên tour trước «–» hoặc ô «Tên ngắn» trong tab ④; 4 ô sửa riêng từng H2. Thanh mục lục giữ chữ ngắn (link, không phải tiêu đề).
 
 **Tên ngắn + bỏ «Phần N ·» + chọn phần cho từng khối (21/12/2026):** 10 tour đã nhập «Tên ngắn» (tab ④) → H2 vd «Tour 3 đảo Phú Quốc có gì nổi bật?». Bỏ chữ «Phần 1 ·…» trước H2. Mỗi khối / khối con có ô «Hiện ở phần»: Tự động theo tên (mặc định) · Phần 2 · Phần 3 · Phần 4 · Ẩn khỏi trang mới (lưu vào ô ẩn rt_bt_phan). Thử: Video trải nghiệm → Ẩn → mất khỏi trang; trả về Tự động → hiện lại.
+
+**H2 = tên khối (22/12/2026, chị Hân chọn):** H2 Phần 2–4 lấy tên khối đầu tiên của phần (khối đó không lặp H3); khối đầu là 2 thẻ cạnh nhau thì H2 tự ghép. Ô «H2 Phần 1» + «Tên ngắn» dời vào khung Phần 1 tab ④; bỏ 3 ô H2 Phần 2–4. Phát hiện nội dung cần sửa: tour 4 đảo (30393) khối «Du lịch vụ bao gồm» (sai chữ), tour Rạch Vẹm (12496) có khối tên «jk».

@@ -331,11 +331,7 @@ add_action( 'acf/init', function () {
 			$tab( 'noidung', '④ Nội dung trang tour' ),
 			$f( 'phan', 'Khối nào hiện ở phần nào (máy tự ghi từ ô «Hiện ở phần» của từng khối)', 'textarea', array( 'rows' => 2 ) ),
 			$f( 'h2_ten', 'Tên ngắn của tour dùng trong tiêu đề H2 các phần', 'text', $w( 40 ) + array( 'placeholder' => 'vd: tour 3 đảo Phú Quốc', 'instructions' => 'Trống = tự lấy phần đầu tên tour (trước dấu «–»). Viết thường như giữa câu.' ) ),
-			array( 'key' => 'field_rtbt_h2_ghi', 'label' => 'Tiêu đề H2 của 4 phần (chuẩn SEO / GEO)', 'name' => '', 'type' => 'message', 'wrapper' => array( 'width' => '60' ), 'message' => 'Mỗi phần trên trang là một H2 dạng câu hỏi có tên tour (luật GEO: không dùng H2 rỗng nghĩa như «Giới thiệu»). Để trống 4 ô dưới thì tự ghép: «[Tên] có gì nổi bật?» · «Lịch trình [tên]» · «[Tên] bao gồm những gì?» · «Chính sách & lưu ý khi đi [tên]». Nhập chữ vào ô nào thì dùng đúng chữ đó.' ),
-			$f( 'h2_1', 'H2 Phần 1 · Giới thiệu', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] có gì nổi bật?' ) ),
-			$f( 'h2_2', 'H2 Phần 2 · Lịch trình', 'text', $w( 50 ) + array( 'placeholder' => 'Lịch trình [tên]' ) ),
-			$f( 'h2_3', 'H2 Phần 3 · Bao gồm', 'text', $w( 50 ) + array( 'placeholder' => '[Tên] bao gồm những gì?' ) ),
-			$f( 'h2_4', 'H2 Phần 4 · Chính sách', 'text', $w( 50 ) + array( 'placeholder' => 'Chính sách & lưu ý khi đi [tên]' ) ),
+			$f( 'h2_1', 'Tiêu đề H2 Phần 1 · Giới thiệu', 'text', $w( 60 ) + array( 'placeholder' => '[Tên ngắn] có gì nổi bật? (trống = tự ghép)' ) ),
 			array( 'key' => 'field_rtbt_nd_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Sắp theo đúng Phần 1 – 4 trên trang tour. Giao diện cũ và mới cùng đọc các ô này.</div><div id="rtt-cms-nd"></div>' ),
 		),
 	) );
@@ -1396,11 +1392,12 @@ jQuery(function ($) {
 	var o = function (ten) { return $kho.find('.acf-field[data-name="' + ten + '"]').first(); },
 		nhan = function ($f, t) { $f.find('> .acf-label label').first().contents().filter(function () { return this.nodeType === 3; }).first().replaceWith(t); return $f; };
 	var $p1 = phan('Phần 1 · Giới thiệu & điểm nhấn', 'Đoạn giới thiệu = <b>khung soạn thảo đầu trang</b> (bài viết chính). Trong bài, đoạn in đậm «Điểm nổi bật…» kèm danh sách gạch đầu dòng sẽ hiện thành ô ★ Điểm nổi bật. Không có đoạn đó thì dùng ô «Điểm nổi bật» dưới đây.');
+	$('.acf-field[data-key="field_rtbt_h2_1"], .acf-field[data-key="field_rtbt_h2_ten"]').prependTo($p1);
 	nhan(o('endow_single_product'), 'Điểm nổi bật (dùng khi bài không có đoạn «Điểm nổi bật»)').appendTo($p1);
 	nhan(o('time_single_product'), 'Giờ tour (vd 07:30 – 16:00)').appendTo($p1);
 	nhan(o('info_single_product'), 'Thông tin nhanh (thời gian, điểm xuất phát…) — hiện ở đầu trang, dòng «Xuất phát» dùng cho chữ điểm xuất phát').appendTo($p1);
 	var $p24 = phan('Phần 2 · Lịch trình  —  Phần 3 · Bao gồm & không bao gồm  —  Phần 4 · Chính sách & lưu ý',
-		'Mỗi khối hiện ở phần nào là theo <b>tên khối</b> (nhãn màu cạnh mỗi khối cho biết):<br>• tên có «Bao gồm» / «Không bao gồm» → <b>Phần 3</b> · • tên có «Lịch trình», «Menu / Thực đơn», «Điểm đến / tham quan», «Vui chơi», «Video» → <b>Phần 2</b> (mốc giờ dạng «07:30 – 08:00 · …» hiện thành dòng thời gian) · • tên khác → <b>Phần 4</b><br>• Kiểu «Hình ảnh» → ảnh đầu trang · • Kiểu hỏi đáp (FAQs) → cuối Phần 4 · • Kiểu «Chi tiết tour» (journeys): mỗi khối con tự vào phần theo tên khối con.');
+		'<b>Tiêu đề H2 của Phần 2, 3, 4 = tên khối đầu tiên của phần đó</b> — muốn đổi H2 thì sửa thẳng ô «Tên khối» (vd «Lịch trình tour 3 đảo Phú Quốc 1 ngày»). Khối đầu là 2 thẻ cạnh nhau (Lưu ý / Chính sách) thì H2 tự ghép theo tên ngắn.<br>Mỗi khối hiện ở phần nào: ô «Hiện ở phần» cạnh tên khối (mặc định tự động theo tên):<br>• tên có «Bao gồm» / «Không bao gồm» → <b>Phần 3</b> · • tên có «Lịch trình», «Menu / Thực đơn», «Điểm đến / tham quan», «Vui chơi», «Video» → <b>Phần 2</b> (mốc giờ dạng «07:30 – 08:00 · …» hiện thành dòng thời gian) · • tên khác → <b>Phần 4</b><br>• Kiểu «Hình ảnh» → ảnh đầu trang · • Kiểu hỏi đáp (FAQs) → cuối Phần 4 · • Kiểu «Chi tiết tour» (journeys): mỗi khối con tự vào phần theo tên khối con.');
 	nhan(o('list_desc_single_product'), 'Các khối nội dung trang tour').appendTo($p24);
 	var $khac = $('<details class="rtt-nd-khac"><summary>Ô khác — chỉ giao diện cũ dùng / ít dùng (tour liên quan, banner, ưu điểm, brochure…)</summary><div class="rtt-nd-o"></div></details>').appendTo($nd);
 	$kho.find('> .acf-fields > .acf-field').appendTo($khac.find('.rtt-nd-o'));
@@ -1663,7 +1660,7 @@ function rooty_tnd_trang( $pid ) {
 					continue;
 				}
 				// bỏ tiêu đề «Lịch trình chi tiết» (dòng thời gian đứng ngay dưới nhãn «Phần 2 · Lịch trình»)
-				$h3  = $tieu && ! preg_match( '/^lịch trình( chi tiết)?$/iu', $tieu ) ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
+				$h3  = $tieu ? '<h3>' . esc_html( $tieu ) . '</h3>' : '';
 				if ( 'itinerary' === $vao ) {
 					$menu = preg_match( '/menu|thực đơn/iu', $tieu ) ? rooty_tnd_menu( $tieu, $noi ) : null;
 					$moc  = rooty_tnd_moc( $noi );
@@ -1678,7 +1675,6 @@ function rooty_tnd_trang( $pid ) {
 					$noi = '<div class="rtt-rich rtt-tl">' . $moc . '</div>';
 				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
-					$h3  = ''; // chị Hân 21/12/2026: bỏ tiêu đề «Tour bao gồm» — 2 thẻ đã có tên «Dịch vụ bao gồm / không bao gồm»
 				} else {
 					$noi = '<div class="rtt-rich">' . $noi . '</div>';
 				}
@@ -1774,8 +1770,16 @@ function rooty_tnd_trang( $pid ) {
 	$tn_giua = mb_strtolower( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$tn_dau  = mb_strtoupper( mb_substr( $tn, 0, 1 ) ) . mb_substr( $tn, 1 );
 	$h2_mac  = array( 1 => $tn_dau . ' có gì nổi bật?', 2 => 'Lịch trình ' . $tn_giua, 3 => $tn_dau . ' bao gồm những gì?', 4 => 'Chính sách & lưu ý khi đi ' . $tn_giua );
-	foreach ( array( 'overview' => 1, 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
-		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( trim( (string) get_field( 'rt_bt_h2_' . $n, $vi_id ) ) ?: $h2_mac[ $n ] );
+	// Phần 1: ô «H2 Phần 1» (CMS) hoặc tự ghép. Phần 2–4 (chị Hân 22/12/2026): H2 = tên khối đầu tiên của phần (sửa thẳng ô «Tên khối»),
+	// khối đó không lặp lại tiêu đề H3; khối đầu nằm trong 2 thẻ cạnh nhau (vd «Lưu ý» / «Chính sách») thì giữ tên thẻ, H2 tự ghép.
+	$tab['overview'][1] = 'Phần 1 · ' . ( trim( (string) get_field( 'rt_bt_h2_1', $vi_id ) ) ?: $h2_mac[1] );
+	foreach ( array( 'itinerary' => 2, 'included' => 3, 'policy' => 4 ) as $k => $n ) {
+		$tieu = '';
+		if ( preg_match( '#<h3[^>]*>(.*?)</h3>#su', $phan[ $k ], $x, PREG_OFFSET_CAPTURE ) && false === strpos( substr( $phan[ $k ], 0, $x[0][1] ), 'rtt-cards' ) ) {
+			$tieu       = trim( html_entity_decode( wp_strip_all_tags( $x[1][0] ), ENT_QUOTES, 'UTF-8' ) );
+			$phan[ $k ] = substr_replace( $phan[ $k ], '', $x[0][1], strlen( $x[0][0] ) );
+		}
+		$tab[ $k ][1] = 'Phần ' . $n . ' · ' . ( $tieu ?: $h2_mac[ $n ] );
 	}
 	// Gói mặc định: gói đầu tiên có giá
 	$chon = 0;
