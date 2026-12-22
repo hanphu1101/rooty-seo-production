@@ -2479,6 +2479,11 @@ RTTND;
 .rtt-rich ul.rtt-ds2-cs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; padding-left: 0; list-style: none; margin: 0 0 12px; }
 .rtt-rich ul.rtt-ds2-cs li { position: relative; padding-left: 22px; margin: 0; line-height: 1.5; list-style: none; }
 .rtt-rich ul.rtt-ds2-cs li::before { content: "✓" !important; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
+/* chị Hân 22/12/2026: thẻ chính sách / lưu ý trải ngang hết chiều rộng (thấp hơn), danh sách ngắn 4 cột, danh sách dài 2 cột */
+.rtt-cards.rtt-cards-cs { grid-template-columns: 1fr; }
+.rtt-cards-cs .rtt-rich ul.rtt-ds2-cs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rtt-cards-cs .rtt-rich ul:not(.rtt-ds2-cs) { column-count: 2; column-gap: 28px; }
+.rtt-cards-cs .rtt-rich ul:not(.rtt-ds2-cs) li { break-inside: avoid; }
 .rtt-cards-bg .rtt-card-no { padding: 14px 20px; }
 .rtt-cards-bg .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
 .rtt-cards-bg .rtt-card-no .rtt-rich > :last-child { margin-bottom: 0; }
@@ -2612,6 +2617,8 @@ RTTND;
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
   .rtt-card .rtt-rich ul.rtt-ds2 { grid-template-columns: 1fr; }
+  .rtt-cards-cs .rtt-rich ul.rtt-ds2-cs { grid-template-columns: 1fr 1fr; }
+  .rtt-cards-cs .rtt-rich ul:not(.rtt-ds2-cs) { column-count: 1; }
   .rtt-rich ul.rtt-ds2-cs { grid-template-columns: 1fr 1fr; }
   .rtt-pm-2 { grid-template-columns: 1fr; }
   .rtt-menu-o { grid-template-columns: repeat(2, minmax(0, 1fr)); }
