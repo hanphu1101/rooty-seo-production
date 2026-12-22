@@ -183,14 +183,17 @@ function rooty_tnd_vao( $ten ) {
 	if ( preg_match( '/bao gồm|includ|exclud|входит|включ|包含|包括|不含|포함|含まれ|料金に含/u', $t ) ) {
 		return 'included';
 	}
-	// bản dịch (chị Hân 22/12/2026): từ khoá EN / RU / ZH / KO / JA
-	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video|itinerar|schedule|program|route|destination|attraction|программ|маршрут|меню|достопримечат|видео|行程|路线|菜单|景点|视频|일정|동선|메뉴|명소|관광지|영상|スケジュール|行程|ルート|メニュー|観光|スポット|動画/u', $t ) ? 'itinerary' : 'policy';
+	// bản dịch (chị Hân 22/12/2026): từ khoá EN / RU / ZH / KO / JA; tên có «chính sách / lưu ý» các thứ tiếng (vd «行程政策») → chính sách trước
+	if ( preg_match( '/polic|note|правил|политик|примечан|政策|须知|注意|정책|유의|規定|注意事項/u', $t ) ) {
+		return 'policy';
+	}
+	return preg_match( '/lịch trình|menu|thực đơn|điểm đến|điểm tham quan|vui chơi|video|itinerar|initerar|itinery|schedule|program|route|destination|attraction|назначени|目的地|여행지|программ|маршрут|меню|достопримечат|видео|行程|路线|菜单|景点|视频|일정|동선|메뉴|명소|관광지|영상|スケジュール|行程|ルート|メニュー|観光|スポット|動画/u', $t ) ? 'itinerary' : 'policy';
 }
 
 /** Thứ tự khối trong phần lịch trình: lịch trình chi tiết trước, rồi tuyến cano, thực đơn, điểm đến, video. */
 function rooty_tnd_thu_tu( $ten ) {
 	$t = mb_strtolower( $ten );
-	foreach ( array( 'lịch trình chi tiết|detailed itinerary|подробная программа|详细行程|상세 일정', 'lịch trình|itinerar|schedule|программ|行程|일정|スケジュール', 'menu|thực đơn|меню|菜单|메뉴|メニュー', 'điểm đến|destination|attraction|достопримечат|景点|명소|관광지|観光', 'video|видео|视频|영상|動画' ) as $k => $p ) {
+	foreach ( array( 'lịch trình chi tiết|detailed itinerary|подробная программа|详细行程|상세 일정', 'lịch trình|itinerar|initerar|itinery|schedule|программ|行程|일정|スケジュール', 'menu|thực đơn|меню|菜单|메뉴|メニュー', 'điểm đến|destination|attraction|достопримечат|назначени|目的地|여행지|景点|명소|관광지|観光', 'video|видео|视频|영상|動画' ) as $k => $p ) {
 		if ( preg_match( '/' . $p . '/u', $t ) ) {
 			return $k;
 		}
@@ -410,7 +413,7 @@ function rooty_tnd_trang( $pid ) {
 			$faq .= $ds ? ( $td ? '<h3>' . esc_html( $td ) . '</h3>' : '' ) . $ds : '';
 			continue;
 		}
-		if ( 'gal' === $loai || '' === $td ) {
+		if ( 'gal' === $loai || ( '' === $td && 'journeys' !== $loai ) ) { // khối «Chi tiết tour» không đặt tên (bản dịch hay để trống) vẫn lấy các khối con
 			continue;
 		}
 		if ( 'journeys' === $loai ) {
@@ -466,7 +469,7 @@ function rooty_tnd_trang( $pid ) {
 				$bgj = array();
 			}
 			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
-			$h2 = preg_match( '/^(chi tiết tour|tour details?|детали тура|行程详情|투어 상세|ツアー詳細)$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
+			$h2 = '' === $td || preg_match( '/^(chi tiết tour|tour details?|trip information|tour information|детали тура|行程详情|투어 상세|ツアー詳細)$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
 			foreach ( $khoi as $vao => $ds ) {
 				if ( ! $ds ) {
 					continue;
@@ -529,6 +532,9 @@ function rooty_tnd_trang( $pid ) {
 	$phan['policy'] .= $faq;
 	$tg = rooty_tnd_gio_html( $phan['itinerary'] ) ?: $tg;
 	$bai = apply_filters( 'the_content', (string) get_post_field( 'post_content', $pid ) );
+	// chị Hân 22/12/2026: trang chỉ một H1 (tên tour ở đầu trang) — bỏ dòng in đậm mở đầu bài (trông như H1 thứ hai), H1 trong bài hạ thành H2
+	$bai = preg_replace( '#^\s*<p[^>]*>\s*<(strong|b)>[^<]{1,160}</\1>\s*</p>#iu', '', $bai, 1 );
+	$bai = preg_replace( '#<(/?)h1\b#i', '<$1h2', $bai );
 	$co_hl = false;
 	$bai   = preg_replace_callback( '#<p[^>]*>\s*<strong>\s*Điểm nổi bật[^<]*</strong>\s*</p>\s*<ul[^>]*>(.*?)</ul>#isu', function ( $x ) use ( &$co_hl ) {
 		$co_hl = true;
