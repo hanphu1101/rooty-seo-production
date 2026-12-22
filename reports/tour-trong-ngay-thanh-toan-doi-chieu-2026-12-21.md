@@ -225,3 +225,13 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Trước khi đưa lên: bản live bị sửa tay 1 dòng (nút thẻ gợi ý «Đặt ngay →» → «Đặt ngay») — đã gộp vào nguồn (mặc định «Đặt ngay»).
 - #88097 hash 480092598 (sửa tay → 848049146) → 251201354. Kiểm khách: chữ mặc định đủ, 9 thẻ, 4 ô cam kết, 1 H1; kiểm quản trị: khung hiện 4 tab, 31 ô. PASS (bản xem thử ?giao_dien=moi).
 - 22/12 (sau): ô cam kết thêm «Ảnh biểu tượng» (tải ảnh từ thư viện, hiện 30×30 trong ô tròn xanh); emoji giữ làm lựa chọn phụ khi không có ảnh (ghi chú Windows + dấu chấm). #88097 hash 251201354 → 287428393; kiểm: quản trị có nút «Add Image» trong dòng cam kết; khách vẫn 4 ô mặc định, 9 tour. PASS (bản xem thử).
+
+## 22/12/2026 · Trang tour (điện thoại) — khung đặt tour trượt từ dưới lên kiểu Klook — ĐÃ LÊN WEB
+- Yêu cầu chị Hân: trên điện thoại bấm thanh dưới là thanh toán luôn, không phải kéo lên khung đặt; hoặc hiển thị như Klook.
+- Điện thoại (≤ 980px): khung đặt tour không nằm giữa trang nữa mà là khung trượt từ dưới lên (cao 88% màn hình, đầu khung «Chọn ngày & số khách» + nút ×, bấm nền tối để đóng). Thanh dưới:
+  khung đóng = «Giá từ … · Đặt tour ngay» (bấm mở khung); khung mở = «Tổng thanh toán …» (tự cập nhật theo lựa chọn) + nút «Thanh toán» → gửi đúng form đặt tour → cửa sổ xác nhận họ tên / SĐT / email như máy tính. Gói chỉ liên hệ → nút «Gọi 088.606.8886». Nút «Thanh toán ngay» trong khung ẩn trên điện thoại (đã nằm ở thanh dưới), giữ «Tư vấn».
+- Không di chuyển form (chỉ CSS + nút), luồng gửi đơn / tính giá giữ nguyên; máy tính không đổi. Thêm 4 chữ dịch EN/RU/ZH/KO/JA.
+- Kiểm 375×812 (tour 514 ?giao_dien=moi): mở khung OK; «Thanh toán» chưa chọn ngày → báo «Vui lòng chọn ngày khởi hành.»; chọn ngày 27/12 + điểm đón thử → mở cửa sổ xác nhận, tổng 700.000đ — KHÔNG gửi đơn. Sửa thêm: đóng khung trả lại chữ nút «Đặt tour ngay», nút × to rõ.
+- #88097 hash 287428393 → 825851107 → 214358741.
+- Ghi chú: avatar chat Pancake (z-index tối đa, của plugin ngoài) đè góc phải nút thanh dưới — giữa nút vẫn bấm được.
+- Xoá cache WP Rocket 12 trang (514 + 30393 × VI/EN/KO/ZH/RU/JA): 200. Kiểm khách: 12/12 trang có bản mới; trang EN điện thoại: «Book now» → mở khung «Choose date & guests», thanh «Total · Pay now», đóng trả «Book now». PASS.

@@ -670,4 +670,45 @@
     if (!bridge || !popup) { bao(T('Chưa mở được khung đặt tour, vui lòng gọi 088.606.8886.'), pmMsg); return; }
     go();
   });
+
+  /* ---- Điện thoại: khung đặt tour trượt từ dưới lên (kiểu Klook, chị Hân 22/12/2026) ----
+   * Thanh dưới «Đặt tour» mở khung; khi khung mở, thanh hiện tổng tiền + nút «Thanh toán» (gửi đúng form đặt tour → cửa sổ xác nhận như trên máy tính). */
+  var mbar = main.querySelector('.rtt-mbar'), mq = window.matchMedia('(max-width: 980px)');
+  if (book && mbar) {
+    var mNut = mbar.querySelector('a'), mNhan = mbar.querySelector('small'), mGia = mbar.querySelector('[data-mgia]');
+    var dau = document.createElement('div');
+    dau.className = 'rtt-sh-dau';
+    dau.innerHTML = '<strong>' + T('Chọn ngày & số khách') + '</strong><button type="button" class="rtt-sh-x" aria-label="' + T('Đóng') + '">×</button>';
+    book.insertBefore(dau, book.firstChild);
+    var nen = document.createElement('div');
+    nen.className = 'rtt-sh-nen';
+    main.appendChild(nen);
+    var moSh = false, giaTu = mGia.textContent, nutGoc = mNut.textContent;
+    var thanh = function () {
+      var tong = $('[data-tong]').textContent.trim(), lh = !$('[data-lh]').hidden;
+      if (!moSh) { mNhan.textContent = T('Giá từ'); mNut.textContent = nutGoc; return; }
+      mNhan.textContent = lh ? T('Liên hệ báo giá') : T('Tổng thanh toán');
+      mGia.textContent = lh ? T('Liên hệ') : (tong || mGia.textContent);
+      mNut.textContent = lh ? T('Gọi 088.606.8886') : T('Thanh toán');
+    };
+    var mo = function (on) {
+      moSh = on;
+      document.documentElement.classList.toggle('rtt-sh-mo', on);
+      if (on) book.scrollTop = 0;
+      else { var r = ve(); mGia.textContent = r && r.don_nl ? tt(r.don_nl) : giaTu; }
+      thanh();
+    };
+    if ('MutationObserver' in window) new MutationObserver(thanh).observe($('[data-tong]'), { childList: true, characterData: true, subtree: true });
+    mNut.addEventListener('click', function (e) {
+      if (!mq.matches) return; // máy tính: giữ nhảy tới khung đặt
+      e.preventDefault();
+      if (!moSh) { mo(true); return; }
+      if (!$('[data-lh]').hidden) { location.href = 'tel:0886068886'; return; }
+      if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true }));
+      if (!msg.hidden) msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    dau.querySelector('.rtt-sh-x').addEventListener('click', function () { mo(false); });
+    nen.addEventListener('click', function () { mo(false); });
+    mq.addEventListener && mq.addEventListener('change', function () { if (!mq.matches && moSh) mo(false); });
+  }
 })();

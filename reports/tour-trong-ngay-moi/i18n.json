@@ -235,7 +235,11 @@
   "~; giảm ([\\d,]+)%": "; $1% off",
   "~^\\+(\\d+) ảnh$": "+$1 photos",
   "★ Điểm nổi bật của tour": "★ Tour highlights",
-  "(miễn phí)": "(free)"
+  "(miễn phí)": "(free)",
+  "Chọn ngày & số khách": "Choose date & guests",
+  "Liên hệ báo giá": "Contact for a quote",
+  "Tổng thanh toán": "Total",
+  "Thanh toán": "Pay now"
  },
  "ru": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Онлайн-бронирование на эту дату закрыто. Выберите другую дату или позвоните по номеру 088.606.8886.",
@@ -473,7 +477,11 @@
   "~; giảm ([\\d,]+)%": "; скидка $1%",
   "~^\\+(\\d+) ảnh$": "+$1 фото",
   "★ Điểm nổi bật của tour": "★ Главное в туре",
-  "(miễn phí)": "(бесплатно)"
+  "(miễn phí)": "(бесплатно)",
+  "Chọn ngày & số khách": "Дата и количество гостей",
+  "Liên hệ báo giá": "Цена по запросу",
+  "Tổng thanh toán": "Итого",
+  "Thanh toán": "Оплатить"
  },
  "zh": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "该日期已不接受在线预订。请选择其他日期或拨打热线 088.606.8886。",
@@ -711,7 +719,11 @@
   "~; giảm ([\\d,]+)%": "；优惠 $1%",
   "~^\\+(\\d+) ảnh$": "+$1 张照片",
   "★ Điểm nổi bật của tour": "★ 行程亮点",
-  "(miễn phí)": "（免费）"
+  "(miễn phí)": "（免费）",
+  "Chọn ngày & số khách": "选择日期和人数",
+  "Liên hệ báo giá": "联系报价",
+  "Tổng thanh toán": "应付总额",
+  "Thanh toán": "立即支付"
  },
  "ko": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "이 날짜는 온라인 예약이 마감되었습니다. 다른 날짜를 선택하시거나 핫라인 088.606.8886으로 전화해 주세요.",
@@ -949,7 +961,11 @@
   "~; giảm ([\\d,]+)%": "; $1% 할인",
   "~^\\+(\\d+) ảnh$": "+$1장",
   "★ Điểm nổi bật của tour": "★ 투어 하이라이트",
-  "(miễn phí)": "(무료)"
+  "(miễn phí)": "(무료)",
+  "Chọn ngày & số khách": "날짜 및 인원 선택",
+  "Liên hệ báo giá": "견적 문의",
+  "Tổng thanh toán": "총 결제 금액",
+  "Thanh toán": "결제하기"
  },
  "ja": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "この日はオンライン予約を受け付けておりません。別の日を選ぶか、ホットライン 088.606.8886 までお電話ください。",
@@ -1187,6 +1203,10 @@
   "~; giảm ([\\d,]+)%": "; $1%割引",
   "~^\\+(\\d+) ảnh$": "+$1枚",
   "★ Điểm nổi bật của tour": "★ ツアーの見どころ",
-  "(miễn phí)": "（無料）"
+  "(miễn phí)": "（無料）",
+  "Chọn ngày & số khách": "日付と人数を選択",
+  "Liên hệ báo giá": "お見積りはお問い合わせ",
+  "Tổng thanh toán": "お支払い合計",
+  "Thanh toán": "お支払いへ"
  }
 }
