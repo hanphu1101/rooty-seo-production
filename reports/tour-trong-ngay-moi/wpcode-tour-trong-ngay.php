@@ -1882,7 +1882,7 @@ function rooty_tnd_trang( $pid ) {
             <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>
               <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
             </div></details>
-            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
+            <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div class="rtt-tam-chon" data-chon-tom></div><div data-dong></div>
               <div class="rtt-tong"><div><span>Tổng thanh toán trọn gói</span><?php if ( $bt && $bt['cfg']['vat'] ) : ?><small><?php echo esc_html( $bt['cfg']['vat'] ); ?></small><?php endif; ?></div><strong data-tong></strong></div></div>
             <div class="rtt-nut"><button type="submit" class="rtt-pay">Thanh toán ngay</button><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Tư vấn</a></div>
             <p class="rtt-msg" role="status" aria-live="polite" hidden></p>
@@ -2286,6 +2286,11 @@ RTTND;
 .rtt-tam p, .rtt-pm-tom p { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 12.5px; color: #334155; }
 .rtt-tam p strong, .rtt-pm-tom p strong { white-space: nowrap; color: #0f172a; }
 .rtt-tam-goi { font-weight: 700; color: var(--t-dk-2) !important; }
+.rtt-tam-chon { margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px dashed #e2e8f0; }
+.rtt-tam-chon p { margin: 3px 0 !important; font-size: 12px !important; }
+.rtt-tam-chon span { color: #64748b; white-space: nowrap; }
+.rtt-tam-chon strong { white-space: normal !important; text-align: right; font-weight: 600; color: #0f172a; word-break: break-word; }
+.rtt-tam-chon strong.rtt-tam-thieu { color: #b45309; font-weight: 500; }
 .rtt-giam strong { color: var(--t-dk) !important; }
 .rtt-tong { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 10px; }
 .rtt-tong span { font-weight: 800; font-size: 14px; color: #0f172a; }
@@ -2778,6 +2783,31 @@ RTTND;
     $('[data-tu-tuc-chk]').addEventListener('change', function () { st.tutuc = this.checked; if (st.tutuc) { st.hl = 0; boTra(); } hienTuTuc(); ve(); });
   }
 
+  // Tạm tính: thông tin khách đã chọn (ngày, loại tour, số khách, điểm đón / trả, khách cũ, ghi chú) — chị Hân 22/12/2026
+  var veChon = function () {
+    var o = $('[data-chon-tom]');
+    if (!o) return;
+    var f = form.elements, kh = [st.nl + ' người lớn'];
+    if (st.te) kh.push(st.te + ' trẻ em');
+    if (st.eb) kh.push(st.eb + ' em bé');
+    var don = st.tutuc ? 'Tự túc đến điểm tập trung' : (f.address && f.address.value.trim()) || '',
+      tra = !st.tutuc && f.address_tra && f.address_tra.value.trim(),
+      cu = f.khach_cu && f.khach_cu.value.trim(), gh = f.note && f.note.value.trim(),
+      d = [
+        ['Ngày đi', st.ngay ? vnDate(st.ngay) : '', 'Chưa chọn ngày'],
+        ['Loại tour', (goi[st.i] || {}).ten || ''],
+        ['Số khách', kh.join(' · ')],
+        ['Điểm đón', don, 'Chưa nhập điểm đón'],
+        tra ? ['Trả khách', tra] : null,
+        cu ? ['Khách cũ', 'Có (CSKH xác nhận giảm 10%)'] : null,
+        gh ? ['Ghi chú', gh.length > 80 ? gh.slice(0, 80) + '…' : gh] : null
+      ];
+    o.innerHTML = d.filter(Boolean).map(function (x) {
+      return '<p><span>' + esc(x[0]) + '</span><strong' + (x[1] ? '' : ' class="rtt-tam-thieu"') + '>' + esc(x[1] || x[2] || '') + '</strong></p>';
+    }).join('');
+  };
+  form.addEventListener('input', function (e) { if (/^(address|address_tra|khach_cu|note)$/.test(e.target.name || '')) veChon(); });
+
   var veDv = function () {
     var vip = rieng(), co = function (s, b) { var e = $(s); if (e) e.hidden = !b; };
     var anN = C ? (vip && C.an_rieng !== '' ? C.an_rieng : C.an_nl) : '';
@@ -2884,8 +2914,8 @@ RTTND;
       $('[data-hl-cnt] [data-b="-1"]').disabled = st.hl <= 0;
     }
     // Tạm tính
-    var dong = '<p class="rtt-tam-goi"><span>' + esc((g.ten || '') + (ma ? ' (' + ma + ')' : '')) + '</span><span>' + (st.ngay ? vnDate(st.ngay) : 'Chưa chọn ngày') + '</span></p>'
-      + r.dong.concat(r.phi).map(function (x, k) { return '<p' + (x[1] < 0 ? ' class="rtt-giam"' : '') + '><span>' + (k + 1) + '. ' + esc(x[0]) + '</span><strong>' + (x[1] < 0 ? '−' + tt(-x[1]) : tt(x[1])) + '</strong></p>'; }).join('')
+    veChon();
+    var dong = r.dong.concat(r.phi).map(function (x, k) { return '<p' + (x[1] < 0 ? ' class="rtt-giam"' : '') + '><span>' + (k + 1) + '. ' + esc(x[0]) + '</span><strong>' + (x[1] < 0 ? '−' + tt(-x[1]) : tt(x[1])) + '</strong></p>'; }).join('')
       + (st.eb ? '<p><span>' + st.eb + ' em bé</span><strong>Miễn phí</strong></p>' : '');
     $('[data-dong]').innerHTML = dong;
     var tk = $('[data-tk]');
@@ -2962,7 +2992,7 @@ RTTND;
     if (!r.ok || r.loi) { bao(r.loi || 'Gói này cần liên hệ Rooty Trip để báo giá.'); return; }
     var don = form.elements.address;
     if (!don.value.trim() && st.don !== -2) { bao('Vui lòng nhập điểm đón.'); don.focus(); return; }
-    pm.querySelector('[data-pm-tom]').innerHTML = $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
+    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + '<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>' + tt(r.tong) + '</strong></p>'
       + (st.tt !== 'VND' ? '<p class="rtt-pm-don">Thanh toán bằng VNĐ: ' + tien(r.tong) + '</p>' : '')
       + '<p class="rtt-pm-don">Điểm đón: ' + esc(st.don === -2 ? 'Tự túc đến điểm tập trung' : don.value.trim() || 'Tự túc') + '</p>';
     bao('', pmMsg);
