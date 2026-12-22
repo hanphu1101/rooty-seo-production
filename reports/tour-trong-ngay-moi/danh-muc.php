@@ -51,7 +51,8 @@ function rooty_tnd_dm_the( $pid ) {
 		$tg = $o;
 	}
 	$gio = preg_match( '/(\d{1,2})[:h]/', $tg, $m ) ? (int) $m[1] : 8;
-	$bac = (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
+	$kv  = function_exists( 'rooty_tnd_vi' ) ? (string) get_field( 'rt_bt_kv', rooty_tnd_vi( $pid ) ) : ''; // chọn tay ở CMS tour (tab ①)
+	$bac = 'bac-dao' === $kv || ( '' === $kv ) && (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
 	$img = get_the_post_thumbnail_url( $pid, 'large' );
 	$alt = trim( (string) get_post_meta( (int) get_post_thumbnail_id( $pid ), '_wp_attachment_image_alt', true ) ) ?: $ten;
 	return array(
@@ -104,6 +105,7 @@ function rooty_tnd_dm_trang( $page ) {
 		$ds[] = rooty_tnd_dm_the( $id );
 	}
 	$dem = array( 'nam-dao' => 0, 'bac-dao' => 0 );
+	$nut = function_exists( 'rooty_tnd_opt' ) ? rooty_tnd_opt()['kv'] : array( 'all' => 'Tất cả', 'nam-dao' => '🏝️ Nam Đảo', 'bac-dao' => '⭐ Bắc Đảo' );
 	foreach ( $ds as $t ) {
 		$dem[ $t['kv'] ]++;
 	}
@@ -186,14 +188,10 @@ function rooty_tnd_dm_trang( $page ) {
   </div></div></section>
   <?php endif; ?>
   <div id="tour-filters" class="filter-bar-wrap"><div class="container filter-bar">
-    <div class="region-pills">
-      <button type="button" class="pill-btn active" data-kv-nut="all">Tất cả (<?php echo count( $ds ); ?>)</button>
-      <button type="button" class="pill-btn" data-kv-nut="nam-dao">🏝️ Nam Đảo (<?php echo (int) $dem['nam-dao']; ?>)</button>
-      <button type="button" class="pill-btn" data-kv-nut="bac-dao">⭐ Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?>)</button>
-    </div>
-    <div class="filter-controls">
-      <div class="search-box"><span class="search-icon">🔍</span><input type="text" data-dm-q placeholder="Tìm tên tour, điểm đến..." aria-label="Tìm tour"></div>
-      <div class="timeslot-group"><span class="timeslot-label">Khung giờ:</span><select data-dm-ca aria-label="Khung giờ" class="rt-dm-ca"><option value="all">Tất cả khung giờ</option><option value="morning">☀️ Buổi sáng – Cả ngày</option><option value="afternoon">🌇 Buổi chiều – Tối</option></select></div>
+    <div class="region-pills"><?php // chị Hân 22/12/2026: thanh lọc chỉ 3 nút khu vực; tên nút sửa ở «Cài đặt tour trong ngày» ?>
+      <button type="button" class="pill-btn active" data-kv-nut="all"><?php echo esc_html( $nut['all'] ); ?> (<?php echo count( $ds ); ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="nam-dao"><?php echo esc_html( $nut['nam-dao'] ); ?> (<?php echo (int) $dem['nam-dao']; ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="bac-dao"><?php echo esc_html( $nut['bac-dao'] ); ?> (<?php echo (int) $dem['bac-dao']; ?>)</button>
     </div>
   </div></div>
   <main id="sec-catalog" class="catalog-section"><div class="container">

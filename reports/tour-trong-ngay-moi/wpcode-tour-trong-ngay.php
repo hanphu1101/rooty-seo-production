@@ -400,6 +400,7 @@ add_action( 'acf/init', function () {
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
 			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour (tiếng Việt) thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi).' ) ),
+			$f( 'kv', 'Khu vực (trang danh mục)', 'select', $w( 50 ) + array( 'choices' => array( '' => 'Tự động theo tên tour', 'nam-dao' => 'Nam Đảo', 'bac-dao' => 'Bắc Đảo' ), 'default_value' => '', 'instructions' => 'Nút lọc ở trang «Tour Phú Quốc trong ngày». Tên nút sửa ở «Cài đặt tour trong ngày».' ) ),
 			$f( 'bat_ngoai', 'Bật cả các ngôn ngữ khác (EN · RU · ZH · KO · JA)', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Cần bật ô bên trái. Trang bản dịch dùng giao diện mới: chữ giao diện dịch sẵn, nội dung lấy từ bản dịch của tour, giá / gói / phụ thu theo bản tiếng Việt. Chỉ nhập ở bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
 			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
@@ -509,6 +510,9 @@ add_action( 'acf/init', function () {
 			) ),
 			$o( 'chot_gio', 'Giờ chốt đặt online (giờ Việt Nam, 0–23)', 'number', array( 'default_value' => 15, 'min' => 0, 'max' => 23, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 15 = phải đặt trước 15:00. Chỉ dùng để khoá ngày, không hiện giờ chốt ra ngoài.' ) ),
 			$o( 'chot_ngay', 'Số ngày phải đặt trước ngày đi', 'number', array( 'default_value' => 1, 'min' => 0, 'max' => 30, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 1 + 15 giờ: đi ngày 22 phải đặt trước 15:00 ngày 21. Ngày bị khoá: khách thấy «không còn nhận đặt online, chọn ngày khác hoặc gọi hotline».' ) ),
+			$o( 'kv_tat', 'Trang danh mục · nút «tất cả»', 'text', array( 'default_value' => 'Tất cả', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Nút lọc khu vực ở trang «Tour Phú Quốc trong ngày» (số tour tự thêm trong ngoặc).' ) ),
+			$o( 'kv_nam', 'Trang danh mục · nút Nam Đảo', 'text', array( 'default_value' => '🏝️ Nam Đảo', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Tour nào thuộc nhóm nào: ô «Khu vực (trang danh mục)» trong tab ① của từng tour.' ) ),
+			$o( 'kv_bac', 'Trang danh mục · nút Bắc Đảo', 'text', array( 'default_value' => '⭐ Bắc Đảo', 'wrapper' => array( 'width' => '33' ) ) ),
 			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
 				'layout'       => 'table',
 				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Chỉ các vùng khớp dòng điểm đón có tiền trong bảng của tour mới phụ thu; điểm ngoài mọi vùng = không phụ thu (0đ). Dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
@@ -637,6 +641,11 @@ function rooty_tnd_opt() {
 			);
 		}
 	}
+	$o['kv'] = array( // tên 3 nút lọc khu vực ở trang danh mục
+		'all'     => trim( (string) get_field( 'rt_tnd_kv_tat', 'option' ) ) ?: 'Tất cả',
+		'nam-dao' => trim( (string) get_field( 'rt_tnd_kv_nam', 'option' ) ) ?: '🏝️ Nam Đảo',
+		'bac-dao' => trim( (string) get_field( 'rt_tnd_kv_bac', 'option' ) ) ?: '⭐ Bắc Đảo',
+	);
 	$g             = get_field( 'rt_tnd_chot_gio', 'option' );
 	$n             = get_field( 'rt_tnd_chot_ngay', 'option' );
 	$o['chot_gio']  = '' === (string) $g || null === $g ? 15 : max( 0, min( 23, (int) $g ) );
@@ -2227,7 +2236,8 @@ function rooty_tnd_dm_the( $pid ) {
 		$tg = $o;
 	}
 	$gio = preg_match( '/(\d{1,2})[:h]/', $tg, $m ) ? (int) $m[1] : 8;
-	$bac = (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
+	$kv  = function_exists( 'rooty_tnd_vi' ) ? (string) get_field( 'rt_bt_kv', rooty_tnd_vi( $pid ) ) : ''; // chọn tay ở CMS tour (tab ①)
+	$bac = 'bac-dao' === $kv || ( '' === $kv ) && (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
 	$img = get_the_post_thumbnail_url( $pid, 'large' );
 	$alt = trim( (string) get_post_meta( (int) get_post_thumbnail_id( $pid ), '_wp_attachment_image_alt', true ) ) ?: $ten;
 	return array(
@@ -2280,6 +2290,7 @@ function rooty_tnd_dm_trang( $page ) {
 		$ds[] = rooty_tnd_dm_the( $id );
 	}
 	$dem = array( 'nam-dao' => 0, 'bac-dao' => 0 );
+	$nut = function_exists( 'rooty_tnd_opt' ) ? rooty_tnd_opt()['kv'] : array( 'all' => 'Tất cả', 'nam-dao' => '🏝️ Nam Đảo', 'bac-dao' => '⭐ Bắc Đảo' );
 	foreach ( $ds as $t ) {
 		$dem[ $t['kv'] ]++;
 	}
@@ -2362,14 +2373,10 @@ function rooty_tnd_dm_trang( $page ) {
   </div></div></section>
   <?php endif; ?>
   <div id="tour-filters" class="filter-bar-wrap"><div class="container filter-bar">
-    <div class="region-pills">
-      <button type="button" class="pill-btn active" data-kv-nut="all">Tất cả (<?php echo count( $ds ); ?>)</button>
-      <button type="button" class="pill-btn" data-kv-nut="nam-dao">🏝️ Nam Đảo (<?php echo (int) $dem['nam-dao']; ?>)</button>
-      <button type="button" class="pill-btn" data-kv-nut="bac-dao">⭐ Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?>)</button>
-    </div>
-    <div class="filter-controls">
-      <div class="search-box"><span class="search-icon">🔍</span><input type="text" data-dm-q placeholder="Tìm tên tour, điểm đến..." aria-label="Tìm tour"></div>
-      <div class="timeslot-group"><span class="timeslot-label">Khung giờ:</span><select data-dm-ca aria-label="Khung giờ" class="rt-dm-ca"><option value="all">Tất cả khung giờ</option><option value="morning">☀️ Buổi sáng – Cả ngày</option><option value="afternoon">🌇 Buổi chiều – Tối</option></select></div>
+    <div class="region-pills"><?php // chị Hân 22/12/2026: thanh lọc chỉ 3 nút khu vực; tên nút sửa ở «Cài đặt tour trong ngày» ?>
+      <button type="button" class="pill-btn active" data-kv-nut="all"><?php echo esc_html( $nut['all'] ); ?> (<?php echo count( $ds ); ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="nam-dao"><?php echo esc_html( $nut['nam-dao'] ); ?> (<?php echo (int) $dem['nam-dao']; ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="bac-dao"><?php echo esc_html( $nut['bac-dao'] ); ?> (<?php echo (int) $dem['bac-dao']; ?>)</button>
     </div>
   </div></div>
   <main id="sec-catalog" class="catalog-section"><div class="container">
