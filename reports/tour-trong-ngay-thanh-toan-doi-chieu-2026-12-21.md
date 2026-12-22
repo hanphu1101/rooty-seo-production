@@ -124,3 +124,4 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 
 - Tour 4 đảo (30393): khối «Du lịch vụ bao gồm» → «Dịch vụ bao gồm» (chị Hân: «Em sửa giúp»). Kiểm bằng khách không đăng nhập `?giao_dien=moi`: H2 Phần 3 = «Dịch vụ bao gồm». PASS.
 - Tour Rạch Vẹm (12496): khối con «jk» (trong khối «Chi tiết tour») chứa danh sách **bao gồm** (xe, HDV, bảo hiểm, nước, VAT, chụp ảnh, kayak/thuyền thúng, tàu Rạch Vẹm – Hàm Rồng, ăn trưa + chú ý giá Lễ Tết). Tên «jk» nên khối đang rơi vào Phần 4. Đề xuất đổi tên thành «Dịch vụ bao gồm» → về Phần 3. NEED APPROVAL (chưa sửa).
+- 22/12/2026 (sau): chị Hân duyệt «Đổi tên giúp chị» → khối con «jk» (12496) đổi thành «Dịch vụ bao gồm». Kiểm khách `?giao_dien=moi`: H2 = «Tour Rạch Vẹm Bắc đảo Phú Quốc có gì nổi bật?» / «Lịch trình chi tiết» / «Dịch vụ bao gồm» / «Lưu ý»; không còn chữ «jk». PASS.
