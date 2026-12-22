@@ -143,3 +143,4 @@ Xem: `preview tour-gon-local` (http://localhost:8030, thư mục `reports/tour-t
 - Mobile 375px: không tràn ngang. NOT TESTED: đặt tour thật trên bản local (form gửi về rootytrip.com, chặn bởi CORS/Turnstile ở localhost).
 - Chị duyệt xong → chuyển vào snippet-template.php / tour.css / tour.js (#88097) rồi mới lên web.
 - 22/12/2026 (sau): chị Hân xem bản local → «để lại cái cũ». Không chuyển gì lên #88097; trang giữ giao diện hiện tại (hash 137665533). Bản thử để lại trong `local-gon/` làm tham khảo.
+- 22/12/2026 (sau): chị Hân «dưới chỗ điểm đón cho thêm cái thêm tùy chọn» → bước 5 (dịch vụ, HDV, khách cũ), 6 (lặn biển), 7 (ghi chú) gộp vào mục «+ Thêm tuỳ chọn» ngay dưới Điểm đón, đóng sẵn; dòng tóm tắt hiện «Đã chọn: …». Các phần khác giữ như cũ. #88097 hash 137665533 → 932297239. Kiểm khách 30393: mục có, đóng sẵn, nằm sau bước 4, tóm tắt «Đã chọn: khách cũ · có ghi chú» khi nhập thử; khung đặt 1396 → 997px. PASS.

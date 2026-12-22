@@ -144,6 +144,15 @@
 .rtt-step { margin: 0 0 16px; }
 .rtt-step-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f172a; }
 .rtt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+/* «+ Thêm tuỳ chọn» dưới điểm đón: bước 5–7 đóng sẵn (chị Hân 22/12/2026) */
+.rtt-tc { margin: 0 0 16px; border: 1px dashed #b9dcd6; border-radius: 12px; background: #fff; }
+.rtt-tc > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-dk); }
+.rtt-tc > summary::-webkit-details-marker { display: none; }
+.rtt-tc > summary span::before { content: "+ "; }
+.rtt-tc[open] > summary span::before { content: "− "; }
+.rtt-tc > summary small { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #64748b; text-align: right; }
+.rtt-tc-noi { padding: 0 10px 2px; }
+.rtt-tc-noi > .rtt-step { margin-bottom: 10px; }
 .rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form input[type="tel"], .rtt-form textarea, .rtt-pm input {
   width: 100%; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #f8fafc; margin: 0; font-size: 12px; font-weight: 700; color: #0f172a; }
 .rtt-box input[type="text"], .rtt-box textarea { background: #fff; font-weight: 500; font-size: 13px; }

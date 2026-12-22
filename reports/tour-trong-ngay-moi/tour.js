@@ -499,6 +499,25 @@
     bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
     bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
   }
+  // «+ Thêm tuỳ chọn»: dòng tóm tắt những gì khách đã chọn bên trong (mục đóng sẵn)
+  var tc = form.querySelector('[data-tc]');
+  if (tc) {
+    var tcTom = function () {
+      var c = [];
+      Array.prototype.forEach.call(tc.querySelectorAll('input[type=checkbox]'), function (k) { if (k.checked && !k.closest('[hidden]')) c.push((k.closest('label') || {}).textContent.trim().split(/[(:]/)[0].trim()); });
+      var cu = tc.querySelector('[name="khach_cu"]');
+      if (cu && cu.value.trim()) c.push('khách cũ');
+      var sl = 0;
+      Array.prototype.forEach.call(tc.querySelectorAll('[data-sw-ds] output'), function (o) { sl += Number(o.textContent) || 0; });
+      if (sl) c.push(sl + ' trải nghiệm');
+      var gh = tc.querySelector('#rtt-ghi');
+      if (gh && gh.value.trim()) c.push('có ghi chú');
+      tc.querySelector('[data-tc-tom]').textContent = c.length ? 'Đã chọn: ' + c.join(' · ') : 'Dịch vụ, khách cũ, lặn biển, ghi chú';
+    };
+    tc.addEventListener('input', tcTom);
+    tc.addEventListener('change', tcTom);
+    tc.addEventListener('click', function () { setTimeout(tcTom, 50); });
+  }
   ngay.addEventListener('change', function () {
     if (BT) ngay.min = ngaySom();
     if (ngay.value && ngay.value < ngay.min) { st.ngay = ''; ngay.value = ''; bao(KHOA); ve(); return; }

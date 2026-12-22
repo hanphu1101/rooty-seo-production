@@ -1869,6 +1869,7 @@ function rooty_tnd_trang( $pid ) {
               </div><?php endif; ?>
               <p class="rtt-bd-vh" data-bd-vh hidden>Vận hành sẽ xác nhận phụ thu qua Zalo</p>
               <div class="rtt-hl-hang" data-hl hidden><div><p>Hành lý chiếm ghế xe (+<span data-hl-gia></span>/ghế)</p><small>Chỉ tính khi dùng ghế xe ghép để hành lý</small></div><div class="rtt-cnt" data-hl-cnt><button type="button" data-b="-1" aria-label="Bớt ghế hành lý">−</button><output>0</output><button type="button" data-b="1" aria-label="Thêm ghế hành lý">+</button></div></div></div>
+            <details class="rtt-tc" data-tc><summary><span>Thêm tuỳ chọn</span><small data-tc-tom>Dịch vụ, khách cũ, lặn biển, ghi chú</small></summary><div class="rtt-tc-noi"><?php // chị Hân 22/12/2026: bước 5–7 gộp dưới điểm đón, đóng sẵn ?>
             <div class="rtt-step rtt-box" data-dv><p class="rtt-step-t">5. Tùy chọn dịch vụ, HDV &amp; khách cũ</p>
               <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>
               <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
@@ -1880,6 +1881,7 @@ function rooty_tnd_trang( $pid ) {
               <small class="rtt-sw-phu">Chọn số lượng muốn thêm vào đơn</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
             <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>
               <textarea id="rtt-ghi" name="note" rows="3" placeholder="Ví dụ: 1 suất ăn chay, có người lớn tuổi, cần xuất hóa đơn, giờ đón mong muốn…"></textarea></div>
+            </div></details>
             <div class="rtt-step rtt-box rtt-tam"><p class="rtt-step-t"><span><span data-so-tam>8</span>. Tạm tính giá tour</span><span class="rtt-tk" data-tk hidden></span></p><div data-dong></div>
               <div class="rtt-tong"><div><span>Tổng thanh toán trọn gói</span><?php if ( $bt && $bt['cfg']['vat'] ) : ?><small><?php echo esc_html( $bt['cfg']['vat'] ); ?></small><?php endif; ?></div><strong data-tong></strong></div></div>
             <div class="rtt-nut"><button type="submit" class="rtt-pay">Thanh toán ngay</button><a class="rtt-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">Tư vấn</a></div>
@@ -2253,6 +2255,15 @@ RTTND;
 .rtt-step { margin: 0 0 16px; }
 .rtt-step-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f172a; }
 .rtt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+/* «+ Thêm tuỳ chọn» dưới điểm đón: bước 5–7 đóng sẵn (chị Hân 22/12/2026) */
+.rtt-tc { margin: 0 0 16px; border: 1px dashed #b9dcd6; border-radius: 12px; background: #fff; }
+.rtt-tc > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-dk); }
+.rtt-tc > summary::-webkit-details-marker { display: none; }
+.rtt-tc > summary span::before { content: "+ "; }
+.rtt-tc[open] > summary span::before { content: "− "; }
+.rtt-tc > summary small { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #64748b; text-align: right; }
+.rtt-tc-noi { padding: 0 10px 2px; }
+.rtt-tc-noi > .rtt-step { margin-bottom: 10px; }
 .rtt-form input[type="date"], .rtt-form input[type="text"], .rtt-form input[type="tel"], .rtt-form textarea, .rtt-pm input {
   width: 100%; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #f8fafc; margin: 0; font-size: 12px; font-weight: 700; color: #0f172a; }
 .rtt-box input[type="text"], .rtt-box textarea { background: #fff; font-weight: 500; font-size: 13px; }
@@ -2913,6 +2924,25 @@ RTTND;
     $('[data-bg-mo]').addEventListener('click', function () { bgHop.hidden = false; });
     bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
     bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
+  }
+  // «+ Thêm tuỳ chọn»: dòng tóm tắt những gì khách đã chọn bên trong (mục đóng sẵn)
+  var tc = form.querySelector('[data-tc]');
+  if (tc) {
+    var tcTom = function () {
+      var c = [];
+      Array.prototype.forEach.call(tc.querySelectorAll('input[type=checkbox]'), function (k) { if (k.checked && !k.closest('[hidden]')) c.push((k.closest('label') || {}).textContent.trim().split(/[(:]/)[0].trim()); });
+      var cu = tc.querySelector('[name="khach_cu"]');
+      if (cu && cu.value.trim()) c.push('khách cũ');
+      var sl = 0;
+      Array.prototype.forEach.call(tc.querySelectorAll('[data-sw-ds] output'), function (o) { sl += Number(o.textContent) || 0; });
+      if (sl) c.push(sl + ' trải nghiệm');
+      var gh = tc.querySelector('#rtt-ghi');
+      if (gh && gh.value.trim()) c.push('có ghi chú');
+      tc.querySelector('[data-tc-tom]').textContent = c.length ? 'Đã chọn: ' + c.join(' · ') : 'Dịch vụ, khách cũ, lặn biển, ghi chú';
+    };
+    tc.addEventListener('input', tcTom);
+    tc.addEventListener('change', tcTom);
+    tc.addEventListener('click', function () { setTimeout(tcTom, 50); });
   }
   ngay.addEventListener('change', function () {
     if (BT) ngay.min = ngaySom();
