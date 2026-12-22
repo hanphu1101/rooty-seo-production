@@ -82,6 +82,18 @@
         "3010"
       ],
       "port": 3010
+    },
+    {
+      "name": "tour-gon-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8030",
+        "--directory",
+        "reports/tour-trong-ngay-moi/local-gon"
+      ],
+      "port": 8030
     }
   ]
 }

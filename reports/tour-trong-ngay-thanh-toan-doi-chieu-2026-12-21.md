@@ -133,3 +133,12 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 - Ô «Mã tour ghép / Mã tour riêng» trong CMS vẫn giữ (ghi nhãn «nội bộ, không hiện trên trang»); ghi chú đơn hàng cho Vận hành vẫn có mã.
 - #88097 hash 145492803 → 442153098, «Snippet updated», đang bật. Kiểm khách `?giao_dien=moi` ở 514, 12496, 30393: không còn nút, không còn mã G/V. PASS.
 - 22/12/2026 (sau): ô giá khi chọn tour riêng: bỏ nhãn «Đơn giá / khách · tour riêng», giá ghi «3.500.000đ/khách» (chị Hân). Tour ghép giữ «Đơn giá / người lớn · 1.450.000đ». #88097 hash 442153098 → 137665533. Kiểm khách 30393: VIP → nhãn ẩn, «3.500.000đ/khách»; về ghép → nhãn hiện lại. PASS.
+
+## 22/12/2026 · Bản thử LOCAL: gọn khối Bao gồm / Không bao gồm + khung thanh toán (chưa lên web — chị Hân: «dựng local thôi, hiện tại giữ nguyên»)
+
+Xem: `preview tour-gon-local` (http://localhost:8030, thư mục `reports/tour-trong-ngay-moi/local-gon/`): trang thật tải về + `gon.css` + `gon.js` chồng lên. Trang web không đổi.
+- Bao gồm: đếm đúng hạng mục chính (10, không cộng danh sách coupon → hết «19 hạng mục»), danh sách 2 cột; phần ưu đãi DRINK COUPON tách thành ô «ưu đãi» riêng, nơi dùng coupon dạng thẻ nhỏ.
+- Không bao gồm: thẻ thấp gọn, hết khoảng trống; dòng «Chú ý giá Lễ Tết» (không phải hạng mục loại trừ) chuyển thành dải ghi chú vàng dưới 2 thẻ.
+- Khung thanh toán: cao 1396px → ~800px. Bỏ số thứ tự bước, bỏ khung xám từng bước; Ngày + Loại tour chung một hàng; tuỳ chọn dịch vụ / khách cũ / lặn biển / ghi chú gộp vào mục «+ Thêm tuỳ chọn» đóng sẵn (hiện tóm tắt đã chọn); Tạm tính + nút «Thanh toán ngay» dính đáy khung.
+- Mobile 375px: không tràn ngang. NOT TESTED: đặt tour thật trên bản local (form gửi về rootytrip.com, chặn bởi CORS/Turnstile ở localhost).
+- Chị duyệt xong → chuyển vào snippet-template.php / tour.css / tour.js (#88097) rồi mới lên web.

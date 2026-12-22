@@ -1,0 +1,63 @@
+/* Bản thử local (chị Hân 22/12/2026) — chồng lên tour.css, chỉ để xem trên máy. */
+
+/* ---------- 1. Bao gồm / Không bao gồm ---------- */
+.rt-tour-v2 .gon-cards { grid-template-columns: 1fr; gap: 12px; }
+.rt-tour-v2 .gon-cards .rtt-card { padding: 18px 20px; }
+.rt-tour-v2 .gon-dem { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--t-dk-2); background: #fff; border: 1px solid var(--t-line); border-radius: 999px; padding: 2px 10px; }
+.rt-tour-v2 .gon-cards .rtt-card-t { margin-bottom: 8px; }
+.rt-tour-v2 .gon-cards .rtt-rich > p:first-child { margin: 0 0 10px; color: var(--t-muted); font-size: 14px; }
+.rt-tour-v2 .gon-ds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 0; }
+.rt-tour-v2 .gon-ds li { margin: 0; font-size: 14px; line-height: 1.5; }
+.rt-tour-v2 .gon-ud { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed #b9dcd6; font-size: 13.5px; }
+.rt-tour-v2 .gon-ud p { margin: 0 0 6px; font-size: 13.5px !important; line-height: 1.55; }
+.rt-tour-v2 .gon-ud ul { margin: 0 0 10px; }
+.rt-tour-v2 .gon-ud em { color: var(--t-muted); font-size: 12.5px; }
+.rt-tour-v2 .gon-ud .gon-chip { display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-tour-v2 .gon-ud .gon-chip li { padding: 2px 10px; border-radius: 999px; background: var(--t-soft); font-size: 12.5px; }
+.rt-tour-v2 .gon-ud .gon-chip li::before { content: none; }
+.rt-tour-v2 .gon-cards .rtt-card-no { padding: 14px 20px; }
+.rt-tour-v2 .gon-cards .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
+.rt-tour-v2 .gon-cards .rtt-card-no .rtt-rich p { margin: 0; font-size: 14px; }
+.rt-tour-v2 .gon-le { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border-left: 3px solid #f59e0b; font-size: 13px; color: #78350f; }
+.rt-tour-v2 .gon-le p { margin: 0; }
+.rt-tour-v2 .gon-le em { font-style: normal; }
+@media (max-width: 640px) { .rt-tour-v2 .gon-ds { grid-template-columns: 1fr; } }
+
+/* ---------- 2. Khung thanh toán ---------- */
+.rt-tour-v2 .gon-form { padding: 18px; }
+.rt-tour-v2 .gon-form .rtt-price-box { padding-bottom: 10px; margin-bottom: 12px; }
+.rt-tour-v2 .gon-form .rtt-price strong { font-size: 26px; }
+.rt-tour-v2 .gon-form .rtt-step { margin: 0 0 12px; }
+.rt-tour-v2 .gon-form .rtt-step-t { margin-bottom: 6px; font-size: 11px; color: #475569; }
+/* bỏ khung xám từng bước, chỉ giữ đường kẻ mảnh */
+.rt-tour-v2 .gon-form .rtt-box { background: none; border: 0; border-top: 1px solid #eef2f1; border-radius: 0; padding: 12px 0 0; }
+.rt-tour-v2 .gon-hang { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
+.rt-tour-v2 .gon-hang .rtt-step { margin-bottom: 6px; }
+.rt-tour-v2 .gon-hang .rtt-goi { gap: 6px; }
+.rt-tour-v2 .gon-hang .rtt-goi button { padding: 9px 6px; }
+.rt-tour-v2 .gon-hang .rtt-goi button[aria-pressed="true"] { padding: 8px 5px; }
+.rt-tour-v2 .gon-form .rtt-goi-ghi { margin: 0 0 4px; }
+.rt-tour-v2 .gon-bg { display: inline-block; margin: 0 0 10px; background: none; border: 0; padding: 0; color: var(--t-dk); font-weight: 700; font-size: 12px; text-decoration: underline; cursor: pointer; }
+/* số khách: giữ 3 ô cạnh nhau, bớt đệm */
+.rt-tour-v2 .gon-form .rtt-sl-i { padding: 7px 4px; }
+.rt-tour-v2 .gon-form .rtt-cnt { margin-top: 4px; }
+.rt-tour-v2 .gon-form .rtt-cnt button { width: 26px; height: 26px; border-radius: 8px; font-size: 14px; }
+/* ghi chú dưới ô địa chỉ nhỏ lại */
+.rt-tour-v2 .gon-form .rtt-bd-ghi { font-size: 11px; line-height: 1.45; margin: 6px 0; }
+/* thêm tuỳ chọn: đóng sẵn */
+.rt-tour-v2 .gon-them { border-top: 1px solid #eef2f1; margin: 0 0 10px; }
+.rt-tour-v2 .gon-them summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--t-dk); }
+.rt-tour-v2 .gon-them summary::-webkit-details-marker { display: none; }
+.rt-tour-v2 .gon-them summary span::before { content: "+ "; }
+.rt-tour-v2 .gon-them[open] summary span::before { content: "− "; }
+.rt-tour-v2 .gon-them summary small { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #64748b; }
+.rt-tour-v2 .gon-them-noi > .rtt-step:first-child { border-top: 0; padding-top: 0; }
+/* chân khung: tạm tính + nút, dính đáy khung khi cuộn */
+.rt-tour-v2 .gon-chan { position: sticky; bottom: 0; background: #fff; margin: 0 -18px -18px; padding: 12px 18px 16px; border-top: 1px solid #e2e8f0; border-radius: 0 0 14px 14px; box-shadow: 0 -8px 16px -12px rgba(15, 23, 42, .25); }
+.rt-tour-v2 .gon-chan .rtt-tam { border: 0; padding: 0; margin: 0 0 10px; }
+.rt-tour-v2 .gon-chan .rtt-tam .rtt-step-t { display: none; }
+.rt-tour-v2 .gon-chan .rtt-tong { margin-top: 6px; padding-top: 8px; }
+.rt-tour-v2 .gon-chan .rtt-tong strong { font-size: 22px; }
+.rt-tour-v2 .gon-chan .rtt-nut { grid-template-columns: 1fr auto; }
+.rt-tour-v2 .gon-chan .rtt-pay, .rt-tour-v2 .gon-chan .rtt-tv { padding: 12px 16px; }
+.rt-tour-v2 .gon-chan .rtt-huy { margin: 8px 0 0; font-size: 11.5px; }
