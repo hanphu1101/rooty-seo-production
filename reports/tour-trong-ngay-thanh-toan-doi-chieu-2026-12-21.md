@@ -255,3 +255,9 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - SEO giữ nguyên (kiểm khách 6/6): URL, title, 1 H1 (= H1 trang cũ), canonical, robots index (Rank Math), hreflang 7, số khối schema như cũ.
 - Sửa ngay sau khi bật: trang mới thiếu nội dung chính của trang (post_content — trang cũ hiện dưới khối nổi bật; EN 3.992 ký tự, KO, VI…) → thêm vào đầu phần nội dung SEO cuối trang. Đối chiếu ?giao_dien=cu: mọi đoạn > 60 ký tự của trang cũ đều có ở trang mới (6/6); chỉ còn breadcrumb hiển thị của trang cũ không có trên mẫu mới (schema breadcrumb vẫn giữ).
 - #88097 hash 773657279 → 654670788 → 564564168 → 642739567 → 51578904. Xoá cache 6 trang danh mục.
+
+## 22/12/2026 · Giá gạch sau 02/01/2027 (chị Hân: «sửa theo wiki — có áp dụng chính sách bán hàng nên trừ đi 100k»)
+- Trước: ô «Ưu đãi B2C + ưu đãi nhóm áp đến hết ngày đi» = 01/01/2027 ở tour 3 đảo (514) và 4 đảo + cáp treo (30393) → ngày đi từ 02/01 bán 800.000 / 1.550.000 (dòng giá theo ngày, đã = giá wiki 900.000 / 1.650.000 − 100k) nhưng không có giá gạch, không giảm nhóm.
+- Sửa (CMS, không đổi giá): để trống ô ngày ở 514 và 30393 → chính sách bán hàng (−100k, giá gạch, «Vé 1–4 giảm 100k · từ vé 5 giảm 150k») áp mọi ngày đi. Không sửa «giá thường» của gói (sửa sẽ tăng giá cả những ngày trước 2/1).
+- Kiểm khách (chọn ngày trên trang): 4 đảo — 28/12: 1.450.000 gạch 1.550.000; 10/01: 1.550.000 gạch 1.650.000; Tết 08/02: 1.980.000 gạch 2.080.000. 3 đảo — 28/12: 700.000 gạch 800.000; 01/01: 840.000 gạch 940.000; 10/01: 800.000 gạch 900.000. Giá gói / dòng giá theo ngày / B2C 100.000 / dòng ưu đãi giữ nguyên.
+- Ghi chú dưới ô ngày trong CMS sửa cho khớp. #88097 hash 51578904 → 596970673. Xoá cache 12 trang tour + 6 trang danh mục.
