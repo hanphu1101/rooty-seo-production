@@ -103,6 +103,29 @@
 .rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
 .rtt-cards-cs .rtt-card h2, .rtt-cards-cs .rtt-card h3 { font-size: 18px; margin-top: 0; }
+/* Bao gồm / Không bao gồm gọn (chị Hân 22/12/2026): 2 thẻ xếp chồng, danh sách 2 cột, ô phụ ưu đãi, dải ghi chú Lễ Tết */
+.rtt-cards-bg { grid-template-columns: 1fr; gap: 12px; }
+.rtt-cards-bg .rtt-card { padding: 18px 20px; }
+.rtt-cards-bg .rtt-card-t { margin-bottom: 8px; }
+.rtt-dem { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--t-dk-2); background: #fff; border: 1px solid var(--t-line); border-radius: 999px; padding: 2px 10px; }
+.rtt-cards-bg .rtt-rich > p:first-child { margin-top: 0; }
+.rtt-card .rtt-rich ul.rtt-ds2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 0; }
+.rtt-card .rtt-rich ul.rtt-ds2 li { margin: 0; line-height: 1.5; }
+.rtt-bg-phu { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed #b9dcd6; font-size: 14px; }
+.rtt-bg-phu p { margin: 0 0 6px; }
+.rtt-bg-phu ul { margin: 0 0 10px; }
+.rtt-bg-phu > :last-child { margin-bottom: 0; }
+.rtt-bg-phu em { color: var(--t-muted); font-size: 13px; }
+.rtt-card .rtt-rich ul.rtt-chip { display: flex; flex-wrap: wrap; gap: 6px; }
+.rtt-card .rtt-rich ul.rtt-chip li { padding: 2px 10px; border-radius: 999px; background: var(--t-soft); font-size: 13px; margin: 0; }
+.rtt-card .rtt-rich ul.rtt-chip li::before { content: none; }
+.rtt-cards-bg .rtt-card-no { padding: 14px 20px; }
+.rtt-cards-bg .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
+.rtt-cards-bg .rtt-card-no .rtt-rich > :last-child { margin-bottom: 0; }
+.rtt-le { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border-left: 3px solid #f59e0b; font-size: 13.5px; color: #78350f; }
+.rtt-le p { margin: 0; }
+.rtt-le p + p { margin-top: 4px; }
+.rtt-le em { font-style: normal; }
 .rtt-cards .rtt-card > h2, .rtt-cards .rtt-card > h3 { font-size: 17px; margin: 0 0 10px; }
 .rtt-lt + .rtt-lt { margin-top: 18px; }
 .rtt-rich iframe { max-width: 100%; border-radius: 12px; }
@@ -228,6 +251,7 @@
   .rtt-wrap { padding: 18px 16px 0; }
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
+  .rtt-card .rtt-rich ul.rtt-ds2 { grid-template-columns: 1fr; }
   .rtt-pm-2 { grid-template-columns: 1fr; }
   .rtt-menu-o { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtt-book { position: static; max-height: none; overflow: visible; }

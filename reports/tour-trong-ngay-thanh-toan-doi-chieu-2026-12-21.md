@@ -147,3 +147,14 @@ Xem: `preview tour-gon-local` (http://localhost:8030, thư mục `reports/tour-t
 - 22/12/2026 (sau): **Tạm tính hiện thông tin đã chọn** (chị Hân): Ngày đi · Loại tour · Số khách · Điểm đón (hoặc «Tự túc đến điểm tập trung») · Trả khách (nếu có) · Khách cũ (nếu nhập) · Ghi chú (nếu có, cắt 80 ký tự); chưa chọn ngày / chưa nhập điểm đón → chữ cam «Chưa chọn ngày» / «Chưa nhập điểm đón». Cùng khối hiện trong hộp «Xác nhận đặt tour». Giá các dòng không đổi.
 - **Sửa lỗi sót** từ commit 882316e (bỏ G4/V4): tour.js vẫn gọi biến `ma` ở Tạm tính → «ma is not defined», Tạm tính không hiện dòng giá và tổng tiền trên trang mới từ ~08:50 đến lúc sửa. Bản này bỏ hẳn dòng đó.
 - #88097 hash 932297239 → 218859535. Kiểm khách 30393 (15/01/2027, 1 NL + 1 TE, điểm đón, ghi chú): khối thông tin đúng, 2 dòng giá, tổng 2.695.000đ, không còn lỗi console. PASS.
+
+## 22/12/2026 · Khối Bao gồm / Không bao gồm gọn lại cho mọi tour (chị Hân: «tối ưu phần này cho từng tour»)
+
+Làm trong `rooty_tnd_the_doi()` (snippet-template.php) + CSS `.rtt-cards-bg` — áp chung, không sửa nội dung từng tour:
+- 2 thẻ xếp chồng toàn chiều ngang (hết cảnh thẻ Không bao gồm trống một nửa).
+- Thẻ Bao gồm: danh sách đầu = các hạng mục, xếp 2 cột (mobile 1 cột), nhãn đếm «N hạng mục» chỉ đếm danh sách đầu (30393: 19 → 10).
+- Phần sau danh sách (ưu đãi DRINK COUPON, lưu ý, nơi dùng coupon…) → ô phụ viền gạch; danh sách ngắn (≤ 30 ký tự/dòng) hiện dạng thẻ nhỏ.
+- Đoạn «Chú ý … Lễ, Tết» (ở thẻ nào cũng vậy) → dải ghi chú vàng dưới 2 thẻ, bỏ ký tự ❌.
+- Nội dung viết tay «– Xe, cano<br>– HDV…» tự đổi thành danh sách (33685: «2 hạng mục» sai → 9).
+- Khối con «Tour bao gồm» / «Tour không bao gồm» tách riêng trong «Chi tiết tour» (85570, 67120, 64244, 12496) cũng gộp thành 2 thẻ; tên khối «bao gồm» đầu giữ làm H2 Phần 3 → H2 không đổi.
+- #88097 hash 137665533… → 743844266 (3 lần lên: 725368547, 614930066, 743844266). Kiểm khách 19 sản phẩm danh mục Tour trong ngày: 18 dùng thẻ mới, 73479 (chụp ảnh) không có Phần 3; không lỗi PHP; H2 Phần 3 giữ như trước. PASS.

@@ -146,16 +146,63 @@ function rooty_tnd_gio_html( $html ) {
 	return $g[0][1] . ' – ' . ( ! empty( $cuoi[2] ) ? $cuoi[2] : $cuoi[1] );
 }
 
-/** Hai thẻ Bao gồm ✓ / Không bao gồm ✕ như mẫu. */
+/** Hai thẻ Bao gồm ✓ / Không bao gồm ✕ (chị Hân 22/12/2026: gọn lại cho mọi tour).
+ *  - Thẻ Bao gồm: danh sách đầu = các hạng mục (đếm, xếp 2 cột); phần sau danh sách (ưu đãi, lưu ý, nơi dùng coupon…) vào ô phụ,
+ *    danh sách ngắn trong ô phụ hiện dạng thẻ nhỏ.
+ *  - Đoạn «Chú ý … Lễ, Tết» không phải hạng mục loại trừ → dải ghi chú dưới 2 thẻ.
+ *  - 2 thẻ xếp chồng toàn chiều ngang, thẻ Không bao gồm thấp gọn. */
 function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
-	$dem  = function ( $h ) {
-		$n = preg_match_all( '/<li[\s>]/i', $h );
-		return $n ? ' (' . $n . ' hạng mục)' : '';
+	$le  = '';
+	$lay = function ( $h ) use ( &$le ) {
+		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
+			$le .= str_replace( array( '❌', '✖' ), '', $m[0] );
+			return '';
+		}, $h );
 	};
-	$t_ok = $t_ok ?: '<p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm' . $dem( $ok ) . '</p>';
-	$t_no = $t_no ?: '<p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm' . $dem( $no ) . '</p>';
-	return '<div class="rtt-cards"><div class="rtt-card rtt-card-ok">' . $t_ok . '<div class="rtt-rich">' . $ok . '</div></div>'
-		. '<div class="rtt-card rtt-card-no">' . $t_no . '<div class="rtt-rich">' . $no . '</div></div></div>';
+	// đoạn viết tay «– Xe, cano<br>– HDV…» (gạch đầu dòng bằng chữ) → danh sách thật để đếm và xếp cột
+	$gach = function ( $h ) {
+		return preg_replace_callback( '#<p[^>]*>((?:(?!</p>).)*<br\s*/?>(?:(?!</p>).)*)</p>#isu', function ( $m ) {
+			$dong = array_values( array_filter( array_map( 'trim', preg_split( '#<br\s*/?>#i', $m[1] ) ), 'strlen' ) );
+			$dau  = '';
+			if ( $dong && ! preg_match( '/^[-–—•+*]/u', wp_strip_all_tags( $dong[0] ) ) ) {
+				$dau = '<p>' . array_shift( $dong ) . '</p>';
+			}
+			if ( count( $dong ) < 2 ) {
+				return $m[0];
+			}
+			foreach ( $dong as $k => $x ) {
+				if ( ! preg_match( '/^[-–—•+*]\s*/u', wp_strip_all_tags( $x ) ) ) {
+					return $m[0];
+				}
+				$dong[ $k ] = '<li>' . preg_replace( '/^((?:<[^>]+>)*)\s*[-–—•+*]\s*/u', '$1', $x ) . '</li>';
+			}
+			return $dau . '<ul>' . implode( '', $dong ) . '</ul>';
+		}, $h );
+	};
+	$ok  = $gach( $lay( $ok ) );
+	$no  = $gach( $lay( $no ) );
+	$dem = 0;
+	if ( preg_match( '#<ul[^>]*>.*?</ul>#is', $ok, $u, PREG_OFFSET_CAPTURE ) ) {
+		$dem   = preg_match_all( '/<li[\s>]/i', $u[0][0] );
+		$dau   = substr( $ok, 0, $u[0][1] ) . preg_replace( '#^<ul[^>]*>#i', '<ul class="rtt-ds2">', $u[0][0] );
+		$sau   = substr( $ok, $u[0][1] + strlen( $u[0][0] ) );
+		$sau   = preg_replace_callback( '#<ul[^>]*>(.*?)</ul>#is', function ( $m ) {
+			preg_match_all( '#<li[^>]*>(.*?)</li>#is', $m[1], $li );
+			foreach ( $li[1] as $x ) {
+				if ( mb_strlen( trim( wp_strip_all_tags( $x ) ) ) > 30 ) {
+					return $m[0];
+				}
+			}
+			return '<ul class="rtt-chip">' . $m[1] . '</ul>';
+		}, $sau );
+		$ok    = $dau . ( trim( wp_strip_all_tags( $sau ) ) ? '<div class="rtt-bg-phu">' . $sau . '</div>' : '' );
+	}
+	$t_ok = $t_ok ?: '<p class="rtt-card-t"><span aria-hidden="true">✓</span> Dịch vụ bao gồm' . ( $dem ? ' <small class="rtt-dem">' . $dem . ' hạng mục</small>' : '' ) . '</p>';
+	$t_no = $t_no ?: '<p class="rtt-card-t"><span aria-hidden="true">✕</span> Dịch vụ không bao gồm</p>';
+	$co_no = '' !== trim( wp_strip_all_tags( $no ) );
+	return '<div class="rtt-cards rtt-cards-bg"><div class="rtt-card rtt-card-ok">' . $t_ok . '<div class="rtt-rich">' . $ok . '</div></div>'
+		. ( $co_no ? '<div class="rtt-card rtt-card-no">' . $t_no . '<div class="rtt-rich">' . $no . '</div></div>' : '' ) . '</div>'
+		. ( $le ? '<div class="rtt-le">' . $le . '</div>' : '' );
 }
 
 /**
@@ -1649,6 +1696,7 @@ function rooty_tnd_trang( $pid ) {
 		}
 		if ( 'journeys' === $loai ) {
 			$khoi = array( 'itinerary' => array(), 'included' => array(), 'policy' => array() );
+			$bgj  = array();
 			foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
 				$tieu = trim( (string) ( $b['title_faqs_list_desc_single_product'] ?? '' ) );
 				$noi  = rooty_tnd_html( $b['desc_faqs_list_desc_single_product'] ?? '' );
@@ -1675,10 +1723,28 @@ function rooty_tnd_trang( $pid ) {
 					$noi = '<div class="rtt-rich rtt-tl">' . $moc . '</div>';
 				} elseif ( 'included' === $vao && ( $hai = rooty_tnd_tach_bao_gom( $noi ) ) ) {
 					$noi = rooty_tnd_the_doi( $hai[0], $hai[1] );
+				} elseif ( 'included' === $vao ) {
+					$bgj[] = array( $tieu, $noi ); // khối con «Bao gồm» / «Không bao gồm» riêng → gộp thành 2 thẻ sau vòng lặp
+					continue;
 				} else {
 					$noi = '<div class="rtt-rich">' . $noi . '</div>';
 				}
 				$khoi[ $vao ][] = array( rooty_tnd_thu_tu( $tieu ), count( $khoi[ $vao ] ), '<div class="rtt-lt' . ( 'policy' === $vao ? ' rtt-card' : '' ) . '">' . $h3 . $noi . '</div>' );
+			}
+			if ( $bgj ) { // chị Hân 22/12/2026: bao gồm / không bao gồm cùng kiểu thẻ gọn ở mọi tour; tên khối «bao gồm» đầu tiên giữ làm H3 (thành H2 Phần 3)
+				$ok = '';
+				$no = '';
+				$t1 = '';
+				foreach ( $bgj as $x ) {
+					if ( preg_match( '/không|chưa/iu', $x[0] ) ) {
+						$no .= $x[1];
+					} else {
+						$t1  = $t1 ?: $x[0];
+						$ok .= $x[1];
+					}
+				}
+				$khoi['included'][] = array( 9, count( $khoi['included'] ), ( $t1 ? '<h3>' . esc_html( $t1 ) . '</h3>' : '' ) . rooty_tnd_the_doi( $ok, $no ) );
+				$bgj = array();
 			}
 			// chị Hân 21/12/2026: bỏ tiêu đề chung «Chi tiết tour» (phần đã có nhãn «Phần 2 · Lịch trình»)
 			$h2 = preg_match( '/^chi tiết tour$/iu', $td ) ? '' : '<h3 id="muc-' . (int) $i . '">' . esc_html( $td ) . '</h3>';
@@ -2214,6 +2280,29 @@ RTTND;
 .rtt-card-ok .rtt-rich li::before { content: "✓"; position: absolute; left: 0; color: var(--t-dk); font-weight: 800; }
 .rtt-card-no .rtt-rich li::before { content: "✕"; position: absolute; left: 0; color: #ea580c; font-weight: 800; }
 .rtt-cards-cs .rtt-card h2, .rtt-cards-cs .rtt-card h3 { font-size: 18px; margin-top: 0; }
+/* Bao gồm / Không bao gồm gọn (chị Hân 22/12/2026): 2 thẻ xếp chồng, danh sách 2 cột, ô phụ ưu đãi, dải ghi chú Lễ Tết */
+.rtt-cards-bg { grid-template-columns: 1fr; gap: 12px; }
+.rtt-cards-bg .rtt-card { padding: 18px 20px; }
+.rtt-cards-bg .rtt-card-t { margin-bottom: 8px; }
+.rtt-dem { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--t-dk-2); background: #fff; border: 1px solid var(--t-line); border-radius: 999px; padding: 2px 10px; }
+.rtt-cards-bg .rtt-rich > p:first-child { margin-top: 0; }
+.rtt-card .rtt-rich ul.rtt-ds2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 0; }
+.rtt-card .rtt-rich ul.rtt-ds2 li { margin: 0; line-height: 1.5; }
+.rtt-bg-phu { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed #b9dcd6; font-size: 14px; }
+.rtt-bg-phu p { margin: 0 0 6px; }
+.rtt-bg-phu ul { margin: 0 0 10px; }
+.rtt-bg-phu > :last-child { margin-bottom: 0; }
+.rtt-bg-phu em { color: var(--t-muted); font-size: 13px; }
+.rtt-card .rtt-rich ul.rtt-chip { display: flex; flex-wrap: wrap; gap: 6px; }
+.rtt-card .rtt-rich ul.rtt-chip li { padding: 2px 10px; border-radius: 999px; background: var(--t-soft); font-size: 13px; margin: 0; }
+.rtt-card .rtt-rich ul.rtt-chip li::before { content: none; }
+.rtt-cards-bg .rtt-card-no { padding: 14px 20px; }
+.rtt-cards-bg .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
+.rtt-cards-bg .rtt-card-no .rtt-rich > :last-child { margin-bottom: 0; }
+.rtt-le { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border-left: 3px solid #f59e0b; font-size: 13.5px; color: #78350f; }
+.rtt-le p { margin: 0; }
+.rtt-le p + p { margin-top: 4px; }
+.rtt-le em { font-style: normal; }
 .rtt-cards .rtt-card > h2, .rtt-cards .rtt-card > h3 { font-size: 17px; margin: 0 0 10px; }
 .rtt-lt + .rtt-lt { margin-top: 18px; }
 .rtt-rich iframe { max-width: 100%; border-radius: 12px; }
@@ -2339,6 +2428,7 @@ RTTND;
   .rtt-wrap { padding: 18px 16px 0; }
   .rtt-grid { grid-template-columns: minmax(0, 1fr); }
   .rtt-cards { grid-template-columns: 1fr; }
+  .rtt-card .rtt-rich ul.rtt-ds2 { grid-template-columns: 1fr; }
   .rtt-pm-2 { grid-template-columns: 1fr; }
   .rtt-menu-o { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtt-book { position: static; max-height: none; overflow: visible; }
