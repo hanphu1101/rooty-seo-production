@@ -1061,3 +1061,13 @@
   .rt-v2 .card-footer .discount-tag { font-size: 10px; color: #e5484d; background: #fff; border-color: #f5b5b5; }
   .rt-v2 .card-footer .price-sale { font-size: 15px; }
 }
+/* Thẻ tour: chữ nút máy tính / điện thoại; điện thoại hiện nút «Đặt ngay» bên phải giá (chị Hân 22/12/2026) */
+.rt-v2 .btn-book .nut-dd { display: none; }
+@media (max-width: 639px) {
+  .rt-v2 .card-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; }
+  .rt-v2 .card-footer > div { display: contents; }
+  .rt-v2 .card-footer .price-old-row { grid-column: 1 / -1; }
+  .rt-v2 .card-footer .btn-book { display: inline-flex; align-items: center; padding: 6px 10px; font-size: 11.5px; line-height: 1.2; white-space: nowrap; }
+  .rt-v2 .btn-book .nut-pc { display: none; }
+  .rt-v2 .btn-book .nut-dd { display: inline; }
+}
