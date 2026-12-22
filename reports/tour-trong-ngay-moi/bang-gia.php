@@ -241,6 +241,10 @@ function rooty_tnd_opt() {
 		return $o;
 	}
 	$o = array( 'ty_gia' => array(), 'xe' => array(), 'seawalker' => array(), 'vung' => array() );
+	// «Cài đặt tour trong ngày» nhập một lần ở bản tiếng Việt: trang / đơn bản dịch (EN, RU…) cũng đọc bản đó
+	// (WPML tách trang cài đặt theo ngôn ngữ → trước đây trang tiếng Anh không có dịch vụ biển, vùng đón — chị Hân 22/12/2026)
+	$vi_opt = function () { return 'vi'; };
+	add_filter( 'acf/settings/current_language', $vi_opt, 100 );
 	foreach ( (array) get_field( 'rt_tnd_vung', 'option' ) as $r ) {
 		$p = is_array( $r ) ? json_decode( (string) ( $r['poly'] ?? '' ), true ) : null;
 		if ( is_array( $p ) && count( $p ) >= 3 && trim( (string) ( $r['ten'] ?? '' ) ) ) {
@@ -253,6 +257,7 @@ function rooty_tnd_opt() {
 		}
 	}
 	if ( ! function_exists( 'get_field' ) ) {
+		remove_filter( 'acf/settings/current_language', $vi_opt, 100 );
 		return $o;
 	}
 	// Tỷ giá: dùng chung trang «Cài đặt tiền tệ» của theme (ACF g_curr_list: 1 VNĐ = x ngoại tệ), không nhập lại
@@ -279,6 +284,7 @@ function rooty_tnd_opt() {
 	$n             = get_field( 'rt_tnd_chot_ngay', 'option' );
 	$o['chot_gio']  = '' === (string) $g || null === $g ? 15 : max( 0, min( 23, (int) $g ) );
 	$o['chot_ngay'] = '' === (string) $n || null === $n ? 1 : max( 0, min( 30, (int) $n ) );
+	remove_filter( 'acf/settings/current_language', $vi_opt, 100 );
 	return $o;
 }
 

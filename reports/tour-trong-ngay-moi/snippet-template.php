@@ -666,9 +666,11 @@ function rooty_tnd_trang( $pid ) {
               <label class="rtt-chk" data-an hidden><span data-an-chu></span><input type="checkbox" name="khong_an"></label>
               <label class="rtt-chk" data-ve hidden><span data-ve-chu></span><input type="checkbox" name="them_ve"></label>
               <div class="rtt-hdv" data-hdv hidden><label for="rtt-hdv">Hướng dẫn viên (tour riêng):</label><select id="rtt-hdv" data-hdv-chon></select></div>
+              <?php if ( 'vi' === rooty_tnd_ng() ) : // khách cũ đặt lại (−10%, CSKH xác nhận): chỉ trang tiếng Việt — chị Hân 22/12/2026 ?>
               <div class="rtt-cu"><p><span>Khách cũ đặt lại tour (−10%):</span><a href="https://zalo.me/0886068886" target="_blank" rel="noopener">Chat Zalo CSKH</a></p>
                 <input type="tel" name="khach_cu" inputmode="tel" placeholder="SĐT đã đi tour với Rooty Trip" aria-label="SĐT khách cũ">
-                <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div></div>
+                <small>Giảm 10% trên giá tour sau ưu đãi · CSKH xác nhận sau khi đặt, chưa trừ trong tạm tính</small></div>
+              <?php endif; ?></div>
             <div class="rtt-step rtt-box rtt-them-dv" data-sw hidden><p class="rtt-step-t"><span>🤿 6. Trải nghiệm lặn biển & thể thao biển</span><button type="button" class="rtt-sw-mo" data-sw-mo aria-expanded="false">Mở chọn</button></p>
               <small class="rtt-sw-phu">Chọn số lượng muốn thêm vào đơn</small><div class="rtt-sw-ds" data-sw-ds hidden></div></div>
             <div class="rtt-step rtt-box"><label class="rtt-step-t" for="rtt-ghi"><span><span data-so-ghi>7</span>. Ghi chú cho Rooty Trip</span></label>

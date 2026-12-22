@@ -396,11 +396,13 @@
     co('[data-hdv]', coHdv);
     if (coHdv) {
       var h = T('<option value="-1">Tiếng Việt (đã gồm)</option>');
-      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(x.ten) + ' (+' + tt(x.muc) + T('/ngày)</option>'); });
+      C.hdv.forEach(function (x, k) { h += '<option value="' + k + '">' + esc(T(x.ten)) + ' (+' + tt(x.muc) + T('/ngày)</option>'); });
       if (C.khong_hdv) h += T('<option value="-2">Không dùng hướng dẫn viên (−') + tt(C.khong_hdv) + T('/đoàn)</option>');
       $('[data-hdv-chon]').innerHTML = h;
       $('[data-hdv-chon]').value = String(st.hdv);
     } else st.hdv = -1;
+    // bản dịch không có ô khách cũ: tour ghép không có tuỳ chọn nào thì ẩn luôn khung bước 5
+    co('[data-dv]', !!form.querySelector('.rtt-cu') || ['[data-an]', '[data-ve]', '[data-hdv]'].some(function (s) { var e = $(s); return e && !e.hidden; }));
     var sw = C && C.seawalker && (O.seawalker || []).length;
     co('[data-sw]', sw);
     $('[data-so-ghi]').textContent = sw ? 7 : 6;
@@ -586,7 +588,7 @@
     var bad = Array.prototype.filter.call(pmf.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
     if (bad) { bao(T('Vui lòng điền đủ và đúng các ô có dấu *.'), pmMsg); bad.focus(); return; }
     var r = ve();
-    var cu = (form.elements.khach_cu.value || '').trim();
+    var cu = ((form.elements.khach_cu || {}).value || '').trim(); // bản dịch không có ô khách cũ
     var sel = $('[data-don-chon]');
     var khuVuc = sel.hidden ? '' : (sel.options[sel.selectedIndex] || {}).text || '';
     if (BD && !st.tutuc && st.lat !== null) {
