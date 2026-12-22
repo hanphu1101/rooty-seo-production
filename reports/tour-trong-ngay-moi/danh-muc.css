@@ -1009,3 +1009,8 @@
 .rt-v2 a.card-media, .rt-v2 a.spotlight-media, .rt-v2 a.rt-b1-card { display: block; position: relative; overflow: hidden; }
 /* ảnh tour của web là ảnh vuông có chữ: giữ khung ngang của mẫu, hiện trọn ảnh (luật học được 09/12/2026) */
 .rt-v2 .card-media img, .rt-v2 .spotlight-media img, .rt-v2 .rt-b1-card img { object-fit: contain !important; background: #122226; }
+/* chị Hân 22/12/2026: thanh lọc không nền / không viền; nút trắng viền mảnh, nút đang chọn nền xanh (như mẫu nút trang tour trọn gói) */
+.rt-v2 .filter-bar-wrap { position: static; background: none; backdrop-filter: none; border: 0; box-shadow: none; padding: 8px 0 0; }
+.rt-v2 .pill-btn { background: #fff; border: 1px solid #cfe0dd; color: #334155; box-shadow: none; }
+.rt-v2 .pill-btn:hover { border-color: var(--brand-primary); color: var(--brand-primary); background: #fff; }
+.rt-v2 .pill-btn.active { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; box-shadow: none; }
