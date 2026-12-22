@@ -142,3 +142,4 @@ Xem: `preview tour-gon-local` (http://localhost:8030, thư mục `reports/tour-t
 - Khung thanh toán: cao 1396px → ~800px. Bỏ số thứ tự bước, bỏ khung xám từng bước; Ngày + Loại tour chung một hàng; tuỳ chọn dịch vụ / khách cũ / lặn biển / ghi chú gộp vào mục «+ Thêm tuỳ chọn» đóng sẵn (hiện tóm tắt đã chọn); Tạm tính + nút «Thanh toán ngay» dính đáy khung.
 - Mobile 375px: không tràn ngang. NOT TESTED: đặt tour thật trên bản local (form gửi về rootytrip.com, chặn bởi CORS/Turnstile ở localhost).
 - Chị duyệt xong → chuyển vào snippet-template.php / tour.css / tour.js (#88097) rồi mới lên web.
+- 22/12/2026 (sau): chị Hân xem bản local → «để lại cái cũ». Không chuyển gì lên #88097; trang giữ giao diện hiện tại (hash 137665533). Bản thử để lại trong `local-gon/` làm tham khảo.
