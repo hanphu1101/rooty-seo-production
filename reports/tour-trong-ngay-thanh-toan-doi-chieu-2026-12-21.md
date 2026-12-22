@@ -243,3 +243,4 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
   - Bỏ hàng «Tư vấn» lẻ cuối khung trên điện thoại; khung mở thì thanh dưới = «Tổng thanh toán …» + [Tư vấn] (viền) + [Thanh toán].
   - Biểu tượng nổi (chat xanh gsb, avatar Pancake, lên đầu trang) đẩy lên trên thanh đặt tour (bottom 84px, thanh liên hệ 150px) — không đè chữ giá / nút; khung đặt mở thì ẩn.
 - #88097 hash 214358741 → 515310580 (2 cột) → 220608834. Kiểm: 375px — biểu tượng đáy 728 < thanh 750 (không đè), khung mở hiện «Tư vấn | Thanh toán», hàng nút trong khung ẩn; 900px — khung tĩnh, nút «Thanh toán ngay» hiện; 1280px — khung dính như cũ, thanh dưới ẩn; danh mục 375px — 2 cột, 9 thẻ. PASS.
+- 22/12 (sau): thanh dưới điện thoại khi khung mở đổi thứ tự — [Thanh toán] trước, [Tư vấn] sau (chị Hân chọn). #88097 hash 220608834 → 916505296.

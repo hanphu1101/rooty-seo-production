@@ -676,12 +676,12 @@
   var mbar = main.querySelector('.rtt-mbar'), mq = window.matchMedia('(max-width: 767px)');
   if (book && mbar) {
     var mNut = mbar.querySelector('a'), mNhan = mbar.querySelector('small'), mGia = mbar.querySelector('[data-mgia]');
-    // Tư vấn đứng cạnh Thanh toán ở thanh dưới (chỉ hiện khi khung mở)
+    // Tư vấn đứng sau Thanh toán ở thanh dưới (chỉ hiện khi khung mở)
     var mCum = document.createElement('div');
     mCum.className = 'rtt-mbar-nut';
     mCum.innerHTML = '<a class="rtt-mbar-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">' + T('Tư vấn') + '</a>';
     mbar.insertBefore(mCum, mNut);
-    mCum.appendChild(mNut);
+    mCum.insertBefore(mNut, mCum.firstChild); // chị Hân 22/12/2026: «Thanh toán» đứng trước «Tư vấn»
     var dau = document.createElement('div');
     dau.className = 'rtt-sh-dau';
     dau.innerHTML = '<strong>' + T('Chọn ngày & số khách') + '</strong><button type="button" class="rtt-sh-x" aria-label="' + T('Đóng') + '">×</button>';
