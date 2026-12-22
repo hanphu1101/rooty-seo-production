@@ -522,6 +522,20 @@ function rooty_tnd_trang( $pid ) {
 			$con    = array_diff_key( $ds, $the_cs );
 			$the_cs = array_values( $the_cs );
 			$phan[ $vao ] = implode( '', $con ) . ( count( $the_cs ) > 1 ? '<div class="rtt-cards rtt-cards-cs">' . implode( '', $the_cs ) . '</div>' : str_replace( ' rtt-card"', '"', implode( '', $the_cs ) ) );
+			// chị Hân 22/12/2026: danh sách ngắn (đồ mang theo, trang phục…) trong phần chính sách hiện ngang dạng thẻ nhỏ, đỡ dài
+			$phan[ $vao ] = preg_replace_callback( '#<ul[^>]*>((?:(?!</ul>).)*)</ul>#isu', function ( $m ) {
+				preg_match_all( '#<li[^>]*>(.*?)</li>#is', $m[1], $li );
+				if ( count( $li[1] ) < 3 ) {
+					return $m[0];
+				}
+				foreach ( $li[1] as $x ) {
+					$t = trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+					if ( mb_strlen( $t ) > 28 || preg_match( '/[:：]/u', $t ) ) { // dòng dài hoặc dạng «Dưới 1m: Miễn phí» → giữ danh sách dọc
+						return $m[0];
+					}
+				}
+				return '<ul class="rtt-chip">' . $m[1] . '</ul>';
+			}, $phan[ $vao ] );
 		} else {
 			$phan[ $vao ] = implode( '', $ds );
 		}

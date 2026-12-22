@@ -119,6 +119,9 @@
 .rtt-card .rtt-rich ul.rtt-chip { display: flex; flex-wrap: wrap; gap: 6px; }
 .rtt-card .rtt-rich ul.rtt-chip li { padding: 2px 10px; border-radius: 999px; background: var(--t-soft); font-size: 13px; margin: 0; }
 .rtt-card .rtt-rich ul.rtt-chip li::before { content: none; }
+.rtt-rich ul.rtt-chip { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 0; list-style: none; }
+.rtt-rich ul.rtt-chip li { padding: 3px 11px; border-radius: 999px; background: var(--t-soft); font-size: 13px; margin: 0; list-style: none; }
+.rtt-rich ul.rtt-chip li::before { content: none !important; }
 .rtt-cards-bg .rtt-card-no { padding: 14px 20px; }
 .rtt-cards-bg .rtt-card-no .rtt-card-t { margin-bottom: 4px; }
 .rtt-cards-bg .rtt-card-no .rtt-rich > :last-child { margin-bottom: 0; }
