@@ -3,7 +3,7 @@
  * Thiết kế theo bản mẫu netlify (reports/trang-moi-local/tour-phu-quoc-trong-ngay): banner + ô tìm, khối tour gợi ý,
  * thanh lọc khu vực / khung giờ, lưới thẻ tour, khối cam kết. Dữ liệu lấy từ web, không nhập lại:
  * - H1 = ô «title_product_page» của trang; mô tả banner = mô tả SEO của trang (Rank Math).
- * - Khối gợi ý = các nhóm «product_hot» của trang (tên nhóm + tour đã chọn).
+ * - Khối gợi ý (thẻ gọn theo mẫu 22/12) = các nhóm «product_hot» của trang (tên tab + tour chọn trong quản trị, không giới hạn số tour); tiêu đề khối sửa ở «Cài đặt tour trong ngày».
  * - Lưới tour = sản phẩm trong danh mục ô «mona_page_tour_cat»: ảnh, tên, giờ tour, điểm nổi bật, giá gói đầu (CMS tour).
  * - Nội dung SEO bên dưới = ô «content_tour_page» giữ nguyên (H2/H3 như cũ).
  * Bỏ số liệu không có nguồn của bản mẫu (lượt khách/tuần, «Nổi bật #1», đời xe…).
@@ -109,6 +109,7 @@ function rooty_tnd_dm_trang( $page ) {
 	foreach ( $ds as $t ) {
 		$dem[ $t['kv'] ]++;
 	}
+	$sp_td = function_exists( 'rooty_tnd_opt' ) ? rooty_tnd_opt()['sp_td'] : '✨ Tour được chọn nhiều';
 	// Khối gợi ý: nhóm «product_hot» của trang (đang bật)
 	$nhom = array();
 	foreach ( (array) get_field( 'product_hot', $page ) as $r ) {
@@ -135,11 +136,12 @@ function rooty_tnd_dm_trang( $page ) {
 			$hl .= '<li><span class="check-mark">✓</span><span>' . esc_html( $x ) . '</span></li>';
 		}
 		$kv = 'bac-dao' === $t['kv'] ? 'Bắc Đảo' : 'Nam Đảo';
-		if ( 'spot' === $lop ) {
-			return '<article class="spotlight-card"><div><a class="spotlight-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
-				. '<div class="spotlight-bottom-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
-				. '<div class="spotlight-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="spotlight-card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="spotlight-highlights">' . $hl . '</ul></div></div>'
-				. '<div class="spotlight-footer"><div><span class="price-label">Giá trọn gói/khách</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">Đặt tour ngay</a></div></article>';
+		if ( 'spot' === $lop ) { // thẻ gọn: ảnh trái, chữ phải, giá + nút dưới (mẫu chị Hân 22/12/2026)
+			return '<article class="sp-card"><div class="sp-top"><a class="sp-thumb" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' ) . '</a>'
+				. '<div class="sp-info"><div class="sp-meta">📍 ' . $kv . ( $t['tg'] ? ' • 🕒 ' . esc_html( $t['tg'] ) : '' ) . '</div>'
+				. '<h3 class="sp-title"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['ten'] ) . '</a></h3>'
+				. ( $t['hl'] ? '<p class="sp-feat">✓ ' . esc_html( implode( ' • ', $t['hl'] ) ) . '</p>' : '' ) . '</div></div>'
+				. '<div class="sp-bottom"><div class="sp-price">' . rooty_tnd_dm_gia( $t ) . '</div><a class="sp-btn" href="' . esc_url( $t['url'] ) . '">Đặt ngay →</a></div></article>';
 		}
 		return '<article class="tour-card" data-kv="' . esc_attr( $t['kv'] ) . '" data-ca="' . esc_attr( $t['ca'] ) . '" data-chu="' . esc_attr( mb_strtolower( $t['ten'] . ' ' . implode( ' ', $t['hl'] ) ) ) . '"><div>'
 			. '<a class="card-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
@@ -179,13 +181,13 @@ function rooty_tnd_dm_trang( $page ) {
     </form>
   </div></section>
   <?php if ( $nhom ) : ?>
-  <section id="sec-spotlight" class="spotlight-section"><div class="container"><div class="spotlight-box">
-    <div class="spotlight-header">
-      <div class="spotlight-title-group"><span class="spotlight-kicker">🌟 GỢI Ý TỪ ROOTY TRIP</span><h2 class="spotlight-heading">✨ Tour được chọn nhiều</h2></div>
-      <div class="spotlight-tabs" role="tablist"><?php foreach ( $nhom as $k => $n ) : ?><button type="button" class="spotlight-tab-btn<?php echo $k ? '' : ' active'; ?>" data-sp-nut="<?php echo (int) $k; ?>"><span><?php echo $k ? '⚡' : '🔥'; ?></span><span><?php echo esc_html( $n['ten'] ); ?></span></button><?php endforeach; ?></div>
+  <section id="sec-spotlight" class="sp-wrap"><div class="container"><?php // tab + tour: ô «Sản phẩm nổi bật» (product_hot) của trang, thêm / bớt nhóm và tour trong quản trị ?>
+    <div class="sp-header">
+      <h2 class="sp-heading"><?php echo esc_html( $sp_td ); ?></h2>
+      <div class="sp-tabs" role="tablist"><?php foreach ( $nhom as $k => $n ) : ?><button type="button" class="sp-tab<?php echo $k ? '' : ' active'; ?>" data-sp-nut="<?php echo (int) $k; ?>"><?php echo esc_html( $n['ten'] ); ?></button><?php endforeach; ?></div>
     </div>
-    <?php foreach ( $nhom as $k => $n ) : ?><div class="spotlight-grid" data-sp="<?php echo (int) $k; ?>"<?php echo $k ? ' hidden' : ''; ?>><?php foreach ( $n['the'] as $t ) { echo $the_html( $t, 'spot' ); } // phpcs:ignore ?></div><?php endforeach; ?>
-  </div></div></section>
+    <?php foreach ( $nhom as $k => $n ) : ?><div class="sp-grid" data-sp="<?php echo (int) $k; ?>"<?php echo $k ? ' hidden' : ''; ?>><?php foreach ( $n['the'] as $t ) { echo $the_html( $t, 'spot' ); } // phpcs:ignore ?></div><?php endforeach; ?>
+  </div></section>
   <?php endif; ?>
   <div id="tour-filters" class="filter-bar-wrap"><div class="container filter-bar">
     <div class="region-pills"><?php // chị Hân 22/12/2026: thanh lọc chỉ 3 nút khu vực; tên nút sửa ở «Cài đặt tour trong ngày» ?>

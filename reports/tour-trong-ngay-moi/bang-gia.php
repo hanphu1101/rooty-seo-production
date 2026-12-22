@@ -156,6 +156,7 @@ add_action( 'acf/init', function () {
 			$o( 'kv_tat', 'Trang danh mục · nút «tất cả»', 'text', array( 'default_value' => 'Tất cả', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Nút lọc khu vực ở trang «Tour Phú Quốc trong ngày» (số tour tự thêm trong ngoặc).' ) ),
 			$o( 'kv_nam', 'Trang danh mục · nút Nam Đảo', 'text', array( 'default_value' => '🏝️ Nam Đảo', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Tour nào thuộc nhóm nào: ô «Khu vực (trang danh mục)» trong tab ① của từng tour.' ) ),
 			$o( 'kv_bac', 'Trang danh mục · nút Bắc Đảo', 'text', array( 'default_value' => '⭐ Bắc Đảo', 'wrapper' => array( 'width' => '33' ) ) ),
+			$o( 'sp_td', 'Trang danh mục · tiêu đề khối tour gợi ý', 'text', array( 'default_value' => '✨ Tour được chọn nhiều', 'instructions' => 'Tab và tour của khối: ô «Sản phẩm nổi bật» trong trang «Tour Phú Quốc trong ngày» (mỗi dòng = một tab: tên tab + chọn bao nhiêu tour cũng được; tắt «active» để ẩn tab).' ) ),
 			$o( 'vung', 'Vùng đón trên bản đồ (khách gõ địa chỉ / kéo ghim → tự nhận vùng → phụ thu theo bảng «Điểm đón» của từng tour)', 'repeater', array(
 				'layout'       => 'table',
 				'instructions' => 'Vẽ / sửa vùng trên bản đồ bên dưới. «Khớp tên điểm đón»: chữ có trong tên dòng điểm đón của tour (cách nhau dấu ;), vd «Cửa Cạn». Chỉ các vùng khớp dòng điểm đón có tiền trong bảng của tour mới phụ thu; điểm ngoài mọi vùng = không phụ thu (0đ). Dòng «liên hệ» → khách thấy «Vận hành sẽ xác nhận phụ thu qua Zalo».',
@@ -289,6 +290,7 @@ function rooty_tnd_opt() {
 		'nam-dao' => trim( (string) get_field( 'rt_tnd_kv_nam', 'option' ) ) ?: '🏝️ Nam Đảo',
 		'bac-dao' => trim( (string) get_field( 'rt_tnd_kv_bac', 'option' ) ) ?: '⭐ Bắc Đảo',
 	);
+	$o['sp_td'] = trim( (string) get_field( 'rt_tnd_sp_td', 'option' ) ) ?: '✨ Tour được chọn nhiều'; // tiêu đề khối gợi ý trang danh mục
 	$g             = get_field( 'rt_tnd_chot_gio', 'option' );
 	$n             = get_field( 'rt_tnd_chot_ngay', 'option' );
 	$o['chot_gio']  = '' === (string) $g || null === $g ? 15 : max( 0, min( 23, (int) $g ) );

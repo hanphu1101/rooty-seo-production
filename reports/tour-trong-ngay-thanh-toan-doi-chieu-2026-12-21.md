@@ -207,3 +207,8 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Dữ liệu cần chị xem: tour Nam đảo (509) chưa nhập giá trong «Loại gói dịch vụ» → trang tour (khung đặt) hiện «Liên hệ»; ô «Giờ tour» của theme ghi «1/2 ngày» ở mọi tour.
 - 22/12/2026 (sau): trang danh mục — **thanh lọc chỉ còn 3 nút khu vực** (bỏ ô tìm chữ + ô khung giờ ở thanh lọc; ô tìm ở banner giữ). **Sửa được trong quản trị**: «Sản phẩm → Cài đặt tour trong ngày» thêm 3 ô tên nút (Tất cả / 🏝️ Nam Đảo / ⭐ Bắc Đảo, số tour tự thêm); tab ① từng tour thêm ô «Khu vực (trang danh mục)»: Tự động theo tên tour / Nam Đảo / Bắc Đảo. #88097 380864356 → 71962616. Kiểm: 3 ô cài đặt + ô khu vực có trong quản trị; trang xem thử hiện «Tất cả (9) · 🏝️ Nam Đảo (6) · ⭐ Bắc Đảo (3)», không còn ô tìm / khung giờ ở thanh lọc. PASS.
 - 22/12/2026 (sau): trang danh mục — **bỏ nền thanh lọc** (không nền trắng, không viền trên/dưới, không bóng, không dính khi cuộn); nút trắng viền mảnh, nút đang chọn nền xanh — như hình chị gửi. #88097 71962616 → 160897347. PASS (ảnh kiểm).
+
+## 22/12/2026 · Trang danh mục — khối «Tour được chọn nhiều» theo mẫu chị Hân (bản xem thử)
+- Thẻ gọn theo mẫu: ảnh trái, khu vực + giờ, tên tour, điểm nổi bật 1 dòng, giá gạch + % giảm, giá bán, nút viền «Đặt ngay →»; lưới 3 cột (tablet 2, điện thoại 1); tiêu đề trái, tab phải.
+- Không cố định: tab + tour lấy từ ô «Sản phẩm nổi bật» (product_hot) của trang «Tour Phú Quốc trong ngày» — thêm / bớt tab, chọn bao nhiêu tour cũng được, tắt «active» để ẩn tab. Tiêu đề khối: ô mới «Trang danh mục · tiêu đề khối tour gợi ý» trong «Cài đặt tour trong ngày».
+- #88097 hash 160897347 → 494640275; kiểm khách: 2 tab, mỗi tab 2 tour (đúng dữ liệu quản trị hiện có), đổi tab chạy. PASS (bản xem thử ?giao_dien=moi).
