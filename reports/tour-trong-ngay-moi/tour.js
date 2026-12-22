@@ -150,7 +150,7 @@
       if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
       var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
       kq.don_nl = gn; kq.don_te = gt;
-      kq.dong.push([ve < C.rieng_min ? 'Tour riêng ' + C.ma_rieng + ' · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
+      kq.dong.push([ve < C.rieng_min ? 'Tour riêng · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
       if (C.rieng_giam_pt > 0 && (C.rieng_giam === 'luon' || (C.rieng_giam === 'tu10' && ve >= 10))) {
         var gg = Math.round(tour * C.rieng_giam_pt / 100 / 1000) * 1000;
         tour -= gg; kq.tk += gg;
@@ -411,10 +411,10 @@
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     var ng = $('[data-ngay-ghi]');
     ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
-    var gg = $('[data-goi-ghi]'), ma = vip ? (C && C.ma_rieng) : (C && C.ma_ghep), ud = '';
+    var gg = $('[data-goi-ghi]'), ud = '';
     if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
     else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
-    var txt = ud ? '✓ ' + (ma ? ma + ': ' : '') + ud : (g.ghi ? '✓ ' + g.ghi : '');
+    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + g.ghi : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;
     form.querySelector('[data-loai="te"]').hidden = !vip && !r.don_te && !r.lh;
@@ -497,14 +497,6 @@
     $('[data-bg-mo]').addEventListener('click', function () { bgHop.hidden = false; });
     bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
     bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
-    // «Chọn đặt tour riêng →»: chọn gói tour riêng trong khung đặt rồi đóng bảng giá
-    bgHop.querySelector('[data-bg-chon]').addEventListener('click', function () {
-      var k = goi.findIndex(function (g) { return !laGhep(g.ten); });
-      var b = k >= 0 ? form.querySelector('.rtt-goi button[data-i="' + k + '"]') : null;
-      if (b) b.click();
-      bgHop.hidden = true;
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   }
   ngay.addEventListener('change', function () {
     if (BT) ngay.min = ngaySom();

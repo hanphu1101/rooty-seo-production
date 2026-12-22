@@ -38,8 +38,8 @@ add_action( 'acf/init', function () {
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
-			$f( 'ma_ghep', 'Mã tour ghép', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
-			$f( 'ma_rieng', 'Mã tour riêng', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
+			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
+			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
 			$f( 'vat', 'Ghi chú VAT (hiện ở bảng giá tour riêng)', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
 			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
 			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),

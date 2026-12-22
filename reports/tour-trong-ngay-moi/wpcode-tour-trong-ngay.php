@@ -254,8 +254,8 @@ add_action( 'acf/init', function () {
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
-			$f( 'ma_ghep', 'Mã tour ghép', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
-			$f( 'ma_rieng', 'Mã tour riêng', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
+			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
+			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
 			$f( 'vat', 'Ghi chú VAT (hiện ở bảng giá tour riêng)', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
 			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
 			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
@@ -1847,8 +1847,8 @@ function rooty_tnd_trang( $pid ) {
           </div>
           <div class="rtt-step"><label class="rtt-step-t" for="rtt-ngay">1. Ngày khởi hành</label>
             <input type="date" id="rtt-ngay" name="ngay" min="<?php echo esc_attr( function_exists( 'rooty_tnd_ngay_som' ) ? rooty_tnd_ngay_som() : wp_date( 'Y-m-d' ) ); ?>" required></div>
-          <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng<?php echo $bt['cfg']['ma_rieng'] ? ' (' . esc_html( $bt['cfg']['ma_rieng'] ) . ')' : ''; ?> →</button><?php endif; ?></p>
-            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : $ma = $bt ? ( rooty_tnd_la_ghep( $g['ten'] ) ? $bt['cfg']['ma_ghep'] : $bt['cfg']['ma_rieng'] ) : ''; ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] . ( $ma ? ' (' . $ma . ')' : '' ) ); ?></button><?php endforeach; ?></div>
+          <div class="rtt-step"><p class="rtt-step-t"><span>2. Chọn loại tour</span><?php if ( $bt && $bt['cfg']['rieng_bat'] ) : ?><button type="button" class="rtt-bg-mo" data-bg-mo>Bảng giá tour riêng →</button><?php endif; ?></p>
+            <div class="rtt-goi"><?php foreach ( $goi as $j => $g ) : ?><button type="button" data-i="<?php echo (int) $j; ?>" aria-pressed="<?php echo $j === $chon ? 'true' : 'false'; ?>"><?php echo esc_html( $g['ten'] ); ?></button><?php endforeach; ?></div>
             <p class="rtt-goi-ghi" data-goi-ghi hidden></p></div>
           <div class="rtt-dat" data-dat>
             <div class="rtt-step"><p class="rtt-step-t">3. Số lượng hành khách</p>
@@ -1908,7 +1908,6 @@ function rooty_tnd_trang( $pid ) {
   <?php if ( $bt && $bt['cfg']['rieng_bat'] ) : $co_te = (bool) array_filter( array_column( $bt['cfg']['rieng_bac'], 'te' ), 'is_int' ); $pt = rtrim( rtrim( number_format( (float) $bt['cfg']['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ); ?>
   <?php
 	// Bảng giá tour riêng như mẫu: mỗi số khách một dòng (từ mức tối thiểu đến bậc cuối), tổng đoàn = số khách × giá, cột ưu đãi theo % giảm CMS
-	$ma_r  = $bt['cfg']['ma_rieng'];
 	$bac_r = $bt['cfg']['rieng_bac'];
 	$den_c = 0;
 	foreach ( $bac_r as $b2 ) {
@@ -1917,14 +1916,14 @@ function rooty_tnd_trang( $pid ) {
 	$giam_r = (float) $bt['cfg']['rieng_giam_pt'] > 0 ? $bt['cfg']['rieng_giam'] : 'khong';
 	?>
   <div class="rtt-bg" hidden role="dialog" aria-modal="true" aria-labelledby="rtt-bg-t"><div class="rtt-bg-box">
-    <div class="rtt-pm-dau rtt-bg-dau"><div><span class="rtt-pm-nho">Trọn gói<?php echo $bt['cfg']['vat'] ? ' · ' . esc_html( $bt['cfg']['vat'] ) : ''; ?></span><p class="rtt-pm-t" id="rtt-bg-t">Bảng giá tour riêng<?php echo $ma_r ? ' (mã ' . esc_html( $ma_r ) . ')' : ''; ?></p></div><button type="button" class="rtt-pm-x" data-bg-x aria-label="Đóng">✕</button></div>
-    <div class="rtt-bg-mo-ta"><p>Tour riêng<?php echo $ma_r ? ' ' . esc_html( $ma_r ) : ''; ?> đi theo lịch trình tour, thời gian linh động tại từng điểm. Giá mỗi khách tính theo tổng số khách trong đoàn (tối thiểu <?php echo (int) $bt['cfg']['rieng_min']; ?> khách); trẻ em 1m – dưới 1m4 tính 1/2 vé<?php
+    <div class="rtt-pm-dau rtt-bg-dau"><div><span class="rtt-pm-nho">Trọn gói<?php echo $bt['cfg']['vat'] ? ' · ' . esc_html( $bt['cfg']['vat'] ) : ''; ?></span><p class="rtt-pm-t" id="rtt-bg-t">Bảng giá tour riêng</p></div><button type="button" class="rtt-pm-x" data-bg-x aria-label="Đóng">✕</button></div>
+    <div class="rtt-bg-mo-ta"><p>Tour riêng đi theo lịch trình tour, thời gian linh động tại từng điểm. Giá mỗi khách tính theo tổng số khách trong đoàn (tối thiểu <?php echo (int) $bt['cfg']['rieng_min']; ?> khách); trẻ em 1m – dưới 1m4 tính 1/2 vé<?php
 		if ( 'luon' === $giam_r ) {
 			echo '; giảm ' . esc_html( $pt ) . '%';
 		} elseif ( 'tu10' === $giam_r ) {
 			echo '; từ 10 vé giảm ' . esc_html( $pt ) . '%';
 		}
-		?>.</p><button type="button" class="rtt-bg-chon" data-bg-chon>Chọn đặt tour riêng →</button></div>
+		?>.</p></div>
     <div class="rtt-bg-cuon"><table class="rtt-bg-bang"><thead><tr><th>Số khách</th><th>Giá / khách</th><th>Tổng đoàn (người lớn)</th><th>Ưu đãi</th></tr></thead><tbody>
     <?php
 	for ( $n = (int) $bt['cfg']['rieng_min']; $n <= $den_c; $n++ ) {
@@ -1942,7 +1941,7 @@ function rooty_tnd_trang( $pid ) {
 	}
 	?>
     </tbody></table></div>
-    <div class="rtt-bg-luu"><p class="rtt-bg-luu-t">Lưu ý tour riêng<?php echo $ma_r ? ' (' . esc_html( $ma_r ) . ')' : ''; ?>:</p>
+    <div class="rtt-bg-luu"><p class="rtt-bg-luu-t">Lưu ý tour riêng:</p>
       <p>• <strong>Trẻ em (1m00 – 1m39):</strong> tính 1/2 vé<?php echo $co_te ? ' theo cột giá trẻ em của bảng giá' : ''; ?>; <strong>em bé (&lt; 1m):</strong> miễn phí.</p>
       <p>• <strong>Đoàn dưới <?php echo (int) $bt['cfg']['rieng_min']; ?> khách:</strong> trả bằng tổng tiền mức <?php echo (int) $bt['cfg']['rieng_min']; ?> khách.</p>
       <?php if ( 'khong' !== $giam_r ) : ?><p>• <strong>Ưu đãi:</strong> giá trong bảng là giá trước ưu đãi; phần giảm <?php echo esc_html( $pt ); ?>% trừ khi đặt.</p><?php endif; ?>
@@ -2398,8 +2397,6 @@ RTTND;
 .rtt-bg-dau { padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
 .rtt-bg-mo-ta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 14px; font-size: 13px; }
 .rtt-bg-mo-ta p { margin: 0; flex: 1 1 320px; color: #334155; font-weight: 500; line-height: 1.55; }
-.rtt-bg-chon { border: 0; border-radius: 12px; background: var(--t-dk); color: #fff; font-weight: 700; font-size: 12px; padding: 9px 16px; cursor: pointer; flex-shrink: 0; }
-.rtt-bg-chon:hover { filter: brightness(1.1); }
 .rtt-bg-cuon { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
 .rtt-bg-bang { width: 100%; border-collapse: collapse; font-size: 13px; }
 .rtt-bg-bang th, .rtt-bg-bang td { padding: 10px 16px; text-align: left; white-space: nowrap; }
@@ -2568,7 +2565,7 @@ RTTND;
       if (qv) { gn = dieuChinh(gn, qv, qv.nl); gt = dieuChinh(gt, qv, qv.te); kq.ghi = qv.ghi || ('Giá theo ngày đi ' + vnDate(st.ngay)); }
       var tour = ve < C.rieng_min ? gn * C.rieng_min : nl * gn + te * gt;
       kq.don_nl = gn; kq.don_te = gt;
-      kq.dong.push([ve < C.rieng_min ? 'Tour riêng ' + C.ma_rieng + ' · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
+      kq.dong.push([ve < C.rieng_min ? 'Tour riêng · mức tối thiểu ' + C.rieng_min + ' khách × ' + tt(gn) : nl + ' người lớn × ' + tt(gn) + (te ? ' + ' + te + ' trẻ em × ' + tt(gt) : ''), tour]);
       if (C.rieng_giam_pt > 0 && (C.rieng_giam === 'luon' || (C.rieng_giam === 'tu10' && ve >= 10))) {
         var gg = Math.round(tour * C.rieng_giam_pt / 100 / 1000) * 1000;
         tour -= gg; kq.tk += gg;
@@ -2829,10 +2826,10 @@ RTTND;
     goc.hidden = !co; goc.textContent = co ? tt(gocGia) : '';
     var ng = $('[data-ngay-ghi]');
     ng.textContent = r.ghi || ''; ng.hidden = !r.ghi;
-    var gg = $('[data-goi-ghi]'), ma = vip ? (C && C.ma_rieng) : (C && C.ma_ghep), ud = '';
+    var gg = $('[data-goi-ghi]'), ud = '';
     if (vip && C && C.rieng_bat) ud = 'Giá theo số khách trong đoàn' + (C.rieng_giam_pt > 0 && C.rieng_giam === 'luon' ? ' · giảm ' + C.rieng_giam_pt + '%' : C.rieng_giam_pt > 0 && C.rieng_giam === 'tu10' ? ' · từ 10 vé giảm ' + C.rieng_giam_pt + '%' : '') + '.';
     else if (!vip && C && C.uu_dai && b2cCon()) ud = C.uu_dai + '.';
-    var txt = ud ? '✓ ' + (ma ? ma + ': ' : '') + ud : (g.ghi ? '✓ ' + g.ghi : '');
+    var txt = ud ? '✓ ' + ud : (g.ghi ? '✓ ' + g.ghi : '');
     gg.textContent = txt; gg.hidden = !txt;
     if (!r.lh && !(r.don_te || vip)) st.te = 0;
     form.querySelector('[data-loai="te"]').hidden = !vip && !r.don_te && !r.lh;
@@ -2915,14 +2912,6 @@ RTTND;
     $('[data-bg-mo]').addEventListener('click', function () { bgHop.hidden = false; });
     bgHop.querySelector('[data-bg-x]').addEventListener('click', function () { bgHop.hidden = true; });
     bgHop.addEventListener('click', function (e) { if (e.target === bgHop) bgHop.hidden = true; });
-    // «Chọn đặt tour riêng →»: chọn gói tour riêng trong khung đặt rồi đóng bảng giá
-    bgHop.querySelector('[data-bg-chon]').addEventListener('click', function () {
-      var k = goi.findIndex(function (g) { return !laGhep(g.ten); });
-      var b = k >= 0 ? form.querySelector('.rtt-goi button[data-i="' + k + '"]') : null;
-      if (b) b.click();
-      bgHop.hidden = true;
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   }
   ngay.addEventListener('change', function () {
     if (BT) ngay.min = ngaySom();

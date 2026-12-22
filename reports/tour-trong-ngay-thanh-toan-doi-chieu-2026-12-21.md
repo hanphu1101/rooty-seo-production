@@ -125,3 +125,10 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 - Tour 4 đảo (30393): khối «Du lịch vụ bao gồm» → «Dịch vụ bao gồm» (chị Hân: «Em sửa giúp»). Kiểm bằng khách không đăng nhập `?giao_dien=moi`: H2 Phần 3 = «Dịch vụ bao gồm». PASS.
 - Tour Rạch Vẹm (12496): khối con «jk» (trong khối «Chi tiết tour») chứa danh sách **bao gồm** (xe, HDV, bảo hiểm, nước, VAT, chụp ảnh, kayak/thuyền thúng, tàu Rạch Vẹm – Hàm Rồng, ăn trưa + chú ý giá Lễ Tết). Tên «jk» nên khối đang rơi vào Phần 4. Đề xuất đổi tên thành «Dịch vụ bao gồm» → về Phần 3. NEED APPROVAL (chưa sửa).
 - 22/12/2026 (sau): chị Hân duyệt «Đổi tên giúp chị» → khối con «jk» (12496) đổi thành «Dịch vụ bao gồm». Kiểm khách `?giao_dien=moi`: H2 = «Tour Rạch Vẹm Bắc đảo Phú Quốc có gì nổi bật?» / «Lịch trình chi tiết» / «Dịch vụ bao gồm» / «Lưu ý»; không còn chữ «jk». PASS.
+
+## 22/12/2026 · Bỏ nút «Chọn đặt tour riêng →» và mã G4 / V4 trên trang (chị Hân)
+
+- Bảng giá tour riêng: bỏ nút «Chọn đặt tour riêng →» (HTML + JS + CSS).
+- Bỏ mã tour (G4, V4…) ở mọi chỗ khách thấy: nút gói «Tour ghép (G4)» → «Tour ghép», nút «Bảng giá tour riêng (V4) →», tiêu đề «(mã V4)», câu mô tả, «Lưu ý tour riêng (V4)», dòng ghi gói «✓ G4: …», dòng tóm tắt «Tour riêng V4 · mức tối thiểu».
+- Ô «Mã tour ghép / Mã tour riêng» trong CMS vẫn giữ (ghi nhãn «nội bộ, không hiện trên trang»); ghi chú đơn hàng cho Vận hành vẫn có mã.
+- #88097 hash 145492803 → 442153098, «Snippet updated», đang bật. Kiểm khách `?giao_dien=moi` ở 514, 12496, 30393: không còn nút, không còn mã G/V. PASS.
