@@ -38,7 +38,7 @@ RTTI18N
 
 /** «Không bao gồm» các thứ tiếng (tách 2 thẻ bao gồm / không bao gồm). */
 function rooty_tnd_re_khong() {
-	return '/(chưa|không)\s+bao\s+gồm|not\s+includ|exclud|не\s+входит|не\s+включ|不包含|不含|费用不含|불포함|포함되지\s*않|含まれない|含まれません/iu';
+	return '/(chưa|không)\s+bao\s+gồm|not\s+includ|exclu|не\s+входит|не\s+включ|不包含|不包括|不含|费用不含|불포함|포함되지\s*않|含まれない|含まれません/iu';
 }
 
 /** Dịch chữ khung giao diện trong HTML trang (chữ giữa thẻ + placeholder / aria-label / title / label). Bỏ qua <script>, <style>. */
@@ -261,6 +261,14 @@ function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
 			return $dau . '<ul>' . implode( '', $dong ) . '</ul>';
 		}, $h );
 	};
+	// đoạn gạch đầu dòng bằng biểu tượng («✅ Transfer…», «✔ …») liền nhau → danh sách thật (bản dịch hay viết kiểu này)
+	$bieu = function ( $h ) {
+		return preg_replace_callback( '#(?:<p[^>]*>\s*(?:✅|✔️?|☑️?|✓)\s*(?:(?!</p>).)*</p>\s*){2,}#isu', function ( $m ) {
+			preg_match_all( '#<p[^>]*>\s*(?:✅|✔️?|☑️?|✓)\s*((?:(?!</p>).)*)</p>#isu', $m[0], $x );
+			return '<ul><li>' . implode( '</li><li>', array_map( 'trim', $x[1] ) ) . '</li></ul>';
+		}, $h );
+	};
+	$ok  = $bieu( $ok );
 	$ok  = $gach( $lay( $ok ) );
 	$no  = $gach( $lay( $no ) );
 	$dem = 0;
@@ -292,6 +300,7 @@ function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
  * Không thấy chữ đó → giữ một khối như cũ.
  */
 function rooty_tnd_tach_bao_gom( $html ) {
+	$html = preg_replace( '#</?(div|section|article)\b[^>]*>#i', '', $html ); // khung bọc thừa (nội dung dán từ nơi khác) → tách được từng đoạn
 	if ( ! preg_match( rooty_tnd_re_khong(), wp_strip_all_tags( $html ) ) || ! class_exists( 'DOMDocument' ) ) {
 		return null;
 	}
@@ -446,7 +455,7 @@ function rooty_tnd_trang( $pid ) {
 				$no = '';
 				$t1 = '';
 				foreach ( $bgj as $x ) {
-					if ( preg_match( '/không|chưa|not|exclud|не входит|не включ|不含|不包|불포함|포함되지|含まれない|含まれません/iu', $x[0] ) ) {
+					if ( preg_match( '/không|chưa|not|exclu|не входит|не включ|不含|不包|불포함|포함되지|含まれない|含まれません/iu', $x[0] ) ) {
 						$no .= $x[1];
 					} else {
 						$t1  = $t1 ?: $x[0];
