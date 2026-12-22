@@ -9,6 +9,87 @@
  * Bỏ số liệu không có nguồn của bản mẫu (lượt khách/tuần, «Nổi bật #1», đời xe…).
  * =================================================================================================== */
 
+/* Khung quản trị trang danh mục (chị Hân 22/12/2026, kiểu khung trang vé): chữ trên trang sửa trong trang «Tour Phú Quốc trong ngày».
+ * Ô để trống = trang hiện chữ mặc định như hiện tại. */
+const ROOTY_TND_DM_TRANG = 41;
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$k   = function ( $n ) {
+		return 'field_rttnddm_' . $n;
+	};
+	$t   = function ( $n, $label, $mac, $w = 33, $them = array() ) use ( $k ) {
+		return array( 'key' => $k( $n ), 'label' => $label, 'name' => 'rt_dm_' . $n, 'type' => 'text', 'placeholder' => $mac, 'wrapper' => array( 'width' => (string) $w ) ) + $them;
+	};
+	$tab = function ( $n, $label ) use ( $k ) {
+		return array( 'key' => $k( 'tab_' . $n ), 'label' => $label, 'name' => '', 'type' => 'tab', 'placement' => 'top' );
+	};
+	$msg = function ( $n, $m ) use ( $k ) {
+		return array( 'key' => $k( 'msg_' . $n ), 'label' => '', 'name' => '', 'type' => 'message', 'message' => $m, 'esc_html' => 0 );
+	};
+	acf_add_local_field_group( array(
+		'key'        => 'group_rttnd_danhmuc',
+		'title'      => 'Rooty · Trang danh mục tour trong ngày (giao diện mới)',
+		'location'   => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) ROOTY_TND_DM_TRANG ) ) ),
+		'menu_order' => 0,
+		'position'   => 'acf_after_title',
+		'fields'     => array(
+			$msg( 'chung', 'Ô để trống = trang hiện chữ mặc định (chữ mờ trong ô). Xem thử: <a href="' . esc_url( home_url( '/tour-phu-quoc-trong-ngay/?giao_dien=moi' ) ) . '" target="_blank">mở trang mới ↗</a>. Danh sách tour, ảnh, giá, giờ lấy tự động từ từng tour; số tour tự đếm.' ),
+			$tab( 1, '① Banner & ô tìm' ),
+			$msg( 'h1', '<strong>Tiêu đề H1</strong> = ô «Tiêu đề trang» (title_product_page) bên dưới; <strong>mô tả dưới H1</strong> = mô tả SEO của Rank Math. Giữ nguyên để không đổi SEO.' ),
+			$t( 'nhan', 'Nhãn trên H1', '✨ TOUR TRONG NGÀY PHÚ QUỐC', 34 ),
+			$t( 'so_1', 'Chữ ô số 1', 'Tour trong ngày' ),
+			$t( 'so_2', 'Chữ ô số 2', 'Tour Nam Đảo' ),
+			$t( 'so_3', 'Chữ ô số 3', 'Tour Bắc Đảo', 34 ),
+			$t( 'tim_1', 'Tab tìm · tất cả', '🧭 Tất cả Tour Trong Ngày' ),
+			$t( 'tim_2', 'Tab tìm · Nam Đảo (số tour tự thêm)', '🚤 Tour Nam Đảo' ),
+			$t( 'tim_3', 'Tab tìm · Bắc Đảo (số tour tự thêm)', '🌴 Tour Bắc Đảo', 34 ),
+			$t( 'o_kv', 'Nhãn ô khu vực', 'Tuyến khu vực' ),
+			$t( 'o_ca', 'Nhãn ô khung giờ', 'Khung giờ khởi hành' ),
+			$t( 'o_q', 'Nhãn ô tìm chữ', 'Tìm tên tour / đảo muốn đi', 34 ),
+			$t( 'kv_tat', 'Lựa chọn «tất cả tuyến»', 'Tất cả tuyến Phú Quốc' ),
+			$t( 'ca_tat', 'Lựa chọn «mọi khung giờ»', 'Mọi khung giờ' ),
+			$t( 'goi_y', 'Chữ gợi ý trong ô tìm', 'VD: 3 đảo, Hòn Thơm, Rạch Vẹm…', 34 ),
+			$t( 'ca_sang', 'Khung giờ buổi sáng', 'Buổi sáng – Cả ngày' ),
+			$t( 'ca_chieu', 'Khung giờ buổi chiều', 'Buổi chiều – Tối' ),
+			$t( 'nut_tim', 'Nút tìm', '🔍 Tìm Tour Ngay', 34 ),
+			$tab( 2, '② Tour gợi ý & nút lọc' ),
+			$msg( 'sp', '<strong>Tab và tour của khối gợi ý</strong>: ô «Sản phẩm nổi bật» bên dưới (mỗi dòng = một tab: tên tab + chọn bao nhiêu tour cũng được; tắt «active» để ẩn tab).' ),
+			$t( 'sp_td', 'Tiêu đề khối gợi ý', '✨ Tour được chọn nhiều', 50 ),
+			$t( 'sp_nut', 'Nút trên thẻ gợi ý', 'Đặt ngay', 50 ),
+			$t( 'kv_1', 'Nút lọc · tất cả (số tour tự thêm)', 'Tất cả' ),
+			$t( 'kv_2', 'Nút lọc · Nam Đảo', '🏝️ Nam Đảo' ),
+			$t( 'kv_3', 'Nút lọc · Bắc Đảo', '⭐ Bắc Đảo', 34, array( 'instructions' => 'Tour thuộc Nam / Bắc Đảo: ô «Khu vực (trang danh mục)» trong tab ① của từng tour.' ) ),
+			$tab( 3, '③ Lưới tour' ),
+			$t( 'luoi_1', 'Chữ sau «Đang hiển thị X / Y»', 'chương trình Tour Phú Quốc trong ngày', 50 ),
+			$t( 'luoi_2', 'Dòng ghi chú bên phải', 'Giá niêm yết, dịch vụ bao gồm và phụ thu ghi rõ trên trang từng tour', 50 ),
+			$t( 'gia_nhan', 'Nhãn trên giá', 'Giá trọn gói/khách', 50 ),
+			$t( 'nut_dat', 'Nút trên thẻ tour', 'Đặt tour ngay', 50 ),
+			$t( 'trong_td', 'Khi lọc không ra tour · tiêu đề', 'Không tìm thấy tour phù hợp', 50 ),
+			array( 'key' => $k( 'trong_mt' ), 'label' => 'Khi lọc không ra tour · mô tả', 'name' => 'rt_dm_trong_mt', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.', 'wrapper' => array( 'width' => '50' ) ),
+			$tab( 4, '④ Cam kết' ),
+			$t( 'ck_nhan', 'Nhãn nhỏ', '🌿 Cam kết của Rooty Trip', 30 ),
+			$t( 'ck_td', 'Tiêu đề (H2)', 'Vì sao du khách chọn Tour trong ngày của Rooty Trip?', 70 ),
+			array( 'key' => $k( 'ck_mt' ), 'label' => 'Mô tả', 'name' => 'rt_dm_ck_mt', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Rooty Trip trực tiếp tổ chức và điều hành tour tại Phú Quốc, lịch trình và giá niêm yết rõ trên từng trang tour.' ),
+			array( 'key' => $k( 'ck_ds' ), 'label' => 'Các ô cam kết (kéo để đổi thứ tự)', 'name' => 'rt_dm_ck_ds', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm ô',
+				'instructions' => 'Để trống cả danh sách = hiện 4 ô mặc định (Chụp hình & Flycam · Đưa đón tận nơi · Giá rõ ràng · Hoàn hủy theo chính sách). Chỉ ghi điều có thật, có nguồn; chính sách hoàn hủy phải khớp trang chính sách.',
+				'sub_fields'   => array(
+					array( 'key' => $k( 'ck_icon' ), 'label' => 'Biểu tượng', 'name' => 'icon', 'type' => 'text', 'placeholder' => '📸', 'wrapper' => array( 'width' => '12' ) ),
+					array( 'key' => $k( 'ck_ten' ), 'label' => 'Tiêu đề (H3)', 'name' => 'tieu_de', 'type' => 'text', 'wrapper' => array( 'width' => '28' ) ),
+					array( 'key' => $k( 'ck_noi' ), 'label' => 'Nội dung', 'name' => 'mo_ta', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
+				),
+			),
+		),
+	) );
+} );
+
+/** Chữ trang danh mục: ô quản trị của trang, trống thì dùng chữ mặc định. */
+function rooty_tnd_dm_chu( $page, $ten, $mac ) {
+	$v = trim( (string) get_field( 'rt_dm_' . $ten, $page ) );
+	return '' !== $v ? $v : $mac;
+}
+
 /** Một thẻ tour cho trang danh mục (dữ liệu từ ô theme + CMS giá của tour). */
 function rooty_tnd_dm_the( $pid ) {
 	$ten = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' );
@@ -109,7 +190,24 @@ function rooty_tnd_dm_trang( $page ) {
 	foreach ( $ds as $t ) {
 		$dem[ $t['kv'] ]++;
 	}
-	$sp_td = function_exists( 'rooty_tnd_opt' ) ? rooty_tnd_opt()['sp_td'] : '✨ Tour được chọn nhiều';
+	$c   = function ( $ten, $mac ) use ( $page ) {
+		return rooty_tnd_dm_chu( $page, $ten, $mac );
+	};
+	$nut = array( 'all' => $c( 'kv_1', $nut['all'] ), 'nam-dao' => $c( 'kv_2', $nut['nam-dao'] ), 'bac-dao' => $c( 'kv_3', $nut['bac-dao'] ) ); // ô trang → (cũ) Cài đặt tour trong ngày → mặc định
+	$ck  = array();
+	foreach ( (array) get_field( 'rt_dm_ck_ds', $page ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['tieu_de'] ?? '' ) ) ) {
+			$ck[] = array( trim( (string) ( $r['icon'] ?? '' ) ), trim( $r['tieu_de'] ), trim( (string) ( $r['mo_ta'] ?? '' ) ) );
+		}
+	}
+	if ( ! $ck ) {
+		$ck = array(
+			array( '📸', 'Chụp hình & Flycam', 'Tour cano đảo có chụp hình và quay flycam theo dịch vụ bao gồm của từng tour.' ),
+			array( '🚐', 'Đưa đón tận nơi', 'Xe đón trả tại khách sạn trong khu vực đón của từng tour; phụ thu đón ngoài khu vực ghi rõ khi đặt.' ),
+			array( '🧾', 'Giá rõ ràng', 'Giá, dịch vụ bao gồm và không bao gồm ghi rõ trên trang từng tour; tạm tính hiện ngay khi chọn ngày và số khách.' ),
+			array( '🛡️', 'Hoàn hủy theo chính sách', 'Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.' ),
+		);
+	}
 	// Khối gợi ý: nhóm «product_hot» của trang (đang bật)
 	$nhom = array();
 	foreach ( (array) get_field( 'product_hot', $page ) as $r ) {
@@ -130,7 +228,7 @@ function rooty_tnd_dm_trang( $page ) {
 	$seo = apply_filters( 'the_content', (string) get_field( 'content_tour_page', $page ) );
 	$seo = preg_replace( '#<(/?)h1\b#i', '<$1h2', $seo ); // trang chỉ một H1
 	$anh = array_values( array_filter( array_slice( $ds, 0, 3 ), function ( $t ) { return $t['img']; } ) );
-	$the_html = function ( $t, $lop = 'card' ) {
+	$the_html = function ( $t, $lop = 'card' ) use ( $c ) {
 		$hl = '';
 		foreach ( $t['hl'] as $x ) {
 			$hl .= '<li><span class="check-mark">✓</span><span>' . esc_html( $x ) . '</span></li>';
@@ -141,13 +239,13 @@ function rooty_tnd_dm_trang( $page ) {
 				. '<div class="sp-info"><div class="sp-meta">📍 ' . $kv . ( $t['tg'] ? ' • 🕒 ' . esc_html( $t['tg'] ) : '' ) . '</div>'
 				. '<h3 class="sp-title"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['ten'] ) . '</a></h3>'
 				. ( $t['hl'] ? '<p class="sp-feat">✓ ' . esc_html( implode( ' • ', $t['hl'] ) ) . '</p>' : '' ) . '</div></div>'
-				. '<div class="sp-bottom"><div class="sp-price">' . rooty_tnd_dm_gia( $t ) . '</div><a class="sp-btn" href="' . esc_url( $t['url'] ) . '">Đặt ngay →</a></div></article>';
+				. '<div class="sp-bottom"><div class="sp-price">' . rooty_tnd_dm_gia( $t ) . '</div><a class="sp-btn" href="' . esc_url( $t['url'] ) . '">' . esc_html( $c( 'sp_nut', 'Đặt ngay' ) ) . '</a></div></article>';
 		}
 		return '<article class="tour-card" data-kv="' . esc_attr( $t['kv'] ) . '" data-ca="' . esc_attr( $t['ca'] ) . '" data-chu="' . esc_attr( mb_strtolower( $t['ten'] . ' ' . implode( ' ', $t['hl'] ) ) ) . '"><div>'
 			. '<a class="card-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
 			. '<div class="card-meta-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
 			. '<div class="card-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="card-highlights">' . $hl . '</ul></div></div>'
-			. '<div class="card-footer"><div><span class="price-label">Giá trọn gói/khách</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">Đặt tour ngay</a></div></article>';
+			. '<div class="card-footer"><div><span class="price-label">' . esc_html( $c( 'gia_nhan', 'Giá trọn gói/khách' ) ) . '</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">' . esc_html( $c( 'nut_dat', 'Đặt tour ngay' ) ) . '</a></div></article>';
 	};
 	ob_start();
 	?>
@@ -155,35 +253,35 @@ function rooty_tnd_dm_trang( $page ) {
   <section id="top" class="rt-banner-1"><div class="rt-b1-wrap">
     <div class="rt-b1-grid">
       <div>
-        <div class="rt-b1-badge">✨ TOUR TRONG NGÀY PHÚ QUỐC</div>
+        <div class="rt-b1-badge"><?php echo esc_html( $c( 'nhan', '✨ TOUR TRONG NGÀY PHÚ QUỐC' ) ); ?></div>
         <h1 class="rt-b1-title"><?php echo esc_html( $h1 ); ?></h1>
         <?php if ( $mota ) : ?><p class="rt-b1-desc"><?php echo esc_html( $mota ); ?></p><?php endif; ?>
         <div class="rt-b1-stats">
-          <div class="rt-b1-stat"><strong><?php echo count( $ds ); ?></strong><span>Tour trong ngày</span></div>
-          <div class="rt-b1-stat"><strong><?php echo (int) $dem['nam-dao']; ?></strong><span>Tour Nam Đảo</span></div>
-          <div class="rt-b1-stat"><strong><?php echo (int) $dem['bac-dao']; ?></strong><span>Tour Bắc Đảo</span></div>
+          <div class="rt-b1-stat"><strong><?php echo count( $ds ); ?></strong><span><?php echo esc_html( $c( 'so_1', 'Tour trong ngày' ) ); ?></span></div>
+          <div class="rt-b1-stat"><strong><?php echo (int) $dem['nam-dao']; ?></strong><span><?php echo esc_html( $c( 'so_2', 'Tour Nam Đảo' ) ); ?></span></div>
+          <div class="rt-b1-stat"><strong><?php echo (int) $dem['bac-dao']; ?></strong><span><?php echo esc_html( $c( 'so_3', 'Tour Bắc Đảo' ) ); ?></span></div>
         </div>
       </div>
       <?php if ( $anh ) : ?><div class="rt-b1-collage"><?php foreach ( $anh as $k => $t ) : ?><a class="rt-b1-card<?php echo $k ? '' : ' large'; ?>" href="<?php echo esc_url( $t['url'] ); ?>" aria-label="<?php echo esc_attr( $t['ten'] ); ?>"><img src="<?php echo esc_url( $t['img'] ); ?>" alt="<?php echo esc_attr( $t['alt'] ); ?>"><span class="rt-b1-hover-cta" aria-hidden="true">Xem tour →</span></a><?php endforeach; ?></div><?php endif; ?>
     </div>
     <form class="rt-b1-search" data-dm-tim aria-label="Tìm tour trong ngày">
       <div class="rt-b1-tabs">
-        <button type="button" class="rt-b1-tab" data-kv-nut="all" aria-pressed="true">🧭 Tất cả Tour Trong Ngày</button>
-        <button type="button" class="rt-b1-tab" data-kv-nut="nam-dao" aria-pressed="false">🚤 Tour Nam Đảo (<?php echo (int) $dem['nam-dao']; ?>)</button>
-        <button type="button" class="rt-b1-tab" data-kv-nut="bac-dao" aria-pressed="false">🌴 Tour Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?>)</button>
+        <button type="button" class="rt-b1-tab" data-kv-nut="all" aria-pressed="true"><?php echo esc_html( $c( 'tim_1', '🧭 Tất cả Tour Trong Ngày' ) ); ?></button>
+        <button type="button" class="rt-b1-tab" data-kv-nut="nam-dao" aria-pressed="false"><?php echo esc_html( $c( 'tim_2', '🚤 Tour Nam Đảo' ) ); ?> (<?php echo (int) $dem['nam-dao']; ?>)</button>
+        <button type="button" class="rt-b1-tab" data-kv-nut="bac-dao" aria-pressed="false"><?php echo esc_html( $c( 'tim_3', '🌴 Tour Bắc Đảo' ) ); ?> (<?php echo (int) $dem['bac-dao']; ?>)</button>
       </div>
       <div class="rt-b1-fields">
-        <div class="rt-b1-field"><label for="dm-kv">Tuyến khu vực</label><select id="dm-kv" data-dm-kv><option value="all">Tất cả tuyến Phú Quốc (<?php echo count( $ds ); ?> tour)</option><option value="nam-dao">Nam Đảo (<?php echo (int) $dem['nam-dao']; ?> tour)</option><option value="bac-dao">Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?> tour)</option></select></div>
-        <div class="rt-b1-field"><label for="dm-ca">Khung giờ khởi hành</label><select id="dm-ca" data-dm-ca><option value="all">Mọi khung giờ</option><option value="morning">Buổi sáng – Cả ngày</option><option value="afternoon">Buổi chiều – Tối</option></select></div>
-        <div class="rt-b1-field"><label for="dm-q">Tìm tên tour / đảo muốn đi</label><input id="dm-q" type="search" data-dm-q placeholder="VD: 3 đảo, Hòn Thơm, Rạch Vẹm…"></div>
-        <button type="submit" class="rt-b1-btn">🔍 Tìm Tour Ngay</button>
+        <div class="rt-b1-field"><label for="dm-kv"><?php echo esc_html( $c( 'o_kv', 'Tuyến khu vực' ) ); ?></label><select id="dm-kv" data-dm-kv><option value="all"><?php echo esc_html( $c( 'kv_tat', 'Tất cả tuyến Phú Quốc' ) ); ?> (<?php echo count( $ds ); ?> tour)</option><option value="nam-dao">Nam Đảo (<?php echo (int) $dem['nam-dao']; ?> tour)</option><option value="bac-dao">Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?> tour)</option></select></div>
+        <div class="rt-b1-field"><label for="dm-ca"><?php echo esc_html( $c( 'o_ca', 'Khung giờ khởi hành' ) ); ?></label><select id="dm-ca" data-dm-ca><option value="all"><?php echo esc_html( $c( 'ca_tat', 'Mọi khung giờ' ) ); ?></option><option value="morning"><?php echo esc_html( $c( 'ca_sang', 'Buổi sáng – Cả ngày' ) ); ?></option><option value="afternoon"><?php echo esc_html( $c( 'ca_chieu', 'Buổi chiều – Tối' ) ); ?></option></select></div>
+        <div class="rt-b1-field"><label for="dm-q"><?php echo esc_html( $c( 'o_q', 'Tìm tên tour / đảo muốn đi' ) ); ?></label><input id="dm-q" type="search" data-dm-q placeholder="<?php echo esc_attr( $c( 'goi_y', 'VD: 3 đảo, Hòn Thơm, Rạch Vẹm…' ) ); ?>"></div>
+        <button type="submit" class="rt-b1-btn"><?php echo esc_html( $c( 'nut_tim', '🔍 Tìm Tour Ngay' ) ); ?></button>
       </div>
     </form>
   </div></section>
   <?php if ( $nhom ) : ?>
   <section id="sec-spotlight" class="sp-wrap"><div class="container"><div class="spotlight-box"><?php // tab + tour: ô «Sản phẩm nổi bật» (product_hot) của trang, thêm / bớt nhóm và tour trong quản trị ?>
     <div class="sp-header">
-      <h2 class="sp-heading"><?php echo esc_html( $sp_td ); ?></h2>
+      <h2 class="sp-heading"><?php echo esc_html( $c( 'sp_td', '✨ Tour được chọn nhiều' ) ); ?></h2>
       <div class="sp-tabs" role="tablist"><?php foreach ( $nhom as $k => $n ) : ?><button type="button" class="sp-tab<?php echo $k ? '' : ' active'; ?>" data-sp-nut="<?php echo (int) $k; ?>"><?php echo esc_html( $n['ten'] ); ?></button><?php endforeach; ?></div>
     </div>
     <?php foreach ( $nhom as $k => $n ) : ?><div class="sp-grid" data-sp="<?php echo (int) $k; ?>"<?php echo $k ? ' hidden' : ''; ?>><?php foreach ( $n['the'] as $t ) { echo $the_html( $t, 'spot' ); } // phpcs:ignore ?></div><?php endforeach; ?>
@@ -197,17 +295,14 @@ function rooty_tnd_dm_trang( $page ) {
     </div>
   </div></div>
   <main id="sec-catalog" class="catalog-section"><div class="container">
-    <div class="catalog-meta"><span>Đang hiển thị <strong data-dm-dem><?php echo count( $ds ); ?></strong> / <?php echo count( $ds ); ?> chương trình Tour Phú Quốc trong ngày</span><span>Giá niêm yết, dịch vụ bao gồm và phụ thu ghi rõ trên trang từng tour</span></div>
+    <div class="catalog-meta"><span>Đang hiển thị <strong data-dm-dem><?php echo count( $ds ); ?></strong> / <?php echo count( $ds ); ?> <?php echo esc_html( $c( 'luoi_1', 'chương trình Tour Phú Quốc trong ngày' ) ); ?></span><span><?php echo esc_html( $c( 'luoi_2', 'Giá niêm yết, dịch vụ bao gồm và phụ thu ghi rõ trên trang từng tour' ) ); ?></span></div>
     <div class="tours-grid" data-dm-luoi><?php foreach ( $ds as $t ) { echo $the_html( $t ); } // phpcs:ignore ?></div>
-    <div class="empty-state" data-dm-trong><div style="font-size:36px;margin-bottom:10px;">🏝️</div><h3 style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:6px;">Không tìm thấy tour phù hợp</h3><p style="font-size:13.5px;color:#64748B;max-width:440px;margin:0 auto 16px;">Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.</p><button type="button" class="btn-book" data-dm-xoa>↺ Xem tất cả <?php echo count( $ds ); ?> tour</button></div>
+    <div class="empty-state" data-dm-trong><div style="font-size:36px;margin-bottom:10px;">🏝️</div><h3 style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:6px;"><?php echo esc_html( $c( 'trong_td', 'Không tìm thấy tour phù hợp' ) ); ?></h3><p style="font-size:13.5px;color:#64748B;max-width:440px;margin:0 auto 16px;"><?php echo esc_html( $c( 'trong_mt', 'Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.' ) ); ?></p><button type="button" class="btn-book" data-dm-xoa>↺ Xem tất cả <?php echo count( $ds ); ?> tour</button></div>
   </div></main>
   <section id="sec-trust" class="trust-section"><div class="container"><div class="trust-banner">
-    <div class="trust-header"><span class="trust-badge">🌿 Cam kết của Rooty Trip</span><h2>Vì sao du khách chọn Tour trong ngày của Rooty Trip?</h2><p>Rooty Trip trực tiếp tổ chức và điều hành tour tại Phú Quốc, lịch trình và giá niêm yết rõ trên từng trang tour.</p></div>
+    <div class="trust-header"><span class="trust-badge"><?php echo esc_html( $c( 'ck_nhan', '🌿 Cam kết của Rooty Trip' ) ); ?></span><h2><?php echo esc_html( $c( 'ck_td', 'Vì sao du khách chọn Tour trong ngày của Rooty Trip?' ) ); ?></h2><p><?php echo esc_html( $c( 'ck_mt', 'Rooty Trip trực tiếp tổ chức và điều hành tour tại Phú Quốc, lịch trình và giá niêm yết rõ trên từng trang tour.' ) ); ?></p></div>
     <div class="trust-grid">
-      <div class="trust-item"><div class="trust-icon">📸</div><h3>Chụp hình &amp; Flycam</h3><p>Tour cano đảo có chụp hình và quay flycam theo dịch vụ bao gồm của từng tour.</p></div>
-      <div class="trust-item"><div class="trust-icon">🚐</div><h3>Đưa đón tận nơi</h3><p>Xe đón trả tại khách sạn trong khu vực đón của từng tour; phụ thu đón ngoài khu vực ghi rõ khi đặt.</p></div>
-      <div class="trust-item"><div class="trust-icon">🧾</div><h3>Giá rõ ràng</h3><p>Giá, dịch vụ bao gồm và không bao gồm ghi rõ trên trang từng tour; tạm tính hiện ngay khi chọn ngày và số khách.</p></div>
-      <div class="trust-item"><div class="trust-icon">🛡️</div><h3>Hoàn hủy theo chính sách</h3><p>Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.</p></div>
+      <?php foreach ( $ck as $x ) : ?><div class="trust-item"><div class="trust-icon"><?php echo esc_html( $x[0] ); ?></div><h3><?php echo esc_html( $x[1] ); ?></h3><p><?php echo esc_html( $x[2] ); ?></p></div><?php endforeach; ?>
     </div>
   </div></div></section>
   <?php if ( trim( wp_strip_all_tags( $seo ) ) ) : ?><section class="rt-dm-seo"><div class="container rtt-rich"><?php echo $seo; // phpcs:ignore ?></div></section><?php endif; ?>

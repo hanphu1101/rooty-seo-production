@@ -213,3 +213,14 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Không cố định: tab + tour lấy từ ô «Sản phẩm nổi bật» (product_hot) của trang «Tour Phú Quốc trong ngày» — thêm / bớt tab, chọn bao nhiêu tour cũng được, tắt «active» để ẩn tab. Tiêu đề khối: ô mới «Trang danh mục · tiêu đề khối tour gợi ý» trong «Cài đặt tour trong ngày».
 - #88097 hash 160897347 → 494640275; kiểm khách: 2 tab, mỗi tab 2 tour (đúng dữ liệu quản trị hiện có), đổi tab chạy. PASS (bản xem thử ?giao_dien=moi).
 - 22/12 (sau): khối «Tour được chọn nhiều» bọc lại trong hộp nền kem (spotlight-box của mẫu: nền kem, viền, bo góc, bóng nhẹ) theo hình chị Hân gửi; thẻ gọn giữ nguyên. #88097 hash 494640275 → 480092598; kiểm khách: hộp nền rgb(255,247,237), 6 thẻ theo dữ liệu quản trị. PASS (bản xem thử).
+
+## 22/12/2026 · Trang danh mục — khung quản trị kiểu trang vé (bản xem thử)
+- Khung mới «Rooty · Trang danh mục tour trong ngày (giao diện mới)» trong trang sửa trang 41 «Tour Phú Quốc trong ngày», 4 tab:
+  ① Banner & ô tìm (nhãn trên H1, chữ 3 ô số, 3 tab tìm, nhãn + lựa chọn ô khu vực / khung giờ, gợi ý ô tìm, nút tìm) ·
+  ② Tour gợi ý & nút lọc (tiêu đề khối, nút trên thẻ gợi ý, 3 nút lọc; tab + tour vẫn ở ô «Sản phẩm nổi bật») ·
+  ③ Lưới tour (dòng đếm, ghi chú, nhãn giá, nút thẻ, chữ khi lọc không ra tour) ·
+  ④ Cam kết (nhãn, H2, mô tả, danh sách ô biểu tượng / tiêu đề / nội dung — thêm, bớt, kéo đổi thứ tự).
+- Ô trống = chữ mặc định như cũ (chữ mờ trong ô), nên trang khách thấy không đổi. H1 + mô tả giữ ô cũ (title_product_page, Rank Math) — SEO lock.
+- Ô «tiêu đề khối gợi ý» chuyển từ «Cài đặt tour trong ngày» về khung trang (bỏ ô option rt_tnd_sp_td). Nút lọc: ô trang → ô cũ ở «Cài đặt tour trong ngày» → mặc định.
+- Trước khi đưa lên: bản live bị sửa tay 1 dòng (nút thẻ gợi ý «Đặt ngay →» → «Đặt ngay») — đã gộp vào nguồn (mặc định «Đặt ngay»).
+- #88097 hash 480092598 (sửa tay → 848049146) → 251201354. Kiểm khách: chữ mặc định đủ, 9 thẻ, 4 ô cam kết, 1 H1; kiểm quản trị: khung hiện 4 tab, 31 ô. PASS (bản xem thử ?giao_dien=moi).
