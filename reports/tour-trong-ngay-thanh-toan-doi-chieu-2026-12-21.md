@@ -235,3 +235,11 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - #88097 hash 287428393 → 825851107 → 214358741.
 - Ghi chú: avatar chat Pancake (z-index tối đa, của plugin ngoài) đè góc phải nút thanh dưới — giữa nút vẫn bấm được.
 - Xoá cache WP Rocket 12 trang (514 + 30393 × VI/EN/KO/ZH/RU/JA): 200. Kiểm khách: 12/12 trang có bản mới; trang EN điện thoại: «Book now» → mở khung «Choose date & guests», thanh «Total · Pay now», đóng trả «Book now». PASS.
+
+## 22/12/2026 (tiếp) · Điện thoại: danh mục 2 cột kiểu Klook + chỉnh khung đặt tour
+- Trang danh mục (bản xem thử): điện thoại (< 640px) lưới tour 2 cột, thẻ gọn kiểu Klook — ảnh vuông trọn ảnh, khu vực + giờ trên ảnh, tên 2 dòng, giá gạch + % + giá bán; ẩn điểm nổi bật, nhãn giá, nút (bấm ảnh / tên vào trang tour). Máy tính 3 cột như cũ.
+- Trang tour (chị Hân: «thanh toán trên web để bình thường, chỉ chỉnh di động»; «tư vấn ở trên, thanh toán ở dưới nhìn không tương thích»):
+  - Khung trượt chỉ áp màn hình < 768px (trước: ≤ 980px). Máy tính / cửa sổ hẹp 768–980px: khung thanh toán như cũ.
+  - Bỏ hàng «Tư vấn» lẻ cuối khung trên điện thoại; khung mở thì thanh dưới = «Tổng thanh toán …» + [Tư vấn] (viền) + [Thanh toán].
+  - Biểu tượng nổi (chat xanh gsb, avatar Pancake, lên đầu trang) đẩy lên trên thanh đặt tour (bottom 84px, thanh liên hệ 150px) — không đè chữ giá / nút; khung đặt mở thì ẩn.
+- #88097 hash 214358741 → 515310580 (2 cột) → 220608834. Kiểm: 375px — biểu tượng đáy 728 < thanh 750 (không đè), khung mở hiện «Tư vấn | Thanh toán», hàng nút trong khung ẩn; 900px — khung tĩnh, nút «Thanh toán ngay» hiện; 1280px — khung dính như cũ, thanh dưới ẩn; danh mục 375px — 2 cột, 9 thẻ. PASS.

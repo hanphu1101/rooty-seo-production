@@ -1045,3 +1045,19 @@
 @media (max-width: 640px) { .rt-v2 .sp-grid { grid-template-columns: 1fr; } .rt-v2 .sp-thumb { width: 96px; } }
 .rt-v2 .spotlight-box .sp-card { border-color: #F3E3CC; }
 .rt-v2 .trust-icon img.rt-ck-anh { width: 30px; height: 30px; object-fit: contain; display: block; }
+/* Điện thoại: lưới tour 2 cột, thẻ gọn kiểu Klook (chị Hân 22/12/2026) — ảnh vuông trọn ảnh, tên 2 dòng, giá; bấm ảnh / tên vào trang tour */
+@media (max-width: 639px) {
+  .rt-v2 .tours-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rt-v2 .tour-card { border-radius: 12px; box-shadow: none; }
+  .rt-v2 .tour-card:hover { transform: none; }
+  .rt-v2 .card-media { aspect-ratio: 1 / 1; }
+  .rt-v2 .card-media::after { display: none; }
+  .rt-v2 .card-meta-pill { left: 6px; bottom: 6px; padding: 3px 7px; gap: 3px; font-size: 10px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; }
+  .rt-v2 .card-body { padding: 8px 10px 2px; }
+  .rt-v2 .card-title { font-size: 13.5px; line-height: 1.35; min-height: 36px; margin-bottom: 2px; }
+  .rt-v2 .card-highlights, .rt-v2 .card-footer .price-label, .rt-v2 .card-footer .btn-book { display: none; }
+  .rt-v2 .card-footer { display: block; margin: 0 10px; padding: 4px 0 10px; border-top: 0; }
+  .rt-v2 .card-footer .price-old { font-size: 11px; }
+  .rt-v2 .card-footer .discount-tag { font-size: 10px; color: #e5484d; background: #fff; border-color: #f5b5b5; }
+  .rt-v2 .card-footer .price-sale { font-size: 15px; }
+}

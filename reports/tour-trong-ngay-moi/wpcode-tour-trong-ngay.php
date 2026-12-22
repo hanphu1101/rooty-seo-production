@@ -3565,6 +3565,22 @@ add_action( 'template_redirect', function () {
 @media (max-width: 640px) { .rt-v2 .sp-grid { grid-template-columns: 1fr; } .rt-v2 .sp-thumb { width: 96px; } }
 .rt-v2 .spotlight-box .sp-card { border-color: #F3E3CC; }
 .rt-v2 .trust-icon img.rt-ck-anh { width: 30px; height: 30px; object-fit: contain; display: block; }
+/* Điện thoại: lưới tour 2 cột, thẻ gọn kiểu Klook (chị Hân 22/12/2026) — ảnh vuông trọn ảnh, tên 2 dòng, giá; bấm ảnh / tên vào trang tour */
+@media (max-width: 639px) {
+  .rt-v2 .tours-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rt-v2 .tour-card { border-radius: 12px; box-shadow: none; }
+  .rt-v2 .tour-card:hover { transform: none; }
+  .rt-v2 .card-media { aspect-ratio: 1 / 1; }
+  .rt-v2 .card-media::after { display: none; }
+  .rt-v2 .card-meta-pill { left: 6px; bottom: 6px; padding: 3px 7px; gap: 3px; font-size: 10px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; }
+  .rt-v2 .card-body { padding: 8px 10px 2px; }
+  .rt-v2 .card-title { font-size: 13.5px; line-height: 1.35; min-height: 36px; margin-bottom: 2px; }
+  .rt-v2 .card-highlights, .rt-v2 .card-footer .price-label, .rt-v2 .card-footer .btn-book { display: none; }
+  .rt-v2 .card-footer { display: block; margin: 0 10px; padding: 4px 0 10px; border-top: 0; }
+  .rt-v2 .card-footer .price-old { font-size: 11px; }
+  .rt-v2 .card-footer .discount-tag { font-size: 10px; color: #e5484d; background: #fff; border-color: #f5b5b5; }
+  .rt-v2 .card-footer .price-sale { font-size: 15px; }
+}
 RTTND;
 ?>
 </style>
@@ -4129,9 +4145,9 @@ RTTND;
 .rtt-bg-luu p { margin: 2px 0; }
 .rtt-bg-luu .rtt-bg-luu-t { font-weight: 700; color: #b45309; margin-bottom: 4px; }
 
-/* Điện thoại: khung đặt tour trượt từ dưới lên kiểu Klook (chị Hân 22/12/2026) */
-.rtt-sh-dau, .rtt-sh-nen { display: none; }
-@media (max-width: 980px) {
+/* Điện thoại: khung đặt tour trượt từ dưới lên kiểu Klook (chị Hân 22/12/2026) — chỉ màn hình điện thoại, máy tính giữ khung thanh toán như cũ */
+.rtt-sh-dau, .rtt-sh-nen, .rtt-mbar-tv { display: none; }
+@media (max-width: 767px) {
   .rtt-book { position: fixed !important; left: 0; right: 0; bottom: 0; top: auto !important; margin: 0 !important; height: 88vh; height: 88dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     z-index: 9990; background: #fff; border-radius: 18px 18px 0 0; padding: 0 16px 96px; box-shadow: 0 -12px 32px rgba(15, 23, 42, .18); transform: translateY(105%); visibility: hidden; transition: transform .28s ease, visibility 0s linear .28s; }
   .rtt-sh-mo .rtt-book { transform: none; visibility: visible; transition: transform .28s ease; }
@@ -4142,8 +4158,15 @@ RTTND;
   .rtt-sh-mo .rtt-sh-nen { display: block; }
   html.rtt-sh-mo, html.rtt-sh-mo body { overflow: hidden; }
   .rtt-sh-mo .rtt-mbar { z-index: 9991; }
-  .rtt-book [data-dat] > .rtt-nut .rtt-pay { display: none; } /* nút thanh toán nằm ở thanh dưới */
-  .rtt-book [data-dat] > .rtt-nut .rtt-tv { flex: 1; }
+  .rtt-book [data-dat] > .rtt-nut { display: none; } /* Tư vấn + Thanh toán nằm cùng thanh dưới */
+  .rtt-mbar-nut { display: flex; gap: 8px; align-items: center; }
+  .rtt-sh-mo .rtt-mbar .rtt-mbar-tv { display: inline-flex; align-items: center; background: #fff; color: var(--t-dk); border: 1px solid var(--t-dk); padding: 9px 14px; }
+}
+/* Điện thoại: nút chat / avatar / lên đầu trang nổi phía trên thanh đặt tour, không đè chữ giá và nút (chị Hân 22/12/2026); khung đặt mở thì ẩn */
+@media (max-width: 980px) {
+  .gsb-buttons, #pancake-chat-plugin-root, .back-to-top { bottom: 84px !important; }
+  .pc-contact-bar { bottom: 150px !important; }
+  .rtt-sh-mo .gsb-buttons, .rtt-sh-mo #pancake-chat-plugin-root, .rtt-sh-mo .back-to-top, .rtt-sh-mo .pc-contact-bar { display: none !important; }
 }
 RTTND;
 ?>
@@ -4825,9 +4848,15 @@ RTTND;
 
   /* ---- Điện thoại: khung đặt tour trượt từ dưới lên (kiểu Klook, chị Hân 22/12/2026) ----
    * Thanh dưới «Đặt tour» mở khung; khi khung mở, thanh hiện tổng tiền + nút «Thanh toán» (gửi đúng form đặt tour → cửa sổ xác nhận như trên máy tính). */
-  var mbar = main.querySelector('.rtt-mbar'), mq = window.matchMedia('(max-width: 980px)');
+  var mbar = main.querySelector('.rtt-mbar'), mq = window.matchMedia('(max-width: 767px)');
   if (book && mbar) {
     var mNut = mbar.querySelector('a'), mNhan = mbar.querySelector('small'), mGia = mbar.querySelector('[data-mgia]');
+    // Tư vấn đứng cạnh Thanh toán ở thanh dưới (chỉ hiện khi khung mở)
+    var mCum = document.createElement('div');
+    mCum.className = 'rtt-mbar-nut';
+    mCum.innerHTML = '<a class="rtt-mbar-tv" href="https://zalo.me/0886068886" target="_blank" rel="noopener">' + T('Tư vấn') + '</a>';
+    mbar.insertBefore(mCum, mNut);
+    mCum.appendChild(mNut);
     var dau = document.createElement('div');
     dau.className = 'rtt-sh-dau';
     dau.innerHTML = '<strong>' + T('Chọn ngày & số khách') + '</strong><button type="button" class="rtt-sh-x" aria-label="' + T('Đóng') + '">×</button>';
