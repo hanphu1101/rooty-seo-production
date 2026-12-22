@@ -153,6 +153,8 @@ add_action( 'acf/init', function () {
 			) ),
 			$o( 'chot_gio', 'Giờ chốt đặt online (giờ Việt Nam, 0–23)', 'number', array( 'default_value' => 15, 'min' => 0, 'max' => 23, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 15 = phải đặt trước 15:00. Chỉ dùng để khoá ngày, không hiện giờ chốt ra ngoài.' ) ),
 			$o( 'chot_ngay', 'Số ngày phải đặt trước ngày đi', 'number', array( 'default_value' => 1, 'min' => 0, 'max' => 30, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Vd 1 + 15 giờ: đi ngày 22 phải đặt trước 15:00 ngày 21. Ngày bị khoá: khách thấy «không còn nhận đặt online, chọn ngày khác hoặc gọi hotline».' ) ),
+			$o( 'dm_bat', 'Trang danh mục «Tour Phú Quốc trong ngày» · bật giao diện mới cho khách', 'true_false', array( 'ui' => 1, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Bật: khách mở trang danh mục tiếng Việt thấy giao diện mới (không đổi URL, tiêu đề, SEO). Tắt: giao diện cũ; xem thử bằng ?giao_dien=moi.' ) ),
+			$o( 'dm_bat_ngoai', 'Trang danh mục · bật cả các ngôn ngữ khác (EN · RU · ZH · KO · JA)', 'true_false', array( 'ui' => 1, 'wrapper' => array( 'width' => '50' ), 'instructions' => 'Cần bật ô bên trái. Chữ giao diện dịch sẵn; tiêu đề, mô tả, nội dung SEO lấy từ bản dịch của trang; danh sách tour + thứ tự theo bản tiếng Việt.' ) ),
 			$o( 'kv_tat', 'Trang danh mục · nút «tất cả»', 'text', array( 'default_value' => 'Tất cả', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Nút lọc khu vực ở trang «Tour Phú Quốc trong ngày» (số tour tự thêm trong ngoặc).' ) ),
 			$o( 'kv_nam', 'Trang danh mục · nút Nam Đảo', 'text', array( 'default_value' => '🏝️ Nam Đảo', 'wrapper' => array( 'width' => '33' ), 'instructions' => 'Tour nào thuộc nhóm nào: ô «Khu vực (trang danh mục)» trong tab ① của từng tour.' ) ),
 			$o( 'kv_bac', 'Trang danh mục · nút Bắc Đảo', 'text', array( 'default_value' => '⭐ Bắc Đảo', 'wrapper' => array( 'width' => '33' ) ) ),
@@ -284,6 +286,8 @@ function rooty_tnd_opt() {
 			);
 		}
 	}
+	$o['dm_bat']       = (bool) get_field( 'rt_tnd_dm_bat', 'option' ); // trang danh mục: bật giao diện mới
+	$o['dm_bat_ngoai'] = (bool) get_field( 'rt_tnd_dm_bat_ngoai', 'option' );
 	$o['kv'] = array( // tên 3 nút lọc khu vực ở trang danh mục
 		'all'     => trim( (string) get_field( 'rt_tnd_kv_tat', 'option' ) ) ?: 'Tất cả',
 		'nam-dao' => trim( (string) get_field( 'rt_tnd_kv_nam', 'option' ) ) ?: '🏝️ Nam Đảo',

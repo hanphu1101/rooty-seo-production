@@ -769,24 +769,33 @@ function rooty_tnd_trang( $pid ) {
 
 /*DANHMUC*/
 
-// Trang danh mục «Tour Phú Quốc trong ngày» (mẫu trang «Tour Page» của theme, danh mục tour-trong-ngay) — xem thử ?giao_dien=moi, noindex
+// Trang danh mục «Tour Phú Quốc trong ngày» (trang 41 + bản dịch) — giao diện mới khi bật ở «Cài đặt tour trong ngày» (chị Hân 22/12/2026);
+// chưa bật thì xem thử ?giao_dien=moi (noindex). Đã bật: URL / title / canonical / robots / schema theo Rank Math như cũ
 add_action( 'template_redirect', function () {
-	if ( is_admin() || ! is_page() || ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || 'vi' !== rooty_tnd_ng() ) {
+	if ( is_admin() || ! is_page() || ! function_exists( 'rooty_tnd_opt' ) ) {
 		return;
 	}
-	$id   = get_queried_object_id();
-	$term = function_exists( 'get_field' ) ? get_field( 'mona_page_tour_cat', $id ) : null;
-	$term = is_array( $term ) ? reset( $term ) : $term;
-	$term = is_object( $term ) ? $term : ( $term ? get_term( (int) $term, 'product_cat' ) : null );
-	if ( ! $term || is_wp_error( $term ) || 'tour-trong-ngay' !== $term->slug ) {
+	$id = get_queried_object_id();
+	if ( ROOTY_TND_DM_TRANG !== (int) apply_filters( 'wpml_object_id', $id, 'page', true, 'vi' ) ) {
 		return;
 	}
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {
-		$r['index'] = 'noindex';
-		return $r;
-	} );
+	$o   = rooty_tnd_opt();
+	$bat = $o['dm_bat'] && ( 'vi' === rooty_tnd_ng() || $o['dm_bat_ngoai'] );
+	$xem = isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+	if ( isset( $_GET['giao_dien'] ) && 'cu' === $_GET['giao_dien'] ) {
+		return; // ?giao_dien=cu: xem lại giao diện cũ để đối chiếu
+	}
+	if ( ! $bat && ! $xem ) {
+		return;
+	}
+	if ( ! $bat ) {
+		add_filter( 'rank_math/frontend/robots', function ( $r ) {
+			$r['index'] = 'noindex';
+			return $r;
+		} );
+	}
 	get_header();
-	echo rooty_tnd_dm_trang( $id ); // phpcs:ignore
+	echo rooty_tnd_dich_html( rooty_tnd_dm_trang( $id ) ); // phpcs:ignore — bản dịch: chữ khung dịch theo bảng
 	?>
 <style id="rt-dm-css">
 <?php echo <<<'RTTND'

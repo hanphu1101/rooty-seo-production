@@ -135,7 +135,8 @@ function rooty_tnd_dm_the( $pid ) {
 	}
 	$gio = preg_match( '/(\d{1,2})[:h]/', $tg, $m ) ? (int) $m[1] : 8;
 	$kv  = function_exists( 'rooty_tnd_vi' ) ? (string) get_field( 'rt_bt_kv', rooty_tnd_vi( $pid ) ) : ''; // chọn tay ở CMS tour (tab ①)
-	$bac = 'bac-dao' === $kv || ( '' === $kv ) && (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
+	$tvi = function_exists( 'rooty_tnd_vi' ) ? html_entity_decode( get_the_title( rooty_tnd_vi( $pid ) ), ENT_QUOTES, 'UTF-8' ) : $ten; // đoán khu vực theo tên tiếng Việt
+	$bac = 'bac-dao' === $kv || ( '' === $kv ) && (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $tvi ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $tvi );
 	$img = get_the_post_thumbnail_url( $pid, 'large' );
 	$alt = trim( (string) get_post_meta( (int) get_post_thumbnail_id( $pid ), '_wp_attachment_image_alt', true ) ) ?: $ten;
 	return array(
@@ -169,7 +170,15 @@ function rooty_tnd_dm_trang( $page ) {
 	$vi   = (int) apply_filters( 'wpml_object_id', $page, 'page', true, 'vi' );
 	$h1   = trim( wp_strip_all_tags( (string) get_field( 'title_product_page', $page ) ) ) ?: get_the_title( $page );
 	$mota = trim( wp_strip_all_tags( (string) get_post_meta( $page, 'rank_math_description', true ) ) );
-	$term = get_field( 'mona_page_tour_cat', $page ) ?: get_field( 'mona_page_tour_cat', $vi );
+	$term = get_field( 'mona_page_tour_cat', $vi ); // danh sách + thứ tự theo bản tiếng Việt; bản dịch đổi sang sản phẩm dịch tương ứng
+	$ngu  = defined( 'ICL_LANGUAGE_CODE' ) ? (string) ICL_LANGUAGE_CODE : 'vi';
+	$dich = function ( $id ) use ( $ngu ) { // sản phẩm ở ngôn ngữ đang xem (chưa dịch → bỏ)
+		if ( 'vi' === $ngu ) {
+			return (int) $id;
+		}
+		$t = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', false, $ngu );
+		return $t && 'publish' === get_post_status( $t ) ? $t : 0;
+	};
 	$term = is_array( $term ) ? reset( $term ) : $term;
 	$tid  = is_object( $term ) ? $term->term_id : (int) $term;
 	$ids  = $tid ? get_posts( array(
@@ -183,12 +192,14 @@ function rooty_tnd_dm_trang( $page ) {
 	// Thứ tự theo trang «Re-order» (plugin ReOrder Post Within Categories: meta «_rpwc2» = mã danh mục, xếp theo meta_id) như trang danh mục cũ — chị Hân 22/12/2026
 	if ( $ids ) {
 		global $wpdb;
-		$hang = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_rpwc2' AND meta_value = %s ORDER BY meta_id ASC", (string) $tid ) ) ) );
+		$hang = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_rpwc2' AND meta_value = %s ORDER BY meta_id ASC", (string) (int) apply_filters( 'wpml_object_id', $tid, 'product_cat', true, 'vi' ) ) ) ) );
 		if ( $hang ) {
 			$goc = array_flip( $ids );
 			usort( $ids, function ( $a, $b ) use ( $hang, $goc ) {
-				$x = isset( $hang[ $a ] ) ? $hang[ $a ] : PHP_INT_MAX;
-				$y = isset( $hang[ $b ] ) ? $hang[ $b ] : PHP_INT_MAX;
+				$va = rooty_tnd_vi( $a ); // bản dịch: WPML đổi danh mục sang bản dịch → so theo mã tiếng Việt của sản phẩm
+				$vb = rooty_tnd_vi( $b );
+				$x  = isset( $hang[ $va ] ) ? $hang[ $va ] : PHP_INT_MAX;
+				$y  = isset( $hang[ $vb ] ) ? $hang[ $vb ] : PHP_INT_MAX;
 				return $x === $y ? $goc[ $a ] <=> $goc[ $b ] : $x <=> $y;
 			} );
 		}
@@ -198,7 +209,10 @@ function rooty_tnd_dm_trang( $page ) {
 		if ( ( function_exists( 'rooty_tnd_la' ) && ! rooty_tnd_la( $id ) ) || ( function_exists( 'rooty_tnd_cfg' ) && ! rooty_tnd_cfg( $id ) ) ) {
 			continue; // chỉ tour đang bán (đã có bảng giá đặt tour trong CMS) — khớp 9 tour trang cũ đang hiện
 		}
-		$ds[] = rooty_tnd_dm_the( $id );
+		$cur = $dich( $id );
+		if ( $cur ) {
+			$ds[] = rooty_tnd_dm_the( $cur );
+		}
 	}
 	$dem = array( 'nam-dao' => 0, 'bac-dao' => 0 );
 	$nut = function_exists( 'rooty_tnd_opt' ) ? rooty_tnd_opt()['kv'] : array( 'all' => 'Tất cả', 'nam-dao' => '🏝️ Nam Đảo', 'bac-dao' => '⭐ Bắc Đảo' );
@@ -225,13 +239,18 @@ function rooty_tnd_dm_trang( $page ) {
 	}
 	// Khối gợi ý: nhóm «product_hot» của trang (đang bật)
 	$nhom = array();
-	foreach ( (array) get_field( 'product_hot', $page ) as $r ) {
+	$hot = (array) get_field( 'product_hot', $page );
+	if ( ! array_filter( $hot ) && $vi !== (int) $page ) {
+		$hot = (array) get_field( 'product_hot', $vi ); // bản dịch chưa nhập «Sản phẩm nổi bật» → dùng nhóm của bản tiếng Việt (tour đổi sang bản dịch)
+	}
+	foreach ( $hot as $r ) {
 		if ( ! is_array( $r ) || empty( $r['active_product_hot'] ) ) {
 			continue;
 		}
 		$the = array();
 		foreach ( (array) ( $r['list_product_hot'] ?? array() ) as $p ) {
 			$pid = is_object( $p ) ? $p->ID : (int) $p;
+			$pid = $pid ? $dich( rooty_tnd_vi( $pid ) ) : 0;
 			if ( $pid && 'publish' === get_post_status( $pid ) ) {
 				$the[] = rooty_tnd_dm_the( $pid );
 			}
@@ -240,7 +259,8 @@ function rooty_tnd_dm_trang( $page ) {
 			$nhom[] = array( 'ten' => trim( wp_strip_all_tags( (string) ( $r['title_produce_hot'] ?? '' ) ) ), 'mo' => trim( wp_strip_all_tags( (string) ( $r['desc_produce_hot'] ?? '' ) ) ), 'the' => $the );
 		}
 	}
-	$seo = apply_filters( 'the_content', (string) get_field( 'content_tour_page', $page ) );
+	// Nội dung SEO = nội dung chính của trang (post_content, trang cũ hiện ngay dưới khối nổi bật) + ô «content_tour_page» — giữ đủ chữ trang cũ
+	$seo = apply_filters( 'the_content', (string) get_post_field( 'post_content', $page ) ) . apply_filters( 'the_content', (string) get_field( 'content_tour_page', $page ) );
 	$seo = preg_replace( '#<(/?)h1\b#i', '<$1h2', $seo ); // trang chỉ một H1
 	$anh = array_values( array_filter( array_slice( $ds, 0, 3 ), function ( $t ) { return $t['img']; } ) );
 	$the_html = function ( $t, $lop = 'card' ) use ( $c ) {
