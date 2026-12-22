@@ -2368,13 +2368,13 @@ function rooty_tnd_dm_trang( $page ) {
     </form>
   </div></section>
   <?php if ( $nhom ) : ?>
-  <section id="sec-spotlight" class="sp-wrap"><div class="container"><?php // tab + tour: ô «Sản phẩm nổi bật» (product_hot) của trang, thêm / bớt nhóm và tour trong quản trị ?>
+  <section id="sec-spotlight" class="sp-wrap"><div class="container"><div class="spotlight-box"><?php // tab + tour: ô «Sản phẩm nổi bật» (product_hot) của trang, thêm / bớt nhóm và tour trong quản trị ?>
     <div class="sp-header">
       <h2 class="sp-heading"><?php echo esc_html( $sp_td ); ?></h2>
       <div class="sp-tabs" role="tablist"><?php foreach ( $nhom as $k => $n ) : ?><button type="button" class="sp-tab<?php echo $k ? '' : ' active'; ?>" data-sp-nut="<?php echo (int) $k; ?>"><?php echo esc_html( $n['ten'] ); ?></button><?php endforeach; ?></div>
     </div>
     <?php foreach ( $nhom as $k => $n ) : ?><div class="sp-grid" data-sp="<?php echo (int) $k; ?>"<?php echo $k ? ' hidden' : ''; ?>><?php foreach ( $n['the'] as $t ) { echo $the_html( $t, 'spot' ); } // phpcs:ignore ?></div><?php endforeach; ?>
-  </div></section>
+  </div></div></section>
   <?php endif; ?>
   <div id="tour-filters" class="filter-bar-wrap"><div class="container filter-bar">
     <div class="region-pills"><?php // chị Hân 22/12/2026: thanh lọc chỉ 3 nút khu vực; tên nút sửa ở «Cài đặt tour trong ngày» ?>
@@ -3469,6 +3469,7 @@ add_action( 'template_redirect', function () {
 .rt-v2 a.sp-btn:hover { background: #31827B; color: #fff; }
 @media (max-width: 1024px) { .rt-v2 .sp-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .rt-v2 .sp-grid { grid-template-columns: 1fr; } .rt-v2 .sp-thumb { width: 96px; } }
+.rt-v2 .spotlight-box .sp-card { border-color: #F3E3CC; }
 RTTND;
 ?>
 </style>
