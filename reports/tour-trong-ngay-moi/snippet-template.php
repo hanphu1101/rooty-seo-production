@@ -4,7 +4,8 @@
  *
  * - Thiết kế theo mẫu https://rootyphuquoc.netlify.app/chi-tiet-tour/ ; dữ liệu lấy thẳng từ các ô theme của tour
  *   (tên, ảnh, «Loại gói dịch vụ», thông tin nhanh, ưu đãi, bài viết, các mục nội dung, hỏi đáp) — không nhập lại.
- * - Chỉ tour thuộc danh mục «Tour trong ngày», bản tiếng Việt, xem thử bằng ?giao_dien=moi (noindex).
+ * - Chỉ tour thuộc danh mục «Tour trong ngày», bản tiếng Việt, xem thử bằng ?giao_dien=moi (noindex);
+ *   tour bật ô «Bật giao diện mới cho khách» (tab ①) thì khách thấy giao diện mới ở URL thường.
  *   Khách vẫn thấy giao diện theme cho tới khi chị duyệt bật.
  * - Giá: gói theme + «Giá theo ngày đi» (rooty_gnd_theo_goi, nếu có) + ưu đãi nhóm (#87044). Không có người cao tuổi.
  * - Đặt tour đi luồng theme (created_order_fake): máy chủ tính lại giá theo gói theme, sửa theo ngày đi, trừ ưu đãi nhóm.
@@ -653,18 +654,24 @@ function rooty_tnd_trang( $pid ) {
 }
 
 add_action( 'template_redirect', function () {
-	if ( is_admin() || ! is_singular( 'product' ) || ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] ) {
+	if ( is_admin() || ! is_singular( 'product' ) ) {
 		return;
 	}
-	$id = get_queried_object_id();
+	$xem = isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+	$id  = get_queried_object_id();
+	if ( ! $xem && ! rooty_tnd_bat( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
+		return;
+	}
 	if ( ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) || ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
 		return;
 	}
-	// Bản xem thử: noindex; URL / title / canonical / schema của Rank Math giữ nguyên
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {
-		$r['index'] = 'noindex';
-		return $r;
-	} );
+	// Link xem thử ?giao_dien=moi: noindex. Trang đã bật cho khách: robots theo Rank Math. URL / title / canonical / schema giữ nguyên
+	if ( $xem ) {
+		add_filter( 'rank_math/frontend/robots', function ( $r ) {
+			$r['index'] = 'noindex';
+			return $r;
+		} );
+	}
 	get_header();
 	echo rooty_tnd_trang( $id ); // phpcs:ignore
 	?>

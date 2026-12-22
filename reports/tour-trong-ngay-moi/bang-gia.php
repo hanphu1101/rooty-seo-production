@@ -8,6 +8,11 @@
  * Máy chủ tính lại từ CMS sau khi theme tạo đơn; không dùng số tiền trình duyệt gửi.
  * =================================================================================================== */
 
+/** Tour đã bật giao diện mới cho khách (ô «Bật giao diện mới cho khách», tab ①) — chị Hân 22/12/2026 bật trước 2 tour. */
+function rooty_tnd_bat( $id ) {
+	return function_exists( 'get_field' ) && (bool) get_field( 'rt_bt_bat', rooty_tnd_vi( $id ) );
+}
+
 function rooty_tnd_vi( $id ) {
 	$vi = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', true, 'vi' );
 	return $vi ?: (int) $id;
@@ -37,6 +42,7 @@ add_action( 'acf/init', function () {
 		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
+			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi). Chỉ bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
 			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
 			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
@@ -795,6 +801,9 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$id  = get_queried_object_id();
+	if ( rooty_tnd_bat( $id ) && ( ! defined( 'ICL_LANGUAGE_CODE' ) || 'vi' === ICL_LANGUAGE_CODE ) ) { // trang đang hiện giao diện mới
+		return;
+	}
 	$cfg = rooty_tnd_la( $id ) ? rooty_tnd_cfg( $id ) : null;
 	if ( ! $cfg || ! $cfg['b2c'] ) {
 		return;

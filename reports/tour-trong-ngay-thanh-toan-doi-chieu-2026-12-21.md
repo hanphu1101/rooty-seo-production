@@ -159,3 +159,11 @@ Làm trong `rooty_tnd_the_doi()` (snippet-template.php) + CSS `.rtt-cards-bg` �
 - Khối con «Tour bao gồm» / «Tour không bao gồm» tách riêng trong «Chi tiết tour» (85570, 67120, 64244, 12496) cũng gộp thành 2 thẻ; tên khối «bao gồm» đầu giữ làm H2 Phần 3 → H2 không đổi.
 - #88097 hash 137665533… → 743844266 (3 lần lên: 725368547, 614930066, 743844266). Kiểm khách 19 sản phẩm danh mục Tour trong ngày: 18 dùng thẻ mới, 73479 (chụp ảnh) không có Phần 3; không lỗi PHP; H2 Phần 3 giữ như trước. PASS.
 - 22/12/2026 (sau): **khung thanh toán dời xuống ngang đầu phần Giới thiệu** (chị Hân) — tour.js đặt margin-top cho khung = khoảng từ hàng tab tới đầu #sec-overview (57px), chỉ khi trang 2 cột; điện thoại không đổi. **Live #88097 bị sửa tay 1 dòng** sau lần lên trước (hash 743844266 → 382601653): «Gõ địa chỉ rồi chọn một dòng gợi ý – phụ thu tự tính…» → «(chỉ một số khu ngoài trung tâm có phụ thu).» — đã chép vào snippet-template.php, giữ nguyên. Lên 941784446. Kiểm khách 30393: đầu khung 660 = đầu Giới thiệu 660; mobile margin 0, không tràn ngang. PASS.
+
+## 22/12/2026 · BẬT giao diện mới cho khách — 2 tour đầu (chị Hân: «bật trc 2 tour 3 đảo vs tour đảo cáp treo»)
+
+- Thêm ô CMS **«Bật giao diện mới cho khách»** (tab ①, field `rt_bt_bat`, từng tour). Bật → URL thường hiện giao diện mới, robots theo Rank Math (index); link `?giao_dien=moi` vẫn noindex. Tắt → khách thấy giao diện cũ như trước. Chỉ bản tiếng Việt. Đoạn sửa giá gạch của giao diện cũ bỏ qua trang đã bật.
+- #88097 hash 941784446 → 891650050. Bật ở **514** (Tour 3 đảo) và **30393** (Tour 4 đảo + cáp treo Hòn Thơm), Update «Product updated»; xoá cache WP Rocket 2 URL bằng «Purge this URL».
+- Kiểm khách (không đăng nhập, không cache): 2 URL hiện giao diện mới, robots «follow, index…», canonical = URL, title + H1 giữ nguyên, không lỗi PHP. Tour chưa bật (33685) vẫn giao diện cũ. PASS.
+- NOT TESTED: đặt + thanh toán một đơn thật trên URL thường (cần chị cho phép đặt đơn thử rồi xoá). NEED APPROVAL: 10 vùng phụ thu điểm đón nháp vẫn chờ Vận hành duyệt.
+- Ngôn ngữ khác (EN/RU/ZH/KO…): chưa bật — chữ giao diện mới đang viết cứng tiếng Việt; cần dịch giao diện + lấy nội dung bản dịch trước khi bật.

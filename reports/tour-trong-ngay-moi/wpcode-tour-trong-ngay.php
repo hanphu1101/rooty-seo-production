@@ -4,7 +4,8 @@
  *
  * - Thiết kế theo mẫu https://rootyphuquoc.netlify.app/chi-tiet-tour/ ; dữ liệu lấy thẳng từ các ô theme của tour
  *   (tên, ảnh, «Loại gói dịch vụ», thông tin nhanh, ưu đãi, bài viết, các mục nội dung, hỏi đáp) — không nhập lại.
- * - Chỉ tour thuộc danh mục «Tour trong ngày», bản tiếng Việt, xem thử bằng ?giao_dien=moi (noindex).
+ * - Chỉ tour thuộc danh mục «Tour trong ngày», bản tiếng Việt, xem thử bằng ?giao_dien=moi (noindex);
+ *   tour bật ô «Bật giao diện mới cho khách» (tab ①) thì khách thấy giao diện mới ở URL thường.
  *   Khách vẫn thấy giao diện theme cho tới khi chị duyệt bật.
  * - Giá: gói theme + «Giá theo ngày đi» (rooty_gnd_theo_goi, nếu có) + ưu đãi nhóm (#87044). Không có người cao tuổi.
  * - Đặt tour đi luồng theme (created_order_fake): máy chủ tính lại giá theo gói theme, sửa theo ngày đi, trừ ưu đãi nhóm.
@@ -271,6 +272,11 @@ function rooty_tnd_chieu_cao( $muc ) {
  * Máy chủ tính lại từ CMS sau khi theme tạo đơn; không dùng số tiền trình duyệt gửi.
  * =================================================================================================== */
 
+/** Tour đã bật giao diện mới cho khách (ô «Bật giao diện mới cho khách», tab ①) — chị Hân 22/12/2026 bật trước 2 tour. */
+function rooty_tnd_bat( $id ) {
+	return function_exists( 'get_field' ) && (bool) get_field( 'rt_bt_bat', rooty_tnd_vi( $id ) );
+}
+
 function rooty_tnd_vi( $id ) {
 	$vi = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', true, 'vi' );
 	return $vi ?: (int) $id;
@@ -300,6 +306,7 @@ add_action( 'acf/init', function () {
 		'location'   => array( array( array( 'param' => 'post_taxonomy', 'operator' => '==', 'value' => 'product_cat:tour-trong-ngay' ) ) ),
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
+			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi). Chỉ bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
 			$f( 'ma_ghep', 'Mã tour ghép (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'G4' ) ),
 			$f( 'ma_rieng', 'Mã tour riêng (nội bộ, không hiện trên trang)', 'text', $w( 25 ) + array( 'placeholder' => 'V4' ) ),
@@ -1058,6 +1065,9 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$id  = get_queried_object_id();
+	if ( rooty_tnd_bat( $id ) && ( ! defined( 'ICL_LANGUAGE_CODE' ) || 'vi' === ICL_LANGUAGE_CODE ) ) { // trang đang hiện giao diện mới
+		return;
+	}
 	$cfg = rooty_tnd_la( $id ) ? rooty_tnd_cfg( $id ) : null;
 	if ( ! $cfg || ! $cfg['b2c'] ) {
 		return;
@@ -2025,18 +2035,24 @@ function rooty_tnd_trang( $pid ) {
 }
 
 add_action( 'template_redirect', function () {
-	if ( is_admin() || ! is_singular( 'product' ) || ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] ) {
+	if ( is_admin() || ! is_singular( 'product' ) ) {
 		return;
 	}
-	$id = get_queried_object_id();
+	$xem = isset( $_GET['giao_dien'] ) && 'moi' === $_GET['giao_dien'];
+	$id  = get_queried_object_id();
+	if ( ! $xem && ! rooty_tnd_bat( $id ) ) { // chưa bật cho khách: chỉ xem thử bằng ?giao_dien=moi
+		return;
+	}
 	if ( ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) || ! rooty_tnd_la( $id ) || ! rooty_tnd_goi( $id ) ) {
 		return;
 	}
-	// Bản xem thử: noindex; URL / title / canonical / schema của Rank Math giữ nguyên
-	add_filter( 'rank_math/frontend/robots', function ( $r ) {
-		$r['index'] = 'noindex';
-		return $r;
-	} );
+	// Link xem thử ?giao_dien=moi: noindex. Trang đã bật cho khách: robots theo Rank Math. URL / title / canonical / schema giữ nguyên
+	if ( $xem ) {
+		add_filter( 'rank_math/frontend/robots', function ( $r ) {
+			$r['index'] = 'noindex';
+			return $r;
+		} );
+	}
 	get_header();
 	echo rooty_tnd_trang( $id ); // phpcs:ignore
 	?>
