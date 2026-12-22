@@ -767,6 +767,44 @@ function rooty_tnd_trang( $pid ) {
 	return ob_get_clean();
 }
 
+/*DANHMUC*/
+
+// Trang danh mục «Tour Phú Quốc trong ngày» (mẫu trang «Tour Page» của theme, danh mục tour-trong-ngay) — xem thử ?giao_dien=moi, noindex
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! is_page() || ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || 'vi' !== rooty_tnd_ng() ) {
+		return;
+	}
+	$id   = get_queried_object_id();
+	$term = function_exists( 'get_field' ) ? get_field( 'mona_page_tour_cat', $id ) : null;
+	$term = is_array( $term ) ? reset( $term ) : $term;
+	$term = is_object( $term ) ? $term : ( $term ? get_term( (int) $term, 'product_cat' ) : null );
+	if ( ! $term || is_wp_error( $term ) || 'tour-trong-ngay' !== $term->slug ) {
+		return;
+	}
+	add_filter( 'rank_math/frontend/robots', function ( $r ) {
+		$r['index'] = 'noindex';
+		return $r;
+	} );
+	get_header();
+	echo rooty_tnd_dm_trang( $id ); // phpcs:ignore
+	?>
+<style id="rt-dm-css">
+<?php echo <<<'RTTND'
+/*DMCSS*/
+RTTND;
+?>
+</style>
+<script id="rt-dm-js">
+<?php echo <<<'RTTND'
+/*DMJS*/
+RTTND;
+?>
+</script>
+	<?php
+	get_footer();
+	exit;
+}, 9 );
+
 add_action( 'template_redirect', function () {
 	if ( is_admin() || ! is_singular( 'product' ) ) {
 		return;

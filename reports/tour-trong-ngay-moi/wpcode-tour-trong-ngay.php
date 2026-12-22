@@ -2174,6 +2174,1317 @@ function rooty_tnd_trang( $pid ) {
 	return ob_get_clean();
 }
 
+/* ===================================================================================================
+ * Trang danh mục «Tour Phú Quốc trong ngày» giao diện mới (chị Hân 22/12/2026) — xem thử ?giao_dien=moi (noindex).
+ * Thiết kế theo bản mẫu netlify (reports/trang-moi-local/tour-phu-quoc-trong-ngay): banner + ô tìm, khối tour gợi ý,
+ * thanh lọc khu vực / khung giờ, lưới thẻ tour, khối cam kết. Dữ liệu lấy từ web, không nhập lại:
+ * - H1 = ô «title_product_page» của trang; mô tả banner = mô tả SEO của trang (Rank Math).
+ * - Khối gợi ý = các nhóm «product_hot» của trang (tên nhóm + tour đã chọn).
+ * - Lưới tour = sản phẩm trong danh mục ô «mona_page_tour_cat»: ảnh, tên, giờ tour, điểm nổi bật, giá gói đầu (CMS tour).
+ * - Nội dung SEO bên dưới = ô «content_tour_page» giữ nguyên (H2/H3 như cũ).
+ * Bỏ số liệu không có nguồn của bản mẫu (lượt khách/tuần, «Nổi bật #1», đời xe…).
+ * =================================================================================================== */
+
+/** Một thẻ tour cho trang danh mục (dữ liệu từ ô theme + CMS giá của tour). */
+function rooty_tnd_dm_the( $pid ) {
+	$ten = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' );
+	$goi = function_exists( 'rooty_tnd_goi' ) ? rooty_tnd_goi( $pid ) : array();
+	$g   = array( 'nl' => 0, 'goc' => 0 );
+	foreach ( $goi as $x ) { // gói đầu có giá (thường là tour ghép)
+		if ( $x['nl'] > 0 ) {
+			$g = $x;
+			break;
+		}
+	}
+	$wc = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
+	if ( ! $g['nl'] && $wc && (float) $wc->get_price() > 0 ) { // gói chưa nhập giá → giá WooCommerce (trang cũ đang hiện)
+		$g = array( 'nl' => (int) $wc->get_price(), 'goc' => (int) $wc->get_regular_price() );
+	}
+	$cfg = function_exists( 'rooty_tnd_cfg' ) ? rooty_tnd_cfg( $pid ) : null;
+	$goc = 0;
+	if ( $g['nl'] && $cfg && $cfg['b2c'] && ( ! $cfg['b2c_den'] || wp_date( 'Y-m-d' ) <= $cfg['b2c_den'] ) ) {
+		$goc = $g['nl'] + $cfg['b2c']; // giá gạch = giá bán + ưu đãi B2C (như trang tour)
+	} elseif ( ! empty( $g['goc'] ) && $g['goc'] > $g['nl'] ) {
+		$goc = $g['goc'];
+	}
+	$hl = array();
+	foreach ( (array) get_field( 'endow_single_product', $pid ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
+			$hl[] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
+		}
+	}
+	// giờ đi – về = mốc giờ đầu / cuối của lịch trình (như trang tour); ô «Giờ tour» của theme chỉ dùng khi có dạng giờ
+	$moc = '';
+	foreach ( function_exists( 'rooty_tnd_muc' ) ? rooty_tnd_muc( $pid ) : array() as $m ) {
+		$moc .= (string) ( $m['normal_list_desc_single_product'] ?? '' );
+		foreach ( (array) ( $m['faqs_list_desc_single_product'] ?? array() ) as $b ) {
+			$moc .= is_array( $b ) ? (string) ( $b['desc_faqs_list_desc_single_product'] ?? '' ) : '';
+		}
+	}
+	$tg = function_exists( 'rooty_tnd_gio_html' ) ? rooty_tnd_gio_html( rooty_tnd_moc( wpautop( $moc ) ) ) : '';
+	$o  = trim( wp_strip_all_tags( (string) get_field( 'time_single_product', $pid ) ) );
+	if ( ! $tg && preg_match( '/\d{1,2}[:h]\d{2}/', $o ) ) {
+		$tg = $o;
+	}
+	$gio = preg_match( '/(\d{1,2})[:h]/', $tg, $m ) ? (int) $m[1] : 8;
+	$bac = (bool) preg_match( '/bắc đảo|rạch vẹm|vinwonders|safari|grand world|gành dầu|cửa cạn/iu', $ten ) && ! preg_match( '/đảo phú quốc và cáp treo|cano|nam đảo/iu', $ten );
+	$img = get_the_post_thumbnail_url( $pid, 'large' );
+	$alt = trim( (string) get_post_meta( (int) get_post_thumbnail_id( $pid ), '_wp_attachment_image_alt', true ) ) ?: $ten;
+	return array(
+		'id'   => (int) $pid,
+		'ten'  => $ten,
+		'url'  => get_permalink( $pid ),
+		'img'  => $img ? $img : '',
+		'alt'  => $alt,
+		'tg'   => $tg,
+		'ca'   => $gio >= 13 ? 'afternoon' : 'morning',
+		'kv'   => $bac ? 'bac-dao' : 'nam-dao',
+		'hl'   => array_slice( $hl, 0, 3 ),
+		'gia'  => (int) $g['nl'],
+		'goc'  => (int) $goc,
+	);
+}
+
+/** HTML giá của thẻ (giá gạch + % giảm như mẫu). */
+function rooty_tnd_dm_gia( $t ) {
+	if ( ! $t['gia'] ) {
+		return '<span class="price-sale">Liên hệ</span>';
+	}
+	$o = '';
+	if ( $t['goc'] > $t['gia'] ) {
+		$o = '<div class="price-old-row"><span class="price-old">' . esc_html( rooty_tnd_tien( $t['goc'] ) ) . '</span><span class="discount-tag">-' . (int) round( ( $t['goc'] - $t['gia'] ) / $t['goc'] * 100 ) . '%</span></div>';
+	}
+	return $o . '<span class="price-sale">' . esc_html( rooty_tnd_tien( $t['gia'] ) ) . '</span>';
+}
+
+function rooty_tnd_dm_trang( $page ) {
+	$vi   = (int) apply_filters( 'wpml_object_id', $page, 'page', true, 'vi' );
+	$h1   = trim( wp_strip_all_tags( (string) get_field( 'title_product_page', $page ) ) ) ?: get_the_title( $page );
+	$mota = trim( wp_strip_all_tags( (string) get_post_meta( $page, 'rank_math_description', true ) ) );
+	$term = get_field( 'mona_page_tour_cat', $page ) ?: get_field( 'mona_page_tour_cat', $vi );
+	$term = is_array( $term ) ? reset( $term ) : $term;
+	$tid  = is_object( $term ) ? $term->term_id : (int) $term;
+	$ids  = $tid ? get_posts( array(
+		'post_type'      => 'product',
+		'post_status'    => 'publish',
+		'posts_per_page' => 60,
+		'fields'         => 'ids',
+		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
+		'tax_query'      => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $tid ) ), // phpcs:ignore
+	) ) : array();
+	$ds = array();
+	foreach ( $ids as $id ) {
+		if ( ( function_exists( 'rooty_tnd_la' ) && ! rooty_tnd_la( $id ) ) || ( function_exists( 'rooty_tnd_cfg' ) && ! rooty_tnd_cfg( $id ) ) ) {
+			continue; // chỉ tour đang bán (đã có bảng giá đặt tour trong CMS) — khớp 9 tour trang cũ đang hiện
+		}
+		$ds[] = rooty_tnd_dm_the( $id );
+	}
+	$dem = array( 'nam-dao' => 0, 'bac-dao' => 0 );
+	foreach ( $ds as $t ) {
+		$dem[ $t['kv'] ]++;
+	}
+	// Khối gợi ý: nhóm «product_hot» của trang (đang bật)
+	$nhom = array();
+	foreach ( (array) get_field( 'product_hot', $page ) as $r ) {
+		if ( ! is_array( $r ) || empty( $r['active_product_hot'] ) ) {
+			continue;
+		}
+		$the = array();
+		foreach ( (array) ( $r['list_product_hot'] ?? array() ) as $p ) {
+			$pid = is_object( $p ) ? $p->ID : (int) $p;
+			if ( $pid && 'publish' === get_post_status( $pid ) ) {
+				$the[] = rooty_tnd_dm_the( $pid );
+			}
+		}
+		if ( $the ) {
+			$nhom[] = array( 'ten' => trim( wp_strip_all_tags( (string) ( $r['title_produce_hot'] ?? '' ) ) ), 'mo' => trim( wp_strip_all_tags( (string) ( $r['desc_produce_hot'] ?? '' ) ) ), 'the' => $the );
+		}
+	}
+	$seo = apply_filters( 'the_content', (string) get_field( 'content_tour_page', $page ) );
+	$seo = preg_replace( '#<(/?)h1\b#i', '<$1h2', $seo ); // trang chỉ một H1
+	$anh = array_values( array_filter( array_slice( $ds, 0, 3 ), function ( $t ) { return $t['img']; } ) );
+	$the_html = function ( $t, $lop = 'card' ) {
+		$hl = '';
+		foreach ( $t['hl'] as $x ) {
+			$hl .= '<li><span class="check-mark">✓</span><span>' . esc_html( $x ) . '</span></li>';
+		}
+		$kv = 'bac-dao' === $t['kv'] ? 'Bắc Đảo' : 'Nam Đảo';
+		if ( 'spot' === $lop ) {
+			return '<article class="spotlight-card"><div><a class="spotlight-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
+				. '<div class="spotlight-bottom-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
+				. '<div class="spotlight-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="spotlight-card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="spotlight-highlights">' . $hl . '</ul></div></div>'
+				. '<div class="spotlight-footer"><div><span class="price-label">Giá trọn gói/khách</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">Đặt tour ngay</a></div></article>';
+		}
+		return '<article class="tour-card" data-kv="' . esc_attr( $t['kv'] ) . '" data-ca="' . esc_attr( $t['ca'] ) . '" data-chu="' . esc_attr( mb_strtolower( $t['ten'] . ' ' . implode( ' ', $t['hl'] ) ) ) . '"><div>'
+			. '<a class="card-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
+			. '<div class="card-meta-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
+			. '<div class="card-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="card-highlights">' . $hl . '</ul></div></div>'
+			. '<div class="card-footer"><div><span class="price-label">Giá trọn gói/khách</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">Đặt tour ngay</a></div></article>';
+	};
+	ob_start();
+	?>
+<div class="rt-v2 rt-dm">
+  <section id="top" class="rt-banner-1"><div class="rt-b1-wrap">
+    <div class="rt-b1-grid">
+      <div>
+        <div class="rt-b1-badge">✨ TOUR TRONG NGÀY PHÚ QUỐC</div>
+        <h1 class="rt-b1-title"><?php echo esc_html( $h1 ); ?></h1>
+        <?php if ( $mota ) : ?><p class="rt-b1-desc"><?php echo esc_html( $mota ); ?></p><?php endif; ?>
+        <div class="rt-b1-stats">
+          <div class="rt-b1-stat"><strong><?php echo count( $ds ); ?></strong><span>Tour trong ngày</span></div>
+          <div class="rt-b1-stat"><strong><?php echo (int) $dem['nam-dao']; ?></strong><span>Tour Nam Đảo</span></div>
+          <div class="rt-b1-stat"><strong><?php echo (int) $dem['bac-dao']; ?></strong><span>Tour Bắc Đảo</span></div>
+        </div>
+      </div>
+      <?php if ( $anh ) : ?><div class="rt-b1-collage"><?php foreach ( $anh as $k => $t ) : ?><a class="rt-b1-card<?php echo $k ? '' : ' large'; ?>" href="<?php echo esc_url( $t['url'] ); ?>" aria-label="<?php echo esc_attr( $t['ten'] ); ?>"><img src="<?php echo esc_url( $t['img'] ); ?>" alt="<?php echo esc_attr( $t['alt'] ); ?>"><span class="rt-b1-hover-cta" aria-hidden="true">Xem tour →</span></a><?php endforeach; ?></div><?php endif; ?>
+    </div>
+    <form class="rt-b1-search" data-dm-tim aria-label="Tìm tour trong ngày">
+      <div class="rt-b1-tabs">
+        <button type="button" class="rt-b1-tab" data-kv-nut="all" aria-pressed="true">🧭 Tất cả Tour Trong Ngày</button>
+        <button type="button" class="rt-b1-tab" data-kv-nut="nam-dao" aria-pressed="false">🚤 Tour Nam Đảo (<?php echo (int) $dem['nam-dao']; ?>)</button>
+        <button type="button" class="rt-b1-tab" data-kv-nut="bac-dao" aria-pressed="false">🌴 Tour Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?>)</button>
+      </div>
+      <div class="rt-b1-fields">
+        <div class="rt-b1-field"><label for="dm-kv">Tuyến khu vực</label><select id="dm-kv" data-dm-kv><option value="all">Tất cả tuyến Phú Quốc (<?php echo count( $ds ); ?> tour)</option><option value="nam-dao">Nam Đảo (<?php echo (int) $dem['nam-dao']; ?> tour)</option><option value="bac-dao">Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?> tour)</option></select></div>
+        <div class="rt-b1-field"><label for="dm-ca">Khung giờ khởi hành</label><select id="dm-ca" data-dm-ca><option value="all">Mọi khung giờ</option><option value="morning">Buổi sáng – Cả ngày</option><option value="afternoon">Buổi chiều – Tối</option></select></div>
+        <div class="rt-b1-field"><label for="dm-q">Tìm tên tour / đảo muốn đi</label><input id="dm-q" type="search" data-dm-q placeholder="VD: 3 đảo, Hòn Thơm, Rạch Vẹm…"></div>
+        <button type="submit" class="rt-b1-btn">🔍 Tìm Tour Ngay</button>
+      </div>
+    </form>
+  </div></section>
+  <?php if ( $nhom ) : ?>
+  <section id="sec-spotlight" class="spotlight-section"><div class="container"><div class="spotlight-box">
+    <div class="spotlight-header">
+      <div class="spotlight-title-group"><span class="spotlight-kicker">🌟 GỢI Ý TỪ ROOTY TRIP</span><h2 class="spotlight-heading">✨ Tour được chọn nhiều</h2></div>
+      <div class="spotlight-tabs" role="tablist"><?php foreach ( $nhom as $k => $n ) : ?><button type="button" class="spotlight-tab-btn<?php echo $k ? '' : ' active'; ?>" data-sp-nut="<?php echo (int) $k; ?>"><span><?php echo $k ? '⚡' : '🔥'; ?></span><span><?php echo esc_html( $n['ten'] ); ?></span></button><?php endforeach; ?></div>
+    </div>
+    <?php foreach ( $nhom as $k => $n ) : ?><div class="spotlight-grid" data-sp="<?php echo (int) $k; ?>"<?php echo $k ? ' hidden' : ''; ?>><?php foreach ( $n['the'] as $t ) { echo $the_html( $t, 'spot' ); } // phpcs:ignore ?></div><?php endforeach; ?>
+  </div></div></section>
+  <?php endif; ?>
+  <div id="tour-filters" class="filter-bar-wrap"><div class="container filter-bar">
+    <div class="region-pills">
+      <button type="button" class="pill-btn active" data-kv-nut="all">Tất cả (<?php echo count( $ds ); ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="nam-dao">🏝️ Nam Đảo (<?php echo (int) $dem['nam-dao']; ?>)</button>
+      <button type="button" class="pill-btn" data-kv-nut="bac-dao">⭐ Bắc Đảo (<?php echo (int) $dem['bac-dao']; ?>)</button>
+    </div>
+    <div class="filter-controls">
+      <div class="search-box"><span class="search-icon">🔍</span><input type="text" data-dm-q placeholder="Tìm tên tour, điểm đến..." aria-label="Tìm tour"></div>
+      <div class="timeslot-group"><span class="timeslot-label">Khung giờ:</span><select data-dm-ca aria-label="Khung giờ" class="rt-dm-ca"><option value="all">Tất cả khung giờ</option><option value="morning">☀️ Buổi sáng – Cả ngày</option><option value="afternoon">🌇 Buổi chiều – Tối</option></select></div>
+    </div>
+  </div></div>
+  <main id="sec-catalog" class="catalog-section"><div class="container">
+    <div class="catalog-meta"><span>Đang hiển thị <strong data-dm-dem><?php echo count( $ds ); ?></strong> / <?php echo count( $ds ); ?> chương trình Tour Phú Quốc trong ngày</span><span>Giá niêm yết, dịch vụ bao gồm và phụ thu ghi rõ trên trang từng tour</span></div>
+    <div class="tours-grid" data-dm-luoi><?php foreach ( $ds as $t ) { echo $the_html( $t ); } // phpcs:ignore ?></div>
+    <div class="empty-state" data-dm-trong><div style="font-size:36px;margin-bottom:10px;">🏝️</div><h3 style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:6px;">Không tìm thấy tour phù hợp</h3><p style="font-size:13.5px;color:#64748B;max-width:440px;margin:0 auto 16px;">Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.</p><button type="button" class="btn-book" data-dm-xoa>↺ Xem tất cả <?php echo count( $ds ); ?> tour</button></div>
+  </div></main>
+  <section id="sec-trust" class="trust-section"><div class="container"><div class="trust-banner">
+    <div class="trust-header"><span class="trust-badge">🌿 Cam kết của Rooty Trip</span><h2>Vì sao du khách chọn Tour trong ngày của Rooty Trip?</h2><p>Rooty Trip trực tiếp tổ chức và điều hành tour tại Phú Quốc, lịch trình và giá niêm yết rõ trên từng trang tour.</p></div>
+    <div class="trust-grid">
+      <div class="trust-item"><div class="trust-icon">📸</div><h3>Chụp hình &amp; Flycam</h3><p>Tour cano đảo có chụp hình và quay flycam theo dịch vụ bao gồm của từng tour.</p></div>
+      <div class="trust-item"><div class="trust-icon">🚐</div><h3>Đưa đón tận nơi</h3><p>Xe đón trả tại khách sạn trong khu vực đón của từng tour; phụ thu đón ngoài khu vực ghi rõ khi đặt.</p></div>
+      <div class="trust-item"><div class="trust-icon">🧾</div><h3>Giá rõ ràng</h3><p>Giá, dịch vụ bao gồm và không bao gồm ghi rõ trên trang từng tour; tạm tính hiện ngay khi chọn ngày và số khách.</p></div>
+      <div class="trust-item"><div class="trust-icon">🛡️</div><h3>Hoàn hủy theo chính sách</h3><p>Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.</p></div>
+    </div>
+  </div></div></section>
+  <?php if ( trim( wp_strip_all_tags( $seo ) ) ) : ?><section class="rt-dm-seo"><div class="container rtt-rich"><?php echo $seo; // phpcs:ignore ?></div></section><?php endif; ?>
+</div>
+	<?php
+	return ob_get_clean();
+}
+
+// Trang danh mục «Tour Phú Quốc trong ngày» (mẫu trang «Tour Page» của theme, danh mục tour-trong-ngay) — xem thử ?giao_dien=moi, noindex
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! is_page() || ! isset( $_GET['giao_dien'] ) || 'moi' !== $_GET['giao_dien'] || 'vi' !== rooty_tnd_ng() ) {
+		return;
+	}
+	$id   = get_queried_object_id();
+	$term = function_exists( 'get_field' ) ? get_field( 'mona_page_tour_cat', $id ) : null;
+	$term = is_array( $term ) ? reset( $term ) : $term;
+	$term = is_object( $term ) ? $term : ( $term ? get_term( (int) $term, 'product_cat' ) : null );
+	if ( ! $term || is_wp_error( $term ) || 'tour-trong-ngay' !== $term->slug ) {
+		return;
+	}
+	add_filter( 'rank_math/frontend/robots', function ( $r ) {
+		$r['index'] = 'noindex';
+		return $r;
+	} );
+	get_header();
+	echo rooty_tnd_dm_trang( $id ); // phpcs:ignore
+	?>
+<style id="rt-dm-css">
+<?php echo <<<'RTTND'
+/* Trang danh mục «Tour trong ngày» giao diện mới — CSS lấy nguyên từ bản mẫu netlify (reports/trang-moi-local/tour-phu-quoc-trong-ngay, khối rt-v2-css), mọi quy tắc nằm trong .rt-v2 */
+.rt-v2{
+      --brand-primary: #31827b;
+      --brand-hover: #266862;
+      --brand-dark: #122226;
+      --brand-soft: #eef6f5;
+      --brand-border: #c9e1de;
+      --brand-accent: #f97316;
+      --brand-accent-hover: #ea580c;
+      --brand-cream: #fff7ed;
+      --brand-cream-border: #fed7aa;
+      --badge-gold: #fcd34d;
+      --ink-title: #0F172A;
+      --ink-body: #475569;
+      --ink-muted: #64748B;
+      --ink-light: #94A3B8;
+      --surface-bg: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --surface-line: #E2E8F0;
+      --radius-card: 18px;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 18px 36px -8px rgba(50, 104, 91, 0.18);
+    }.rt-v2 *, .rt-v2 *::before, .rt-v2 *::after{
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }.rt-v2{
+      scroll-behavior: smooth;
+    }.rt-v2{
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-body);
+      background-color: var(--surface-bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }.rt-v2 h1, .rt-v2 h2, .rt-v2 h3, .rt-v2 h4, .rt-v2 .font-heading{
+      font-family: 'Be Vietnam Pro', 'Be Vietnam Pro', sans-serif;
+      color: var(--ink-title);
+    }.rt-v2 a{
+      text-decoration: none;
+      color: inherit;
+    }.rt-v2 button{
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }.rt-v2 img{
+      display: block;
+      max-width: 100%;
+    }.rt-v2 .container{
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }@media (min-width: 640px){.rt-v2 .container{
+        padding: 0 24px;
+      }}.rt-v2 .logo-mark{
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #31827b 0%, #122226 100%);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(50, 104, 91, 0.25);
+    }.rt-v2 .rt-banner-1{
+      background: linear-gradient(135deg, #266862 0%, #31827b 55%, #31827b 100%);
+      padding: 44px 20px 52px;
+      color: #fff;
+    }.rt-v2 .rt-banner-1 :is(h1, .rt-v2 button, .rt-v2 input, .rt-v2 select){ font-family: 'Be Vietnam Pro', sans-serif; }.rt-v2 .rt-b1-wrap{ max-width: 1200px; margin: 0 auto; }.rt-v2 .rt-b1-grid{ display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; }.rt-v2 .rt-b1-badge{
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: #fcd34d; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 16px;
+    }.rt-v2 .rt-b1-title{ font-size: 38px; line-height: 1.22; font-weight: 800; margin: 0 0 14px; color: #fff; }.rt-v2 .rt-b1-title span{ color: #fcd34d; }.rt-v2 .rt-b1-desc{ font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.88); margin: 0 0 24px; }.rt-v2 .rt-b1-stats{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }.rt-v2 .rt-b1-stat{ background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 14px 16px; }.rt-v2 .rt-b1-stat strong{ display: block; font-size: 20px; font-weight: 800; color: #fcd34d; margin-bottom: 2px; }.rt-v2 .rt-b1-stat span{ font-size: 12.5px; color: rgba(255,255,255,0.85); }.rt-v2 .rt-b1-collage{
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: repeat(2, 165px); gap: 14px;
+    }.rt-v2 .rt-banner-1 .rt-b1-card{
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.22); display: block;
+      background: #266862; box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+    }.rt-v2 .rt-b1-card.large{ grid-row: 1 / 3; }.rt-v2 .rt-b1-card img{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }.rt-v2 .rt-b1-card:hover img{ transform: scale(1.06); }.rt-v2 .rt-b1-hover-cta{
+      position: absolute; bottom: 12px; right: 12px;
+      background: var(--brand-primary); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease;
+    }.rt-v2 .rt-b1-card:is(:hover, .rt-v2 :focus-visible) .rt-b1-hover-cta{ opacity: 1; transform: translateY(0); }.rt-v2 .rt-b1-search{
+      margin-top: 28px; background: #fff; border-radius: 20px; padding: 18px 22px;
+      color: #1e293b; box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    }.rt-v2 .rt-b1-tabs{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }.rt-v2 .rt-banner-1 .rt-b1-tab{
+      background: #f1f5f9; color: #334155; padding: 8px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+    }.rt-v2 .rt-banner-1 .rt-b1-tab[aria-pressed="true"]{ background: var(--brand-primary); color: #fff; }.rt-v2 .rt-b1-note{ margin-left: auto; font-size: 12px; color: #64748b; }.rt-v2 .rt-b1-fields{ display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; align-items: end; }.rt-v2 .rt-b1-field label{ display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }.rt-v2 .rt-b1-field :is(select, .rt-v2 input){
+      width: 100%; height: 44px; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 0 14px; font-size: 13.5px; color: #0f172a; background: #fff;
+    }.rt-v2 .rt-banner-1 .rt-b1-btn{
+      height: 44px; padding: 0 24px; border-radius: 12px; background: var(--brand-primary);
+      color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background 0.2s;
+    }.rt-v2 .rt-banner-1 .rt-b1-btn:hover{ background: var(--brand-hover); }.rt-v2 .rt-banner-1 :is(button, .rt-v2 input, .rt-v2 select):focus-visible{ outline: 2px solid var(--brand-primary); outline-offset: 2px; }.rt-v2 .rt-banner-1 .rt-b1-card:focus-visible{ outline-color: #fff; }@media (max-width: 900px){.rt-v2 .rt-b1-grid, .rt-v2 .rt-b1-fields{ grid-template-columns: minmax(0, 1fr); }.rt-v2 .rt-b1-title{ font-size: 28px; }.rt-v2 .rt-b1-collage{ grid-template-rows: repeat(2, 140px); }.rt-v2 .rt-b1-note{ display: none; }}@media (max-width: 480px){.rt-v2 .rt-b1-stats{ gap: 8px; }.rt-v2 .rt-b1-stat{ padding: 10px 8px; }.rt-v2 .rt-b1-search{ padding: 16px; }}.rt-v2 .spotlight-section{
+      padding: 28px 0 8px;
+    }.rt-v2 .spotlight-box{
+      background-color: var(--brand-cream);
+      border: 1.5px solid var(--brand-cream-border);
+      border-radius: 20px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 10px 30px -8px rgba(225, 101, 22, 0.12);
+    }@media (min-width: 768px){.rt-v2 .spotlight-box{
+        padding: 26px 28px 28px;
+      }}.rt-v2 .spotlight-header{
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }@media (min-width: 860px){.rt-v2 .spotlight-header{
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }}.rt-v2 .spotlight-title-group{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }.rt-v2 .spotlight-kicker{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-accent);
+    }.rt-v2 .spotlight-heading{
+      font-size: clamp(19.2px, 2.2vw, 23.68px);
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.25;
+    }.rt-v2 .spotlight-tabs{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #FFFFFF;
+      padding: 5px;
+      border-radius: 9999px;
+      border: 1px solid var(--brand-cream-border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      align-self: flex-start;
+    }@media (min-width: 860px){.rt-v2 .spotlight-tabs{
+        align-self: auto;
+      }}.rt-v2 .spotlight-tab-btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-body);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }.rt-v2 .spotlight-tab-btn:hover{
+      color: var(--brand-accent);
+      background-color: rgba(255, 241, 229, 0.6);
+    }.rt-v2 .spotlight-tab-btn.active{
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.3);
+    }.rt-v2 .spotlight-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }@media (min-width: 720px){.rt-v2 .spotlight-grid{
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }}.rt-v2 .spotlight-card{
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--brand-cream-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.07);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }.rt-v2 .spotlight-card:hover{
+      transform: translateY(-4px);
+      border-color: var(--brand-accent);
+      box-shadow: 0 16px 32px -8px rgba(225, 101, 22, 0.22);
+    }.rt-v2 .spotlight-media{
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: #122226;
+      overflow: hidden;
+      cursor: pointer;
+    }.rt-v2 .spotlight-media img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }.rt-v2 .spotlight-card:hover .spotlight-media img{
+      transform: scale(1.05);
+    }.rt-v2 .spotlight-media::after{
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, transparent 55%);
+      pointer-events: none;
+    }.rt-v2 .spotlight-rank-pill{
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(225, 101, 22, 0.38);
+    }.rt-v2 .spotlight-rank-pill.green{
+      background: linear-gradient(135deg, #31827b 0%, #122226 100%);
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.35);
+    }.rt-v2 .spotlight-bottom-pill{
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }.rt-v2 .spotlight-body{
+      padding: 15px 16px 10px;
+    }.rt-v2 .spotlight-card-title{
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.38;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 43px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }.rt-v2 .spotlight-card:hover .spotlight-card-title{
+      color: var(--brand-primary);
+    }.rt-v2 .spotlight-highlights{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }.rt-v2 .spotlight-highlights li{
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-body);
+      line-height: 1.4;
+    }.rt-v2 .spotlight-footer{
+      margin: 0 16px;
+      padding: 12px 0 15px;
+      border-top: 1px dashed var(--brand-cream-border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }.rt-v2 .filter-bar-wrap{
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--surface-line);
+      border-bottom: 1px solid var(--surface-line);
+      margin-top: 18px;
+      padding: 14px 0;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }.rt-v2 .filter-bar{
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }@media (min-width: 1024px){.rt-v2 .filter-bar{
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }}.rt-v2 .region-pills{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }.rt-v2 .pill-btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }.rt-v2 .pill-btn:hover{
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+    }.rt-v2 .pill-btn.active{
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.26);
+    }.rt-v2 .filter-controls{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }.rt-v2 .search-box{
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 195px;
+    }.rt-v2 .search-box input{
+      width: 100%;
+      padding: 9px 14px 9px 35px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--surface-line);
+      background-color: var(--surface-bg);
+      font-size: 13px;
+      color: var(--ink-title);
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }.rt-v2 .search-box input:focus{
+      border-color: var(--brand-primary);
+      background-color: #FFFFFF;
+    }.rt-v2 .search-icon{
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }.rt-v2 .timeslot-group{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }.rt-v2 .timeslot-label{
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }.rt-v2 .custom-timeslot-dropdown{
+      position: relative;
+      min-width: 265px;
+    }.rt-v2 .timeslot-trigger{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--surface-line);
+      background-color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-title);
+      transition: all 0.2s ease;
+    }.rt-v2 .timeslot-trigger:hover, .rt-v2 .custom-timeslot-dropdown.open .timeslot-trigger{
+      border-color: var(--brand-primary);
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+      box-shadow: 0 4px 12px rgba(50, 104, 91, 0.12);
+    }.rt-v2 .timeslot-trigger-left{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }.rt-v2 .timeslot-trigger-text{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }.rt-v2 .timeslot-arrow{
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      transition: transform 0.22s ease, color 0.2s ease;
+    }.rt-v2 .custom-timeslot-dropdown.open .timeslot-arrow{
+      transform: rotate(180deg);
+      color: var(--brand-primary);
+    }.rt-v2 .timeslot-menu{
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 45;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-border);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px -8px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(50, 104, 91, 0.08);
+      padding: 6px;
+      display: none;
+    }.rt-v2 .custom-timeslot-dropdown.open .timeslot-menu{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }@keyframes dropdownFadeIn{from{
+        opacity: 0;
+        transform: translateY(-6px);
+      }to{
+        opacity: 1;
+        transform: translateY(0);
+      }}.rt-v2 .timeslot-menu-header{
+      padding: 6px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }.rt-v2 .timeslot-option{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: left;
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }.rt-v2 .timeslot-option:hover{
+      background-color: var(--surface-bg);
+      border-color: var(--surface-line);
+    }.rt-v2 .timeslot-option.selected{
+      background-color: var(--brand-cream);
+      border-color: var(--brand-cream-border);
+    }.rt-v2 .timeslot-opt-left{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }.rt-v2 .timeslot-opt-icon{
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--brand-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }.rt-v2 .timeslot-option.selected .timeslot-opt-icon{
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(225, 101, 22, 0.15);
+    }.rt-v2 .timeslot-opt-title{
+      display: block;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-title);
+      line-height: 1.3;
+    }.rt-v2 .timeslot-option.selected .timeslot-opt-title{
+      color: var(--brand-accent);
+      font-weight: 800;
+    }.rt-v2 .timeslot-opt-sub{
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }.rt-v2 .timeslot-opt-check{
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }.rt-v2 .timeslot-option.selected .timeslot-opt-check{
+      display: flex;
+    }.rt-v2 .catalog-section{
+      padding: 28px 0 52px;
+      flex-grow: 1;
+    }.rt-v2 .catalog-meta{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }.rt-v2 .catalog-meta strong{
+      color: var(--brand-primary);
+      font-weight: 700;
+    }.rt-v2 .tours-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }@media (min-width: 640px){.rt-v2 .tours-grid{
+        grid-template-columns: repeat(2, 1fr);
+      }}@media (min-width: 1024px){.rt-v2 .tours-grid{
+        grid-template-columns: repeat(3, 1fr);
+      }}.rt-v2 .tour-card{
+      background-color: var(--surface-card);
+      border: 1px solid var(--surface-line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }.rt-v2 .tour-card:hover{
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: rgba(50, 104, 91, 0.55);
+    }.rt-v2 .card-media{
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #122226 0%, #31827b 100%);
+      overflow: hidden;
+      cursor: pointer;
+    }.rt-v2 .card-media img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }.rt-v2 .tour-card:hover .card-media img{
+      transform: scale(1.05);
+    }.rt-v2 .card-media::after{
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.05) 48%, rgba(15, 23, 42, 0.12) 100%);
+      pointer-events: none;
+    }.rt-v2 .card-badge{
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background-color: var(--badge-gold);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }.rt-v2 .card-badge.accent{
+      background-color: var(--brand-accent);
+    }.rt-v2 .card-meta-pill{
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }.rt-v2 .card-body{
+      padding: 18px 20px 14px;
+    }.rt-v2 .card-title{
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-title);
+      line-height: 1.38;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 47px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }.rt-v2 .tour-card:hover .card-title{
+      color: var(--brand-primary);
+    }.rt-v2 .card-highlights{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }.rt-v2 .card-highlights li{
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-body);
+      line-height: 1.4;
+    }.rt-v2 .check-mark{
+      color: var(--brand-primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }.rt-v2 .card-footer{
+      margin: 0 20px;
+      padding: 14px 0 18px;
+      border-top: 1px solid var(--surface-line);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }.rt-v2 .price-label{
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 3px;
+    }.rt-v2 .price-old-row{
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }.rt-v2 .price-old{
+      font-size: 12.5px;
+      color: var(--ink-light);
+      text-decoration: line-through;
+      font-weight: 500;
+    }.rt-v2 .discount-tag{
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: var(--brand-cream);
+      color: var(--brand-accent);
+      border: 1px solid var(--brand-cream-border);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+    }.rt-v2 .price-sale{
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand-accent);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      display: block;
+    }.rt-v2 .btn-book{
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.15s;
+    }.rt-v2 .btn-book:hover{
+      background-color: var(--brand-hover);
+      transform: translateY(-1px);
+    }.rt-v2 .empty-state{
+      display: none;
+      background-color: #FFFFFF;
+      border: 1px solid var(--surface-line);
+      border-radius: var(--radius-card);
+      padding: 44px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }.rt-v2 .empty-state.show{
+      display: block;
+    }.rt-v2 .trust-section{
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--surface-line);
+      padding: 44px 0;
+    }.rt-v2 .trust-banner{
+      background-color: var(--brand-cream);
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 20px;
+      padding: 28px 24px;
+    }@media (min-width: 768px){.rt-v2 .trust-banner{
+        padding: 34px 36px;
+      }}.rt-v2 .trust-header{
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }.rt-v2 .trust-badge{
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      color: var(--brand-accent);
+      border: 1px solid var(--brand-cream-border);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }.rt-v2 .trust-header h2{
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink-title);
+      margin-bottom: 6px;
+    }.rt-v2 .trust-header p{
+      font-size: 13.5px;
+      color: var(--ink-body);
+    }.rt-v2 .trust-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }@media (min-width: 640px){.rt-v2 .trust-grid{
+        grid-template-columns: repeat(2, 1fr);
+      }}@media (min-width: 1024px){.rt-v2 .trust-grid{
+        grid-template-columns: repeat(4, 1fr);
+      }}.rt-v2 .trust-item{
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 14px;
+      padding: 18px;
+    }.rt-v2 .trust-icon{
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--brand-soft);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }.rt-v2 .trust-item h3{
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      margin-bottom: 5px;
+    }.rt-v2 .trust-item p{
+      font-size: 12.5px;
+      color: var(--ink-body);
+      line-height: 1.55;
+    }.rt-v2 .footer{
+      background-color: #122226;
+      color: #E2E8F0;
+      border-top: 1px solid #122226;
+    }.rt-v2 .footer-main{
+      padding: 50px 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }@media (min-width: 768px){.rt-v2 .footer-main{
+        grid-template-columns: repeat(2, 1fr);
+      }}@media (min-width: 1024px){.rt-v2 .footer-main{
+        grid-template-columns: 2fr 1.2fr 1.2fr 1fr;
+      }}.rt-v2 .footer h4{
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }.rt-v2 .footer p, .rt-v2 .footer li{
+      font-size: 13px;
+      color: #CBD5E1;
+      line-height: 1.65;
+    }.rt-v2 .footer ul{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }.rt-v2 .footer a:hover, .rt-v2 .footer button:hover{
+      color: var(--brand-cream-border);
+    }.rt-v2 .footer-bottom{
+      background-color: #122226;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 18px 0;
+      font-size: 12px;
+      color: #94A3B8;
+    }.rt-v2 .footer-bottom-inner{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }.rt-v2 .modal-backdrop{
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }.rt-v2 .modal-backdrop.open{
+      display: flex;
+    }.rt-v2 .modal-card{
+      background-color: #FFFFFF;
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--surface-line);
+    }.rt-v2 .modal-hero{
+      position: relative;
+      height: 220px;
+      background-color: #122226;
+    }.rt-v2 .modal-hero img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }.rt-v2 .modal-hero::after{
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.15) 60%);
+    }.rt-v2 .modal-close{
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }.rt-v2 .modal-hero-info{
+      position: absolute;
+      bottom: 16px;
+      left: 20px;
+      right: 20px;
+      z-index: 2;
+      color: #FFFFFF;
+    }.rt-v2 .modal-tags{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }.rt-v2 .modal-tag{
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }.rt-v2 .modal-body{
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }.rt-v2 .modal-highlights{
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }@media (min-width: 640px){.rt-v2 .modal-highlights{
+        grid-template-columns: repeat(3, 1fr);
+      }}.rt-v2 .modal-highlights li{
+      background-color: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-title);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }.rt-v2 .modal-itinerary{
+      background-color: var(--surface-bg);
+      border: 1px solid var(--surface-line);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--ink-body);
+    }.rt-v2 .modal-form-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      background-color: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: 12px;
+      padding: 14px;
+    }@media (min-width: 640px){.rt-v2 .modal-form-grid{
+        grid-template-columns: repeat(2, 1fr);
+      }}.rt-v2 .form-field label{
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-title);
+      margin-bottom: 4px;
+    }.rt-v2 .form-field input, .rt-v2 .form-field select{
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-line);
+      background-color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-title);
+    }.rt-v2 .modal-cta-bar{
+      background-color: var(--brand-cream);
+      border: 1px solid var(--brand-cream-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }.rt-v2 .modal-btns{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }.rt-v2 .btn-outline-accent{
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--brand-cream-border);
+      color: var(--brand-accent);
+      font-weight: 700;
+      font-size: 12.5px;
+    }.rt-v2 .btn-primary-modal{
+      padding: 10px 20px;
+      border-radius: 12px;
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+    }.rt-v2 .btn-primary-modal:hover{
+      background-color: var(--brand-hover);
+    }.rt-v2 .toast{
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 70;
+      max-width: 440px;
+      background-color: #122226;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid #122226;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }.rt-v2 .toast.show{
+      transform: translateY(0);
+      opacity: 1;
+    }.rt-v2 .toast-icon{
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--brand-accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+.rt-v2 > div.bg-rooty-ocean:first-child, .rt-v2 > div:first-child.text-xs, .rt-v2 #navbar, .rt-v2 .rt-site-footer,.rt-v2 > .fixed.bottom-5.right-5, .rt-v2 > header > div:first-child.bg-brand-green,.rt-v2 button[onclick^="openBannerMediaModal"], .rt-v2 .btn-hero-video, .rt-v2 .site-header, .rt-v2 #mobile-drawer { display: none !important; }
+.rt-v2 > header.sticky { position: relative; z-index: 5; }
+.rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
+.rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
+.rt-v2 .rt-tron { background: #122226; overflow: hidden; position: relative; }
+.rt-v2 .rt-tron .rt-nen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.75); transform: scale(1.15); }
+.rt-v2 .rt-tron img.rt-anh { position: relative; z-index: 1; object-fit: contain !important; }
+.rt-v2 .rt-tron > span, .rt-v2 .rt-tron > div { z-index: 2; }
+/* Bổ sung khi dựng trên WordPress (link thay nút, ô chọn khung giờ, nội dung SEO của trang) */
+.rt-v2 [hidden] { display: none !important; }
+.rt-v2 a.btn-book, .rt-v2 a.rt-b1-card, .rt-v2 a.card-media, .rt-v2 a.spotlight-media { text-decoration: none; }
+.rt-v2 a.btn-book { display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.rt-v2 .rt-dm-ca { border: 1px solid var(--line, #e2e8f0); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0f172a; }
+.rt-v2 .rt-dm-seo { padding: 8px 0 56px; }
+.rt-v2 .rt-dm-seo .rtt-rich { font-size: 15px; line-height: 1.7; color: #334155; }
+.rt-v2 .rt-dm-seo h2 { font-size: 22px; font-weight: 800; color: #122226; margin: 28px 0 10px; }
+.rt-v2 .rt-dm-seo h3 { font-size: 17px; font-weight: 700; color: #122226; margin: 18px 0 8px; }
+.rt-v2 .rt-dm-seo img { max-width: 100%; height: auto; border-radius: 12px; }
+.rt-v2 .rt-dm-seo ul { padding-left: 20px; }
+.rt-v2 a.card-media, .rt-v2 a.spotlight-media, .rt-v2 a.rt-b1-card { display: block; position: relative; overflow: hidden; }
+/* ảnh tour của web là ảnh vuông có chữ: giữ khung ngang của mẫu, hiện trọn ảnh (luật học được 09/12/2026) */
+.rt-v2 .card-media img, .rt-v2 .spotlight-media img, .rt-v2 .rt-b1-card img { object-fit: contain !important; background: #122226; }
+RTTND;
+?>
+</style>
+<script id="rt-dm-js">
+<?php echo <<<'RTTND'
+/* Trang danh mục «Tour trong ngày» giao diện mới: lọc khu vực / khung giờ / từ khoá trên các thẻ đã dựng sẵn, tab khối gợi ý */
+(function () {
+  var g = document.querySelector('.rt-dm');
+  if (!g) return;
+  var $$ = function (s) { return Array.prototype.slice.call(g.querySelectorAll(s)); };
+  var bo = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
+  var st = { kv: 'all', ca: 'all', q: '' };
+  var loc = function () {
+    var q = bo(st.q.trim()), n = 0;
+    $$('[data-dm-luoi] .tour-card').forEach(function (c) {
+      var ok = (st.kv === 'all' || c.dataset.kv === st.kv) && (st.ca === 'all' || c.dataset.ca === st.ca) && (!q || bo(c.dataset.chu).indexOf(q) >= 0);
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    var dem = g.querySelector('[data-dm-dem]');
+    if (dem) dem.textContent = n;
+    var tr = g.querySelector('[data-dm-trong]');
+    if (tr) tr.classList.toggle('show', !n);
+    $$('[data-kv-nut]').forEach(function (b) {
+      var on = b.dataset.kvNut === st.kv;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('active', on);
+    });
+    $$('[data-dm-kv]').forEach(function (s) { s.value = st.kv; });
+    $$('[data-dm-ca]').forEach(function (s) { s.value = st.ca; });
+    $$('[data-dm-q]').forEach(function (s) { if (s.value !== st.q) s.value = st.q; });
+  };
+  $$('[data-kv-nut]').forEach(function (b) { b.addEventListener('click', function () { st.kv = b.dataset.kvNut; loc(); }); });
+  $$('[data-dm-kv]').forEach(function (s) { s.addEventListener('change', function () { st.kv = s.value; loc(); }); });
+  $$('[data-dm-ca]').forEach(function (s) { s.addEventListener('change', function () { st.ca = s.value; loc(); }); });
+  $$('[data-dm-q]').forEach(function (s) { s.addEventListener('input', function () { st.q = s.value; loc(); }); });
+  var xoa = g.querySelector('[data-dm-xoa]');
+  if (xoa) xoa.addEventListener('click', function () { st = { kv: 'all', ca: 'all', q: '' }; loc(); });
+  var tim = g.querySelector('[data-dm-tim]');
+  if (tim) tim.addEventListener('submit', function (e) {
+    e.preventDefault();
+    loc();
+    var c = g.querySelector('#sec-catalog');
+    if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // Khối gợi ý: mỗi tab = một nhóm «tour nổi bật» nhập ở trang
+  $$('[data-sp-nut]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('[data-sp-nut]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      $$('[data-sp]').forEach(function (x) { x.hidden = x.dataset.sp !== b.dataset.spNut; });
+    });
+  });
+})();
+RTTND;
+?>
+</script>
+	<?php
+	get_footer();
+	exit;
+}, 9 );
+
 add_action( 'template_redirect', function () {
 	if ( is_admin() || ! is_singular( 'product' ) ) {
 		return;

@@ -26,7 +26,9 @@ bg = bg.replace('/*NAP*/', json.dumps(nap, ensure_ascii=False))
 assert 'RTTNAP' not in json.dumps(nap, ensure_ascii=False)
 i18n = json.dumps(json.loads((D / 'i18n.json').read_text(encoding='utf-8')), ensure_ascii=False)  # bảng dịch chữ giao diện (EN · RU · ZH · KO · JA)
 assert 'RTTI18N' not in i18n
-for k, v in {'/*I18N*/': i18n, '/*BANGGIA*/': bg, '/*POPUP*/': popup,
+for k, v in {'/*I18N*/': i18n, '/*DANHMUC*/': (D / 'danh-muc.php').read_text(encoding='utf-8').strip(chr(10)),
+             '/*DMCSS*/': (D / 'danh-muc.css').read_text(encoding='utf-8').rstrip(chr(10)), '/*DMJS*/': (D / 'danh-muc.js').read_text(encoding='utf-8').rstrip(chr(10)),
+             '/*BANGGIA*/': bg, '/*POPUP*/': popup,
              '/*CSS*/': (D / 'tour.css').read_text(encoding='utf-8').rstrip('\n'),
              '/*JS*/': (D / 'tour.js').read_text(encoding='utf-8').rstrip('\n')}.items():
     assert s.count(k) == 1 and 'RTTND' not in v, k
