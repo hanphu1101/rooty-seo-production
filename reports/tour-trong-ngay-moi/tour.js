@@ -402,8 +402,9 @@
     $('[data-lh]').hidden = !r.lh;
     $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : 'Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.';
     var dg = r.don_nl;
-    $('.rtt-lbl').textContent = vip && dg ? 'Đơn giá / khách · tour riêng' : 'Đơn giá / người lớn';
-    $('[data-gia]').textContent = dg ? tt(dg) : 'Liên hệ';
+    // tour riêng: bỏ nhãn, giá ghi liền «…đ/khách» (chị Hân 22/12/2026)
+    $('.rtt-lbl-hang').hidden = !!(vip && dg);
+    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? '/khách' : '') : 'Liên hệ';
     main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : 'Liên hệ';
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
     var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;

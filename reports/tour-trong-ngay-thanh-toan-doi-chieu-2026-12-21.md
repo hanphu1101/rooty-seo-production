@@ -132,3 +132,4 @@ Kiểm (PASS, đơn thử đã vào Thùng rác):
 - Bỏ mã tour (G4, V4…) ở mọi chỗ khách thấy: nút gói «Tour ghép (G4)» → «Tour ghép», nút «Bảng giá tour riêng (V4) →», tiêu đề «(mã V4)», câu mô tả, «Lưu ý tour riêng (V4)», dòng ghi gói «✓ G4: …», dòng tóm tắt «Tour riêng V4 · mức tối thiểu».
 - Ô «Mã tour ghép / Mã tour riêng» trong CMS vẫn giữ (ghi nhãn «nội bộ, không hiện trên trang»); ghi chú đơn hàng cho Vận hành vẫn có mã.
 - #88097 hash 145492803 → 442153098, «Snippet updated», đang bật. Kiểm khách `?giao_dien=moi` ở 514, 12496, 30393: không còn nút, không còn mã G/V. PASS.
+- 22/12/2026 (sau): ô giá khi chọn tour riêng: bỏ nhãn «Đơn giá / khách · tour riêng», giá ghi «3.500.000đ/khách» (chị Hân). Tour ghép giữ «Đơn giá / người lớn · 1.450.000đ». #88097 hash 442153098 → 137665533. Kiểm khách 30393: VIP → nhãn ẩn, «3.500.000đ/khách»; về ghép → nhãn hiện lại. PASS.
