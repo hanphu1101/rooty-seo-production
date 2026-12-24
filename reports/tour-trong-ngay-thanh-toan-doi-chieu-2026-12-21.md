@@ -298,3 +298,12 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Tổng: 10 tour trong ngày đang dùng giao diện mới.
 - CHƯA bật được (khung đặt lỗi «Liên hệ / NaNđ» vì chưa có bảng giá đặt tour trong CMS, gói theme không phải «Tour ghép»): Chụp ảnh máy cơ (73479), Du thuyền hoàng hôn (64244), Câu cá lớn (67120). Tour Nam đảo (509) chưa có giá gói. 5 tour «Ngưng bán» không bật.
 - #88097 hash 908201830 → 521705340. Xoá cache 11 trang tour + 6 trang danh mục.
+
+## 24/12/2026 (sau) · Chỉ Grand World «Ngưng bán» + bật nốt 4 tour (chị Hân: «Làm luôn»)
+- Chị Hân: chỉ tour Grand World ngưng bán, tour khác chưa giá để «Liên hệ» bình thường → thêm ô «Ngưng bán (trang danh mục)» ở tab ① từng tour; đã bật cho Grand World (792). Danh mục: Grand World «Ngưng bán» + «Xem tour»; 4 tour chưa giá còn lại «Liên hệ» + nút đặt.
+- Tour Nam đảo (509): wiki 02.4 GLAND1 (cập nhật 08/11/2026) — giá ghép NL 1.020.000 / TE 1m–dưới 1m4 510.000, ưu đãi B2C 50.000/vé → nhập gói «Tour ghép» NL 970.000 / TE 485.000 (giá gạch theme 1.020.000), ô «Ưu đãi B2C» = 50.000. Bảng giá đặt tour (GLAND1, giá riêng theo số khách, bữa trưa 140k…) đã có từ trước. Lưu ý: 4 dòng ngày lễ «+20%» của tour này để trống giá → ngày lễ đang tính giá thường (không tự điền).
+- Tour chưa có «Bảng giá đặt tour» (Chụp ảnh máy cơ 73479, Du thuyền hoàng hôn 64244, Câu cá lớn 67120, cũng như Câu mực đêm, Kiss of the Sea): giao diện mới + máy chủ tính theo giá gói đang bán trên web (NL / TE × số khách, có giá theo ngày đi); gói tên riêng / VIP / private hoặc giá 0 → «Liên hệ» (vd «Tour du thuyền riêng 26.000.000» không nhân đầu người). Trước đây máy chủ ghi «Tour chưa có bảng giá – CSKH liên hệ khách» cho đơn các tour này.
+- Kiểm bản xem thử: Du thuyền bình minh 1.900.000 / hoàng hôn 2.000.000 / riêng «Liên hệ»; Câu cá lớn sáng 3.510.000 / chiều 3.799.000; Chụp ảnh 500.000; Nam đảo 970.000 gạch 1.020.000, mở được cửa sổ xác nhận (không gửi đơn).
+- Đã bật giao diện mới (VI + ngôn ngữ khác) cho 509, 64244, 67120, 73479. Kiểm khách 19/19 trang (gồm bản dịch) giao diện mới, đúng giá, 1 H1. Tổng 14 tour đang dùng giao diện mới; chỉ còn Grand World (ngưng bán) và 4 tour chưa giá chưa bật.
+- Wiki không có bảng giá riêng cho Chụp ảnh máy cơ, Câu cá lớn; Du thuyền chỉ có 04.7 Nemo Yacht — giá đang lấy theo gói hiện có trên web.
+- #88097 hash 521705340 → 276689238 (Ngưng bán theo ô tour) → 456436987 (tính theo giá gói khi chưa có bảng giá).

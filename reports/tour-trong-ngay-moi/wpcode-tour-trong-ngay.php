@@ -400,6 +400,7 @@ add_action( 'acf/init', function () {
 		'fields'     => array(
 			$tab( 'chung', '① Gói & bảng giá' ),
 			$f( 'bat', 'Bật giao diện mới cho khách', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Bật: khách mở trang tour (tiếng Việt) thấy giao diện mới (đặt + thanh toán trên giao diện mới). Tắt: khách thấy giao diện cũ; xem thử giao diện mới bằng nút «Xem thử» (?giao_dien=moi).' ) ),
+			$f( 'ngung', 'Ngưng bán (trang danh mục)', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Bật: thẻ tour ở trang «Tour Phú Quốc trong ngày» hiện «Ngưng bán» và nút «Xem tour». Tắt: tour chưa có giá hiện «Liên hệ».' ) ),
 			$f( 'kv', 'Khu vực (trang danh mục)', 'select', $w( 50 ) + array( 'choices' => array( '' => 'Tự động theo tên tour', 'nam-dao' => 'Nam Đảo', 'bac-dao' => 'Bắc Đảo' ), 'default_value' => '', 'instructions' => 'Nút lọc ở trang «Tour Phú Quốc trong ngày». Tên nút sửa ở «Cài đặt tour trong ngày».' ) ),
 			$f( 'bat_ngoai', 'Bật cả các ngôn ngữ khác (EN · RU · ZH · KO · JA)', 'true_false', $w( 50 ) + array( 'ui' => 1, 'instructions' => 'Cần bật ô bên trái. Trang bản dịch dùng giao diện mới: chữ giao diện dịch sẵn, nội dung lấy từ bản dịch của tour, giá / gói / phụ thu theo bản tiếng Việt. Chỉ nhập ở bản tiếng Việt.' ) ),
 			array( 'key' => 'field_rtbt_goi_o', 'label' => '', 'name' => '', 'type' => 'message', 'esc_html' => 0, 'message' => '<div class="rtt-cms-ghi">Gói dịch vụ (tên + giá thường) và giá theo ngày / tháng / mùa của tour ghép nhập ở đây — trang đang bán (giao diện cũ) và giao diện mới cùng dùng. Đợt lễ Tết cho nhiều tour cùng lúc: «Sản phẩm › Phụ thu lễ Tết (vé + tour)». Giờ chốt đặt, loại xe, trải nghiệm, vùng đón: «Sản phẩm › Cài đặt tour trong ngày». <a id="rtt-cms-xem" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></div><div id="rtt-cms-goi"></div><div id="rtt-cms-gnd"></div>' ),
@@ -719,6 +720,11 @@ function rooty_tnd_la_ghep( $ten, $pid = 0 ) {
 	return false;
 }
 
+/** Tên gói là tour riêng / VIP / private (mọi ngôn ngữ). */
+function rooty_tnd_la_rieng_ten( $ten ) {
+	return (bool) preg_match( '/riêng|rieng|private|vip|私人|包团|프라이빗|プライベート|貸切|индивидуал|частн/iu', wp_strip_all_tags( (string) $ten ) );
+}
+
 /** Trang này hiện giao diện mới cho khách: bản tiếng Việt theo ô «Bật giao diện mới cho khách»; bản dịch cần thêm ô «Bật cả các ngôn ngữ khác». */
 function rooty_tnd_hien_moi( $id ) {
 	if ( ! rooty_tnd_bat( $id ) ) {
@@ -828,7 +834,32 @@ function rooty_tnd_tinh( $pid, $ten_goi, $ngay, $nl, $te, $c ) {
 	$cfg = rooty_tnd_cfg( $pid );
 	$kq  = array( 'ok' => false, 'loi' => '', 'rieng' => false, 'tour' => 0, 'phi' => array(), 'tong' => 0, 'ghi' => array(), 'don_gia_nl' => 0, 'don_gia_te' => 0, 'dc' => false );
 	if ( ! $cfg ) {
-		$kq['loi'] = 'Tour chưa có bảng giá';
+		// Tour chưa có «Bảng giá đặt tour» (chị Hân 24/12/2026): tính theo giá gói theme — người lớn / trẻ em × số khách, giá theo ngày đi.
+		// Gói riêng / VIP / private hoặc chưa có giá → không tính (khách liên hệ), tránh lấy giá cả thuyền nhân đầu người.
+		$goi = null;
+		foreach ( rooty_tnd_goi( $pid ) as $g ) {
+			if ( rooty_vtq_chuan_tnd( $g['ten'] ) === rooty_vtq_chuan_tnd( $ten_goi ) ) {
+				$goi = $g;
+			}
+		}
+		if ( ! $goi || ! $goi['nl'] || rooty_tnd_la_rieng_ten( $goi['ten'] ) ) {
+			$kq['loi'] = 'Tour chưa có bảng giá';
+			return $kq;
+		}
+		$p_nl = $goi['nl'];
+		$p_te = $goi['te'];
+		foreach ( $goi['lich'] as $l ) {
+			if ( $ngay && $ngay >= $l['tu'] && $ngay <= ( $l['den'] ?: '9999-12-31' ) ) {
+				$p_nl = $l['nl'] ?: $p_nl;
+				$p_te = $l['te'] ?: $p_te;
+				break;
+			}
+		}
+		$kq['ok']         = true;
+		$kq['tour']       = max( 0, (int) $nl ) * $p_nl + max( 0, (int) $te ) * $p_te;
+		$kq['tong']       = $kq['tour'];
+		$kq['don_gia_nl'] = $p_nl;
+		$kq['don_gia_te'] = $p_te;
 		return $kq;
 	}
 	$nl   = max( 0, (int) $nl );
@@ -2256,8 +2287,8 @@ add_action( 'acf/init', function () {
 			$t( 'gia_nhan', 'Nhãn trên giá', 'Giá trọn gói/khách', 50 ),
 			$t( 'nut_dat', 'Nút trên thẻ tour (máy tính)', 'Đặt tour ngay', 25 ),
 			$t( 'nut_dat_dd', 'Nút trên thẻ tour (điện thoại, chữ ngắn)', 'Đặt ngay', 25 ),
-			$t( 'ngung', 'Thẻ tour không có giá · chữ thay giá', 'Ngưng bán', 25 ),
-			$t( 'nut_xem', 'Thẻ tour không có giá · chữ nút', 'Xem tour', 25 ),
+			$t( 'ngung', 'Thẻ tour ngưng bán · chữ thay giá', 'Ngưng bán', 25, array( 'instructions' => 'Tour nào ngưng bán: bật ô «Ngưng bán» ở tab ① của tour.' ) ),
+			$t( 'nut_xem', 'Thẻ tour ngưng bán · chữ nút', 'Xem tour', 25 ),
 			$t( 'trong_td', 'Khi lọc không ra tour · tiêu đề', 'Không tìm thấy tour phù hợp', 50 ),
 			array( 'key' => $k( 'trong_mt' ), 'label' => 'Khi lọc không ra tour · mô tả', 'name' => 'rt_dm_trong_mt', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.', 'wrapper' => array( 'width' => '50' ) ),
 			$tab( 4, '④ Cam kết' ),
@@ -2342,13 +2373,17 @@ function rooty_tnd_dm_the( $pid ) {
 		'hl'   => array_slice( $hl, 0, 3 ),
 		'gia'  => (int) $g['nl'],
 		'goc'  => (int) $goc,
+		'ngung' => function_exists( 'rooty_tnd_vi' ) && (bool) get_field( 'rt_bt_ngung', rooty_tnd_vi( $pid ) ), // ô «Ngưng bán» tab ① của tour
 	);
 }
 
 /** HTML giá của thẻ (giá gạch + % giảm như mẫu). */
 function rooty_tnd_dm_gia( $t, $ngung = 'Ngưng bán' ) {
+	if ( ! empty( $t['ngung'] ) ) {
+		return '<span class="price-sale price-ngung">' . esc_html( $ngung ) . '</span>'; // chỉ tour bật «Ngưng bán» — chị Hân 24/12/2026
+	}
 	if ( ! $t['gia'] ) {
-		return '<span class="price-sale price-ngung">' . esc_html( $ngung ) . '</span>'; // tour chưa / không còn giá — chị Hân 24/12/2026
+		return '<span class="price-sale">Liên hệ</span>';
 	}
 	$o = '';
 	if ( $t['goc'] > $t['gia'] ) {
@@ -2471,7 +2506,7 @@ function rooty_tnd_dm_trang( $page ) {
 			. '<a class="card-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
 			. '<div class="card-meta-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
 			. '<div class="card-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="card-highlights">' . $hl . '</ul></div></div>'
-			. '<div class="card-footer"><div><span class="price-label">' . esc_html( $c( 'gia_nhan', 'Giá trọn gói/khách' ) ) . '</span>' . rooty_tnd_dm_gia( $t, $c( 'ngung', 'Ngưng bán' ) ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">' . ( $t['gia'] ? '<span class="nut-pc">' . esc_html( $c( 'nut_dat', 'Đặt tour ngay' ) ) . '</span><span class="nut-dd">' . esc_html( $c( 'nut_dat_dd', 'Đặt ngay' ) ) . '</span>' : esc_html( $c( 'nut_xem', 'Xem tour' ) ) ) . '</a></div></article>';
+			. '<div class="card-footer"><div><span class="price-label">' . esc_html( $c( 'gia_nhan', 'Giá trọn gói/khách' ) ) . '</span>' . rooty_tnd_dm_gia( $t, $c( 'ngung', 'Ngưng bán' ) ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">' . ( empty( $t['ngung'] ) ? '<span class="nut-pc">' . esc_html( $c( 'nut_dat', 'Đặt tour ngay' ) ) . '</span><span class="nut-dd">' . esc_html( $c( 'nut_dat_dd', 'Đặt ngay' ) ) . '</span>' : esc_html( $c( 'nut_xem', 'Xem tour' ) ) ) . '</a></div></article>';
 	};
 	ob_start();
 	?>
@@ -4333,7 +4368,9 @@ RTTND;
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
-  var rieng = function () { var g = goi[st.i] || {}; return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
+  var laRieng = function (t) { return /riêng|rieng|private|vip|私人|包团|프라이빗|プライベート|貸切|индивидуал|частн/i.test(t || ''); };
+  // tour chưa có «Bảng giá đặt tour»: gói có giá tính như tour ghép (giá gói × số khách); gói riêng / VIP / chưa giá → liên hệ (chị Hân 24/12/2026)
+  var rieng = function () { var g = goi[st.i] || {}; if (!C) return !(g.nl > 0) || laRieng(g.ten); return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   // Tiền tệ: chỉ quy đổi để xem, thanh toán vẫn VNĐ (tỷ giá nhập ở «Sản phẩm › Cài đặt tour trong ngày»)

@@ -98,7 +98,9 @@
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
-  var rieng = function () { var g = goi[st.i] || {}; return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
+  var laRieng = function (t) { return /riêng|rieng|private|vip|私人|包团|프라이빗|プライベート|貸切|индивидуал|частн/i.test(t || ''); };
+  // tour chưa có «Bảng giá đặt tour»: gói có giá tính như tour ghép (giá gói × số khách); gói riêng / VIP / chưa giá → liên hệ (chị Hân 24/12/2026)
+  var rieng = function () { var g = goi[st.i] || {}; if (!C) return !(g.nl > 0) || laRieng(g.ten); return 'ghep' in g ? !g.ghep : !laGhep(g.ten); }; // bản dịch: cờ ghép theo gói tiếng Việt
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   // Tiền tệ: chỉ quy đổi để xem, thanh toán vẫn VNĐ (tỷ giá nhập ở «Sản phẩm › Cài đặt tour trong ngày»)
