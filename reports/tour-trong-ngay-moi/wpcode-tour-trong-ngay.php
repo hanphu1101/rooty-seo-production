@@ -167,8 +167,41 @@ function rooty_tnd_html( $s ) {
  */
 function rooty_tnd_moc( $html ) {
 	$html = str_replace( array( '&#8211;', '&ndash;', '&#8212;', '&mdash;', '&nbsp;', "\xC2\xA0" ), array( '–', '–', '–', '–', ' ', ' ' ), $html );
-	return preg_replace_callback( '#<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?(\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?)\s*(?:(?:\||–|-)\s*([^<]+?))?\s*(?:</span>\s*)?(?:</strong>\s*)?(?:</span>\s*)?(?=</p>|<br)#u', function ( $x ) {
+	// chị Hân 24/12/2026: nhận thêm các kiểu viết giờ của theme (trước đây cả khối rơi vào «Xem thêm»):
+	// «13h», «13h45», «8h – 8h45» · «<strong>15:00 – 15:30:</strong> nội dung» cùng một đoạn · giờ trong danh sách «• <strong>08:00</strong> …»
+	$gio  = function ( $h, $m ) {
+		return sprintf( '%02d:%02d', (int) $h, (int) $m );
+	};
+	$mo   = '(?:<(?:strong|b|span)[^>]*>\s*)';
+	$time = '\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?';
+	$html = preg_replace_callback( '#>(\s*)(\d{1,2})h(\d{2})?(?=\s*(?:[–-]|:|<|\s))#u', function ( $x ) use ( $gio ) {
+		return '>' . $x[1] . $gio( $x[2], $x[3] ?? 0 );
+	}, $html );
+	$html = preg_replace_callback( '#(\d{1,2}:\d{2}\s*[–-]\s*(?:<[^>]+>\s*)*)(\d{1,2})h(\d{2})?\b#u', function ( $x ) use ( $gio ) {
+		return $x[1] . $gio( $x[2], $x[3] ?? 0 );
+	}, $html );
+	$html = preg_replace( '#<li([^>]*)>\s*(?=' . $mo . '*\d{1,2}:\d{2})(.*?)</li>#us', '<li$1><p>$2</p></li>', $html );
+	$html = preg_replace_callback( '#<p([^>]*)>\s*(' . $mo . '*)(' . $time . ')((?:\s*:?\s*</(?:strong|b|span)>)*)\s*:?\s*(.*?)</p>#us', function ( $x ) {
+		$rest = trim( $x[5] );
+		$chu  = trim( wp_strip_all_tags( $rest ) );
+		if ( '' === $chu ) {
+			return $x[0];
+		}
+		if ( preg_match_all( '#<(?:strong|b|span)\b#', $x[2] ) === preg_match_all( '#</(?:strong|b|span)>#', $x[4] ) ) {
+			return '<p' . $x[1] . '>' . $x[2] . $x[3] . str_replace( ':', '', $x[4] ) . '</p><p>' . $rest . '</p>'; // «giờ: nội dung» → dòng giờ + đoạn nội dung
+		}
+		if ( preg_match( '#^[|–-]#u', $chu ) ) { // kiểu cũ «giờ | tiêu đề» / «giờ – tiêu đề» trong cùng thẻ đậm → một mốc có tiêu đề
+			return '<p' . $x[1] . '><strong>' . $x[3] . ' | ' . esc_html( trim( preg_replace( '#^[|–-]\s*#u', '', $chu ) ) ) . '</strong></p>';
+		}
+		return '<p' . $x[1] . '><strong>' . $x[3] . '</strong></p><p>' . esc_html( preg_replace( '#^:\s*#u', '', $chu ) ) . '</p>';
+	}, $html );
+	$html = preg_replace_callback( '#<p[^>]*>\s*(?:<(?:span|strong|b)[^>]*>\s*)*(' . $time . ')\s*(?:(?:\||–|-)\s*([^<]+?))?\s*(?:</(?:span|strong|b)>\s*)*(?=</p>|<br)#u', function ( $x ) {
 		return '<p class="rtt-moc"><strong>' . $x[1] . ( isset( $x[2] ) && '' !== trim( $x[2] ) ? ' · ' . trim( $x[2] ) : '' ) . '</strong>';
+	}, $html );
+	// danh sách mà mọi dòng là mốc giờ → bỏ khung danh sách để thành dòng thời gian
+	return preg_replace_callback( '#<ul[^>]*>(.*?)</ul>#us', function ( $x ) {
+		$n = preg_match_all( '#<li\b#', $x[1] );
+		return $n && substr_count( $x[1], 'rtt-moc' ) === $n ? preg_replace( '#</?li[^>]*>#', '', $x[1] ) : $x[0];
 	}, $html );
 }
 

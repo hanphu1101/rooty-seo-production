@@ -313,3 +313,11 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Tour bật ô «Ngưng bán» (Grand World): khung đặt hiện «Ngưng bán» và «Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.» (dịch 5 ngôn ngữ).
 - Kiểm khách 17/17 trang (gồm bản dịch có sẵn) giao diện mới, 1 H1; Grand World 6/6 ngôn ngữ có cờ ngưng bán.
 - Tổng: 19/19 tour trong ngày dùng giao diện mới. #88097 hash 456436987 → 257866593. Xoá cache 17 trang.
+
+## 24/12/2026 (sau) · Lịch trình rơi vào «Xem thêm» — rà khối lịch trình 19 tour (chị Hân: «coi khối nào không phù hợp rồi check»)
+- Nguyên nhân: hàm dựng dòng thời gian (rooty_tnd_moc) chỉ nhận mốc giờ đứng riêng một đoạn («**07:30 – 08:00 | Đón khách**»). Khối lịch trình viết kiểu khác → cả khối vào «Xem thêm» (vẫn có trong trang cho SEO, nhưng không có dòng thời gian).
+- Rà 19 tour: 9 tour lịch trình chính chưa có mốc nào hoặc thiếu mốc — Grand World, Câu mực đêm, Du thuyền hoàng hôn, Câu cá lớn, Câu cá – lặn san hô, Hoàng hôn – lặn san hô, Cáp treo – ngắm san hô, Lặn san hô – GoPro (0 mốc), Kiss of the Sea (2/3 mốc). Kiểu viết chưa nhận: (1) «**15:00 – 15:30:** nội dung» cùng đoạn; (2) giờ «13h», «13h45», «8h – 8h45»; (3) giờ trong danh sách «• **08:00** …» / «• **16h – 17h30**: …»; (4) giờ bọc thẻ <b>.
+- Sửa code (không sửa nội dung tour): rooty_tnd_moc nhận thêm 4 kiểu trên; kiểu cũ «giờ | tiêu đề» giữ nguyên một mốc có tiêu đề; danh sách mà mọi dòng là mốc giờ → thành dòng thời gian. Thử trước bằng JS trên HTML thật: 9 tour đang tốt giữ nguyên số mốc (6, 9, 8, 7, 8, 10, 9, 7, 7); 9 tour lỗi: GW 9, Câu mực 5, Du thuyền 15 (bình minh + hoàng hôn), Câu cá lớn 10, Câu cá – lặn 3, Hoàng hôn 3, Cáp treo – ngắm san hô 6, Lặn san hô 3, Kiss 3.
+- Kiểm khách sau khi lên: 93/95 trang (19 tour × bản dịch có sẵn) có dòng thời gian, 1 H1. Còn: Chụp ảnh máy cơ không có khối lịch trình (dịch vụ); bản EN «Câu cá – lặn san hô» (/en/product/phu-quoc-snorkeling-and-fishing-tour/) không ghi giờ trong nội dung → cần bổ sung nội dung nếu muốn có dòng thời gian.
+- Khối phụ («Lịch trình cano di chuyển», «Chi tiết các điểm đến», «Menu ăn tối»…) vào «Xem thêm» là đúng thiết kế.
+- #88097 hash 257866593 → 800308206. Xoá cache 40 trang tour đổi lịch trình + 6 trang danh mục.
