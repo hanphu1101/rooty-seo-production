@@ -283,7 +283,19 @@
   "Hoàn hủy theo chính sách": "Cancellation per policy",
   "Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.": "Day tours cancelled before 10 pm the day before departure are free; after that, 100% is charged.",
   "TOUR \"BỎ PHỐ VỀ BIỂN\"": "CITY-TO-SEA ESCAPES",
-  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "TOP ATTRACTIONS"
+  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "TOP ATTRACTIONS",
+  "Giảm 50.000đ/vé": "50,000đ off per ticket",
+  "Hủy miễn phí trước 16h30 ngày trước ngày đi": "Free cancellation before 4:30 pm the day before departure",
+  "bữa tối set menu": "set-menu dinner",
+  "Vé Show Symphony of The Sea": "Symphony of the Sea show ticket",
+  "bữa trưa (đổi vé VinWonders không ăn)": "lunch (switch to a VinWonders ticket without meal)",
+  "Vé VinWonders + Buffet 350K": "VinWonders ticket + 350K buffet",
+  "bữa trưa (đổi vé combo không ăn)": "lunch (switch to a combo ticket without meal)",
+  "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K": "1-day VinWonders & Safari combo ticket + 350K set menu / buffet",
+  "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "Hon Thom round-trip cable car combo + Mango buffet",
+  "Tour ghép": "Group tour",
+  "Tour riêng": "Private tour",
+  "Tour VIP": "VIP tour"
  },
  "ru": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Онлайн-бронирование на эту дату закрыто. Выберите другую дату или позвоните по номеру 088.606.8886.",
@@ -569,7 +581,19 @@
   "Hoàn hủy theo chính sách": "Отмена по правилам",
   "Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.": "Отмена однодневного тура до 22:00 накануне — бесплатно; позже удерживается 100%.",
   "TOUR \"BỎ PHỐ VỀ BIỂN\"": "ИЗ ГОРОДА — К МОРЮ",
-  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "ГЛАВНЫЕ ДОСТОПРИМЕЧАТЕЛЬНОСТИ"
+  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "ГЛАВНЫЕ ДОСТОПРИМЕЧАТЕЛЬНОСТИ",
+  "Giảm 50.000đ/vé": "Скидка 50 000đ за билет",
+  "Hủy miễn phí trước 16h30 ngày trước ngày đi": "Бесплатная отмена до 16:30 накануне поездки",
+  "bữa tối set menu": "ужин (сет-меню)",
+  "Vé Show Symphony of The Sea": "Билет на шоу Symphony of the Sea",
+  "bữa trưa (đổi vé VinWonders không ăn)": "обед (замена на билет VinWonders без питания)",
+  "Vé VinWonders + Buffet 350K": "Билет VinWonders + буфет 350K",
+  "bữa trưa (đổi vé combo không ăn)": "обед (замена на комбо-билет без питания)",
+  "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K": "Комбо-билет VinWonders и Safari на 1 день + сет-меню / буфет 350K",
+  "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "Комбо: канатная дорога Хон Тхом туда-обратно + буфет Mango",
+  "Tour ghép": "Групповой тур",
+  "Tour riêng": "Индивидуальный тур",
+  "Tour VIP": "VIP-тур"
  },
  "zh": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "该日期已不接受在线预订。请选择其他日期或拨打热线 088.606.8886。",
@@ -855,7 +879,19 @@
   "Hoàn hủy theo chính sách": "按政策退改",
   "Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.": "一日游在出发前一天 22:00 前取消免费；之后取消收取 100%。",
   "TOUR \"BỎ PHỐ VỀ BIỂN\"": "逃离城市・奔向大海",
-  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "热门景点玩法"
+  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "热门景点玩法",
+  "Giảm 50.000đ/vé": "每张票优惠 50.000đ",
+  "Hủy miễn phí trước 16h30 ngày trước ngày đi": "出发前一天 16:30 前免费取消",
+  "bữa tối set menu": "套餐晚餐",
+  "Vé Show Symphony of The Sea": "Symphony of the Sea 表演门票",
+  "bữa trưa (đổi vé VinWonders không ăn)": "午餐（改为不含餐的 VinWonders 门票）",
+  "Vé VinWonders + Buffet 350K": "VinWonders 门票 + 350K 自助餐",
+  "bữa trưa (đổi vé combo không ăn)": "午餐（改为不含餐的套票）",
+  "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K": "VinWonders 与 Safari 一日套票 + 350K 套餐 / 自助餐",
+  "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "香岛往返缆车套票 + Mango 自助餐",
+  "Tour ghép": "拼团游",
+  "Tour riêng": "私人团",
+  "Tour VIP": "VIP 团"
  },
  "ko": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "이 날짜는 온라인 예약이 마감되었습니다. 다른 날짜를 선택하시거나 핫라인 088.606.8886으로 전화해 주세요.",
@@ -1141,7 +1177,19 @@
   "Hoàn hủy theo chính sách": "정책에 따른 취소",
   "Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.": "당일 투어는 출발 전날 22시 전 취소 시 무료, 이후 취소 시 100% 부과됩니다.",
   "TOUR \"BỎ PHỐ VỀ BIỂN\"": "도시를 떠나 바다로",
-  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "인기 명소 투어"
+  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "인기 명소 투어",
+  "Giảm 50.000đ/vé": "1인당 50,000đ 할인",
+  "Hủy miễn phí trước 16h30 ngày trước ngày đi": "출발 전날 16시 30분 전 무료 취소",
+  "bữa tối set menu": "세트 메뉴 저녁 식사",
+  "Vé Show Symphony of The Sea": "Symphony of the Sea 공연 티켓",
+  "bữa trưa (đổi vé VinWonders không ăn)": "점심 (식사 없는 VinWonders 티켓으로 변경)",
+  "Vé VinWonders + Buffet 350K": "VinWonders 티켓 + 350K 뷔페",
+  "bữa trưa (đổi vé combo không ăn)": "점심 (식사 없는 콤보 티켓으로 변경)",
+  "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K": "VinWonders & 사파리 1일 콤보 티켓 + 350K 세트 메뉴 / 뷔페",
+  "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "혼텀 왕복 케이블카 콤보 + 망고 뷔페",
+  "Tour ghép": "조인 투어",
+  "Tour riêng": "프라이빗 투어",
+  "Tour VIP": "VIP 투어"
  },
  "ja": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "この日はオンライン予約を受け付けておりません。別の日を選ぶか、ホットライン 088.606.8886 までお電話ください。",
@@ -1427,6 +1475,18 @@
   "Hoàn hủy theo chính sách": "規定に沿ったキャンセル",
   "Tour trong ngày hủy trước 22h ngày trước ngày đi được miễn phí; hủy sau mốc này thu 100%.": "日帰りツアーは出発前日22時までのキャンセルは無料、それ以降は100%を申し受けます。",
   "TOUR \"BỎ PHỐ VỀ BIỂN\"": "街を離れて海へ",
-  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "人気スポット巡り"
+  "KÈO ĐI CHƠI ĐIỂM NỔI BẬT": "人気スポット巡り",
+  "Giảm 50.000đ/vé": "1名あたり50,000đ割引",
+  "Hủy miễn phí trước 16h30 ngày trước ngày đi": "出発前日16:30までキャンセル無料",
+  "bữa tối set menu": "セットメニューの夕食",
+  "Vé Show Symphony of The Sea": "Symphony of the Seaショーチケット",
+  "bữa trưa (đổi vé VinWonders không ăn)": "昼食（食事なしのVinWondersチケットに変更）",
+  "Vé VinWonders + Buffet 350K": "VinWondersチケット＋350Kビュッフェ",
+  "bữa trưa (đổi vé combo không ăn)": "昼食（食事なしのコンボチケットに変更）",
+  "Combo vé VinWonders & Safari 1 ngày + set menu / buffet 350K": "VinWonders＆サファリ1日コンボチケット＋350Kセットメニュー／ビュッフェ",
+  "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "ホントム往復ロープウェイ＋Mangoビュッフェのコンボ",
+  "Tour ghép": "混載ツアー",
+  "Tour riêng": "プライベートツアー",
+  "Tour VIP": "VIPツアー"
  }
 }

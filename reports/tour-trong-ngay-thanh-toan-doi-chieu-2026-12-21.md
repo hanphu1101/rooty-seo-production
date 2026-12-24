@@ -261,3 +261,22 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Sửa (CMS, không đổi giá): để trống ô ngày ở 514 và 30393 → chính sách bán hàng (−100k, giá gạch, «Vé 1–4 giảm 100k · từ vé 5 giảm 150k») áp mọi ngày đi. Không sửa «giá thường» của gói (sửa sẽ tăng giá cả những ngày trước 2/1).
 - Kiểm khách (chọn ngày trên trang): 4 đảo — 28/12: 1.450.000 gạch 1.550.000; 10/01: 1.550.000 gạch 1.650.000; Tết 08/02: 1.980.000 gạch 2.080.000. 3 đảo — 28/12: 700.000 gạch 800.000; 01/01: 840.000 gạch 940.000; 10/01: 800.000 gạch 900.000. Giá gói / dòng giá theo ngày / B2C 100.000 / dòng ưu đãi giữ nguyên.
 - Ghi chú dưới ô ngày trong CMS sửa cho khớp. #88097 hash 51578904 → 596970673. Xoá cache 12 trang tour + 6 trang danh mục.
+
+## 24/12/2026 · Bật giao diện mới cho 6 tour trong ngày còn lại (chị Hân: «cập nhật hết tất cả tour trong ngày đã dựng, hiển thị cho khách»)
+- Đã bật «Bật giao diện mới cho khách» + «Bật cả các ngôn ngữ khác»: Symphony of the Sea (64237), Rạch Vẹm (12496), VinWonders (31893), Safari – VinWonders (85570), Cáp treo Hòn Thơm (31814), Tàu gỗ (79728). Cùng 514, 30393 → 8/9 tour trong danh mục đã dùng giao diện mới, 6 ngôn ngữ.
+- CHƯA bật: Tour Nam đảo (509) — gói «Loại gói dịch vụ» chưa có giá → giao diện mới chỉ hiện «Liên hệ», không đặt online được. Chờ chị nhập giá gói.
+- Kiểm trước khi bật (bản xem thử, khách): giá / giá gạch / tạm tính khi chọn ngày đúng (Symphony 1.310.000; Rạch Vẹm 950.000 gạch 1.000.000; VinWonders 1.760.000 gạch 1.800.000; Safari 2.150.000 gạch 2.200.000; Cáp treo Hòn Thơm 1.320.000 gạch 1.420.000; Tàu gỗ 700.000), 1 H1 = H1 cũ, đủ 4 phần; 5 bản dịch mỗi tour hiện giao diện mới, đúng giá. VinWonders / Cáp treo Hòn Thơm: lịch trình dạng đoạn văn (không tách mốc giờ), đủ nội dung.
+- Bảng dịch thêm 13 chữ CMS của các tour (dòng huỷ 16h30, «Giảm 50.000đ/vé», tên vé kèm, tên gói Tour ghép / riêng / VIP, ghi chú giá mới 02/01/2027). #88097 hash 596970673 → 587322099.
+- Sau khi bật: robots index (Rank Math), xoá cache 36 trang (6 tour × 6 ngôn ngữ): 36/36 = 200.
+- Lỗi console «Cloudflare Turnstile 600010» chỉ gặp ở trình duyệt tự động, không do snippet tour.
+
+## 24/12/2026 · 2 tour có cáp treo — nội dung cho ngày đi từ 01/01/2027 (chị Hân; cách sửa: ghi rõ mốc ngày, cả 6 ngôn ngữ)
+- Nội dung chị gửi: vé cáp vẫn gồm Cầu Hôn, bỏ tặng đồ uống; Aquatopia không còn trong gói, khách tự mua (NL 300.000, TE 250.000); Mộc Xà, Cánh Cam Đại Chiến, Đu Quay khách tự trả 50.000/khách/trò.
+- Tour 4 đảo + cáp treo (30393 · EN 56814 · KO 73746 · ZH 73777 · RU 73778 · JA 81919) và Tour Cáp treo Hòn Thơm (31814 · EN 56801 · KO 56802 · ZH 67447 · RU 67967 · JA 81989):
+  - «Bao gồm»: vé cáp «tặng vé Cầu Hôn» → «gồm vé Cầu Hôn»; vé Aquatopia / vui chơi công viên nước ghi «(ngày đi đến 31/12/2026)»; dòng phiếu đồ uống thêm «ngày đi từ 01/01/2027 không còn phiếu đồ uống».
+  - «Không bao gồm» thêm 2 dòng «Ngày đi từ 01/01/2027»: vé Aquatopia khách tự mua (NL 300.000đ, TE 250.000đ); Mộc Xà, Cánh Cam Đại Chiến, Đu Quay 50.000đ/khách/trò.
+  - Giới thiệu / điểm nổi bật / lịch trình / ô thông tin: chỗ nhắc Aquatopia ghi mốc ngày; «Tặng / free Kiss Bridge ticket» → «gồm / included».
+  - Sửa luôn mốc phiếu đồ uống còn ghi năm cũ «01/04/2025 – 31/12/2025» ở tour Cáp treo Hòn Thơm (VI, EN, KO, ZH, RU, JA) → 01/04/2026 – 31/12/2026 (khớp tour 4 đảo).
+- Không đổi: tiêu đề / H1 / URL (SEO lock). Lưu ý: tiêu đề bản ZH tour 4 đảo có chữ «Aquatopia 水上乐园一日游» — giữ nguyên, chờ chị quyết.
+- Kiểm khách: 12/12 trang có dòng «Mộc Xà» trong phần không bao gồm; VI hiện đúng thẻ «Bao gồm» / «Không bao gồm». Sau 01/01/2027: gỡ các dòng «(ngày đi đến 31/12/2026)» và phần phiếu đồ uống cho gọn.
+- WordPress báo «Connection lost — saving disabled» 1 lần (lần lưu đầu tour 4 đảo không ghi) → kết nối lại rồi lưu; đã kiểm trang khách sau mỗi lần lưu.
