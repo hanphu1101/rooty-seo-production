@@ -52,7 +52,7 @@ add_action( 'acf/init', function () {
 			$f( 'vat', 'Ghi chú VAT (hiện ở bảng giá tour riêng)', 'text', $w( 50 ) + array( 'placeholder' => 'Đã gồm VAT 8%' ) ),
 			$f( 'uu_dai', 'Dòng ưu đãi tour ghép (hiện dưới nút chọn gói)', 'text', $w( 50 ) + array( 'placeholder' => 'Vé 1–4 giảm 100k/vé · Từ vé thứ 5 giảm 150k/vé' ) ),
 			$f( 'huy', 'Dòng huỷ dưới nút thanh toán', 'text', $w( 50 ) + array( 'placeholder' => 'Hủy miễn phí trước 22h00 ngày trước ngày đi' ) ),
-			$f( 'b2c', 'Ưu đãi B2C / khách · giá gạch = giá bán tour ghép + mức này (0 = không gạch)', 'number', $w( 25 ) + array( 'instructions' => 'Theo 01.1 mục 4.' ) ),
+			$f( 'b2c', 'Ưu đãi B2C / khách · giá gạch = giá bán tour ghép + mức này (0 = không gạch)', 'number', $w( 25 ) + array( 'instructions' => 'Theo 01.1 mục 4. Có số ở đây thì ô «Giá gạch cũ» của gói không dùng nữa; để 0 / trống thì giá gạch lấy ô «Giá gạch cũ».' ) ),
 			$f( 'b2c_den', 'Ưu đãi B2C + ưu đãi nhóm áp đến hết ngày đi', 'date_picker', $w( 25 ) + array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'instructions' => 'Trống = luôn áp (chính sách bán hàng −100k + giảm nhóm áp mọi ngày đi; vd G4 / G2 từ 02/01/2027: gạch 900.000 / 1.650.000, bán 800.000 / 1.550.000 theo dòng giá theo ngày — chị Hân 22/12/2026). Điền ngày = ngày đi sau mốc này bán đúng giá, không gạch giá, không giảm nhóm.' ) ),
 			$tab( 'rieng', '② Tour riêng (VIP)' ),
 			$f( 'rieng_bat', 'Cho đặt + thanh toán tour riêng online', 'true_false', $w( 25 ) + array( 'ui' => 1 ) ),
@@ -1164,6 +1164,91 @@ function rooty_tnd_cms_la() {
 add_filter( 'admin_body_class', function ( $c ) {
 	return rooty_tnd_cms_la() ? $c . ' rt-cms-tour' : $c;
 } );
+
+/* Ô «Cần xem lại» đầu trang sửa tour (chị Hân 24/12/2026): mở tour là thấy chỗ cần sửa, không phải soi từng khối. Chỉ đọc, không tự sửa gì. */
+add_action( 'admin_notices', function () {
+	if ( ! rooty_tnd_cms_la() || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	global $post;
+	$pid  = (int) $post->ID;
+	$vi   = rooty_tnd_vi( $pid );
+	$canh = array();
+	$tin  = array();
+	$e    = function ( $s ) {
+		return '«' . esc_html( $s ) . '»';
+	};
+	// giá + gói: đọc bản tiếng Việt (bản dịch dùng giá tiếng Việt)
+	$cfg = rooty_tnd_cfg( $vi );
+	if ( get_field( 'rt_bt_ngung', $vi ) ) {
+		$tin[] = 'Đang bật «Ngưng bán»: khách thấy «Ngưng bán», không đặt được.';
+	}
+	foreach ( rooty_tnd_goi( $vi ) as $g ) {
+		$rieng = rooty_tnd_la_rieng_ten( $g['ten'] );
+		if ( $cfg && ! $g['ghep'] && ! $rieng ) {
+			$canh[] = 'Gói ' . $e( $g['ten'] ) . ' không có chữ «ghép» trong tên → được tính là tour riêng. Tour ghép thì thêm chữ «ghép» vào tên gói.';
+		} elseif ( ! $rieng && $g['nl'] <= 0 ) {
+			$canh[] = 'Gói ' . $e( $g['ten'] ) . ' chưa có giá người lớn → khách thấy «Liên hệ», không đặt online được.';
+		}
+		if ( $cfg && $cfg['b2c'] > 0 && $g['goc'] > 0 ) {
+			$tin[] = 'Gói ' . $e( $g['ten'] ) . ': ô «Giá gạch cũ» (' . number_format( $g['goc'], 0, ',', '.' ) . 'đ) không dùng vì tour có Ưu đãi B2C — giá gạch = giá bán + ' . number_format( $cfg['b2c'], 0, ',', '.' ) . 'đ.';
+		}
+		foreach ( $g['lich'] as $l ) {
+			if ( ! $l['nl'] && ! $l['te'] && ( ! $l['den'] || $l['den'] >= wp_date( 'Y-m-d' ) ) ) {
+				$canh[] = 'Lịch giá theo ngày, gói ' . $e( $g['ten'] ) . ', ' . esc_html( mysql2date( 'd/m/Y', $l['tu'] ) . ( $l['den'] ? ' – ' . mysql2date( 'd/m/Y', $l['den'] ) : ' trở đi' ) ) . ( $l['ghi'] ? ' (' . esc_html( $l['ghi'] ) . ')' : '' ) . ': chưa nhập giá → các ngày này vẫn bán giá thường.';
+			}
+		}
+	}
+	// nội dung: bản đang sửa (mỗi ngôn ngữ nhập riêng)
+	$khoi = array( 'Bài viết chính' => (string) $post->post_content );
+	foreach ( (array) get_field( 'list_desc_single_product', $pid ) as $i => $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$ten          = trim( (string) ( $r['title_list_desc_single_product'] ?? '' ) ) ?: 'Khối ' . ( $i + 1 );
+		$khoi[ $ten ] = (string) ( $r['normal_list_desc_single_product'] ?? '' );
+		foreach ( (array) ( $r['faqs_list_desc_single_product'] ?? array() ) as $b ) {
+			if ( is_array( $b ) ) {
+				$khoi[ $ten ] .= ' ' . ( $b['title_faqs_list_desc_single_product'] ?? '' ) . ' ' . ( $b['desc_faqs_list_desc_single_product'] ?? '' );
+			}
+		}
+	}
+	$hom = wp_date( 'Y-m-d' );
+	foreach ( $khoi as $ten => $html ) {
+		$chu = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) ) );
+		if ( preg_match( '/lorem ipsum/i', $chu ) ) {
+			$canh[] = 'Khối ' . $e( $ten ) . ' còn chữ mẫu «Lorem ipsum…» — xoá hoặc thay nội dung thật.';
+		}
+		preg_match_all( '/(?:đến|tới)(?:\s+hết)?(?:\s+ngày)?\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/iu', $chu, $m, PREG_OFFSET_CAPTURE );
+		foreach ( $m[0] as $j => $x ) {
+			if ( sprintf( '%04d-%02d-%02d', $m[3][ $j ][0], $m[2][ $j ][0], $m[1][ $j ][0] ) < $hom ) {
+				$doan   = trim( mb_substr( substr( $chu, 0, $x[1] ), -60 ) . $x[0] );
+				$canh[] = 'Khối ' . $e( $ten ) . ' có ghi chú hết hạn: «…' . esc_html( $doan ) . '» — sửa hoặc xoá.';
+			}
+		}
+	}
+	// bản dịch: chỉ nhắc ngày sửa, không đoán nội dung đã cũ hay chưa
+	if ( $vi === $pid ) {
+		$ds = array();
+		foreach ( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) as $ma => $ng ) {
+			$tid = (int) apply_filters( 'wpml_object_id', $vi, 'product', false, $ma );
+			if ( $tid && $tid !== $vi ) {
+				$ds[] = strtoupper( 'zh-hans' === $ma ? 'zh' : $ma ) . ' ' . get_the_modified_date( 'd/m/Y', $tid );
+			}
+		}
+		if ( $ds ) {
+			$tin[] = 'Bản dịch sửa lần cuối: ' . esc_html( implode( ' · ', $ds ) ) . '. Giá / gói / Ngưng bán dùng theo bản tiếng Việt; nội dung (lịch trình, bao gồm, chú ý) mỗi bản dịch sửa riêng.';
+		}
+	} else {
+		$tin[] = 'Đây là bản dịch: giá, gói, Ngưng bán nhập ở bản tiếng Việt; ở đây chỉ sửa nội dung.';
+	}
+	if ( ! $canh && ! $tin ) {
+		return;
+	}
+	echo '<div class="notice rtt-cms-ghi' . ( $canh ? ' rtt-canh' : '' ) . '"><p><strong>' . ( $canh ? 'Tour này cần xem lại (' . count( $canh ) . ')' : 'Tour này chưa thấy chỗ cần sửa' ) . '</strong> — ô tự kiểm khi mở trang, chỉ nhắc, không tự sửa.</p>'
+		. ( $canh ? '<ul><li>' . implode( '</li><li>', $canh ) . '</li></ul>' : '' )
+		. ( $tin ? '<ul class="rtt-canh-tin"><li>' . implode( '</li><li>', $tin ) . '</li></ul>' : '' ) . '</div>';
+} );
 add_action( 'admin_footer', function () {
 	if ( ! rooty_tnd_cms_la() ) {
 		return;
@@ -1178,6 +1263,13 @@ body.rt-cms-tour #acf-group_rtbt .acf-tab-group li a { border-radius: 8px 8px 0 
 body.rt-cms-tour #acf-group_rtbt .acf-tab-group li.active a { background: #fff; color: #1b4d3e; }
 body.rt-cms-tour .rtt-cms-ghi { background: #fff6e5; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: 6px; font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
 body.rt-cms-tour .rtt-cms-ghi a { font-weight: 600; margin-left: 6px; }
+body.rt-cms-tour .rtt-o-ghi { display: block; font-weight: 400; font-size: 11px; line-height: 1.4; color: #8a6d1d; margin-top: 3px; }
+body.rt-cms-tour .rtt-xem-gia { background: #eaf3ef; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+body.rt-cms-tour .rtt-xem-gia ul { margin: 4px 0 0 18px; list-style: disc; }
+body.rt-cms-tour .rtt-xem-gia li { margin: 0; }
+body.rt-cms-tour .rtt-canh { border-left-color: #d63638; }
+body.rt-cms-tour .rtt-canh ul { margin: 4px 0 0 18px; list-style: disc; }
+body.rt-cms-tour .rtt-canh .rtt-canh-tin { color: #50575e; }
 body.rt-cms-tour #rtt-cms-goi > .acf-field, body.rt-cms-tour #rtt-cms-gnd > .acf-field { border: 1px solid #e3e9e6; border-radius: 8px; margin: 0 0 14px; padding: 12px 14px !important; }
 body.rt-cms-tour #rtt-cms-nd .acf-fields { border: 0; }
 body.rt-cms-tour .postbox.rt-cu > .postbox-header h2 .rt-cu-nhan { font-size: 11px; font-weight: 500; color: #8a6d1d; background: #fff6e5; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
@@ -1233,6 +1325,33 @@ jQuery(function ($) {
 	$tg.appendTo($goi).find('> .acf-label label').first().text('Gói dịch vụ — tên gói + giá thường (người lớn / trẻ em)');
 	var viet = { title: 'Tên gói (đúng tên khách thấy)', price: 'Giá người lớn (đ)', price_old: 'Giá gạch cũ (đ)', price_child: 'Giá trẻ em (đ)', price_surcharge: 'Phụ thu (đ)', note: 'Ghi chú gói' };
 	$.each(viet, function (k, t) { $tg.find('[data-name="' + k + '_type_product_tour"] > .acf-label label, th[data-name="' + k + '_type_product_tour"]').each(function () { $(this).contents().filter(function () { return this.nodeType === 3; }).first().replaceWith(t); }); });
+	/* Ghi chú ngay dưới tên cột + dòng «Khách đang thấy» (chị Hân 24/12/2026: nhập ô nào ra giá nào phải thấy ngay, không đoán) */
+	var cot = function (k) { return $tg.find('th[data-name="' + k + '_type_product_tour"]').first(); };
+	$.each({ title: 'Tour ghép phải có chữ «ghép» trong tên. Tên có «riêng / VIP» = gói tour riêng.', price: 'Giá bán. Trống / 0 → khách thấy «Liên hệ».' }, function (k, t) { cot(k).append('<small class="rtt-o-ghi">' + t + '</small>'); });
+	cot('price_old').append('<small class="rtt-o-ghi" id="rtt-ghi-gach"></small>');
+	var $xg = $('<div class="rtt-xem-gia"></div>').insertAfter($tg.find('> .acf-input'));
+	var vo = function (key) { return $('.acf-field[data-key="field_rtbt_' + key + '"]'); },
+		tt = function (n) { return Number(n).toLocaleString('vi-VN') + 'đ'; };
+	function xemGia() {
+		var b2c = +(vo('b2c').find('input').val() || 0), ngung = vo('ngung').find('input[type=checkbox]').is(':checked'),
+			bac = vo('rieng_bac').find('.acf-row:not(.acf-clone) [data-name="tu"] input').filter(function () { return +this.value > 0; }).length,
+			co = $.trim(vo('ma_ghep').find('input').val() || '') || bac || vo('don').find('.acf-row:not(.acf-clone)').length || +(vo('hanh_ly').find('input').val() || 0) || $.trim(vo('an_nl').find('input').val() || '') !== '',
+			rb = co && bac && vo('rieng_bat').find('input[type=checkbox]').is(':checked'), den = f8(vo('b2c_den').find('input[type=hidden]').val() || ''), dung = co && b2c > 0;
+		$('#rtt-ghi-gach').text(dung ? 'Tour có Ưu đãi B2C ' + tt(b2c) + ' → ô này KHÔNG dùng: giá gạch = giá bán + ' + tt(b2c) + '.' : 'Giá gạch hiện khi lớn hơn giá bán. Trống = không gạch.');
+		var h = $.map(dsGoi(), function (g) {
+			var ghep = /gh[eé]p|join|shared|group/i.test(g.ten), riengTen = /riêng|rieng|private|vip/i.test(g.ten), ra;
+			if (ngung) ra = '<b>Ngưng bán</b> (đang bật «Ngưng bán» ở trên)';
+			else if (co ? !ghep : riengTen || !(g.nl > 0)) ra = co && rb ? 'giá theo bảng tour riêng (tab ②)' : '<b>Liên hệ</b>' + (co ? (riengTen ? ' (tour riêng chưa bật đặt online ở tab ②)' : ' (tên gói không có chữ «ghép» nên được tính là tour riêng)') : ' (chưa có giá)');
+			else if (!(g.nl > 0)) ra = '<b>Liên hệ</b> (chưa có giá)';
+			else {
+				var gc = dung ? g.nl + b2c : (g.goc > g.nl ? g.goc : 0);
+				ra = '<b>' + tt(g.nl) + '</b>' + (gc ? ', gạch <s>' + tt(gc) + '</s>' + (dung ? ' (= giá bán + B2C' + (den ? ', ngày đi đến ' + den.split('-').reverse().join('/') : '') + ')' : ' (ô «Giá gạch cũ»)') : ', không gạch giá');
+			}
+			return '<li>' + $('<i>').text(g.ten).html() + ': ' + ra + '</li>';
+		}).join('');
+		$xg.html('<strong>Khách đang thấy</strong> (giá thường; ngày nào có dòng ở lịch giá theo ngày thì theo dòng đó):<ul>' + (h || '<li>Chưa có gói nào.</li>') + '</ul>');
+	}
+	$(document).on('change input', '#acf-group_rtbt input', function () { clearTimeout(xemGia.t); xemGia.t = setTimeout(xemGia, 150); });
 	var $l = $('#acf-group_rtgnd .acf-field[data-key="field_rtgnd"]').first();
 	$l.appendTo($gnd);
 	$('#acf-group_rtgnd').addClass('rt-tnd-an');
@@ -1336,7 +1455,7 @@ jQuery(function ($) {
 		var out = [];
 		$tg.find('.acf-row:not(.acf-clone)').each(function () {
 			var t = $.trim($(this).find('[data-name="title_type_product_tour"] input').val() || '');
-			if (t) out.push({ ten: t, nl: so($(this).find('[data-name="price_type_product_tour"] input')), te: so($(this).find('[data-name="price_child_type_product_tour"] input')) });
+			if (t) out.push({ ten: t, nl: so($(this).find('[data-name="price_type_product_tour"] input')), te: so($(this).find('[data-name="price_child_type_product_tour"] input')), goc: so($(this).find('[data-name="price_old_type_product_tour"] input')) });
 		});
 		return out;
 	}
@@ -1445,8 +1564,9 @@ jQuery(function ($) {
 		if (confirm('Bỏ giá theo ngày của ' + c + ' ngày đã chọn, về giá thường?')) ghi(null);
 	});
 	$(document).on('change input', '#rtt-cms-goi input, #rtt-cms-gnd .acf-repeater input', function () { ve(); });
-	if (window.acf) acf.addAction('append', function () { setTimeout(ve, 30); });
+	if (window.acf) acf.addAction('append', function () { setTimeout(ve, 30); setTimeout(xemGia, 30); });
 	ve();
+	xemGia();
 });
 </script>
 	<?php

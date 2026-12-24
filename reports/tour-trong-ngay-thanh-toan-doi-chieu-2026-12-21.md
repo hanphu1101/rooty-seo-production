@@ -328,3 +328,15 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - **Chú ý**: chị nhập tiêu đề `<strong>❌ Chú ý</strong>` + danh sách 6 dòng. Code chỉ nhặt đoạn chứa chữ «Chú ý» ra ô vàng, danh sách ở lại → 6 dòng chú ý bị gộp vào «Dịch vụ không bao gồm» (9 dòng), ô vàng chỉ còn chữ «Chú ý». Sửa `rooty_tnd_the_doi`: tiêu đề ngắn (≤ 40 ký tự) có «chú ý / lưu ý / ❌» → lấy cả danh sách ngay sau vào ô Chú ý. Kết quả: «không bao gồm» 3 dòng, ô Chú ý đủ 6 dòng; thêm CSS danh sách trong ô `.rtt-le`.
 - Nội dung trong quản trị giữ nguyên, không nhập lại. #88097 cập nhật (hash 800308206 → 7637834), khách xem (không cache) VI đã đúng; xoá cache 30393 các ngôn ngữ.
 - Còn: khối «Lịch trình cano di chuyển» (lịch trình cũ 7h30…) vẫn nằm trong «Xem thêm» dưới dòng thời gian — trùng với lịch trình mới, chị muốn ẩn thì chọn «Ẩn» ở ô «Hiện ở phần» của khối đó hoặc xoá khối.
+
+## 24/12/2026 · Tối ưu khung nhập tour trong ngày (chị Hân: «Làm cả 1 và 2»)
+
+1. **Ghi chú dưới các ô** (tab ① Gói & bảng giá):
+   - Cột «Tên gói»: tour ghép phải có chữ «ghép»; tên có «riêng / VIP» = gói tour riêng.
+   - Cột «Giá người lớn»: trống / 0 → khách thấy «Liên hệ».
+   - Cột «Giá gạch cũ»: tự đổi theo tour — có Ưu đãi B2C thì báo «ô này KHÔNG dùng, giá gạch = giá bán + B2C»; không có thì «hiện khi lớn hơn giá bán».
+   - Dòng **«Khách đang thấy»** dưới bảng gói, cập nhật ngay khi gõ: từng gói ra giá nào, gạch bao nhiêu (lấy từ ô nào), Liên hệ / Ngưng bán / giá theo bảng tour riêng và lý do.
+   - Ô «Ưu đãi B2C»: thêm câu «có số ở đây thì ô Giá gạch cũ không dùng».
+2. **Ô «Tour này cần xem lại»** đầu trang sửa tour (chỉ nhắc, không tự sửa): gói chưa có giá; gói không có chữ «ghép» bị tính là tour riêng; dòng lịch giá theo ngày chưa nhập giá; khối còn «Lorem ipsum»; ghi chú «đến / đến hết dd/mm/yyyy» đã qua ngày; ô Giá gạch cũ đang bị bỏ qua; ngày sửa cuối của từng bản dịch; đang bật Ngưng bán.
+- Kiểm trên quản trị: 30393 báo Lorem ở khối «Hình ảnh» + ưu đãi hết hạn 31/12/2025; 509 Nam đảo báo 4 dòng lễ Tết 2027 (+20%) chưa nhập giá → các ngày đó đang bán giá thường; 79728 Tàu gỗ không có cảnh báo, «Khách đang thấy» đổi đúng khi gõ thử Giá gạch cũ (đã trả lại, không lưu).
+- #88097 hash 7637834 → 315300642; trang khách 30393 vẫn chạy bình thường.
