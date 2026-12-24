@@ -51,6 +51,8 @@ Ngoài dây chuyền bài viết còn ba việc thường dùng:
 
 - **Nguyên tắc làm web & CMS** (chị Hân 19/12/2026, Rulebook V2.0): `quy-trinh/14-nguyen-tac-lam-web.md` — đọc trước mọi việc giao diện / CMS / giá / booking trên rootytrip.com. Cốt lõi: thiết kế theo https://rootyphuquoc.netlify.app/, dữ liệu + SEO + logic nghiệp vụ theo rootytrip.com; SEO lock (URL, title, heading, canonical, schema, ngày cập nhật…); không hardcode dữ liệu kinh doanh, mọi nội dung thường xuyên sửa được trong CMS không cần code; giá cuối cùng backend phải tính lại, không tin giá frontend gửi; quy trình AUDIT → PLAN → BACKUP → IMPLEMENT → TEST → QC → NGƯỜI DUYỆT → DEPLOY → MONITOR; báo cáo mỗi task theo trạng thái PASS / FAIL / NOT TESTED / NEED VERIFICATION / NEED APPROVAL, không báo PASS khi chưa kiểm. rootytrip.vn ngoài phạm vi.
 
+- **AIO · AXO · SXO** (chị Hân 24/12/2026, từ hình «SEO in 2027»): `quy-trinh/15-aio-axo-sxo.md` — AIO: AI mô tả Rooty cho đúng (bộ câu hỏi thương hiệu, chấm đúng/sai, sửa tận gốc; không tự viết Wikipedia) · AXO: trang sản phẩm sẵn cho AI agent (một giá: trang = schema Offer = giỏ, còn chỗ, chính sách huỷ máy đọc được) · SXO: phễu GA4 bài → sản phẩm → đặt, 1 CTA chính/bài, tốc độ mobile. Công đoạn AIO, AXO, SXO trong `quy-trinh/cong-doan.json`.
+
 ## 5 điều không hứa (nói rõ với sếp/khách)
 
 Không bán llms.txt như đòn bẩy · không coi schema là cách được trích dẫn · không hứa AI trả lời y hệt mỗi lần · không trích dẫn tên/nguồn bịa · không nhồi "chính chủ".
