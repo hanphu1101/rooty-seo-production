@@ -190,8 +190,8 @@ function rooty_tnd_moc( $html ) {
 		if ( preg_match_all( '#<(?:strong|b|span)\b#', $x[2] ) === preg_match_all( '#</(?:strong|b|span)>#', $x[4] ) ) {
 			return '<p' . $x[1] . '>' . $x[2] . $x[3] . str_replace( ':', '', $x[4] ) . '</p><p>' . $rest . '</p>'; // «giờ: nội dung» → dòng giờ + đoạn nội dung
 		}
-		if ( preg_match( '#^[|–-]#u', $chu ) ) { // kiểu cũ «giờ | tiêu đề» / «giờ – tiêu đề» trong cùng thẻ đậm → một mốc có tiêu đề
-			return '<p' . $x[1] . '><strong>' . $x[3] . ' | ' . esc_html( trim( preg_replace( '#^[|–-]\s*#u', '', $chu ) ) ) . '</strong></p>';
+		if ( preg_match( '#^[|–·-]#u', $chu ) ) { // «giờ | tiêu đề» / «giờ – tiêu đề» / «giờ · tiêu đề» trong cùng thẻ đậm → một mốc có tiêu đề
+			return '<p' . $x[1] . '><strong>' . $x[3] . ' | ' . esc_html( trim( preg_replace( '#^[|–·-]\s*#u', '', $chu ) ) ) . '</strong></p>';
 		}
 		return '<p' . $x[1] . '><strong>' . $x[3] . '</strong></p><p>' . esc_html( preg_replace( '#^:\s*#u', '', $chu ) ) . '</p>';
 	}, $html );
@@ -272,6 +272,14 @@ function rooty_tnd_gio_html( $html ) {
 function rooty_tnd_the_doi( $ok, $no, $t_ok = '', $t_no = '' ) {
 	$le  = '';
 	$lay = function ( $h ) use ( &$le ) {
+		// tiêu đề ngắn «❌ Chú ý» + danh sách ngay sau → lấy cả danh sách (chị Hân 24/12/2026: trước đây các dòng chú ý rơi vào «không bao gồm»)
+		$h = preg_replace_callback( '#<p[^>]*>((?:(?!</p>).)*?(?:chú ý|lưu ý|❌)(?:(?!</p>).)*)</p>\s*(<(ul|ol)\b.*?</\3>)#isu', function ( $m ) use ( &$le ) {
+			if ( mb_strlen( trim( wp_strip_all_tags( $m[1] ) ) ) > 40 ) {
+				return $m[0];
+			}
+			$le .= str_replace( array( '❌', '✖' ), '', '<p>' . $m[1] . '</p>' ) . $m[2];
+			return '';
+		}, $h );
 		return preg_replace_callback( '#<p[^>]*>(?:(?!</p>).)*?(?:chú ý|lễ,? tết|❌)(?:(?!</p>).)*</p>#isu', function ( $m ) use ( &$le ) {
 			$le .= str_replace( array( '❌', '✖' ), '', $m[0] );
 			return '';

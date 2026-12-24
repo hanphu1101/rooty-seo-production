@@ -126,6 +126,8 @@
 .rtt-le p { margin: 0; }
 .rtt-le p + p { margin-top: 4px; }
 .rtt-le em { font-style: normal; }
+.rtt-le ul, .rtt-le ol { margin: 6px 0 0; padding-left: 18px; }
+.rtt-le li + li { margin-top: 3px; }
 .rtt-cards .rtt-card > h2, .rtt-cards .rtt-card > h3 { font-size: 17px; margin: 0 0 10px; }
 .rtt-lt + .rtt-lt { margin-top: 18px; }
 .rtt-rich iframe { max-width: 100%; border-radius: 12px; }

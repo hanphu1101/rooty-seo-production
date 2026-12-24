@@ -321,3 +321,10 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Kiểm khách sau khi lên: 93/95 trang (19 tour × bản dịch có sẵn) có dòng thời gian, 1 H1. Còn: Chụp ảnh máy cơ không có khối lịch trình (dịch vụ); bản EN «Câu cá – lặn san hô» (/en/product/phu-quoc-snorkeling-and-fishing-tour/) không ghi giờ trong nội dung → cần bổ sung nội dung nếu muốn có dòng thời gian.
 - Khối phụ («Lịch trình cano di chuyển», «Chi tiết các điểm đến», «Menu ăn tối»…) vào «Xem thêm» là đúng thiết kế.
 - #88097 hash 257866593 → 800308206. Xoá cache 40 trang tour đổi lịch trình + 6 trang danh mục.
+
+## 24/12/2026 · Tour 4 đảo + cáp treo (30393): lịch trình + «Chú ý» nhập trong quản trị không hiện như setup
+
+- **Lịch trình**: chị nhập mốc dạng `<strong>07:00 – 09:00 · Đón khách…</strong>`. Code chỉ nhận dấu `|` / `–` làm dấu tách tiêu đề → tách giờ ra một dòng, tiêu đề «· Đón khách…» thành đoạn riêng. Sửa `rooty_tnd_moc`: nhận thêm dấu `·` → mỗi mốc một dòng «giờ · tiêu đề» (6 mốc: 07:00–09:00 · 09:30–12:00 · 12:30–15:30 · 16:00 · 16:45–17:30 · 18:30).
+- **Chú ý**: chị nhập tiêu đề `<strong>❌ Chú ý</strong>` + danh sách 6 dòng. Code chỉ nhặt đoạn chứa chữ «Chú ý» ra ô vàng, danh sách ở lại → 6 dòng chú ý bị gộp vào «Dịch vụ không bao gồm» (9 dòng), ô vàng chỉ còn chữ «Chú ý». Sửa `rooty_tnd_the_doi`: tiêu đề ngắn (≤ 40 ký tự) có «chú ý / lưu ý / ❌» → lấy cả danh sách ngay sau vào ô Chú ý. Kết quả: «không bao gồm» 3 dòng, ô Chú ý đủ 6 dòng; thêm CSS danh sách trong ô `.rtt-le`.
+- Nội dung trong quản trị giữ nguyên, không nhập lại. #88097 cập nhật (hash 800308206 → 7637834), khách xem (không cache) VI đã đúng; xoá cache 30393 các ngôn ngữ.
+- Còn: khối «Lịch trình cano di chuyển» (lịch trình cũ 7h30…) vẫn nằm trong «Xem thêm» dưới dòng thời gian — trùng với lịch trình mới, chị muốn ẩn thì chọn «Ẩn» ở ô «Hiện ở phần» của khối đó hoặc xoá khối.
