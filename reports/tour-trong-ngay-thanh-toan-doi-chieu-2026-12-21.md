@@ -280,3 +280,14 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Không đổi: tiêu đề / H1 / URL (SEO lock). Lưu ý: tiêu đề bản ZH tour 4 đảo có chữ «Aquatopia 水上乐园一日游» — giữ nguyên, chờ chị quyết.
 - Kiểm khách: 12/12 trang có dòng «Mộc Xà» trong phần không bao gồm; VI hiện đúng thẻ «Bao gồm» / «Không bao gồm». Sau 01/01/2027: gỡ các dòng «(ngày đi đến 31/12/2026)» và phần phiếu đồ uống cho gọn.
 - WordPress báo «Connection lost — saving disabled» 1 lần (lần lưu đầu tour 4 đảo không ghi) → kết nối lại rồi lưu; đã kiểm trang khách sau mỗi lần lưu.
+
+## 24/12/2026 (sau) · Bỏ chữ Aquatopia ở tiêu đề / mô tả + danh mục hiện đủ tour (chị Hân)
+- Bỏ «Aquatopia» (và cụm công viên nước đi kèm) — chị Hân duyệt đổi:
+  - ZH tour 4 đảo (73777): H1 «富国岛三岛快艇游、香岛缆车、自助餐及 Aquatopia 水上乐园一日游» → «富国岛三岛快艇游、香岛缆车及自助餐一日游»; SEO title → «富国岛三岛快艇游 + 香岛缆车 + 自助餐一日游»; mô tả bỏ «水上乐园». URL giữ nguyên.
+  - SEO title: KO 73746 «… & 아쿠아토피아» → «… & 뷔페»; RU 73778 → «Тур по 3 островам Фукуока и канатная дорога Хон Тхом»; ZH 67447 bỏ «＋Aquatopia水上乐园».
+  - Mô tả Google bỏ Aquatopia: KO 73746, RU 73778, JA 81919, EN 56801, ZH 67447, RU 67967, JA 81989.
+  - Kiểm khách: 8/8 trang không còn Aquatopia ở H1 / title / description. Còn «công viên nước» trong mô tả tiếng Việt 30393 / 31814 (không phải chữ Aquatopia) — giữ.
+  - Lưu Rank Math bằng wp.data rank-math (updateTitle / updateDescription) rồi Update.
+- Trang danh mục: bỏ điều kiện «chỉ tour đã có bảng giá đặt tour» → hiện mọi tour trong ngày đang đăng, thứ tự Re-order: VI 19 tour (tour chưa có giá → «Liên hệ»: Grand World, Câu cá, Hoàng hôn, Cáp treo – buffet & lặn, Lặn san hô). Bản dịch: EN 18, KO 17, ZH 14, RU 14, JA 13 (tour chưa có bản dịch ngôn ngữ đó không hiện). #88097 hash 587322099 → 908201830.
+- Lưu ý: Tour Grand World (ghi «ngưng bán» trong Luật học được 23/11) vẫn đang đăng nên hiện «Liên hệ» — chờ chị quyết ẩn / giữ.
+- Xoá cache 6 trang danh mục + 8 trang đổi tiêu đề.

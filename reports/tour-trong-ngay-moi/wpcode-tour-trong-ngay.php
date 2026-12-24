@@ -2395,8 +2395,8 @@ function rooty_tnd_dm_trang( $page ) {
 	}
 	$ds = array();
 	foreach ( $ids as $id ) {
-		if ( ( function_exists( 'rooty_tnd_la' ) && ! rooty_tnd_la( $id ) ) || ( function_exists( 'rooty_tnd_cfg' ) && ! rooty_tnd_cfg( $id ) ) ) {
-			continue; // chỉ tour đang bán (đã có bảng giá đặt tour trong CMS) — khớp 9 tour trang cũ đang hiện
+		if ( function_exists( 'rooty_tnd_la' ) && ! rooty_tnd_la( $id ) ) {
+			continue; // mọi tour trong ngày đang đăng, kể cả tour chưa có giá (thẻ hiện «Liên hệ») — chị Hân 24/12/2026
 		}
 		$cur = $dich( $id );
 		if ( $cur ) {
