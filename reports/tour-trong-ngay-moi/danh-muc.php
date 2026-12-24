@@ -67,6 +67,8 @@ add_action( 'acf/init', function () {
 			$t( 'gia_nhan', 'Nhãn trên giá', 'Giá trọn gói/khách', 50 ),
 			$t( 'nut_dat', 'Nút trên thẻ tour (máy tính)', 'Đặt tour ngay', 25 ),
 			$t( 'nut_dat_dd', 'Nút trên thẻ tour (điện thoại, chữ ngắn)', 'Đặt ngay', 25 ),
+			$t( 'ngung', 'Thẻ tour không có giá · chữ thay giá', 'Ngưng bán', 25 ),
+			$t( 'nut_xem', 'Thẻ tour không có giá · chữ nút', 'Xem tour', 25 ),
 			$t( 'trong_td', 'Khi lọc không ra tour · tiêu đề', 'Không tìm thấy tour phù hợp', 50 ),
 			array( 'key' => $k( 'trong_mt' ), 'label' => 'Khi lọc không ra tour · mô tả', 'name' => 'rt_dm_trong_mt', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Quý khách vui lòng chọn lại khu vực hoặc xóa từ khóa tìm kiếm để xem toàn bộ chương trình trong ngày.', 'wrapper' => array( 'width' => '50' ) ),
 			$tab( 4, '④ Cam kết' ),
@@ -155,9 +157,9 @@ function rooty_tnd_dm_the( $pid ) {
 }
 
 /** HTML giá của thẻ (giá gạch + % giảm như mẫu). */
-function rooty_tnd_dm_gia( $t ) {
+function rooty_tnd_dm_gia( $t, $ngung = 'Ngưng bán' ) {
 	if ( ! $t['gia'] ) {
-		return '<span class="price-sale">Liên hệ</span>';
+		return '<span class="price-sale price-ngung">' . esc_html( $ngung ) . '</span>'; // tour chưa / không còn giá — chị Hân 24/12/2026
 	}
 	$o = '';
 	if ( $t['goc'] > $t['gia'] ) {
@@ -274,13 +276,13 @@ function rooty_tnd_dm_trang( $page ) {
 				. '<div class="sp-info"><div class="sp-meta">📍 ' . $kv . ( $t['tg'] ? ' • 🕒 ' . esc_html( $t['tg'] ) : '' ) . '</div>'
 				. '<h3 class="sp-title"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['ten'] ) . '</a></h3>'
 				. ( $t['hl'] ? '<p class="sp-feat">✓ ' . esc_html( implode( ' • ', $t['hl'] ) ) . '</p>' : '' ) . '</div></div>'
-				. '<div class="sp-bottom"><div class="sp-price">' . rooty_tnd_dm_gia( $t ) . '</div><a class="sp-btn" href="' . esc_url( $t['url'] ) . '">' . esc_html( $c( 'sp_nut', 'Đặt ngay' ) ) . '</a></div></article>';
+				. '<div class="sp-bottom"><div class="sp-price">' . rooty_tnd_dm_gia( $t, $c( 'ngung', 'Ngưng bán' ) ) . '</div><a class="sp-btn" href="' . esc_url( $t['url'] ) . '">' . esc_html( $c( 'sp_nut', 'Đặt ngay' ) ) . '</a></div></article>';
 		}
 		return '<article class="tour-card" data-kv="' . esc_attr( $t['kv'] ) . '" data-ca="' . esc_attr( $t['ca'] ) . '" data-chu="' . esc_attr( mb_strtolower( $t['ten'] . ' ' . implode( ' ', $t['hl'] ) ) ) . '"><div>'
 			. '<a class="card-media" href="' . esc_url( $t['url'] ) . '">' . ( $t['img'] ? '<img src="' . esc_url( $t['img'] ) . '" alt="' . esc_attr( $t['alt'] ) . '" loading="lazy">' : '' )
 			. '<div class="card-meta-pill"><span>📍 ' . $kv . '</span>' . ( $t['tg'] ? '<span style="opacity:.5">•</span><span>🕒 ' . esc_html( $t['tg'] ) . '</span>' : '' ) . '</div></a>'
 			. '<div class="card-body"><a href="' . esc_url( $t['url'] ) . '" style="display:block;color:inherit;text-decoration:none"><h3 class="card-title">' . esc_html( $t['ten'] ) . '</h3></a><ul class="card-highlights">' . $hl . '</ul></div></div>'
-			. '<div class="card-footer"><div><span class="price-label">' . esc_html( $c( 'gia_nhan', 'Giá trọn gói/khách' ) ) . '</span>' . rooty_tnd_dm_gia( $t ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">' . '<span class="nut-pc">' . esc_html( $c( 'nut_dat', 'Đặt tour ngay' ) ) . '</span><span class="nut-dd">' . esc_html( $c( 'nut_dat_dd', 'Đặt ngay' ) ) . '</span></a></div></article>';
+			. '<div class="card-footer"><div><span class="price-label">' . esc_html( $c( 'gia_nhan', 'Giá trọn gói/khách' ) ) . '</span>' . rooty_tnd_dm_gia( $t, $c( 'ngung', 'Ngưng bán' ) ) . '</div><a class="btn-book" href="' . esc_url( $t['url'] ) . '">' . ( $t['gia'] ? '<span class="nut-pc">' . esc_html( $c( 'nut_dat', 'Đặt tour ngay' ) ) . '</span><span class="nut-dd">' . esc_html( $c( 'nut_dat_dd', 'Đặt ngay' ) ) . '</span>' : esc_html( $c( 'nut_xem', 'Xem tour' ) ) ) . '</a></div></article>';
 	};
 	ob_start();
 	?>

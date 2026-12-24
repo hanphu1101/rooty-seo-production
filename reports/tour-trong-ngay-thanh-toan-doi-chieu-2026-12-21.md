@@ -291,3 +291,10 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Trang danh mục: bỏ điều kiện «chỉ tour đã có bảng giá đặt tour» → hiện mọi tour trong ngày đang đăng, thứ tự Re-order: VI 19 tour (tour chưa có giá → «Liên hệ»: Grand World, Câu cá, Hoàng hôn, Cáp treo – buffet & lặn, Lặn san hô). Bản dịch: EN 18, KO 17, ZH 14, RU 14, JA 13 (tour chưa có bản dịch ngôn ngữ đó không hiện). #88097 hash 587322099 → 908201830.
 - Lưu ý: Tour Grand World (ghi «ngưng bán» trong Luật học được 23/11) vẫn đang đăng nên hiện «Liên hệ» — chờ chị quyết ẩn / giữ.
 - Xoá cache 6 trang danh mục + 8 trang đổi tiêu đề.
+
+## 24/12/2026 (sau) · «Ngưng bán» trên danh mục + bật thêm trang chi tiết
+- Danh mục: thẻ tour không có giá hiện «Ngưng bán» (xám) thay «Liên hệ», nút «Xem tour» thay «Đặt tour ngay» (2 ô sửa được ở tab ③ khung quản trị trang danh mục; dịch 5 ngôn ngữ). 5 tour: Grand World, Câu cá – lặn san hô, Hoàng hôn – lặn san hô, Cáp treo – buffet & lặn san hô, Lặn san hô – GoPro.
+- Bật giao diện mới (VI + ngôn ngữ khác): Câu mực đêm (62618, 430.000đ — thử tới cửa sổ xác nhận, không gửi đơn) và Kiss of the Sea (25025, 1.375.000đ). Bản dịch: 11/11 trang hiện giao diện mới, đúng giá, 1 H1.
+- Tổng: 10 tour trong ngày đang dùng giao diện mới.
+- CHƯA bật được (khung đặt lỗi «Liên hệ / NaNđ» vì chưa có bảng giá đặt tour trong CMS, gói theme không phải «Tour ghép»): Chụp ảnh máy cơ (73479), Du thuyền hoàng hôn (64244), Câu cá lớn (67120). Tour Nam đảo (509) chưa có giá gói. 5 tour «Ngưng bán» không bật.
+- #88097 hash 908201830 → 521705340. Xoá cache 11 trang tour + 6 trang danh mục.

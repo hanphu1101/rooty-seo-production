@@ -295,7 +295,9 @@
   "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "Hon Thom round-trip cable car combo + Mango buffet",
   "Tour ghép": "Group tour",
   "Tour riêng": "Private tour",
-  "Tour VIP": "VIP tour"
+  "Tour VIP": "VIP tour",
+  "Ngưng bán": "Not available",
+  "Xem tour": "View tour"
  },
  "ru": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Онлайн-бронирование на эту дату закрыто. Выберите другую дату или позвоните по номеру 088.606.8886.",
@@ -593,7 +595,9 @@
   "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "Комбо: канатная дорога Хон Тхом туда-обратно + буфет Mango",
   "Tour ghép": "Групповой тур",
   "Tour riêng": "Индивидуальный тур",
-  "Tour VIP": "VIP-тур"
+  "Tour VIP": "VIP-тур",
+  "Ngưng bán": "Не продаётся",
+  "Xem tour": "Смотреть тур"
  },
  "zh": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "该日期已不接受在线预订。请选择其他日期或拨打热线 088.606.8886。",
@@ -891,7 +895,9 @@
   "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "香岛往返缆车套票 + Mango 自助餐",
   "Tour ghép": "拼团游",
   "Tour riêng": "私人团",
-  "Tour VIP": "VIP 团"
+  "Tour VIP": "VIP 团",
+  "Ngưng bán": "暂停销售",
+  "Xem tour": "查看线路"
  },
  "ko": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "이 날짜는 온라인 예약이 마감되었습니다. 다른 날짜를 선택하시거나 핫라인 088.606.8886으로 전화해 주세요.",
@@ -1189,7 +1195,9 @@
   "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "혼텀 왕복 케이블카 콤보 + 망고 뷔페",
   "Tour ghép": "조인 투어",
   "Tour riêng": "프라이빗 투어",
-  "Tour VIP": "VIP 투어"
+  "Tour VIP": "VIP 투어",
+  "Ngưng bán": "판매 중지",
+  "Xem tour": "투어 보기"
  },
  "ja": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "この日はオンライン予約を受け付けておりません。別の日を選ぶか、ホットライン 088.606.8886 までお電話ください。",
@@ -1487,6 +1495,8 @@
   "Combo vé cáp treo Hòn Thơm 2 chiều + Buffet Mango": "ホントム往復ロープウェイ＋Mangoビュッフェのコンボ",
   "Tour ghép": "混載ツアー",
   "Tour riêng": "プライベートツアー",
-  "Tour VIP": "VIPツアー"
+  "Tour VIP": "VIPツアー",
+  "Ngưng bán": "販売終了",
+  "Xem tour": "ツアーを見る"
  }
 }
