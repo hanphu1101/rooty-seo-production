@@ -646,7 +646,7 @@ function rooty_tnd_trang( $pid ) {
         <?php endforeach; ?>
       </div>
       <aside class="rtt-book" id="dat-tour" aria-label="Đặt tour">
-        <form class="rtt-form" novalidate data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>" data-pid="<?php echo (int) $pid; ?>" data-cfg="<?php echo esc_attr( wp_json_encode( $bt ) ); ?>">
+        <form class="rtt-form" novalidate<?php echo function_exists( 'rooty_tnd_vi' ) && get_field( 'rt_bt_ngung', rooty_tnd_vi( $pid ) ) ? ' data-ngung="1"' : ''; ?> data-goi="<?php echo esc_attr( wp_json_encode( $goi ) ); ?>" data-chon="<?php echo (int) $chon; ?>" data-ten="<?php echo esc_attr( $ten ); ?>" data-pid="<?php echo (int) $pid; ?>" data-cfg="<?php echo esc_attr( wp_json_encode( $bt ) ); ?>">
           <div class="rtt-price-box">
             <div class="rtt-lbl-hang"><p class="rtt-lbl">Đơn giá / người lớn</p></div>
             <div class="rtt-price"><strong data-gia><?php echo $g0['nl'] ? esc_html( rooty_tnd_tien( $g0['nl'] ) ) : 'Liên hệ'; ?></strong><s data-goc hidden></s></div>

@@ -437,12 +437,13 @@
     var r = tinh();
     $('[data-dat]').hidden = r.lh;
     $('[data-lh]').hidden = !r.lh;
-    $('[data-lh-chu]').textContent = r.loi && r.lh ? r.loi : T('Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.');
+    var NGUNG = form.dataset.ngung === '1'; // ô «Ngưng bán» của tour (chị Hân 24/12/2026)
+    $('[data-lh-chu]').textContent = NGUNG ? T('Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.') : r.loi && r.lh ? r.loi : T('Gói này chưa có giá đặt online. Vui lòng liên hệ Rooty Trip để được báo giá.');
     var dg = r.don_nl;
     // tour riêng: bỏ nhãn, giá ghi liền «…đ/khách» (chị Hân 22/12/2026)
     $('.rtt-lbl-hang').hidden = !!(vip && dg);
-    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? T('/khách') : '') : T('Liên hệ');
-    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : T('Liên hệ');
+    $('[data-gia]').textContent = dg ? tt(dg) + (vip ? T('/khách') : '') : T(NGUNG ? 'Ngưng bán' : 'Liên hệ');
+    main.querySelector('[data-mgia]').textContent = dg ? tt(dg) : T(NGUNG ? 'Ngưng bán' : 'Liên hệ');
     // Giá gạch = giá niêm yết: giá bán + ưu đãi B2C (CMS); tour chưa có mức B2C thì dùng giá gốc của gói theme
     var gocGia = !vip && dg ? (C && C.b2c ? (b2cCon() ? dg + C.b2c : 0) : (g.goc > dg ? g.goc : 0)) : 0;
     var co = gocGia > dg, goc = $('[data-goc]');

@@ -297,7 +297,8 @@
   "Tour riêng": "Private tour",
   "Tour VIP": "VIP tour",
   "Ngưng bán": "Not available",
-  "Xem tour": "View tour"
+  "Xem tour": "View tour",
+  "Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.": "This tour is currently not available. Please choose another tour or contact Rooty Trip for advice."
  },
  "ru": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "Онлайн-бронирование на эту дату закрыто. Выберите другую дату или позвоните по номеру 088.606.8886.",
@@ -597,7 +598,8 @@
   "Tour riêng": "Индивидуальный тур",
   "Tour VIP": "VIP-тур",
   "Ngưng bán": "Не продаётся",
-  "Xem tour": "Смотреть тур"
+  "Xem tour": "Смотреть тур",
+  "Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.": "Этот тур сейчас не продаётся. Выберите другой тур или свяжитесь с Rooty Trip для консультации."
  },
  "zh": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "该日期已不接受在线预订。请选择其他日期或拨打热线 088.606.8886。",
@@ -897,7 +899,8 @@
   "Tour riêng": "私人团",
   "Tour VIP": "VIP 团",
   "Ngưng bán": "暂停销售",
-  "Xem tour": "查看线路"
+  "Xem tour": "查看线路",
+  "Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.": "该线路目前暂停销售，请选择其他线路或联系 Rooty Trip 咨询。"
  },
  "ko": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "이 날짜는 온라인 예약이 마감되었습니다. 다른 날짜를 선택하시거나 핫라인 088.606.8886으로 전화해 주세요.",
@@ -1197,7 +1200,8 @@
   "Tour riêng": "프라이빗 투어",
   "Tour VIP": "VIP 투어",
   "Ngưng bán": "판매 중지",
-  "Xem tour": "투어 보기"
+  "Xem tour": "투어 보기",
+  "Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.": "이 투어는 현재 판매가 중지되었습니다. 다른 투어를 선택하시거나 Rooty Trip에 문의해 주세요."
  },
  "ja": {
   "Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.": "この日はオンライン予約を受け付けておりません。別の日を選ぶか、ホットライン 088.606.8886 までお電話ください。",
@@ -1497,6 +1501,7 @@
   "Tour riêng": "プライベートツアー",
   "Tour VIP": "VIPツアー",
   "Ngưng bán": "販売終了",
-  "Xem tour": "ツアーを見る"
+  "Xem tour": "ツアーを見る",
+  "Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.": "このツアーは現在販売を終了しています。ほかのツアーをお選びいただくか、Rooty Tripにお問い合わせください。"
  }
 }

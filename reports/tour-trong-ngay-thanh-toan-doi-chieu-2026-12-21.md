@@ -307,3 +307,9 @@ Xem: https://rootytrip.com/tour-phu-quoc-trong-ngay/?giao_dien=moi (noindex). Li
 - Đã bật giao diện mới (VI + ngôn ngữ khác) cho 509, 64244, 67120, 73479. Kiểm khách 19/19 trang (gồm bản dịch) giao diện mới, đúng giá, 1 H1. Tổng 14 tour đang dùng giao diện mới; chỉ còn Grand World (ngưng bán) và 4 tour chưa giá chưa bật.
 - Wiki không có bảng giá riêng cho Chụp ảnh máy cơ, Câu cá lớn; Du thuyền chỉ có 04.7 Nemo Yacht — giá đang lấy theo gói hiện có trên web.
 - #88097 hash 521705340 → 276689238 (Ngưng bán theo ô tour) → 456436987 (tính theo giá gói khi chưa có bảng giá).
+
+## 24/12/2026 (sau) · Bật nốt trang chi tiết cho mọi tour trong ngày (chị Hân: «bật chi tiết lên hết»)
+- Bật giao diện mới (VI + ngôn ngữ khác) cho 5 tour còn lại: Grand World (792, ngưng bán), Câu cá – lặn san hô (25103), Hoàng hôn – lặn san hô (33711), Cáp treo – buffet & lặn san hô (33685), Lặn san hô – GoPro (33657). Chưa có giá → khung đặt hiện «Liên hệ» + nút gọi / Zalo.
+- Tour bật ô «Ngưng bán» (Grand World): khung đặt hiện «Ngưng bán» và «Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip để được tư vấn.» (dịch 5 ngôn ngữ).
+- Kiểm khách 17/17 trang (gồm bản dịch có sẵn) giao diện mới, 1 H1; Grand World 6/6 ngôn ngữ có cờ ngưng bán.
+- Tổng: 19/19 tour trong ngày dùng giao diện mới. #88097 hash 456436987 → 257866593. Xoá cache 17 trang.
