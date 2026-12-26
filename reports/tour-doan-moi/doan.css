@@ -1,0 +1,7 @@
+/* Phần thêm ngoài CSS mẫu (rt-v2): khung form Contact Form 7 nằm dưới form thiết kế (chỉ hiện ô chống spam + thông báo), hộp đóng mở. */
+.rt-v2 .rt-doan-cf7 { margin-top: 14px; }
+.rt-v2 .rt-doan-cf7 .wpcf7-form { margin: 0; }
+.rt-v2 .rt-doan-cf7 .wpcf7-response-output { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; }
+.rt-v2 .rt-doan-cf7 .wpcf7-spinner { display: none; }
+.rt-v2 button[form="proposal-form"]:disabled { opacity: .6; cursor: wait; }
+.rt-v2 #feedback-icon.font-extrabold { font-size: 18px; }

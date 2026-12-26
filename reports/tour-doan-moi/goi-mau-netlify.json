@@ -1,0 +1,192 @@
+[
+ {
+  "id": "pkg-1",
+  "category": "3n2d",
+  "badge": "Best Seller • 3N2Đ",
+  "title": "Tour Đoàn Phú Quốc 3N2Đ: Bùng Nổ Team Building Bãi Khem & Gala Dinner Đêm Sao",
+  "duration": "3 Ngày 2 Đêm",
+  "size": "30 – 500 khách",
+  "hotel": "Resort 4★ Bãi Trường / Dương Đông",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Team Building bãi biển Bãi Khem",
+   "Gala Dinner sân khấu & LED",
+   "Cano 3 đảo Hòn Móng Tay – Mây Rút",
+   "Media & Flycam (tuỳ chọn)"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón Sân Bay Phú Quốc – Check-in Sunset Town – Cầu Hôn",
+    "detail": "Xe đời mới & HDV Rooty Trip đón đoàn tại sân bay Phú Quốc. Dùng bữa trưa đặc sản gỏi cá trích, nhận phòng Resort 4★. Chiều tham quan Thị trấn Hoàng Hôn (Sunset Town), check-in Cầu Hôn (Kiss Bridge) và thưởng thức show diễn nghệ thuật."
+   },
+   {
+    "day": "Ngày 2: Cano Riêng 3 Đảo – Team Building Bãi Khem – Gala Dinner Bùng Nổ",
+    "detail": "Sáng lên cano riêng khám phá Hòn Móng Tay, Hòn Gầm Ghì (lặn ngắm san hô), dùng bữa trưa hải sản trên đảo. Chiều tập trung tại Bãi Khem tham gia chương trình Team Building độc bản. Tối bùng nổ cảm xúc với Gala Dinner vinh danh & bốc thăm trúng thưởng."
+   },
+   {
+    "day": "Ngày 3: Tham Quan Cơ Sở Đặc Sản – Tiễn Sân Bay Phú Quốc",
+    "detail": "Dùng buffet sáng tại Resort, tự do tắm biển/hồ bơi. Đoàn tham quan Vườn tiêu, Nhà thùng nước mắm truyền thống, mua sắm đặc sản làm quà. Xe tiễn đoàn ra sân bay Phú Quốc, bàn giao kho ảnh & video recap."
+   }
+  ]
+ },
+ {
+  "id": "pkg-2",
+  "category": "3n2d",
+  "badge": "VIP Experience • 3N2Đ",
+  "title": "Tour Đoàn Phú Quốc 3N2Đ VIP: Private Cano 3 Đảo & Tiệc Hoàng Hôn Địa Trung Hải",
+  "duration": "3 Ngày 2 Đêm",
+  "size": "30 – 250 khách",
+  "hotel": "Khách sạn 4-5★ Sunset Town",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Lưu trú tại trung tâm Sunset Town",
+   "Private Cano VIP + SUP & Flycam",
+   "Gala Dinner view biển ngắm pháo hoa",
+   "Cáp treo vượt biển Hòn Thơm"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón Đoàn – Trải Nghiệm Cáp Treo Hòn Thơm – Sunset Town",
+    "detail": "Đón sân bay Phú Quốc, dùng bữa trưa hải sản. Chiều trải nghiệm tuyến cáp treo 3 dây vượt biển dài nhất thế giới sang Hòn Thơm, vui chơi tại công viên nước Aquatopia. Nhận phòng khách sạn boutique tại Sunset Town."
+   },
+   {
+    "day": "Ngày 2: Private Cano Khám Phá Đảo Ngọc – Team Building – Gala Pháo Hoa",
+    "detail": "Hành trình cano riêng khám phá quần đảo An Thới, chụp ảnh ván SUP & Flycam miễn phí từng thành viên. Chiều Team Building gắn kết trên bãi biển. Tối Gala Dinner tại nhà hàng ven biển kết hợp ngắm pháo hoa Kiss of the Sea."
+   },
+   {
+    "day": "Ngày 3: Dinh Cậu – Chùa Hộ Quốc – Tiễn Đoàn",
+    "detail": "Buffet sáng, tham quan Chùa Hộ Quốc tựa sơn hướng thủy tuyệt đẹp. Dùng bữa trưa, mua sắm ngọc trai & đặc sản Phú Quốc trước khi ra sân bay."
+   }
+  ]
+ },
+ {
+  "id": "pkg-3",
+  "category": "4n3d",
+  "badge": "Gia Đình & Nhân Viên • 4N3Đ",
+  "title": "Tour Đoàn Phú Quốc 4N3Đ Trọn Gói: Nam Đảo – Hòn Thơm – VinWonders & Safari",
+  "duration": "4 Ngày 3 Đêm",
+  "size": "40 – 500 khách",
+  "hotel": "Resort 4★ (2 đêm Nam/Trung tâm + 1 đêm Bắc Đảo)",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Tối ưu cho đoàn có gia đình & trẻ nhỏ",
+   "Trọn gói VinWonders & Vinpearl Safari",
+   "Khám phá Grand World không ngủ",
+   "Team Building + Gala Dinner hoành tráng"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón Sân Bay – Dinh Cậu – Grand World Thành Phố Không Ngủ",
+    "detail": "Đón đoàn tại sân bay Phú Quốc, nhận phòng khu vực Bắc Đảo. Chiều dạo chơi Grand World, đi thuyền trên sông Venice, xem show Tinh Hoa Việt Nam."
+   },
+   {
+    "day": "Ngày 2: Vinpearl Safari – Công Viên Chủ Đề VinWonders",
+    "detail": "Sáng tham quan vườn thú bán hoang dã Vinpearl Safari. Chiều thỏa sức chinh phục hơn 100 trò chơi tại VinWonders và thủy cung Cung Điện Hải Vương."
+   },
+   {
+    "day": "Ngày 3: Nam Đảo Cano 3 Đảo – Team Building – Gala Dinner",
+    "detail": "Di chuyển về Nam Đảo, trải nghiệm tour cano 3 đảo VIP. Chiều tham gia Team Building bãi biển và đêm tiệc Gala Dinner ấm cúng gắn kết đại gia đình công ty."
+   },
+   {
+    "day": "Ngày 4: Thư Giãn Resort – Mua Sắm Đặc Sản – Tiễn Sân Bay",
+    "detail": "Tự do nghỉ dưỡng tại Resort, thưởng thức đặc sản bún quậy Kiến Xây, mua sắm quà lưu niệm và tiễn sân bay Phú Quốc."
+   }
+  ]
+ },
+ {
+  "id": "pkg-4",
+  "category": "mice",
+  "badge": "MICE & Hội Nghị • 3N2Đ",
+  "title": "Gói MICE & Hội Nghị 3N2Đ Tại Vinpearl / Wyndham Grand Phú Quốc",
+  "duration": "3 Ngày 2 Đêm",
+  "size": "80+ khách",
+  "hotel": "Resort 5★ Vinpearl / Wyndham Grand",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Ballroom hội nghị 5★ chuẩn quốc tế",
+   "Tea-break 2 buổi + Hệ thống LED/Audio",
+   "Gala Dinner vinh danh đối tác",
+   "Hỗ trợ truyền thông & quay phim sự kiện"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón Tiếp VIP Sân Bay – Check-in Resort 5★ – Tiệc Chào Mừng",
+    "detail": "Đón đoàn bằng đội xe đồng bộ, làm thủ tục check-in ưu tiên tại Resort 5★. Chiều chạy thử chương trình (Rehearsal) tại Ballroom. Tối tiệc chào mừng thân mật."
+   },
+   {
+    "day": "Ngày 2: Hội Nghị Khách Hàng / Kick-Off – Gala Dinner Đẳng Cấp",
+    "detail": "Cả ngày tổ chức Hội nghị tại Ballroom tiêu chuẩn quốc tế (bao gồm 2 tiệc trà Tea-break, màn hình LED, âm thanh hội nghị). Tối Gala Dinner sang trọng tôn vinh đối tác & nhân sự xuất sắc."
+   },
+   {
+    "day": "Ngày 3: Tham Quan Bắc Đảo / Safari – Tiễn Đoàn",
+    "detail": "Buffet sáng tại Resort, tự do trải nghiệm tiện ích 5★ hoặc tham quan Vinpearl Safari trước khi xe tiễn đoàn ra sân bay."
+   }
+  ]
+ },
+ {
+  "id": "pkg-5",
+  "category": "mice",
+  "badge": "Executive VIP • 3N2Đ",
+  "title": "Gói Incentive Travel 3N2Đ Dành Cho Ban Lãnh Đạo / Top Sales",
+  "duration": "3 Ngày 2 Đêm",
+  "size": "15 – 60 khách",
+  "hotel": "Resort 5★ Bãi Khem (Premier Village)",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Nghỉ dưỡng Biệt thự biển 5★ Bãi Khem",
+   "Du thuyền riêng ngắm hoàng hôn & câu cá",
+   "Tiệc tối Fine Dining riêng tư bên bờ biển",
+   "Tùy chọn trải nghiệm Golf 18 hố"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón VIP – Nghỉ Dưỡng Villa 5★ Bãi Khem",
+    "detail": "Xe limousine / xe VIP đón sân bay, nhận phòng Resort 5★ đẳng cấp tại Bãi Khem. Tự do tận hưởng spa, hồ bơi vô cực và tiệc tối hải sản thượng hạng."
+   },
+   {
+    "day": "Ngày 2: Du Thuyền Riêng Khám Phá Đảo – Tiệc Tối Riêng Tư Bãi Biển",
+    "detail": "Trải nghiệm du thuyền riêng tham quan các hòn đảo hoang sơ phía Nam, lặn ngắm san hô, thưởng thức tiệc nhẹ trên boong tàu. Tối tổ chức tiệc tri ân Top Sales bên bờ biển."
+   },
+   {
+    "day": "Ngày 3: Trải Nghiệm Golf / Thư Giãn – Tiễn Sân Bay",
+    "detail": "Tự do chơi Golf hoặc nghỉ dưỡng tại biệt thự biển. Xe VIP tiễn đoàn ra sân bay Phú Quốc."
+   }
+  ]
+ },
+ {
+  "id": "pkg-6",
+  "category": "3n2d",
+  "badge": "Tối Ưu Ngân Sách • 3N2Đ",
+  "title": "Tour Company Trip Tiết Kiệm 3N2Đ: Khám Phá Đảo Ngọc Chuẩn Bản Địa",
+  "duration": "3 Ngày 2 Đêm",
+  "size": "25 – 300 khách",
+  "hotel": "Khách sạn 3★+ Trung tâm Dương Đông",
+  "price": "Liên hệ báo giá",
+  "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80",
+  "highlights": [
+   "Tối ưu ngân sách cho doanh nghiệp SME",
+   "Vẫn đầy đủ Team Building + Gala Dinner",
+   "Khám phá trọn vẹn Nam Đảo & Chợ Đêm",
+   "Tuỳ chọn chụp ảnh đoàn"
+  ],
+  "days": [
+   {
+    "day": "Ngày 1: Đón Sân Bay – Check-in Nam Đảo – Chợ Đêm Phú Quốc",
+    "detail": "Đón đoàn tại sân bay, nhận phòng khách sạn 3★+ gần biển. Chiều tham quan Sunset Town, Chùa Hộ Quốc. Tối tự do khám phá ẩm thực Chợ Đêm Phú Quốc."
+   },
+   {
+    "day": "Ngày 2: Tour Cano Đảo – Team Building Bãi Biển – Gala Dinner",
+    "detail": "Sáng trải nghiệm tour cano khám phá đảo hoang sơ. Chiều tổ chức Team Building sôi động tại bãi biển. Tối Gala Dinner vui nhộn với thực đơn hải sản địa phương."
+   },
+   {
+    "day": "Ngày 3: Tham Quan Cơ Sở Đặc Sản – Tiễn Sân Bay",
+    "detail": "Ăn sáng, tham quan cơ sở sản xuất rượu sim, nước mắm, tiêu Phú Quốc và tiễn đoàn ra sân bay."
+   }
+  ]
+ }
+]
