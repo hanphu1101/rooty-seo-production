@@ -1,0 +1,442 @@
+/* ===================================================================================================
+ * Rooty · Trang chi tiết khách sạn (chị Hân 26/12/2026) — snippet riêng, loại nội dung «Khách sạn» (khach_san), URL /khach-san/<slug>/.
+ * - Giao diện: mẫu chị gửi 26/12/2026 (header + 5 ảnh + mục + hạng phòng + tiện ích + khung yêu cầu báo giá bên phải).
+ * - Dữ liệu: wiki «KHÁCH SẠN · Thông Tin KS Chi Tiết» (qua danh sách khách sạn của trang Dịch vụ) + ô CMS từng khách sạn (ảnh, mô tả, chi tiết hạng phòng…).
+ *   Không giá, không giá gạch, không «cam kết rẻ hơn», «5 phút», «24/7» khi chưa có nguồn; ô trống thì ẩn phần đó.
+ * - Luật trang hàng loạt (CLAUDE.md): làm 1–3 trang mẫu (nháp) cho chị duyệt trước, mỗi đợt ≤ 20 trang.
+ * - Form gửi qua Contact Form 7 (#83196 như trang Dịch vụ), đặt phòng = gửi yêu cầu chờ Rooty xác nhận.
+ * =================================================================================================== */
+
+add_action( 'init', function () {
+	register_post_type( 'khach_san', array(
+		'labels'       => array( 'name' => 'Khách sạn', 'singular_name' => 'Khách sạn', 'add_new_item' => 'Thêm khách sạn', 'edit_item' => 'Sửa khách sạn', 'menu_name' => 'Khách sạn (trang chi tiết)' ),
+		'public'       => true,
+		'has_archive'  => false,
+		'rewrite'      => array( 'slug' => 'khach-san', 'with_front' => false ),
+		'menu_icon'    => 'dashicons-building',
+		'menu_position'=> 26,
+		'supports'     => array( 'title', 'thumbnail', 'revisions' ),
+		'show_in_rest' => true,
+	) );
+	if ( '1' !== get_option( 'rooty_ks_rewrite' ) ) { // đường dẫn /khach-san/… chạy ngay lần đầu, không phải vào Cài đặt › Đường dẫn
+		flush_rewrite_rules( false );
+		update_option( 'rooty_ks_rewrite', '1' );
+	}
+} );
+
+/* ---------- CMS từng khách sạn ---------- */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	$f = function ( $k, $l, $t = 'text', $x = array() ) {
+		return array_merge( array( 'key' => 'field_rtks_' . $k, 'name' => 'ks_' . $k, 'label' => $l, 'type' => $t ), $x );
+	};
+	$w = function ( $n ) {
+		return array( 'wrapper' => array( 'width' => (string) $n ) );
+	};
+	$ta = array( 'rows' => 4, 'new_lines' => '' );
+	acf_add_local_field_group( array(
+		'key'      => 'group_rtks',
+		'title'    => 'Rooty · Trang chi tiết khách sạn',
+		'position' => 'acf_after_title',
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'khach_san' ) ) ),
+		'fields'   => array(
+			array( 'key' => 'field_rtks_tab_1', 'label' => '① Thông tin chính', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'sao', 'Hạng sao (0 = căn hộ)', 'number', $w( 15 ) + array( 'min' => 0, 'max' => 5 ) ),
+			$f( 'khu', 'Khu vực', 'select', $w( 25 ) + array( 'choices' => array( 'Dương Đông' => 'Dương Đông', 'Bãi Trường' => 'Bãi Trường', 'An Thới / Địa Trung Hải' => 'An Thới / Địa Trung Hải', 'Bắc Đảo / Vinpearl' => 'Bắc Đảo / Vinpearl' ) ) ),
+			$f( 'uu_tien', 'Nhãn «Rooty ưu tiên đặt»', 'true_false', $w( 20 ) + array( 'ui' => 1 ) ),
+			$f( 'dia_chi', 'Địa chỉ', 'text', $w( 40 ) ),
+			$f( 'ban_do', 'Link Google Maps (nút «Xem trên bản đồ» + khung bản đồ)', 'url', $w( 60 ) ),
+			$f( 'noi_bat', 'Điểm nổi bật dưới tên (mỗi dòng một ý; trống = ăn sáng + tiện ích)', 'textarea', $w( 40 ) + $ta ),
+			$f( 'anh', 'Ảnh (ảnh đầu = ảnh lớn; 5 ảnh hiện ở đầu trang). Chỉ dùng ảnh Rooty / khách sạn cho phép.', 'gallery', array( 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append' ) ),
+			$f( 'anh_goc', 'Thư mục ảnh gốc của khách sạn (Drive, chỉ để đội tải ảnh — không hiện ngoài trang; tránh thư mục «Do Not Use»)', 'url', array() ),
+			$f( 'mo_ta', 'Giới thiệu (trống = câu tự ghép từ thông tin bên dưới)', 'textarea', array( 'rows' => 6, 'new_lines' => 'wpautop' ) ),
+			array( 'key' => 'field_rtks_tab_2', 'label' => '② Hạng phòng', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'phong', 'Hạng phòng (giá hiện «Liên hệ báo giá»)', 'repeater', array(
+				'layout' => 'block', 'button_label' => 'Thêm hạng phòng', 'collapsed' => 'field_rtks_phong__ten',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtks_phong__ten', 'name' => 'ten', 'label' => 'Tên hạng phòng', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
+					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh', 'type' => 'image', 'return_format' => 'url', 'preview_size' => 'thumbnail', 'wrapper' => array( 'width' => '20' ) ),
+					array( 'key' => 'field_rtks_phong__thong_so', 'name' => 'thong_so', 'label' => 'Thông số (diện tích · sức chứa · giường…)', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
+					array( 'key' => 'field_rtks_phong__uu_dai', 'name' => 'uu_dai', 'label' => 'Bao gồm (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
+				),
+			) ),
+			array( 'key' => 'field_rtks_tab_3', 'label' => '③ Tiện ích & chính sách', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'tien_ich', 'Tiện ích (mỗi dòng một ý)', 'textarea', $w( 50 ) + $ta ),
+			$f( 'di_chuyen', 'Thời gian di chuyển (mỗi dòng: nơi | phút)', 'textarea', $w( 50 ) + $ta ),
+			$f( 'an_sang', 'Ăn sáng', 'text', $w( 34 ) ),
+			$f( 'nhan_phong', 'Giờ nhận phòng', 'text', $w( 33 ) ),
+			$f( 'tra_phong', 'Giờ trả phòng', 'text', $w( 33 ) ),
+			$f( 'huy', 'Chính sách huỷ (ngắn)', 'text', $w( 50 ) ),
+			$f( 'chinh_sach', 'Chính sách khác (mỗi dòng một ý: trẻ em, giường phụ, thú cưng…)', 'textarea', $w( 50 ) + $ta ),
+		),
+	) );
+} );
+
+/* Tạo trang nháp từ danh sách khách sạn của trang Dịch vụ (wiki) — mỗi lần ≤ 20 trang (luật trang hàng loạt). */
+add_action( 'admin_notices', function () {
+	$sc = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $sc || 'edit-khach_san' !== $sc->id || ! function_exists( 'rooty_dv_ks' ) ) {
+		return;
+	}
+	$co = array();
+	foreach ( get_posts( array( 'post_type' => 'khach_san', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+		$co[ (string) get_post_meta( $id, 'ks_ma', true ) ] = 1;
+	}
+	$o = '';
+	foreach ( rooty_dv_ks() as $h ) {
+		if ( empty( $co[ $h['name'] ] ) ) {
+			$o .= '<label style="display:inline-block;width:24%;margin:2px 0"><input type="checkbox" name="ks[]" value="' . esc_attr( $h['name'] ) . '"> ' . esc_html( $h['name'] ) . '</label>';
+		}
+	}
+	if ( ! $o ) {
+		return;
+	}
+	echo '<div class="notice notice-info"><form method="post"><p><strong>Tạo trang khách sạn (nháp) từ danh sách wiki</strong> — chọn tối đa 20 khách sạn / lần (luật trang hàng loạt: duyệt trang mẫu trước). Trang tạo ra ở dạng Nháp, điền ảnh / mô tả / hạng phòng rồi mới đăng.</p><p>' . $o . '</p><p>'
+		. wp_nonce_field( 'rooty_ks_tao', '_rtks', true, false ) . '<input type="hidden" name="rooty_ks_tao" value="1"><button class="button button-primary">Tạo trang nháp</button></p></form></div>';
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_ks_tao'] ) || ! current_user_can( 'edit_posts' ) || ! check_admin_referer( 'rooty_ks_tao', '_rtks' ) || ! function_exists( 'rooty_dv_ks' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$chon = array_slice( array_map( 'sanitize_text_field', (array) ( $_POST['ks'] ?? array() ) ), 0, 20 );
+	foreach ( rooty_dv_ks() as $h ) {
+		if ( ! in_array( $h['name'], $chon, true ) ) {
+			continue;
+		}
+		$ten = $h['name'] . ( false === stripos( $h['name'], 'phú quốc' ) ? ' Phú Quốc' : '' );
+		$id  = wp_insert_post( array( 'post_type' => 'khach_san', 'post_status' => 'draft', 'post_title' => $ten, 'post_name' => sanitize_title( remove_accents( $ten ) ) ) );
+		if ( ! $id || is_wp_error( $id ) ) {
+			continue;
+		}
+		update_post_meta( $id, 'ks_ma', $h['name'] );
+		$dc = array();
+		foreach ( (array) $h['travel'] as $noi => $phut ) {
+			$dc[] = $noi . ' | ' . $phut;
+		}
+		$set = array( 'sao' => (int) $h['stars'], 'khu' => $h['area'], 'uu_tien' => empty( $h['top'] ) ? 0 : 1, 'dia_chi' => $h['address'], 'tien_ich' => implode( "\n", (array) $h['amenities'] ),
+			'di_chuyen' => implode( "\n", $dc ), 'an_sang' => $h['breakfast'], 'nhan_phong' => $h['checkin'], 'tra_phong' => $h['checkout'], 'huy' => $h['cancel'] );
+		foreach ( $set as $k => $v ) {
+			update_field( 'field_rtks_' . $k, $v, $id );
+		}
+		update_field( 'field_rtks_phong', array_map( function ( $r ) {
+			return array( 'field_rtks_phong__ten' => $r );
+		}, (array) $h['rooms'] ), $id );
+	}
+	wp_safe_redirect( admin_url( 'edit.php?post_type=khach_san&post_status=draft' ) );
+	exit;
+} );
+
+/* ---------- Dựng trang ---------- */
+function rooty_ks_dong( $s ) {
+	return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $s ) ), 'strlen' ) );
+}
+
+function rooty_ks_trang( $id ) {
+	$g    = function ( $k ) use ( $id ) {
+		return get_field( 'ks_' . $k, $id );
+	};
+	$e    = 'esc_html';
+	$ten  = get_the_title( $id );
+	$sao  = (int) $g( 'sao' );
+	$khu  = (string) $g( 'khu' );
+	$dc   = array();
+	foreach ( rooty_ks_dong( $g( 'di_chuyen' ) ) as $d ) {
+		$p = array_map( 'trim', explode( '|', $d ) );
+		if ( isset( $p[1] ) && (int) $p[1] > 0 ) {
+			$dc[ $p[0] ] = (int) $p[1];
+		}
+	}
+	$ti   = rooty_ks_dong( $g( 'tien_ich' ) );
+	$nb   = rooty_ks_dong( $g( 'noi_bat' ) ) ?: array_filter( array_merge( array( (string) $g( 'an_sang' ) ), array_slice( $ti, 0, 4 ) ) );
+	$tat  = array_values( array_filter( (array) $g( 'anh' ), 'is_array' ) ); // gallery trống trả '' → bỏ
+	$anh  = array_slice( $tat, 0, 5 );
+	$tong = count( $tat );
+	$phong = array_values( array_filter( (array) $g( 'phong' ), function ( $r ) {
+		return is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) );
+	} ) );
+	$map  = (string) $g( 'ban_do' );
+	$gan  = '';
+	if ( $dc ) {
+		asort( $dc );
+		$gan = 'Khoảng ' . reset( $dc ) . ' phút tới ' . key( $dc );
+	}
+	$mo   = (string) $g( 'mo_ta' );
+	if ( '' === trim( wp_strip_all_tags( $mo ) ) ) { // câu tự ghép từ dữ liệu có thật (wiki), không thêm số liệu
+		$c   = array( $ten . ' là ' . ( $sao ? 'khách sạn ' . $sao . ' sao' : 'căn hộ / khách sạn' ) . ( $khu ? ' ở khu ' . $khu : '' ) . ( $g( 'dia_chi' ) ? ', địa chỉ ' . $g( 'dia_chi' ) : '' ) . '.' );
+		if ( $dc ) {
+			$c[] = 'Từ khách sạn đi ' . implode( ', ', array_map( function ( $n, $p ) {
+				return $n . ' khoảng ' . $p . ' phút';
+			}, array_keys( $dc ), $dc ) ) . '.';
+		}
+		if ( $ti ) {
+			$c[] = 'Tiện ích: ' . mb_strtolower( implode( ', ', $ti ) ) . '.';
+		}
+		$c[] = 'Rooty Trip kiểm tra phòng trống và báo giá theo ngày ở, hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.';
+		$mo  = '<p>' . esc_html( implode( ' ', $c ) ) . '</p>';
+	}
+	$h  = '<div class="rt-ks"><main class="rt-container">';
+	$h .= '<nav class="rt-breadcrumb" aria-label="Breadcrumb"><a href="' . esc_url( home_url( '/' ) ) . '">Trang chủ</a> <span>/</span> <a href="' . esc_url( home_url( '/dich-vu/#khach-san' ) ) . '">Khách sạn Phú Quốc</a>'
+		. ( $khu ? ' <span>/</span> <span>' . $e( $khu ) . '</span>' : '' ) . ' <span>/</span> <strong>' . $e( $ten ) . '</strong></nav>';
+	$h .= '<header class="rt-hotel-header"><div class="rt-badges-row">' . ( $khu ? '<span class="rt-badge rt-badge-area">📍 ' . $e( $khu ) . '</span>' : '' )
+		. ( $sao ? '<span class="rt-stars" aria-label="' . $sao . ' sao">' . str_repeat( '★', $sao ) . '</span>' : '' )
+		. ( $g( 'uu_tien' ) ? '<span class="rt-badge rt-badge-priority">🏷️ Rooty Ưu Tiên Đặt</span>' : '' ) . '</div>'
+		. '<h1 class="rt-hotel-title">' . $e( $ten ) . '</h1><div class="rt-hotel-address">' . ( $g( 'dia_chi' ) ? '<span>📍 ' . $e( $g( 'dia_chi' ) ) . '</span>' : '' )
+		. ( $map ? '<span>—</span><a href="' . esc_url( $map ) . '" class="rt-map-link" target="_blank" rel="noopener">Xem trên bản đồ</a>' : '' ) . ( $gan ? '<span>(' . $e( $gan ) . ')</span>' : '' ) . '</div>';
+	if ( $nb ) {
+		$h .= '<div class="rt-highlight-pills">' . implode( '', array_map( function ( $x ) {
+			return '<span class="rt-pill"><span class="rt-check">✓</span> ' . esc_html( $x ) . '</span>';
+		}, $nb ) ) . '</div>';
+	}
+	$h .= '</header><section class="rt-gallery">';
+	if ( $anh ) {
+		foreach ( $anh as $i => $a ) {
+			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '"><img src="' . esc_url( $a['sizes'][ $i ? 'medium_large' : 'large' ] ?? $a['url'] ) . '" alt="' . esc_attr( $a['alt'] ?: $ten ) . '"' . ( $i ? ' loading="lazy"' : '' ) . '>'
+				. ( 4 === $i && $tong > 5 ? '<span class="rt-gallery-btn">📷 ' . $tong . ' ảnh</span>' : '' ) . '</div>';
+		}
+		for ( $i = count( $anh ); $i < 5; $i++ ) {
+			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '" style="background:linear-gradient(135deg,#31827b,#164e49)"></div>';
+		}
+	} else {
+		$h .= '<div class="rt-gallery-item main rt-gallery-trong" style="background:linear-gradient(135deg,#31827b,#164e49)">' . $e( $ten ) . '<br><small style="opacity:.8;font-weight:500">Ảnh khách sạn: đang cập nhật</small></div>';
+		for ( $i = 1; $i < 5; $i++ ) {
+			$h .= '<div class="rt-gallery-item" style="background:linear-gradient(135deg,#eaf3ef,#c9e1de)"></div>';
+		}
+	}
+	$h .= '</section><nav class="rt-subnav"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
+		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></nav>';
+	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div><div class="rt-quick-info-row">'
+		. ( $g( 'nhan_phong' ) ? '<span class="rt-info-chip">🕒 Nhận phòng: ' . $e( $g( 'nhan_phong' ) ) . '</span>' : '' ) . ( $g( 'tra_phong' ) ? '<span class="rt-info-chip">🕒 Trả phòng: ' . $e( $g( 'tra_phong' ) ) . '</span>' : '' )
+		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
+	if ( $phong ) {
+		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
+		foreach ( $phong as $r ) {
+			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
+			$h .= '<article class="rt-room-card' . ( empty( $r['anh'] ) ? ' khong-anh' : '' ) . '">' . ( empty( $r['anh'] ) ? '' : '<div class="rt-room-thumb"><img src="' . esc_url( $r['anh'] ) . '" alt="' . esc_attr( $r['ten'] ) . '" loading="lazy"></div>' )
+				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['thong_so'] ) ? '<p class="rt-room-specs">' . $e( $r['thong_so'] ) . '</p>' : '' )
+				. ( $uu ? '<p class="rt-room-perks">' . implode( ' • ', array_map( function ( $x ) {
+					return '✓ ' . esc_html( $x );
+				}, $uu ) ) . '</p>' : '' ) . '</div><div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
+				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Gửi yêu cầu →</button></div></article>';
+		}
+		$h .= '</div></section>';
+	}
+	if ( $ti ) {
+		$h .= '<section id="tien-ich" class="rt-section"><h2 class="rt-section-title">Tiện ích nổi bật</h2><div class="rt-amenities-grid">' . implode( '', array_map( function ( $x ) {
+			return '<div class="rt-amenity-item"><span class="rt-check">✓</span> ' . esc_html( $x ) . '</div>';
+		}, $ti ) ) . '</div></section>';
+	}
+	if ( $dc || $map ) {
+		$h .= '<section id="vi-tri" class="rt-section"><h2 class="rt-section-title">Vị trí & thời gian di chuyển</h2>' . ( $dc ? '<div class="rt-quick-info-row" style="margin-bottom:14px">' . implode( '', array_map( function ( $n, $p ) {
+			return '<span class="rt-info-chip">🚗 ~' . (int) $p . ' phút tới ' . esc_html( $n ) . '</span>';
+		}, array_keys( $dc ), $dc ) ) . '</div>' : '' )
+			. ( $map ? '<div class="rt-map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' . rawurlencode( $ten . ' ' . $g( 'dia_chi' ) ) . '&output=embed" title="Bản đồ ' . esc_attr( $ten ) . '"></iframe></div>' : '' ) . '</section>';
+	}
+	$cs = array_filter( array_merge( array( $g( 'huy' ) ? 'Huỷ phòng: ' . $g( 'huy' ) : '' ), rooty_ks_dong( $g( 'chinh_sach' ) ), array( 'Đặt phòng qua Rooty Trip là gửi yêu cầu: Rooty kiểm tra phòng trống với khách sạn, báo giá theo ngày ở và hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.' ) ) );
+	$h .= '<section id="chinh-sach" class="rt-section"><h2 class="rt-section-title">Chính sách</h2><ul class="rt-policy">' . implode( '', array_map( function ( $x ) {
+		return '<li>' . esc_html( $x ) . '</li>';
+	}, $cs ) ) . '</ul></section></div>';
+	// khung yêu cầu báo giá
+	$h .= '<aside class="rt-sidebar"><div class="rt-booking-card" id="rtBookingFormBox"><div class="rt-booking-banner">🏨 Đặt phòng qua Rooty Trip</div>'
+		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Yêu cầu tư vấn & báo giá</h3>'
+		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nhan">Nhận phòng</label><input type="date" class="rt-input" id="rtks-nhan" required></div><div><label for="rtks-tra">Trả phòng</label><input type="date" class="rt-input" id="rtks-tra" required></div></div>'
+		. '<div class="rt-form-group"><label for="rtks-khach">Số khách</label><select class="rt-select" id="rtks-khach"><option>2 người lớn (1 phòng)</option><option>2 người lớn, 1 trẻ em (1 phòng)</option><option>2 người lớn, 2 trẻ em (1 phòng)</option><option>4 người lớn, 2 trẻ em (2 phòng)</option><option>Đoàn đông / công ty (ghi chú khi Rooty gọi)</option></select></div>'
+		. '<div class="rt-form-group"><label for="rtks-phong">Hạng phòng</label><select class="rt-select" id="rtks-phong"><option value="">Để Rooty tư vấn</option>' . implode( '', array_map( function ( $r ) {
+			return '<option value="' . esc_attr( $r['ten'] ) . '">' . esc_html( $r['ten'] ) . '</option>';
+		}, $phong ) ) . '</select></div>'
+		. '<div class="rt-form-group"><label for="rtks-ten">Họ tên</label><input type="text" class="rt-input" id="rtks-ten" autocomplete="name" required></div>'
+		. '<div class="rt-form-group"><label for="rtks-sdt">Số điện thoại / Zalo</label><input type="tel" class="rt-input" id="rtks-sdt" autocomplete="tel" placeholder="09xxxxxxxx" required></div>'
+		. '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>'
+		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Báo Giá</button>'
+		. '<div class="rt-trust-list"><div><span class="rt-check">✓</span> Tư vấn miễn phí qua điện thoại / Zalo</div><div><span class="rt-check">✓</span> Phòng chỉ giữ khi Rooty đã xác nhận</div><div><span class="rt-check">✓</span> Đặt kèm vé VinWonders, tour, xe đưa đón</div></div>'
+		. '</form></div></aside></div></main></div>';
+	return $h;
+}
+
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! is_singular( 'khach_san' ) ) {
+		return;
+	}
+	$id = get_queried_object_id();
+	// Xem trước: ACF đọc bản revision (trống ô) thay vì bài → đọc thẳng bài (bấm «Lưu nháp» rồi xem trước).
+	add_filter( 'acf/validate_post_id', function ( $p, $goc ) {
+		return $goc;
+	}, 20, 2 );
+	add_action( 'wp_head', function () {
+		echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">' . "\n";
+	}, 20 );
+	get_header();
+	echo rooty_ks_trang( $id ); // phpcs:ignore — đã escape từng ô
+	echo '<div class="rt-ks-cf7" aria-hidden="true">' . do_shortcode( '[contact-form-7 id="83196"]' ) . '</div>';
+	?>
+<style id="rt-ks-css">
+<?php echo <<<'RTKS'
+/* Trang chi tiết khách sạn — CSS theo mẫu chị Hân gửi 26/12/2026, gói trong .rt-ks (không đụng header / footer theme) */
+.rt-ks { --rt-teal: #31827B; --rt-teal-dark: #164E49; --rt-teal-light: #EBF5F4; --rt-coral: #EE826C; --rt-coral-dark: #E06A52; --rt-coral-bg: #FFF3F0; --rt-gold: #F59E0B;
+  --rt-bg-cream: #FFFBF4; --rt-surface: #FFFFFF; --rt-border: #EAE3D5; --rt-text-dark: #1E293B; --rt-text-muted: #64748B; --rt-radius-lg: 16px; --rt-radius-md: 12px; --rt-radius-sm: 8px;
+  font-family: 'Be Vietnam Pro', sans-serif; background-color: var(--rt-bg-cream); color: var(--rt-text-dark); line-height: 1.5; font-size: 16px; }
+.rt-ks *, .rt-ks *::before, .rt-ks *::after { box-sizing: border-box; }
+.rt-ks h1, .rt-ks h2, .rt-ks h3, .rt-ks p { margin: 0; padding: 0; }
+.rt-ks a { color: inherit; text-decoration: none; }
+.rt-ks .rt-container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 60px; }
+.rt-ks .rt-breadcrumb { font-size: 12.5px; color: var(--rt-text-muted); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rt-ks .rt-breadcrumb a:hover { color: var(--rt-teal); }
+.rt-ks .rt-hotel-header { margin-bottom: 20px; }
+.rt-ks .rt-badges-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rt-ks .rt-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+.rt-ks .rt-badge-area { background: var(--rt-teal-light); color: var(--rt-teal-dark); }
+.rt-ks .rt-badge-priority { background: #9B7436; color: #FFFFFF; }
+.rt-ks .rt-stars { color: var(--rt-gold); font-size: 14px; letter-spacing: 1px; }
+.rt-ks .rt-hotel-title { font-size: 28px; font-weight: 800; color: var(--rt-teal-dark); letter-spacing: -0.02em; margin-bottom: 6px; text-transform: uppercase; line-height: 1.2; }
+.rt-ks .rt-hotel-address { font-size: 13.5px; color: var(--rt-text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.rt-ks .rt-map-link { color: var(--rt-teal); font-weight: 600; text-decoration: underline; }
+.rt-ks .rt-highlight-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt-ks .rt-pill { font-size: 12.5px; font-weight: 500; color: var(--rt-teal-dark); background: #FFFFFF; border: 1px solid #D9E6E4; padding: 5px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+.rt-ks .rt-gallery { display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 195px 195px; gap: 10px; border-radius: var(--rt-radius-lg); overflow: hidden; margin-bottom: 24px; }
+.rt-ks .rt-gallery-item { position: relative; overflow: hidden; background: #E2E8F0; }
+.rt-ks .rt-gallery-item.main { grid-row: span 2; }
+.rt-ks .rt-gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+.rt-ks .rt-gallery-item:hover img { transform: scale(1.03); }
+.rt-ks .rt-gallery-trong { display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; font-weight: 700; padding: 12px; }
+.rt-ks .rt-gallery-btn { position: absolute; right: 12px; bottom: 12px; background: rgba(15, 23, 42, 0.78); color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: var(--rt-radius-sm); border: none; cursor: pointer; backdrop-filter: blur(4px); }
+.rt-ks .rt-subnav { display: flex; gap: 24px; border-bottom: 1px solid var(--rt-border); margin-bottom: 24px; overflow-x: auto; white-space: nowrap; }
+.rt-ks .rt-subnav-link { font-size: 14px; font-weight: 600; color: var(--rt-text-muted); padding: 12px 0; border-bottom: 2.5px solid transparent; transition: all 0.2s ease; }
+.rt-ks .rt-subnav-link.active, .rt-ks .rt-subnav-link:hover { color: var(--rt-teal-dark); border-bottom-color: var(--rt-teal); }
+.rt-ks .rt-main-layout { display: grid; grid-template-columns: 1fr 350px; gap: 28px; align-items: start; }
+.rt-ks .rt-section { margin-bottom: 32px; scroll-margin-top: 90px; }
+.rt-ks .rt-section-title { font-size: 19px; font-weight: 800; color: var(--rt-teal-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.rt-ks .rt-desc { font-size: 14px; color: #334155; margin-bottom: 16px; line-height: 1.65; }
+.rt-ks .rt-desc p + p { margin-top: 10px; }
+.rt-ks .rt-quick-info-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.rt-ks .rt-info-chip { font-size: 12.5px; font-weight: 500; background: #FFFFFF; border: 1px solid var(--rt-border); padding: 7px 12px; border-radius: var(--rt-radius-sm); display: inline-flex; align-items: center; gap: 6px; color: var(--rt-text-dark); }
+.rt-ks .rt-room-list { display: flex; flex-direction: column; gap: 14px; }
+.rt-ks .rt-room-card { background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); padding: 14px; display: grid; grid-template-columns: 180px 1fr 155px; gap: 16px; align-items: center; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr 155px; }
+.rt-ks .rt-room-card:hover { border-color: var(--rt-teal); box-shadow: 0 6px 18px rgba(49, 130, 123, 0.08); }
+.rt-ks .rt-room-thumb { width: 100%; height: 122px; border-radius: var(--rt-radius-sm); overflow: hidden; background: #E2E8F0; }
+.rt-ks .rt-room-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rt-ks .rt-room-details { display: flex; flex-direction: column; gap: 6px; }
+.rt-ks .rt-room-name { font-size: 15.5px; font-weight: 700; color: var(--rt-text-dark); }
+.rt-ks .rt-room-specs { font-size: 12.5px; color: var(--rt-text-muted); line-height: 1.45; }
+.rt-ks .rt-room-perks { font-size: 12.5px; color: var(--rt-teal-dark); font-weight: 500; line-height: 1.45; }
+.rt-ks .rt-room-action { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px dashed var(--rt-border); padding-left: 14px; }
+.rt-ks .rt-contact-price { font-size: 13px; font-weight: 700; color: var(--rt-coral-dark); margin-bottom: 4px; }
+.rt-ks .rt-btn-coral { background: var(--rt-coral); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; border: none; border-radius: var(--rt-radius-sm); padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s ease; white-space: nowrap; }
+.rt-ks .rt-btn-coral:hover { background: var(--rt-coral-dark); }
+.rt-ks .rt-btn-coral:disabled { opacity: .6; cursor: wait; }
+.rt-ks .rt-amenities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; background: #FFFFFF; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); padding: 18px; }
+.rt-ks .rt-amenity-item { font-size: 13.5px; color: var(--rt-text-dark); display: flex; align-items: center; gap: 8px; }
+.rt-ks .rt-check { color: var(--rt-teal); font-weight: 800; }
+.rt-ks .rt-policy { background: #FFFFFF; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); padding: 16px 18px; font-size: 13.5px; color: #334155; }
+.rt-ks .rt-policy li { margin: 0 0 6px 18px; }
+.rt-ks .rt-map { border-radius: var(--rt-radius-md); overflow: hidden; border: 1px solid var(--rt-border); height: 300px; }
+.rt-ks .rt-map iframe { width: 100%; height: 100%; border: 0; }
+.rt-ks .rt-sidebar { position: sticky; top: 90px; }
+.rt-ks .rt-booking-card { background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-lg); overflow: hidden; box-shadow: 0 10px 28px rgba(22, 78, 73, 0.08); }
+.rt-ks .rt-booking-banner { background: var(--rt-teal-dark); color: #FFFFFF; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; padding: 11px 18px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; }
+.rt-ks .rt-booking-body { padding: 20px 18px; }
+.rt-ks .rt-booking-title { font-size: 17px; font-weight: 800; color: var(--rt-text-dark); margin-bottom: 14px; }
+.rt-ks .rt-form-group { margin-bottom: 12px; }
+.rt-ks .rt-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rt-ks .rt-form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--rt-text-muted); margin-bottom: 3px; }
+.rt-ks .rt-input, .rt-ks .rt-select { width: 100%; font-family: inherit; font-size: 13.5px; color: var(--rt-text-dark); background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: var(--rt-radius-sm); padding: 10px 12px; outline: none; transition: border-color 0.2s ease; height: auto; }
+.rt-ks .rt-input:focus, .rt-ks .rt-select:focus { border-color: var(--rt-teal); }
+.rt-ks .rt-price-box { background: var(--rt-coral-bg); border: 1px solid #FBD5CC; border-radius: var(--rt-radius-md); padding: 14px; margin: 16px 0; }
+.rt-ks .rt-price-label { font-size: 12px; color: var(--rt-text-muted); margin-bottom: 2px; }
+.rt-ks .rt-price-main { font-size: 20px; font-weight: 800; color: var(--rt-coral-dark); }
+.rt-ks .rt-price-sub { font-size: 11.5px; font-weight: 600; color: #9A3412; margin-top: 3px; }
+.rt-ks .rt-btn-full { width: 100%; padding: 12px 16px; font-size: 14.5px; }
+.rt-ks .rt-trust-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #334155; }
+.rt-ks .rt-loi { font-size: 12.5px; font-weight: 600; color: var(--rt-coral-dark); margin: 6px 0 0; }
+.rt-ks .rt-ts { margin: 8px 0; min-height: 66px; }
+.rt-ks .rt-xong { text-align: center; padding: 26px 18px; }
+.rt-ks .rt-xong h3 { font-size: 17px; font-weight: 800; color: var(--rt-teal-dark); margin-bottom: 8px; }
+.rt-ks .rt-xong p { font-size: 13px; color: #334155; }
+.rt-ks-cf7 { position: absolute; left: -10000px; top: 0; width: 320px; height: 90px; overflow: hidden; }
+@media (max-width: 1024px) { .rt-ks .rt-main-layout { grid-template-columns: 1fr; } .rt-ks .rt-sidebar { position: static; } }
+@media (max-width: 768px) {
+  .rt-ks .rt-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 120px; }
+  .rt-ks .rt-gallery-item.main { grid-column: span 2; grid-row: span 1; }
+  .rt-ks .rt-gallery-item:nth-child(n+4) { display: none; }
+  .rt-ks .rt-room-card, .rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr; }
+  .rt-ks .rt-room-action { border-left: none; border-top: 1px dashed var(--rt-border); padding-left: 0; padding-top: 12px; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; }
+  .rt-ks .rt-amenities-grid { grid-template-columns: repeat(2, 1fr); }
+  .rt-ks .rt-hotel-title { font-size: 22px; }
+}
+RTKS;
+?>
+</style>
+<script id="rt-ks-js">
+<?php echo 'window.RT_KS_TEN = ' . wp_json_encode( get_the_title( $id ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ";\n"; ?>
+<?php echo <<<'RTKS'
+/* Trang chi tiết khách sạn: chọn hạng phòng → điền vào khung bên phải; gửi yêu cầu qua Contact Form 7 (form ẩn .rt-ks-cf7, Turnstile); gửi xong mới báo «đã gửi». */
+(function () {
+  var f = document.getElementById('rt-ks-form');
+  if (!f) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  $('rtks-nhan').min = iso(0); $('rtks-tra').min = iso(1);
+  $('rtks-nhan').addEventListener('change', function () { if ($('rtks-tra').value <= this.value) { var d = new Date(this.value); d.setDate(d.getDate() + 1); $('rtks-tra').value = d.toISOString().slice(0, 10); } });
+  document.querySelectorAll('[data-ks-phong]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('rtks-phong').value = b.getAttribute('data-ks-phong');
+      $('rtBookingFormBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { $('rtks-ten').focus(); }, 400);
+    });
+  });
+  document.querySelectorAll('.rt-ks .rt-subnav-link').forEach(function (a) {
+    a.addEventListener('click', function () { document.querySelectorAll('.rt-ks .rt-subnav-link').forEach(function (x) { x.classList.toggle('active', x === a); }); });
+  });
+
+  var cf = document.querySelector('.rt-ks-cf7 form.wpcf7-form'), loi = $('rtks-loi'), nut = f.querySelector('button[type="submit"]');
+  var sitekey = cf && cf.querySelector('[data-sitekey]') ? cf.querySelector('[data-sitekey]').getAttribute('data-sitekey') : '';
+  var bao = function (t) { loi.textContent = t; loi.hidden = !t; };
+  var ngay = function (s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ten = $('rtks-ten').value.trim(), sdt = $('rtks-sdt').value.trim();
+    if (!$('rtks-nhan').value || !$('rtks-tra').value) { bao('Vui lòng chọn ngày nhận và trả phòng.'); return; }
+    if (!ten || sdt.replace(/\D/g, '').length < 9) { bao('Vui lòng nhập họ tên và số điện thoại / Zalo.'); return; }
+    if (!cf) { bao('Chưa gửi được. Anh/chị vui lòng gọi hotline 088.606.8886.'); return; }
+    var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
+    set('ho-ten', ten); set('dien-thoai', sdt);
+    set('noi-dung', ['[Dịch vụ] Đặt phòng khách sạn – ' + (window.RT_KS_TEN || ''), '(trang chi tiết khách sạn)', 'Nhận phòng: ' + ngay($('rtks-nhan').value), 'Trả phòng: ' + ngay($('rtks-tra').value),
+      'Số khách: ' + $('rtks-khach').value, 'Hạng phòng: ' + ($('rtks-phong').value || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
+    var tok = cf.querySelector('[name="cf-turnstile-response"]');
+    var di = function () {
+      bao(''); nut.disabled = true;
+      var w = cf.closest('.wpcf7') || cf.parentNode, ds = ['wpcf7mailsent', 'wpcf7invalid', 'wpcf7spam', 'wpcf7mailfailed'];
+      var nghe = function (ev) {
+        ds.forEach(function (k) { w.removeEventListener(k, nghe); });
+        nut.disabled = false;
+        if (ev.type === 'wpcf7mailsent') {
+          f.innerHTML = '<div class="rt-xong"><h3>Đã gửi yêu cầu đặt phòng</h3><p>Yêu cầu này <strong>chưa phải xác nhận đặt phòng</strong>. Rooty Trip sẽ kiểm tra phòng trống với khách sạn, gọi hoặc nhắn Zalo báo giá; phòng chỉ được giữ khi Rooty đã xác nhận.</p></div>';
+          return;
+        }
+        var m = (cf.querySelector('.wpcf7-response-output') || {}).textContent || '';
+        bao((m.trim() || 'Chưa gửi được yêu cầu.') + ' Anh/chị thử lại hoặc gọi hotline 088.606.8886.');
+      };
+      ds.forEach(function (k) { w.addEventListener(k, nghe); });
+      if (cf.requestSubmit) cf.requestSubmit(); else cf.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    };
+    if ((tok && tok.value) || !sitekey || !window.turnstile) { di(); return; }
+    var o = f.querySelector('.rt-ts');
+    if (!o) {
+      o = document.createElement('div'); o.className = 'rt-ts'; nut.before(o);
+      turnstile.render(o, { sitekey: sitekey, callback: function (t) {
+        if (!tok) { tok = document.createElement('input'); tok.type = 'hidden'; tok.name = 'cf-turnstile-response'; cf.appendChild(tok); }
+        tok.value = t; di();
+      } });
+    }
+    bao('Vui lòng xác minh chống spam bên trên — xác minh xong yêu cầu tự gửi.');
+  });
+})();
+RTKS;
+?>
+</script>
+	<?php
+	get_footer();
+	exit;
+} );
