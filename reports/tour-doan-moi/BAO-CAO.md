@@ -39,3 +39,9 @@ So máy từng chữ trên trang (cỡ, đậm, phông, màu, nền, rộng/cao)
 Chị Hân: «ẩn trước, nào có giá điền sau, làm trong quản trị để nhập được như trang vé / tour trong ngày».
 - Bỏ ô gõ dạng «mục | từ | đến». Tab ⑦ có khung nhập riêng: công tắc «Hiện ô Ước tính ngân sách cho khách» (đang TẮT) → bật mới hiện các ô: giá gốc / khách (từ – đến, đ) + bảng «Cộng thêm theo lựa chọn của khách ở form» (chọn mục từ danh sách: Thời gian 3 · Lưu trú 3 · Hạng mục 6 — tự lấy theo phần form; số âm = trừ).
 - Trang: ô ước tính chỉ hiện khi công tắc bật **và** có giá gốc. Hiện tại: ẩn (đã kiểm khách xem `?giao_dien=moi`).
+
+## 26/12/2026 (lần 4) · ĐÃ BẬT CHO KHÁCH
+- Chị Hân: «tour đoàn xong rồi để đó» + «đẩy lên web luôn» → bật ô «Bật giao diện mới cho khách», xoá cache WP Rocket trang.
+- Chữ giữ nguyên như bản 26/12 (không gỡ thêm câu theo chốt 09/12 — chị dừng việc này).
+- Kiểm khách (không cache): /tour-doan-phu-quoc/ hiện giao diện mới, H1 mới (1 thẻ H1), index, canonical như cũ, title Rank Math như cũ, 6 gói, form CF7 có mặt.
+- Chưa kiểm: gửi form thật.
