@@ -91,7 +91,8 @@
   var img = o.querySelector('img'), cap = o.querySelector('figcaption');
   var ve = function () { img.src = list[i].u; img.alt = list[i].a; cap.textContent = list[i].a + ' · ' + (i + 1) + '/' + list.length; };
   var di = function (n) { i = (i + n + list.length) % list.length; ve(); };
-  var dong = function () { o.hidden = true; document.body.style.overflow = ''; };
+  var dong = function () { o.hidden = true; document.body.style.overflow = document.querySelector('.rt-hop:not([hidden])') ? 'hidden' : ''; };
+  window.rtXemAnh = function (k, n) { list = ds[k] || []; if (!list.length) return; i = n || 0; ve(); o.hidden = false; document.body.style.overflow = 'hidden'; };
   document.querySelectorAll('[data-xem]').forEach(function (b) {
     var l = ds[b.getAttribute('data-xem')] || [];
     if (!l.length) return;
@@ -102,5 +103,66 @@
   o.querySelector('.rt-xem-lui').onclick = function () { di(-1); };
   o.querySelector('.rt-xem-toi').onclick = function () { di(1); };
   o.addEventListener('click', function (e) { if (e.target === o) dong(); });
-  document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') dong(); if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
+  document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') { e.preventDefault(); dong(); } if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
+})();
+
+/* Hộp «Thông tin phòng» (kiểu Trip.com): trái lưới ảnh phòng, phải thông số + «Chọn phòng»; «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
+(function () {
+  var el = document.getElementById('rt-ks-anh');
+  var ds = el ? JSON.parse(el.textContent || '{}') : {};
+  var m = document.createElement('div');
+  m.className = 'rt-ks rt-hop'; m.hidden = true;
+  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button><div class="rt-hop-anh"></div><div class="rt-hop-ben"><div class="rt-hop-nd"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div>';
+  document.body.appendChild(m);
+  var the = null;
+  var dong = function () { m.hidden = true; document.body.style.overflow = ''; };
+  document.querySelectorAll('.rt-room-thumb[data-phong-i], .rt-room-info[data-phong-i]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.getAttribute('data-phong-i'), list = ds['p' + i] || [];
+      the = b.closest('.rt-room-card');
+      m.querySelector('.rt-hop-anh').innerHTML = list.length ? list.map(function (a, k) {
+        return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + k + '" loading="lazy">';
+      }).join('') : '<p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p>';
+      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length === 1);
+      m.querySelector('.rt-hop-nd').innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
+      // bấm ảnh trong hộp → khung xem ảnh lớn (đúng tấm đó)
+      m.querySelectorAll('.rt-hop-anh img').forEach(function (im) {
+        im.onclick = function () {
+          if (window.rtXemAnh) window.rtXemAnh('p' + i, +im.getAttribute('data-k'));
+        };
+      });
+      m.hidden = false; document.body.style.overflow = 'hidden';
+    });
+  });
+  m.querySelector('.rt-hop-dong').onclick = dong;
+  m.addEventListener('click', function (e) { if (e.target === m) dong(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden && !e.defaultPrevented) dong(); });
+  m.querySelector('.rt-hop-chon').onclick = function () { dong(); if (the) the.querySelector('[data-ks-phong]').click(); };
+
+  var them = document.querySelector('.rt-room-them');
+  if (them) them.onclick = function () { document.querySelectorAll('.rt-room-an').forEach(function (x) { x.classList.remove('rt-room-an'); }); them.remove(); };
+
+  // thanh mục dính: đặt dưới thanh admin / header cố định (nếu có); tô mục đang xem
+  var nav = document.querySelector('.rt-ks .rt-subnav');
+  if (!nav) return;
+  // header theme chỉ «fixed» khi đã cuộn (lớp .sticky, có lúc trượt ẩn) → đo lại mỗi lần cuộn
+  var dinh = function () {
+    var ab = document.getElementById('wpadminbar'), y = ab && getComputedStyle(ab).position === 'fixed' ? ab.getBoundingClientRect().bottom : 0;
+    document.querySelectorAll('header').forEach(function (h) {
+      if (h.closest('.rt-ks') || getComputedStyle(h).position !== 'fixed') return;
+      var r = h.getBoundingClientRect();
+      if (r.bottom > y && r.top < y + 5) y = r.bottom;
+    });
+    nav.style.top = Math.max(0, Math.round(y)) + 'px';
+  };
+  var cho = 0;
+  dinh(); window.addEventListener('resize', dinh); window.addEventListener('load', dinh);
+  document.querySelectorAll('header').forEach(function (h) { h.addEventListener('transitionend', dinh); h.addEventListener('animationend', dinh); });
+  window.addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(function () { cho = 0; dinh(); }); }, { passive: true });
+  var muc = [].slice.call(nav.querySelectorAll('.rt-subnav-link')).map(function (a) { return [a, document.querySelector(a.getAttribute('href'))]; }).filter(function (x) { return x[1]; });
+  window.addEventListener('scroll', function () {
+    var top = nav.getBoundingClientRect().bottom + 20, cur = muc[0];
+    muc.forEach(function (x) { if (x[1].getBoundingClientRect().top <= top) cur = x; });
+    muc.forEach(function (x) { x[0].classList.toggle('active', x === cur); });
+  }, { passive: true });
 })();

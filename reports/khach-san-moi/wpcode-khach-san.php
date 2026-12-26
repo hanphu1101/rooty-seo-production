@@ -226,8 +226,8 @@ function rooty_ks_trang( $id ) {
 			$h .= '<div class="rt-gallery-item" style="background:linear-gradient(135deg,#eaf3ef,#c9e1de)"></div>';
 		}
 	}
-	$h .= '</section><nav class="rt-subnav"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
-		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></nav>';
+	$h .= '</section><nav class="rt-subnav"><div class="rt-subnav-ds"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
+		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></div>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-nut">Chọn phòng</a>' : '' ) . '</nav>';
 	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div><div class="rt-quick-info-row">'
 		. ( $g( 'nhan_phong' ) ? '<span class="rt-info-chip">🕒 Nhận phòng: ' . $e( $g( 'nhan_phong' ) ) . '</span>' : '' ) . ( $g( 'tra_phong' ) ? '<span class="rt-info-chip">🕒 Trả phòng: ' . $e( $g( 'tra_phong' ) ) . '</span>' : '' )
 		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
@@ -243,15 +243,16 @@ function rooty_ks_trang( $id ) {
 					return '<li>' . rooty_ks_icon( $x ) . esc_html( $x ) . '</li>';
 				}, $list ) ) . '</ul>' : '';
 			};
-			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . '">' . ( $pa ? '<div class="rt-room-thumb" data-xem="p' . $pi . '" data-i="0"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
+			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . ( $pi > 3 ? ' rt-room-an' : '' ) . '" data-phong-i="' . $pi . '">' . ( $pa ? '<div class="rt-room-thumb" data-phong-i="' . $pi . '"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( $uu, ' phu' )
-				. ( $pa ? '<button type="button" class="rt-room-info" data-xem="p' . $pi . '" data-i="0">Xem ảnh phòng</button>' : '' ) . '</div>'
+				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . '<div class="rt-contact-price">Liên hệ báo giá</div></template></div>'
 				. '<div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
 				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Kiểm Tra Phòng Trống</button></div></article>';
 		}
-		$h .= '</div></section>';
+		$h .= '</div>' . ( count( $phong ) > 4 ? '<button type="button" class="rt-room-them">Xem ' . ( count( $phong ) - 4 ) . ' loại phòng còn lại ▾</button>' : '' ) . '</section>';
 	}
 	if ( $ti ) {
 		$h .= '<section id="tien-ich" class="rt-section"><h2 class="rt-section-title">Tiện ích nổi bật</h2><div class="rt-amenities-grid">' . implode( '', array_map( function ( $x ) {
@@ -446,6 +447,37 @@ add_action( 'template_redirect', function () {
   .rt-ks .rt-room-action { flex-wrap: wrap; }
   .rt-ks .rt-room-action .rt-btn-coral { width: auto; }
 }
+
+/* Hộp «Thông tin phòng» · «Xem thêm loại phòng» · thanh mục dính (kiểu Trip.com, chị Hân 26/12/2026) */
+.rt-hop { position: fixed; inset: 0; z-index: 99990; background: rgba(15, 23, 22, .55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.rt-hop[hidden] { display: none; }
+.rt-hop-khung { position: relative; background: #fff; border-radius: 14px; width: min(1120px, 100%); height: min(640px, calc(100vh - 48px)); display: grid; grid-template-columns: 1fr 300px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.rt-hop-dong { position: absolute; top: 10px; right: 12px; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f5f4; font-size: 22px; line-height: 1; cursor: pointer; color: #1f2d2b; }
+.rt-hop-anh { overflow-y: auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.rt-hop-anh.mot { grid-template-columns: 1fr; }
+.rt-hop-anh img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
+.rt-hop-trong { color: var(--rt-text-muted); }
+.rt-hop-ben { border-left: 1px solid var(--rt-border); padding: 52px 20px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.rt-hop-nd { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.rt-hop-nd .rt-room-name { font-size: 17px; font-weight: 700; margin: 0; }
+.rt-hop-nd h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--rt-text-muted); }
+.rt-hop-nd .rt-room-tags { flex-direction: column; gap: 9px; }
+.rt-hop-nd .rt-room-tags.cot { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.rt-hop-chon { width: 100%; padding: 12px; font-size: 15px; }
+.rt-ks .rt-room-an { display: none; }
+.rt-ks .rt-room-them { display: block; width: 100%; margin-top: 14px; padding: 12px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); font: inherit; font-size: 14px; font-weight: 600; color: var(--rt-text-dark); cursor: pointer; }
+.rt-ks .rt-room-them:hover { border-color: var(--rt-teal); color: var(--rt-teal-dark); }
+.rt-ks .rt-subnav { position: sticky; top: 0; z-index: 50; background: var(--rt-bg-cream); align-items: center; justify-content: space-between; overflow: visible; }
+.rt-ks .rt-subnav-ds { display: flex; gap: 24px; overflow-x: auto; }
+.rt-ks .rt-subnav-nut { flex: none; background: var(--rt-coral); color: #fff; font-size: 13.5px; font-weight: 700; padding: 8px 18px; border-radius: var(--rt-radius-sm); text-decoration: none; }
+.rt-ks .rt-subnav-nut:hover { background: var(--rt-coral-dark); color: #fff; }
+@media (max-width: 760px) {
+  .rt-hop { padding: 0; }
+  .rt-hop-khung { grid-template-columns: 1fr; grid-template-rows: 46% 1fr; height: 100%; border-radius: 0; }
+  .rt-hop-anh { grid-template-columns: 1fr; padding: 12px; }
+  .rt-hop-ben { border-left: 0; border-top: 1px solid var(--rt-border); padding: 16px; }
+  .rt-ks .rt-subnav-nut { display: none; }
+}
 RTKS;
 ?>
 </style>
@@ -545,7 +577,8 @@ RTKS;
   var img = o.querySelector('img'), cap = o.querySelector('figcaption');
   var ve = function () { img.src = list[i].u; img.alt = list[i].a; cap.textContent = list[i].a + ' · ' + (i + 1) + '/' + list.length; };
   var di = function (n) { i = (i + n + list.length) % list.length; ve(); };
-  var dong = function () { o.hidden = true; document.body.style.overflow = ''; };
+  var dong = function () { o.hidden = true; document.body.style.overflow = document.querySelector('.rt-hop:not([hidden])') ? 'hidden' : ''; };
+  window.rtXemAnh = function (k, n) { list = ds[k] || []; if (!list.length) return; i = n || 0; ve(); o.hidden = false; document.body.style.overflow = 'hidden'; };
   document.querySelectorAll('[data-xem]').forEach(function (b) {
     var l = ds[b.getAttribute('data-xem')] || [];
     if (!l.length) return;
@@ -556,7 +589,68 @@ RTKS;
   o.querySelector('.rt-xem-lui').onclick = function () { di(-1); };
   o.querySelector('.rt-xem-toi').onclick = function () { di(1); };
   o.addEventListener('click', function (e) { if (e.target === o) dong(); });
-  document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') dong(); if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
+  document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') { e.preventDefault(); dong(); } if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
+})();
+
+/* Hộp «Thông tin phòng» (kiểu Trip.com): trái lưới ảnh phòng, phải thông số + «Chọn phòng»; «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
+(function () {
+  var el = document.getElementById('rt-ks-anh');
+  var ds = el ? JSON.parse(el.textContent || '{}') : {};
+  var m = document.createElement('div');
+  m.className = 'rt-ks rt-hop'; m.hidden = true;
+  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button><div class="rt-hop-anh"></div><div class="rt-hop-ben"><div class="rt-hop-nd"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div>';
+  document.body.appendChild(m);
+  var the = null;
+  var dong = function () { m.hidden = true; document.body.style.overflow = ''; };
+  document.querySelectorAll('.rt-room-thumb[data-phong-i], .rt-room-info[data-phong-i]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.getAttribute('data-phong-i'), list = ds['p' + i] || [];
+      the = b.closest('.rt-room-card');
+      m.querySelector('.rt-hop-anh').innerHTML = list.length ? list.map(function (a, k) {
+        return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + k + '" loading="lazy">';
+      }).join('') : '<p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p>';
+      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length === 1);
+      m.querySelector('.rt-hop-nd').innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
+      // bấm ảnh trong hộp → khung xem ảnh lớn (đúng tấm đó)
+      m.querySelectorAll('.rt-hop-anh img').forEach(function (im) {
+        im.onclick = function () {
+          if (window.rtXemAnh) window.rtXemAnh('p' + i, +im.getAttribute('data-k'));
+        };
+      });
+      m.hidden = false; document.body.style.overflow = 'hidden';
+    });
+  });
+  m.querySelector('.rt-hop-dong').onclick = dong;
+  m.addEventListener('click', function (e) { if (e.target === m) dong(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden && !e.defaultPrevented) dong(); });
+  m.querySelector('.rt-hop-chon').onclick = function () { dong(); if (the) the.querySelector('[data-ks-phong]').click(); };
+
+  var them = document.querySelector('.rt-room-them');
+  if (them) them.onclick = function () { document.querySelectorAll('.rt-room-an').forEach(function (x) { x.classList.remove('rt-room-an'); }); them.remove(); };
+
+  // thanh mục dính: đặt dưới thanh admin / header cố định (nếu có); tô mục đang xem
+  var nav = document.querySelector('.rt-ks .rt-subnav');
+  if (!nav) return;
+  // header theme chỉ «fixed» khi đã cuộn (lớp .sticky, có lúc trượt ẩn) → đo lại mỗi lần cuộn
+  var dinh = function () {
+    var ab = document.getElementById('wpadminbar'), y = ab && getComputedStyle(ab).position === 'fixed' ? ab.getBoundingClientRect().bottom : 0;
+    document.querySelectorAll('header').forEach(function (h) {
+      if (h.closest('.rt-ks') || getComputedStyle(h).position !== 'fixed') return;
+      var r = h.getBoundingClientRect();
+      if (r.bottom > y && r.top < y + 5) y = r.bottom;
+    });
+    nav.style.top = Math.max(0, Math.round(y)) + 'px';
+  };
+  var cho = 0;
+  dinh(); window.addEventListener('resize', dinh); window.addEventListener('load', dinh);
+  document.querySelectorAll('header').forEach(function (h) { h.addEventListener('transitionend', dinh); h.addEventListener('animationend', dinh); });
+  window.addEventListener('scroll', function () { if (!cho) cho = requestAnimationFrame(function () { cho = 0; dinh(); }); }, { passive: true });
+  var muc = [].slice.call(nav.querySelectorAll('.rt-subnav-link')).map(function (a) { return [a, document.querySelector(a.getAttribute('href'))]; }).filter(function (x) { return x[1]; });
+  window.addEventListener('scroll', function () {
+    var top = nav.getBoundingClientRect().bottom + 20, cur = muc[0];
+    muc.forEach(function (x) { if (x[1].getBoundingClientRect().top <= top) cur = x; });
+    muc.forEach(function (x) { x[0].classList.toggle('active', x === cur); });
+  }, { passive: true });
 })();
 RTKS;
 ?>

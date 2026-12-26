@@ -227,8 +227,8 @@ function rooty_ks_trang( $id ) {
 			$h .= '<div class="rt-gallery-item" style="background:linear-gradient(135deg,#eaf3ef,#c9e1de)"></div>';
 		}
 	}
-	$h .= '</section><nav class="rt-subnav"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
-		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></nav>';
+	$h .= '</section><nav class="rt-subnav"><div class="rt-subnav-ds"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
+		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></div>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-nut">Chọn phòng</a>' : '' ) . '</nav>';
 	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div><div class="rt-quick-info-row">'
 		. ( $g( 'nhan_phong' ) ? '<span class="rt-info-chip">🕒 Nhận phòng: ' . $e( $g( 'nhan_phong' ) ) . '</span>' : '' ) . ( $g( 'tra_phong' ) ? '<span class="rt-info-chip">🕒 Trả phòng: ' . $e( $g( 'tra_phong' ) ) . '</span>' : '' )
 		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
@@ -244,15 +244,16 @@ function rooty_ks_trang( $id ) {
 					return '<li>' . rooty_ks_icon( $x ) . esc_html( $x ) . '</li>';
 				}, $list ) ) . '</ul>' : '';
 			};
-			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . '">' . ( $pa ? '<div class="rt-room-thumb" data-xem="p' . $pi . '" data-i="0"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
+			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . ( $pi > 3 ? ' rt-room-an' : '' ) . '" data-phong-i="' . $pi . '">' . ( $pa ? '<div class="rt-room-thumb" data-phong-i="' . $pi . '"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( $uu, ' phu' )
-				. ( $pa ? '<button type="button" class="rt-room-info" data-xem="p' . $pi . '" data-i="0">Xem ảnh phòng</button>' : '' ) . '</div>'
+				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . '<div class="rt-contact-price">Liên hệ báo giá</div></template></div>'
 				. '<div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
 				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Kiểm Tra Phòng Trống</button></div></article>';
 		}
-		$h .= '</div></section>';
+		$h .= '</div>' . ( count( $phong ) > 4 ? '<button type="button" class="rt-room-them">Xem ' . ( count( $phong ) - 4 ) . ' loại phòng còn lại ▾</button>' : '' ) . '</section>';
 	}
 	if ( $ti ) {
 		$h .= '<section id="tien-ich" class="rt-section"><h2 class="rt-section-title">Tiện ích nổi bật</h2><div class="rt-amenities-grid">' . implode( '', array_map( function ( $x ) {
