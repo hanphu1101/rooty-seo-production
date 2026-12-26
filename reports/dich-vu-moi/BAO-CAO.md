@@ -60,3 +60,4 @@ Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59i
 - Kiểm: đầu 10/58 → cuộn 20 → 30; lọc Bắc Đảo 9/9 không có nút.
 - Chị Hân: «hiển thị 5 cái thôi, kéo thì sổ xuống» → hiện 5, kéo xuống sổ thêm 5. Kiểm: 5/58 → 10 → 15.
 - Chị Hân: «hiển thị 3 cái đầy màn hình, kéo xuống tự xổ ra» + «kéo quá trời vẫn chưa hết» → danh sách khách sạn nằm trong **khung cao vừa màn hình** (thấy ~3 khách sạn, thanh cuộn mảnh), kéo trong khung thì sổ thêm 3; trang không dài thêm. Kiểm: khung 813px, hiện 4 → kéo 7 → 10 → 13; chiều cao trang giữ 1960px.
+- Chị Hân: «bỏ thanh trượt, cuộn chuột tự sổ» → ẩn thanh cuộn của khung danh sách; cuộn chuột trên danh sách là trượt và tự sổ thêm 3; hết danh sách thì cuộn tiếp ra trang. Kiểm bằng bánh xe chuột: 4 → 7, không thấy thanh trượt.

@@ -17,7 +17,7 @@
     the.forEach(function (a, i) { a.style.display = i < hien ? '' : 'none'; });
     var ch = document.createElement('div');
     ch.className = 'rt-ks-them';
-    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn · kéo xuống để xem thêm</p>';
+    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn · cuộn chuột để xem thêm</p>';
     ds.appendChild(ch);
     ds.setAttribute('data-cuon', String(ds.children.length));
     var so = function () {

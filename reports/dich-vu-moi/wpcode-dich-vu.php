@@ -2638,9 +2638,8 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 /* Chị Hân 26/12/2026 (ảnh bản local): không dùng thanh tab của mẫu — vào từng mục bằng menu xổ «Dịch vụ» trên header */
 .rt-v2 > header:has(.nav-tab) { display: none !important; }
 /* Khách sạn: danh sách trong khung cao vừa màn hình, kéo trong khung sổ thêm (ks-cuon.js) */
-.rt-v2 #rt-ks-ds.rt-ks-khung { max-height: calc(100vh - 140px); min-height: 520px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 2px 2px; scrollbar-width: thin; scrollbar-color: #c9e1de transparent; }
-.rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar { width: 6px; }
-.rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar-thumb { background: #c9e1de; border-radius: 6px; }
+.rt-v2 #rt-ks-ds.rt-ks-khung { max-height: calc(100vh - 140px); min-height: 520px; overflow-y: auto; padding: 2px; scrollbar-width: none; } /* chị Hân 26/12/2026: bỏ thanh trượt — cuộn chuột trong danh sách là tự sổ */
+.rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar { display: none; }
 .rt-v2 .rt-ks-them { text-align: center; padding: 6px 0 2px; }
 .rt-v2 .rt-ks-them p { font-size: 12px; color: #64748b; margin: 0; }
 RTDV;
@@ -5419,7 +5418,7 @@ if (typeof state !== 'undefined' && state.currentView === 'overview' && typeof r
     the.forEach(function (a, i) { a.style.display = i < hien ? '' : 'none'; });
     var ch = document.createElement('div');
     ch.className = 'rt-ks-them';
-    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn · kéo xuống để xem thêm</p>';
+    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn · cuộn chuột để xem thêm</p>';
     ds.appendChild(ch);
     ds.setAttribute('data-cuon', String(ds.children.length));
     var so = function () {
