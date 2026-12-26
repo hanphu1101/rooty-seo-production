@@ -7,3 +7,8 @@
 .rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }
 /* Chị Hân 26/12/2026 (ảnh bản local): không dùng thanh tab của mẫu — vào từng mục bằng menu xổ «Dịch vụ» trên header */
 .rt-v2 > header:has(.nav-tab) { display: none !important; }
+/* Khách sạn: sổ thêm khi cuộn (ks-cuon.js) */
+.rt-v2 .rt-ks-them { text-align: center; padding: 8px 0 4px; }
+.rt-v2 .rt-ks-them p { font-size: 12px; color: #64748b; margin: 0 0 8px; }
+.rt-v2 .rt-ks-them button { border: 1px solid #c9e1de; background: #eef6f5; color: #31827b; font-weight: 700; font-size: 13px; padding: 9px 22px; border-radius: 12px; cursor: pointer; }
+.rt-v2 .rt-ks-them button:hover { background: #31827b; color: #fff; }

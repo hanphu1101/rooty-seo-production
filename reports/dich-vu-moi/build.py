@@ -86,7 +86,7 @@ them_css = (N / 'unified-search.css').read_text(encoding='utf-8')
 
 s = (D / 'dich-vu.php').read_text(encoding='utf-8')
 for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'dich-vu.css').read_text(encoding='utf-8').rstrip(),
-             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'xe.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'combo.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
+             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'xe.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'combo.js').read_text(encoding='utf-8').rstrip() + chr(10) + (D / 'ks-cuon.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
              '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip(), '/*XEMAU*/': (D / 'gia-xe-cty-2027.json').read_text(encoding='utf-8').strip()}.items():
     assert s.count(k) == 1 and 'RTDV' not in v, k
     s = s.replace(k, v)

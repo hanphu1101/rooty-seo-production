@@ -54,3 +54,7 @@ Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59i
 - CMS tab «④ Combo nổi bật»: chọn sản phẩm combo khác, nhãn, mô tả, ô thông tin, dòng tích, chữ nút. Sản phẩm ngưng / nháp → khối tự ẩn.
 - Phần Tổng quan chụp sẵn trong mã (chữ gốc mẫu «quỹ sỉ», «Từ 1.150.000₫»…) bỏ khỏi mã — JS dựng bản đã sửa khi tải trang.
 - Sửa lỗi ký tự xuống dòng hỏng trong hàm tách dòng của khối combo (3 ô dồn thành 1).
+
+## 26/12/2026 (lần 6) · Khách sạn: «cho hiển thị full mà cuộn cuộn sổ ra»
+- Danh sách khách sạn hiện 10 đầu; cuộn gần cuối tự sổ thêm 10 (đến hết 58); dòng «Đang hiện N / 58 khách sạn» + nút «Xem thêm khách sạn» (khi máy không tự cuộn). Lọc khu vực / hạng sao / tiện ích / gõ tên → áp lại từ 10 đầu; ≤ 10 kết quả thì không có nút. (`ks-cuon.js`)
+- Kiểm: đầu 10/58 → cuộn 20 → 30; lọc Bắc Đảo 9/9 không có nút.
