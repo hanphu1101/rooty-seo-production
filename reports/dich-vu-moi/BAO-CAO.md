@@ -1,0 +1,27 @@
+# Trang «Dịch vụ» giao diện mới — 26/12/2026
+
+**Trang:** page 88153 «Dịch vụ du lịch Phú Quốc», URL /dich-vu/ — **NHÁP** (chỉ người đăng nhập xem: https://rootytrip.com/dich-vu/?preview=true). Chị duyệt rồi mới đăng.
+**Snippet:** WPCode #88154 «Rooty · Trang Dịch vụ giao diện mới» (riêng), nguồn `reports/dich-vu-moi/` → `build.py` → `wpcode-dich-vu.php`.
+
+## Chị Hân chốt (26/12/2026)
+- Dựng từ **bản local đã sửa** (`reports/trang-moi-local/dich-vu/`, theo demo webrootytripcom.netlify.app/dich-vu/), không giữ y mẫu netlify — áp chốt 09/12/2026 (`reports/trang-moi-local/CAN-XAC-NHAN.md`): khách sạn & xe «Liên hệ báo giá», không giá mẫu, không combo giảm 25%, không PNR giả, không «đại lý cấp 1 / quỹ sỉ / rẻ hơn OTA 20% / 24/7», bỏ xe tự lái & cano charter, chỉ VND.
+- Tạo trang mới ở dạng nháp.
+
+## Đã làm
+- Giao diện = bản local (CSS «rt-v2», 4 mục: Tổng quan · Khách sạn & Resort · Vé máy bay · Thuê xe; /dich-vu/#khach-san · #ve-may-bay · #thue-xe mở đúng mục). Header / footer là của theme.
+- Bỏ khỏi mã (không chỉ ẩn): thanh menu riêng của mẫu («Đại lý cấp 1…»), khối combo giảm 25%, nút «Tùy chỉnh ảnh Banner»; ẩn dòng «Tiền tệ tham khảo»; «(8 Resort tiêu biểu)» → «Tất cả khu vực Phú Quốc».
+- **CMS** (trang sửa page 88153, khung «Rooty · Trang Dịch vụ»):
+  - ① Khách sạn & Resort: 58 khách sạn từ wiki đã nạp vào ô (tên, sao, khu vực, ưu tiên, ẩn, **ảnh**, địa chỉ, huỷ, hạng phòng, tiện ích, thời gian di chuyển, ăn sáng, giờ nhận/trả). Có ảnh thì thẻ hiện ảnh, chưa có thì khung màu. Nút «Nạp danh sách khách sạn» (+ ghi đè).
+  - ② Vé máy bay (API): công tắc, nhà cung cấp, endpoint, khoá API (ô mật khẩu), mã đại lý. **Chưa nối** — chờ chị chọn nhà cung cấp và có tài liệu API.
+  - ③ Form: ID Contact Form 7 (mặc định 83196).
+- **Form gửi thật:** đặt phòng, vé máy bay, đặt xe, gọi lại → Contact Form 7 #83196 (cùng hộp thư form tour đoàn), nội dung email «[Dịch vụ] Đặt phòng khách sạn – <tên KS> …» + mọi ô khách nhập. Chỉ hiện «Đã gửi yêu cầu» khi CF7 gửi được; cần xác minh chống spam thì ô Turnstile hiện ngay trong form.
+
+## Kiểm (Chrome đã đăng nhập, bản nháp)
+- PASS: trang tải không lỗi JS; 58 khách sạn đọc từ CMS; mở «Gửi yêu cầu đặt phòng» ra form đúng khách sạn, hàm gửi đã nối CF7; Vé máy bay = form yêu cầu; Thuê xe không hiện giá nào; không còn «cấp 1» trong trang.
+- NOT TESTED: gửi form thật (sẽ có email về hộp thư); điện thoại; trang chưa đăng nên chưa kiểm như khách.
+
+## Còn chờ chị
+- Ảnh khách sạn (nhập ở ô «Ảnh» từng khách sạn).
+- Duyệt rồi đăng trang (Publish) + gắn vào menu; đặt title / mô tả Rank Math.
+- Chọn gói API vé máy bay.
+- Ô chữ banner / tổng quan / thuê xe vẫn nằm trong mã (chưa có ô CMS) — cần sửa chữ nào báo em, hoặc em làm thêm ô CMS.

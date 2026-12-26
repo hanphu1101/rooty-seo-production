@@ -1,0 +1,7 @@
+/* Form CF7 nhận yêu cầu: nằm ngoài khung nhìn (không display:none để ô chống spam Turnstile vẫn chạy) */
+.rt-dv-cf7 { position: absolute; left: -10000px; top: 0; width: 320px; height: 90px; overflow: hidden; }
+.rt-v2 .rt-dv-loi { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: #e05a44; }
+.rt-v2 .rt-ts { margin: 6px 0 2px; min-height: 66px; }
+.rt-v2 form button[type="submit"]:disabled { opacity: .6; cursor: wait; }
+/* chỉ VND (chốt 09/12): ẩn dòng «Tiền tệ tham khảo» trên thanh breadcrumb */
+.rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }

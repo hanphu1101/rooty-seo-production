@@ -1,0 +1,66 @@
+"""Dựng snippet WPCode «Rooty · Trang Dịch vụ giao diện mới» (riêng) từ bản local đã duyệt (reports/trang-moi-local/dich-vu/).
+
+Chạy: python -X utf8 reports/dich-vu-moi/build.py
+Ra:   reports/dich-vu-moi/wpcode-dich-vu.php (WPCode · PHP Snippet · Run Everywhere)
+
+Lấy từ bản local (đã áp chốt 09/12/2026: không giá mẫu, không PNR giả, khách sạn từ wiki, đặt = gửi yêu cầu):
+- CSS «rt-v2» (đã gói trong .rt-v2), thân trang, JS trang (danh sách khách sạn đổi sang dữ liệu CMS: window.RT_DV_KS).
+- chu-toi.js (bộ màu), chon-dep.js (bảng xổ), lich-dep.js (lịch), unified-search.css + phần «Trang Dịch vụ» của unified-search.js.
+Header / footer là của theme (get_header / get_footer), không dùng thanh menu của bản local.
+"""
+import re
+from pathlib import Path
+
+D = Path(__file__).resolve().parent
+L = D.parent / 'trang-moi-local'
+N = L / '_nguon'
+h = (L / 'dich-vu' / 'index.html').read_text(encoding='utf-8')
+
+css = re.search(r'<style id="rt-v2-css">\n?(.*?)</style>', h, re.S).group(1)
+js = re.search(r'<script id="rt-v2-js">\n?(.*?)</script>', h, re.S).group(1)
+lucide = re.search(r'<script src="https://unpkg\.com/lucide@[^"]+"></script>', h).group(0)
+i = h.index('<div class="rt-v2">')
+d, pos = 0, i
+for m in re.finditer(r'<(/?)div\b[^>]*>', h[i:]):
+    d += -1 if m.group(1) else 1
+    if not d:
+        pos = i + m.end()
+        break
+body = h[i:pos]
+# Phần mẫu đang ẩn bằng CSS nhưng vẫn nằm trong mã (Google đọc được) → bỏ hẳn: thanh menu riêng của mẫu («Đại lý cấp 1…»),
+# khối combo giảm 25% (chốt 09/12: ẩn), nút «Tùy chỉnh ảnh Banner» (công cụ của mẫu)
+body, n = re.subn(r'<header class="sticky top-0[^"]*"[^>]*>.*?</header>', '', body, count=1, flags=re.S)
+assert n == 1
+body = re.sub(r'<section(?:(?!<section).)*?openComboBookingModal.*?</section>', '', body, flags=re.S)
+body = re.sub(r'<button[^>]*openBannerMediaModal[^>]*>.*?</button>', '', body, flags=re.S)
+assert 'cấp 1' not in body and 'openComboBookingModal' not in body
+for a, b in (('Tất cả khu vực Phú Quốc (8 Resort tiêu biểu)', 'Tất cả khu vực Phú Quốc'),):
+    body, js = body.replace(a, b), js.replace(a, b)
+
+# Khách sạn: dữ liệu CMS thay mảng dựng sẵn
+a = js.index('var KS = [')
+b = js.index('];', a) + 2
+js = js[:a] + 'var KS = window.RT_DV_KS || [];' + js[b:]
+assert 'var KS = window.RT_DV_KS' in js
+# Ảnh khách sạn từ CMS (ô «Ảnh»): có ảnh thì phủ khung, không có giữ khung màu như bản local
+a = "'<div class=\"text-center px-4\"><i data-lucide=\"building-2\""
+b = "Ảnh khách sạn: đang cập nhật</div></div>' +"
+assert js.count(a) == 1 and js.count(b) == 1
+js = js.replace(a, "(h.img ? '<img src=\"' + esc(h.img) + '\" alt=\"' + esc(h.name) + '\" loading=\"lazy\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover\">' : " + a)
+js = js.replace(b, "Ảnh khách sạn: đang cập nhật</div></div>') +")
+
+us = (N / 'unified-search.js').read_text(encoding='utf-8')
+dv = us[us.index('/* Trang Dịch vụ: khung tìm'): us.index('/* Breadcrumb «Trang chủ › …»')]
+them_js = '\n'.join((N / f).read_text(encoding='utf-8') for f in ('chu-toi.js', 'chon-dep.js', 'lich-dep.js')) + '\n' + dv
+them_css = (N / 'unified-search.css').read_text(encoding='utf-8')
+
+s = (D / 'dich-vu.php').read_text(encoding='utf-8')
+for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'dich-vu.css').read_text(encoding='utf-8').rstrip(),
+             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
+             '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip()}.items():
+    assert s.count(k) == 1 and 'RTDV' not in v, k
+    s = s.replace(k, v)
+s = s.replace('<?php\n', '', 1)
+out = D / 'wpcode-dich-vu.php'
+out.write_text(s, encoding='utf-8', newline='\n')
+print(out.name, len(s), 'ký tự · body', len(body), '· js', len(js))
