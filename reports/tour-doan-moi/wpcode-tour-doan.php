@@ -323,7 +323,6 @@ function rooty_doan_mau() {
  "bg_mo_ta": "Chỉ cần chọn nhanh nhu cầu bên cạnh, Chuyên viên MICE tại trụ sở Phú Quốc của Rooty Trip sẽ thiết kế <strong>2 phương án kịch bản + dự toán chi tiết</strong> gửi đến bạn.",
  "bg_uoc_tieu_de": "Ước tính ngân sách tham khảo",
  "bg_uoc_nhan": "Giá gốc Phú Quốc",
- "bg_uoc": "",
  "bg_hotline_nhan": "Hotline Trưởng Phòng MICE",
  "bg_hotline": "0886 068 886",
  "bg_zalo": "https://zalo.me/0886068886",
@@ -390,7 +389,6 @@ function rooty_doan_khung() {
 		'cl_the' => 'Nhãn nhỏ', 'cl_h2' => 'Tiêu đề H2', 'cl_mo_ta' => 'Mô tả',
 		'bg_the' => 'Nhãn vàng', 'bg_h2' => 'Tiêu đề H2', 'bg_mo_ta' => 'Mô tả',
 		'bg_uoc_tieu_de' => 'Ô ước tính · tiêu đề', 'bg_uoc_nhan' => 'Ô ước tính · nhãn',
-		'bg_uoc' => 'Bảng ước tính ngân sách / khách (mỗi dòng: mục | từ | đến). Dòng «gốc» bắt buộc; các dòng khác cộng thêm khi khách chọn mục đó (vd «4N3Đ | 1250000 | 1450000», «5★ Cao cấp | …», «Vé máy bay đoàn | …»). Trống = ẩn ô ước tính.',
 		'bg_hotline_nhan' => 'Nhãn hotline', 'bg_hotline' => 'Hotline', 'bg_zalo' => 'Link Zalo', 'bg_dia_chi_nhan' => 'Nhãn địa chỉ', 'bg_dia_chi' => 'Địa chỉ',
 		'f_tieu_de' => 'Form · tiêu đề', 'f_quy_mo' => '1. Quy mô đoàn (giá trị | chữ hiện | chọn)', 'f_thoi_gian' => '2. Thời gian (giá trị | chọn)', 'f_luu_tru' => '3. Hạng lưu trú (giá trị | chữ hiện | chọn)',
 		'f_hang_muc' => '4. Hạng mục kèm theo (chữ | chọn)', 'f_nut' => 'Nút gửi', 'f_bao_mat' => 'Dòng dưới nút gửi',
@@ -401,7 +399,7 @@ function rooty_doan_khung() {
 	$m   = rooty_doan_mau();
 	$o   = function ( $k, $l, $v ) {
 		$anh = (bool) preg_match( '/(^|_)anh$/', $k );
-		$dai = is_string( $v ) && ( false !== strpos( $v, "\n" ) || mb_strlen( $v ) > 90 || preg_match( '/mo_ta|_chip|_tick|_muc|_noi|_loc|_luu_y|^ss_(trai|phai)$|^f_(quy|thoi|luu|hang)|^bg_uoc$|_dong$/', $k ) );
+		$dai = is_string( $v ) && ( false !== strpos( $v, "\n" ) || mb_strlen( $v ) > 90 || preg_match( '/mo_ta|_chip|_tick|_muc|_noi|_loc|_luu_y|^ss_(trai|phai)$|^f_(quy|thoi|luu|hang)|_dong$/', $k ) );
 		return array( 'key' => 'field_rtdoan_' . $k, 'name' => 'rt_doan_' . $k, 'label' => $l, 'type' => $anh ? 'image' : ( $dai ? 'textarea' : 'text' ) )
 			+ ( $anh ? array( 'return_format' => 'url', 'preview_size' => 'medium' ) : array( 'default_value' => (string) $v ) ) + ( $dai ? array( 'rows' => 3, 'new_lines' => '' ) : array() );
 	};
@@ -438,9 +436,44 @@ function rooty_doan_khung() {
 		} else {
 			$f[] = $o( $k, $nhan[ $k ] ?? $k, $v );
 		}
+		if ( 'bg_uoc_nhan' === $k ) {
+			$f = array_merge( $f, rooty_doan_khung_uoc() );
+		}
 	}
 	return $f;
 }
+
+/* Ô «Ước tính ngân sách tham khảo» (chị Hân 26/12/2026: ẩn tới khi có giá, nhập trong quản trị như trang vé / tour trong ngày).
+   Giá / khách = giá gốc + các mục khách chọn ở form (thời gian, lưu trú, hạng mục). Chỉ là ước tính hiện cho khách — không tính tiền, không đặt. */
+function rooty_doan_khung_uoc() {
+	$bat = array( array( array( 'field' => 'field_rtdoan_uoc_bat', 'operator' => '==', 'value' => '1' ) ) );
+	return array(
+		array( 'key' => 'field_rtdoan_uoc_bat', 'name' => 'rt_doan_uoc_bat', 'label' => 'Hiện ô «Ước tính ngân sách» cho khách', 'type' => 'true_false', 'ui' => 1,
+			'instructions' => 'Tắt = ẩn ô (chưa có giá). Bật khi đã nhập giá gốc bên dưới; giá gốc trống thì ô vẫn ẩn.' ),
+		array( 'key' => 'field_rtdoan_uoc_tu', 'name' => 'rt_doan_uoc_tu', 'label' => 'Giá gốc / khách · từ (đ)', 'type' => 'number', 'min' => 0, 'step' => 1000, 'wrapper' => array( 'width' => '50' ), 'conditional_logic' => $bat,
+			'instructions' => 'Mức thấp nhất khi khách chưa chọn mục cộng thêm nào.' ),
+		array( 'key' => 'field_rtdoan_uoc_den', 'name' => 'rt_doan_uoc_den', 'label' => 'Giá gốc / khách · đến (đ)', 'type' => 'number', 'min' => 0, 'step' => 1000, 'wrapper' => array( 'width' => '50' ), 'conditional_logic' => $bat ),
+		array( 'key' => 'field_rtdoan_uoc_cong', 'name' => 'rt_doan_uoc_cong', 'label' => 'Cộng thêm theo lựa chọn của khách ở form', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm mục', 'conditional_logic' => $bat,
+			'instructions' => 'Khách chọn mục nào thì cộng thêm khoảng đó vào giá / khách. Số âm = trừ (vd 2N1Đ rẻ hơn 3N2Đ). Danh sách mục lấy từ phần form (mục 2, 3, 4).',
+			'sub_fields' => array(
+				array( 'key' => 'field_rtdoan_uoc_cong__muc', 'name' => 'muc', 'label' => 'Khi khách chọn', 'type' => 'select', 'choices' => array(), 'allow_null' => 1, 'ui' => 0 ),
+				array( 'key' => 'field_rtdoan_uoc_cong__tu', 'name' => 'tu', 'label' => 'Cộng thêm · từ (đ)', 'type' => 'number', 'step' => 1000 ),
+				array( 'key' => 'field_rtdoan_uoc_cong__den', 'name' => 'den', 'label' => 'Cộng thêm · đến (đ)', 'type' => 'number', 'step' => 1000 ),
+			) ),
+	);
+}
+
+/** Lựa chọn «Khi khách chọn» = các lựa chọn đang có ở form (thời gian, hạng lưu trú, hạng mục). */
+add_filter( 'acf/load_field/key=field_rtdoan_uoc_cong__muc', function ( $field ) {
+	$c = array();
+	foreach ( array( 'f_thoi_gian' => 'Thời gian', 'f_luu_tru' => 'Lưu trú', 'f_hang_muc' => 'Hạng mục' ) as $k => $t ) {
+		foreach ( rooty_doan_dong( rooty_doan_o( $k ) ) as $d ) {
+			$c[ $t ][ $d[0] ] = $d[0];
+		}
+	}
+	$field['choices'] = $c;
+	return $field;
+} );
 
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -661,9 +694,15 @@ function rooty_doan_trang() {
 
 	// ⑦ Báo giá + form (gửi qua Contact Form 7)
 	$uoc = array();
-	foreach ( rooty_doan_dong( $o( 'bg_uoc' ) ) as $c ) {
-		if ( isset( $c[2] ) ) {
-			$uoc[ $c[0] ] = array( (int) preg_replace( '/[^\d-]/', '', $c[1] ), (int) preg_replace( '/[^\d-]/', '', $c[2] ) );
+	$g   = function ( $n ) {
+		return get_field( 'rt_doan_' . $n, ROOTY_DOAN_TRANG );
+	};
+	if ( $g( 'uoc_bat' ) && (int) $g( 'uoc_tu' ) > 0 ) { // chưa bật / chưa có giá gốc → ẩn ô ước tính
+		$uoc['gốc'] = array( (int) $g( 'uoc_tu' ), max( (int) $g( 'uoc_tu' ), (int) $g( 'uoc_den' ) ) );
+		foreach ( (array) $g( 'uoc_cong' ) as $c ) {
+			if ( is_array( $c ) && '' !== (string) ( $c['muc'] ?? '' ) ) {
+				$uoc[ (string) $c['muc'] ] = array( (int) ( $c['tu'] ?? 0 ), (int) ( ( $c['den'] ?? '' ) !== '' ? $c['den'] : ( $c['tu'] ?? 0 ) ) );
+			}
 		}
 	}
 	$tel = preg_replace( '/[^\d+]/', '', (string) $o( 'bg_hotline' ) );

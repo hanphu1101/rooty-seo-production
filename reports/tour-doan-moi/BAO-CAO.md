@@ -34,3 +34,8 @@ So máy từng chữ trên trang (cỡ, đậm, phông, màu, nền, rộng/cao)
 - **Lỗi thật đã sửa:** đoạn mô tả trong 4 trụ cột / Vì sao chọn / Checklist hiện trống — mã ô con «mo_ta» trùng mã ô mô tả của khối (field_rtdoan_tc_mo_ta…). Đổi mã ô con sang «__», nạp lại nội dung mẫu (ghi đè; nút nạp có thêm ô «Ghi đè»).
 - Biểu tượng 🏆 tách riêng, khoảng trắng nút Zalo như mẫu.
 - Lần đưa lên đầu bị WPCode tắt snippet vì lỗi cú pháp (chú thích cắt mất nửa dòng) — đã sửa, bật lại; khách không bị ảnh hưởng (trang mới đang tắt).
+
+## 26/12/2026 (lần 3) · Ô «Ước tính ngân sách»: ẩn, nhập trong quản trị
+Chị Hân: «ẩn trước, nào có giá điền sau, làm trong quản trị để nhập được như trang vé / tour trong ngày».
+- Bỏ ô gõ dạng «mục | từ | đến». Tab ⑦ có khung nhập riêng: công tắc «Hiện ô Ước tính ngân sách cho khách» (đang TẮT) → bật mới hiện các ô: giá gốc / khách (từ – đến, đ) + bảng «Cộng thêm theo lựa chọn của khách ở form» (chọn mục từ danh sách: Thời gian 3 · Lưu trú 3 · Hạng mục 6 — tự lấy theo phần form; số âm = trừ).
+- Trang: ô ước tính chỉ hiện khi công tắc bật **và** có giá gốc. Hiện tại: ẩn (đã kiểm khách xem `?giao_dien=moi`).
