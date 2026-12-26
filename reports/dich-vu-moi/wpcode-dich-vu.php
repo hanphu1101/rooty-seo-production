@@ -2094,13 +2094,91 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 form button[type="submit"]:disabled { opacity: .6; cursor: wait; }
 /* chỉ VND (chốt 09/12): ẩn dòng «Tiền tệ tham khảo» trên thanh breadcrumb */
 .rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }
+/* Thanh mục Dịch vụ của mẫu hiện lại (chị Hân 26/12/2026) — CSS chung từng ẩn thanh này khi dùng menu xổ Dịch vụ */
+.rt-v2 > header:has(.nav-tab) { display: block !important; }
 RTDV;
 ?>
 </style>
 <script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
 <div class="rt-v2">
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <!-- Top Micro Info Bar -->
+    <!-- Main Navigation Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-3">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('overview')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-brand-green flex items-center justify-center text-white shadow-sm group-hover:bg-brand-greenDark transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+              <path d="M12 13v8"></path>
+              <path d="m9 18 3-3 3 3"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-lg md:text-xl tracking-tight text-brand-green">ROOTY TRIP</span>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-brand-orangeLight text-brand-orange border border-orange-200">Dịch Vụ</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Hệ Thống Dịch Vụ Du Lịch Phú Quốc</p>
+          </div>
+        </button>
 
+        <!-- Desktop 4-View Navigation Tabs -->
+        <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80">
+          <button onclick="navigateTo('overview')" data-nav="overview" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-brand-green text-white shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-grid" aria-hidden="true" class="lucide lucide-layout-grid w-4 h-4"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+            Tổng quan Dịch vụ
+          </button>
+          <button onclick="navigateTo('hotels')" data-nav="hotels" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-brand-green hover:bg-white/70">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" aria-hidden="true" class="lucide lucide-building-2 w-4 h-4"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>
+            Khách sạn &amp; Resort
+          </button>
+          <button onclick="navigateTo('flights')" data-nav="flights" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-brand-green hover:bg-white/70">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plane" aria-hidden="true" class="lucide lucide-plane w-4 h-4"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"></path></svg>
+            Vé máy bay
+          </button>
+          <button onclick="navigateTo('vehicles')" data-nav="vehicles" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-brand-green hover:bg-white/70">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-4 h-4"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg>
+            Thuê xe
+          </button>
+        </nav>
+
+        <!-- Hotline / Zalo CTA & Customize Media Button -->
+        <div class="flex items-center gap-2">
+          
+          <button onclick="openSupportModal()" class="inline-flex items-center gap-2 bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition active:scale-[0.99]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="phone-call" aria-hidden="true" class="lucide lucide-phone-call w-4 h-4 animate-pulse"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
+            <div class="text-left leading-tight">
+              <span class="block text-[10px] font-medium text-orange-100">Hotline / Zalo</span>
+              <span>088.606.8886</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Scrollable Navigation Tabs -->
+      <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-1 border-t border-slate-100">
+        <button onclick="navigateTo('overview')" data-nav="overview" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-brand-green text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-grid" aria-hidden="true" class="lucide lucide-layout-grid w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+          Tổng quan Dịch vụ
+        </button>
+        <button onclick="navigateTo('hotels')" data-nav="hotels" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-brand-green hover:bg-white/70">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" aria-hidden="true" class="lucide lucide-building-2 w-3.5 h-3.5"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>
+          Khách sạn &amp; Resort
+        </button>
+        <button onclick="navigateTo('flights')" data-nav="flights" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-brand-green hover:bg-white/70">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plane" aria-hidden="true" class="lucide lucide-plane w-3.5 h-3.5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"></path></svg>
+          Vé máy bay
+        </button>
+        <button onclick="navigateTo('vehicles')" data-nav="vehicles" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-brand-green hover:bg-white/70">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-3.5 h-3.5"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg>
+          Thuê xe
+        </button>
+      </div>
+    </div>
+  </header>
 <div class="bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
       <div class="flex items-center gap-1.5 flex-wrap">
@@ -5011,6 +5089,65 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
   }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(mo, 0); });
   window.addEventListener('hashchange', mo);
+})();
+/* Vé máy bay (chị Hân 26/12/2026: «làm giống mẫu»): bố cục như mẫu — banner + khứ hồi / một chiều + điểm đi / đến / ngày / số khách + lọc hãng, khung giờ.
+ * Chưa có API giá vé (CLAUDE.md 09/12/2026: không danh sách chuyến / giá mẫu / mã PNR giả) → chỗ danh sách chuyến của mẫu là khung «Gửi yêu cầu báo giá»
+ * mang đúng lựa chọn khách vừa chọn; Rooty tra chỗ, báo giá, xác nhận rồi mới xuất vé. Gửi qua CF7 (gui.js bọc confirmFlightHold). */
+window.renderFlightsPage = function () {
+  var s = state.flightSearch, rt = s.tripType === 'roundtrip';
+  var hang = ['ALL', 'Vietnam Airlines', 'Vietjet Air', 'Sun PhuQuoc Airways', 'Korean Air'];
+  var gio = { ALL: 'Tất cả giờ bay', morning: 'Buổi sáng (06:00 - 12:00)', afternoon: 'Buổi chiều (12:00 - 18:00)', evening: 'Buổi tối (Sau 18:00)' };
+  var ngay = function (d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  var tom = [rt ? 'Khứ hồi' : 'Một chiều', (AIRPORTS[s.origin] || s.origin) + ' → Phú Quốc (PQC)', 'đi ' + ngay(s.departDate) + (rt && s.returnDate ? ' · về ' + ngay(s.returnDate) : ''),
+    s.passengers + ' hành khách', 'hãng: ' + (s.airlineFilter === 'ALL' ? 'tất cả' : s.airlineFilter), 'giờ bay: ' + gio[s.timeFilter].toLowerCase()].join(' · ');
+  var o = function (lbl, html) { return '<div><label class="block text-xs font-bold text-slate-600 mb-1">' + lbl + '</label>' + html + '</div>'; };
+  var IN = 'class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green"';
+  return '<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">' +
+    '<div class="rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm mb-6"><div class="relative bg-slate-900 text-white p-6 sm:p-8">' +
+      '<img src="' + state.mediaAssets.flightsCard + '" alt="Vé máy bay đi Phú Quốc" class="absolute inset-0 w-full h-full object-cover opacity-35" />' +
+      '<div class="absolute inset-0 bg-gradient-to-r from-brand-greenDark/95 via-brand-green/80 to-slate-900/50"></div>' +
+      '<div class="relative flex flex-wrap items-center justify-between gap-4"><div>' +
+        '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-white/15 backdrop-blur px-3 py-1 rounded-full mb-1.5"><i data-lucide="plane" class="w-3.5 h-3.5"></i> GỬI YÊU CẦU · ROOTY TRA CHỖ &amp; BÁO GIÁ</span>' +
+        '<h1 class="text-2xl sm:text-3xl font-extrabold">Vé Máy Bay Đi Phú Quốc (PQC)</h1></div>' +
+        '<div class="inline-flex bg-white/15 backdrop-blur p-1 rounded-xl border border-white/20">' +
+          '<button onclick="updateFlightSearch(\'tripType\', \'roundtrip\')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' + (rt ? 'bg-brand-orange text-white shadow-sm' : 'text-white/80 hover:text-white') + '">Khứ hồi</button>' +
+          '<button onclick="updateFlightSearch(\'tripType\', \'oneway\')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' + (!rt ? 'bg-brand-orange text-white shadow-sm' : 'text-white/80 hover:text-white') + '">Một chiều</button>' +
+      '</div></div></div>' +
+      '<div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">' +
+        '<div class="lg:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">Điểm khởi hành</label><select onchange="updateFlightSearch(\'origin\', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-green">' +
+          Object.keys(AIRPORTS).map(function (c) { return '<option value="' + c + '"' + (s.origin === c ? ' selected' : '') + '>' + AIRPORTS[c] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="lg:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">Điểm đến</label><input type="text" readonly value="Phú Quốc (PQC)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-brand-green" /></div>' +
+        '<div class="lg:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Ngày đi</label><input type="date" value="' + s.departDate + '" onchange="updateFlightSearch(\'departDate\', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green" /></div>' +
+        '<div class="lg:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Ngày về</label><input type="date" value="' + s.returnDate + '"' + (rt ? '' : ' disabled') + ' onchange="updateFlightSearch(\'returnDate\', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green disabled:bg-slate-100 disabled:text-slate-400" /></div>' +
+        '<div class="lg:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Số hành khách</label><select onchange="updateFlightSearch(\'passengers\', Number(this.value))" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-green">' +
+          [1, 2, 3, 4, 5, 6].map(function (n) { return '<option value="' + n + '"' + (s.passengers === n ? ' selected' : '') + '>' + n + ' Hành khách</option>'; }).join('') + '</select></div>' +
+      '</div></div>' +
+    '<div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-4"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-bold text-slate-500">Hãng bay:</span>' +
+      hang.map(function (al) { return '<button onclick="updateFlightSearch(\'airlineFilter\', \'' + al + '\')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ' + (s.airlineFilter === al ? 'bg-brand-green text-white border-brand-green' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-brand-green') + '">' + (al === 'ALL' ? 'Tất cả hãng' : al) + '</button>'; }).join('') +
+      '</div><div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-500">Khung giờ:</span><select onchange="updateFlightSearch(\'timeFilter\', this.value)" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">' +
+      Object.keys(gio).map(function (k) { return '<option value="' + k + '"' + (s.timeFilter === k ? ' selected' : '') + '>' + gio[k] + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm"><div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">' +
+      '<div class="flex items-start gap-3.5 lg:w-2/5"><div class="w-12 h-12 rounded-xl bg-brand-greenLight text-brand-green flex items-center justify-center shrink-0"><i data-lucide="plane" class="w-6 h-6"></i></div>' +
+        '<div><h3 class="font-extrabold text-slate-900 text-base">Gửi yêu cầu báo giá vé</h3><p class="text-xs text-slate-500 mt-1 leading-relaxed">Rooty Trip tra chỗ và giá vé các hãng theo hành trình bạn chọn, gọi hoặc nhắn Zalo báo giá. <strong>Vé chỉ được giữ / xuất khi Rooty đã xác nhận</strong> và bạn đồng ý giá. Tra giá vé trực tiếp trên trang đang được kết nối.</p>' +
+        '<div class="mt-3 text-xs font-semibold text-brand-green bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-start gap-1.5"><i data-lucide="route" class="w-4 h-4 shrink-0"></i><span>' + tom + '</span></div></div></div>' +
+      '<form onsubmit="confirmFlightHold(event)" class="lg:w-3/5 grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+        '<input type="text" readonly tabindex="-1" name="Hành trình" aria-label="Hành trình" value="' + tom.replace(/"/g, '') + '" class="hidden" />' +
+        o('Họ tên', '<input type="text" required placeholder="Nguyễn Thị Lan" ' + IN + ' />') + o('Số điện thoại / Zalo', '<input type="tel" required placeholder="09xxxxxxxx" ' + IN + ' />') +
+        '<div class="sm:col-span-2">' + o('Ghi chú (giờ bay mong muốn, hành lý, trẻ em / em bé)', '<input type="text" ' + IN + ' />') + '</div>' +
+        '<button type="submit" class="sm:col-span-2 w-full py-3 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-sm shadow transition inline-flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Gửi Yêu Cầu Báo Giá Vé</button>' +
+      '</form></div></div>' +
+  '</div>';
+};
+/* Ngày mặc định của mẫu (20/12/2026) đã qua → ngày đi = hôm nay + 7, ngày về = + 3 đêm; ô ngày đã qua trên trang (tìm nhanh) cũng đẩy lên */
+(function () {
+  var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var hom = iso(0), s = state.flightSearch;
+  if (!s.departDate || s.departDate < hom) { s.departDate = iso(7); s.returnDate = iso(10); }
+  var sua = function () { document.querySelectorAll('.rt-v2 input[type="date"]').forEach(function (i) { if (i.value && i.value < hom) i.value = iso(7); }); };
+  sua();
+  var app = document.getElementById('appContent');
+  if (app) new MutationObserver(sua).observe(app, { childList: true, subtree: true });
+  if (typeof renderApp === 'function' && state.currentView === 'flights') renderApp();
 })();
 RTDV;
 ?>

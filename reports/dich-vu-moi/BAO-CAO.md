@@ -25,3 +25,10 @@
 - Duyệt rồi đăng trang (Publish) + gắn vào menu; đặt title / mô tả Rank Math.
 - Chọn gói API vé máy bay.
 - Ô chữ banner / tổng quan / thuê xe vẫn nằm trong mã (chưa có ô CMS) — cần sửa chữ nào báo em, hoặc em làm thêm ô CMS.
+
+## 26/12/2026 (lần 2) · Chị Hân: «check phần dịch vụ vs phần vé máy bay, làm giống mẫu»
+- So chữ Tổng quan với mẫu: mọi chỗ khác mẫu đều là câu đã gỡ theo chốt 09/12 (giá mẫu, đại lý cấp 1, PNR, 24/7, combo 25%) — bố cục giống mẫu.
+- **Thanh mục của mẫu** («ROOTY TRIP Dịch vụ · Tổng quan Dịch vụ · Khách sạn & Resort · Vé máy bay · Thuê xe · Hotline») hiện lại như mẫu (header web chưa có menu xổ Dịch vụ); bỏ dải trên cùng «Đại lý cấp 1… · Tiền tệ hiển thị».
+- **Vé máy bay** dựng lại đúng bố cục mẫu: banner + Khứ hồi / Một chiều + Điểm khởi hành / Điểm đến PQC / Ngày đi / Ngày về / Số hành khách + lọc Hãng bay, Khung giờ. Chỗ danh sách chuyến bay + giá của mẫu → khung «Gửi yêu cầu báo giá vé» kèm tóm tắt hành trình khách chọn (gửi cùng email); không chuyến / giá / PNR giả (luật 09/12, chờ API).
+- Ngày mặc định của mẫu (20/12/2026, đã qua) → hôm nay + 7 / + 10.
+- Kiểm (Chrome đăng nhập, bản nháp): thanh mục hiện 4 tab, trang vé đúng bố cục, không giá, form vé đã nối CF7, ngày 02/01/2027 – 05/01/2027, không lỗi JS.

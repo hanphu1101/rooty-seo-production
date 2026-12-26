@@ -29,7 +29,9 @@ for m in re.finditer(r'<(/?)div\b[^>]*>', h[i:]):
 body = h[i:pos]
 # Phần mẫu đang ẩn bằng CSS nhưng vẫn nằm trong mã (Google đọc được) → bỏ hẳn: thanh menu riêng của mẫu («Đại lý cấp 1…»),
 # khối combo giảm 25% (chốt 09/12: ẩn), nút «Tùy chỉnh ảnh Banner» (công cụ của mẫu)
-body, n = re.subn(r'<header class="sticky top-0[^"]*"[^>]*>.*?</header>', '', body, count=1, flags=re.S)
+# Thanh mục «Tổng quan / Khách sạn / Vé máy bay / Thuê xe» của mẫu: giữ (chị Hân 26/12/2026 «làm giống mẫu»; header web chưa có menu xổ Dịch vụ),
+# bỏ dải trên cùng «Đại lý cấp 1 … · Tiền tệ hiển thị» (chốt 09/12: gỡ «đại lý cấp 1», chỉ VND)
+body, n = re.subn(r'<div class="bg-brand-green text-white text-xs py-1\.5 px-4">.*?(?=<!-- Main Navigation Bar -->)', '', body, count=1, flags=re.S)
 assert n == 1
 body = re.sub(r'<section(?:(?!<section).)*?openComboBookingModal.*?</section>', '', body, flags=re.S)
 body = re.sub(r'<button[^>]*openBannerMediaModal[^>]*>.*?</button>', '', body, flags=re.S)
@@ -56,7 +58,7 @@ them_css = (N / 'unified-search.css').read_text(encoding='utf-8')
 
 s = (D / 'dich-vu.php').read_text(encoding='utf-8')
 for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'dich-vu.css').read_text(encoding='utf-8').rstrip(),
-             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
+             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
              '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip()}.items():
     assert s.count(k) == 1 and 'RTDV' not in v, k
     s = s.replace(k, v)
