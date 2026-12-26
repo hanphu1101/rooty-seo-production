@@ -2637,11 +2637,12 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }
 /* Chị Hân 26/12/2026 (ảnh bản local): không dùng thanh tab của mẫu — vào từng mục bằng menu xổ «Dịch vụ» trên header */
 .rt-v2 > header:has(.nav-tab) { display: none !important; }
-/* Khách sạn: sổ thêm khi cuộn (ks-cuon.js) */
-.rt-v2 .rt-ks-them { text-align: center; padding: 8px 0 4px; }
-.rt-v2 .rt-ks-them p { font-size: 12px; color: #64748b; margin: 0 0 8px; }
-.rt-v2 .rt-ks-them button { border: 1px solid #c9e1de; background: #eef6f5; color: #31827b; font-weight: 700; font-size: 13px; padding: 9px 22px; border-radius: 12px; cursor: pointer; }
-.rt-v2 .rt-ks-them button:hover { background: #31827b; color: #fff; }
+/* Khách sạn: danh sách trong khung cao vừa màn hình, kéo trong khung sổ thêm (ks-cuon.js) */
+.rt-v2 #rt-ks-ds.rt-ks-khung { max-height: calc(100vh - 140px); min-height: 520px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 2px 2px; scrollbar-width: thin; scrollbar-color: #c9e1de transparent; }
+.rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar { width: 6px; }
+.rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar-thumb { background: #c9e1de; border-radius: 6px; }
+.rt-v2 .rt-ks-them { text-align: center; padding: 6px 0 2px; }
+.rt-v2 .rt-ks-them p { font-size: 12px; color: #64748b; margin: 0; }
 RTDV;
 ?>
 </style>
@@ -5399,39 +5400,36 @@ window.rtComboHtml = function () {
     '</div></div></div></div></section>';
 };
 if (typeof state !== 'undefined' && state.currentView === 'overview' && typeof renderApp === 'function') renderApp();
-/* Khách sạn (chị Hân 26/12/2026: «cho hiển thị full mà cuộn cuộn sổ ra, chứ 1 danh sách dài quá»):
- * hiện 5 khách sạn đầu, cuộn gần cuối danh sách thì tự sổ thêm 5, đến hết; có nút «Xem thêm» khi máy không tự cuộn được.
+/* Khách sạn (chị Hân 26/12/2026: «hiển thị 3 cái đầy màn hình, khách kéo xuống tự xổ ra, chứ kéo xuống nhiều lắm» — «kéo quá trời vẫn chưa hết»):
+ * danh sách nằm trong 1 khung cao vừa màn hình (thấy ~3 khách sạn), kéo TRONG khung thì sổ thêm 3; trang không dài thêm.
  * Áp lại mỗi lần danh sách vẽ lại (đổi khu vực, hạng sao, tiện ích, gõ tên). */
 (function () {
-  var LO = 5, quan = null; // chị Hân 26/12/2026: hiện 5, kéo xuống sổ thêm 5
+  var DAU = 4, BUOC = 3; // 4 thẻ đầu để khung có chỗ kéo, mỗi lần kéo gần đáy sổ thêm 3
   function ap() {
     var ds = document.getElementById('rt-ks-ds');
     if (!ds || ds.getAttribute('data-cuon') === String(ds.children.length)) return;
     var the = [].slice.call(ds.querySelectorAll(':scope > article'));
     var cu = ds.querySelector('.rt-ks-them');
     if (cu) cu.remove();
+    ds.classList.toggle('rt-ks-khung', the.length > 3);
+    ds.scrollTop = 0;
     ds.setAttribute('data-cuon', String(ds.children.length));
-    if (the.length <= LO) return;
-    var hien = LO;
+    if (the.length <= DAU) return;
+    var hien = DAU;
     the.forEach(function (a, i) { a.style.display = i < hien ? '' : 'none'; });
     var ch = document.createElement('div');
     ch.className = 'rt-ks-them';
-    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn</p><button type="button">Xem thêm khách sạn</button>';
+    ch.innerHTML = '<p>Đang hiện <b>' + hien + '</b> / ' + the.length + ' khách sạn · kéo xuống để xem thêm</p>';
     ds.appendChild(ch);
     ds.setAttribute('data-cuon', String(ds.children.length));
     var so = function () {
-      hien = Math.min(the.length, hien + LO);
+      if (hien >= the.length) return;
+      hien = Math.min(the.length, hien + BUOC);
       the.forEach(function (a, i) { if (i < hien) a.style.display = ''; });
-      if (hien >= the.length) { ch.remove(); if (quan) quan.disconnect(); return; }
-      ch.querySelector('b').textContent = hien;
-      if (window.lucide && lucide.createIcons) lucide.createIcons();
+      if (hien >= the.length) ch.querySelector('p').textContent = 'Đã hiện đủ ' + the.length + ' khách sạn';
+      else ch.querySelector('b').textContent = hien;
     };
-    ch.querySelector('button').addEventListener('click', so);
-    if (quan) quan.disconnect();
-    if ('IntersectionObserver' in window) {
-      quan = new IntersectionObserver(function (es) { if (es[0].isIntersecting) so(); }, { rootMargin: '150px 0px' });
-      quan.observe(ch);
-    }
+    ds.onscroll = function () { if (ds.scrollTop + ds.clientHeight > ds.scrollHeight - 350) so(); };
   }
   var app = document.getElementById('appContent');
   if (app) new MutationObserver(function () { setTimeout(ap, 0); }).observe(app, { childList: true, subtree: true });
