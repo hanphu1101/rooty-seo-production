@@ -90,3 +90,18 @@
   .rt-ks .rt-amenities-grid { grid-template-columns: repeat(2, 1fr); }
   .rt-ks .rt-hotel-title { font-size: 22px; }
 }
+
+/* Khung xem ảnh */
+.rt-xem { position: fixed; inset: 0; z-index: 100000; background: rgba(8, 20, 19, .92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rt-xem[hidden] { display: none; }
+.rt-xem figure { margin: 0; max-width: min(1200px, 100%); text-align: center; }
+.rt-xem img { max-width: 100%; max-height: calc(100vh - 110px); border-radius: 8px; display: block; margin: 0 auto; }
+.rt-xem figcaption { color: #e6f0ee; font: 500 14px/1.4 'Be Vietnam Pro', sans-serif; margin-top: 10px; }
+.rt-xem button { position: absolute; background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 50%; width: 46px; height: 46px; font-size: 30px; line-height: 1; cursor: pointer; }
+.rt-xem button:hover { background: rgba(255, 255, 255, .28); }
+.rt-xem-dong { top: 16px; right: 16px; }
+.rt-xem-lui { left: 16px; top: 50%; transform: translateY(-50%); }
+.rt-xem-toi { right: 16px; top: 50%; transform: translateY(-50%); }
+.rt-ks .rt-room-thumb { position: relative; }
+.rt-ks .rt-room-sl { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
+.rt-ks .rt-gallery-btn { cursor: zoom-in; }

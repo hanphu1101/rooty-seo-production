@@ -57,7 +57,7 @@ add_action( 'acf/init', function () {
 				'layout' => 'block', 'button_label' => 'Thêm hạng phòng', 'collapsed' => 'field_rtks_phong__ten',
 				'sub_fields' => array(
 					array( 'key' => 'field_rtks_phong__ten', 'name' => 'ten', 'label' => 'Tên hạng phòng', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
-					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh', 'type' => 'image', 'return_format' => 'url', 'preview_size' => 'thumbnail', 'wrapper' => array( 'width' => '20' ) ),
+					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh phòng (khoảng 5 ảnh; ảnh đầu hiện trên thẻ)', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append', 'max' => 8, 'wrapper' => array( 'width' => '20' ) ),
 					array( 'key' => 'field_rtks_phong__thong_so', 'name' => 'thong_so', 'label' => 'Thông số (diện tích · sức chứa · giường…)', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
 					array( 'key' => 'field_rtks_phong__uu_dai', 'name' => 'uu_dai', 'label' => 'Bao gồm (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
 				),
@@ -190,10 +190,11 @@ function rooty_ks_trang( $id ) {
 			return '<span class="rt-pill"><span class="rt-check">✓</span> ' . esc_html( $x ) . '</span>';
 		}, $nb ) ) . '</div>';
 	}
+	$xem = array( 'chung' => $tat ); // ảnh cho khung xem ảnh (ks.js)
 	$h .= '</header><section class="rt-gallery">';
 	if ( $anh ) {
 		foreach ( $anh as $i => $a ) {
-			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '"><img src="' . esc_url( $a['sizes'][ $i ? 'medium_large' : 'large' ] ?? $a['url'] ) . '" alt="' . esc_attr( $a['alt'] ?: $ten ) . '"' . ( $i ? ' loading="lazy"' : '' ) . '>'
+			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '" data-xem="chung" data-i="' . $i . '"><img src="' . esc_url( $a['sizes'][ $i ? 'medium_large' : 'large' ] ?? $a['url'] ) . '" alt="' . esc_attr( $a['alt'] ?: $ten ) . '"' . ( $i ? ' loading="lazy"' : '' ) . '>'
 				. ( 4 === $i && $tong > 5 ? '<span class="rt-gallery-btn">📷 ' . $tong . ' ảnh</span>' : '' ) . '</div>';
 		}
 		for ( $i = count( $anh ); $i < 5; $i++ ) {
@@ -212,9 +213,12 @@ function rooty_ks_trang( $id ) {
 		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
 	if ( $phong ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
-		foreach ( $phong as $r ) {
+		foreach ( $phong as $pi => $r ) {
 			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
-			$h .= '<article class="rt-room-card' . ( empty( $r['anh'] ) ? ' khong-anh' : '' ) . '">' . ( empty( $r['anh'] ) ? '' : '<div class="rt-room-thumb"><img src="' . esc_url( $r['anh'] ) . '" alt="' . esc_attr( $r['ten'] ) . '" loading="lazy"></div>' )
+			$pa = array_values( array_filter( (array) ( $r['anh'] ?? array() ), 'is_array' ) );
+			$xem[ 'p' . $pi ] = $pa;
+			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . '">' . ( $pa ? '<div class="rt-room-thumb" data-xem="p' . $pi . '" data-i="0"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
+				. ( count( $pa ) > 1 ? '<span class="rt-room-sl">📷 ' . count( $pa ) . '</span>' : '' ) . '</div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['thong_so'] ) ? '<p class="rt-room-specs">' . $e( $r['thong_so'] ) . '</p>' : '' )
 				. ( $uu ? '<p class="rt-room-perks">' . implode( ' • ', array_map( function ( $x ) {
 					return '✓ ' . esc_html( $x );
@@ -252,6 +256,13 @@ function rooty_ks_trang( $id ) {
 		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Báo Giá</button>'
 		. '<div class="rt-trust-list"><div><span class="rt-check">✓</span> Tư vấn miễn phí qua điện thoại / Zalo</div><div><span class="rt-check">✓</span> Phòng chỉ giữ khi Rooty đã xác nhận</div><div><span class="rt-check">✓</span> Đặt kèm vé VinWonders, tour, xe đưa đón</div></div>'
 		. '</form></div></aside></div></main></div>';
+	$ds = array();
+	foreach ( $xem as $k => $list ) {
+		$ds[ $k ] = array_map( function ( $a ) use ( $ten ) {
+			return array( 'u' => $a['sizes']['large'] ?? $a['url'], 'a' => $a['alt'] ?: $ten );
+		}, $list );
+	}
+	$h .= '<script type="application/json" id="rt-ks-anh">' . wp_json_encode( $ds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
 	return $h;
 }
 
@@ -365,6 +376,21 @@ add_action( 'template_redirect', function () {
   .rt-ks .rt-amenities-grid { grid-template-columns: repeat(2, 1fr); }
   .rt-ks .rt-hotel-title { font-size: 22px; }
 }
+
+/* Khung xem ảnh */
+.rt-xem { position: fixed; inset: 0; z-index: 100000; background: rgba(8, 20, 19, .92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rt-xem[hidden] { display: none; }
+.rt-xem figure { margin: 0; max-width: min(1200px, 100%); text-align: center; }
+.rt-xem img { max-width: 100%; max-height: calc(100vh - 110px); border-radius: 8px; display: block; margin: 0 auto; }
+.rt-xem figcaption { color: #e6f0ee; font: 500 14px/1.4 'Be Vietnam Pro', sans-serif; margin-top: 10px; }
+.rt-xem button { position: absolute; background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 50%; width: 46px; height: 46px; font-size: 30px; line-height: 1; cursor: pointer; }
+.rt-xem button:hover { background: rgba(255, 255, 255, .28); }
+.rt-xem-dong { top: 16px; right: 16px; }
+.rt-xem-lui { left: 16px; top: 50%; transform: translateY(-50%); }
+.rt-xem-toi { right: 16px; top: 50%; transform: translateY(-50%); }
+.rt-ks .rt-room-thumb { position: relative; }
+.rt-ks .rt-room-sl { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
+.rt-ks .rt-gallery-btn { cursor: zoom-in; }
 RTKS;
 ?>
 </style>
@@ -432,6 +458,32 @@ RTKS;
     }
     bao('Vui lòng xác minh chống spam bên trên — xác minh xong yêu cầu tự gửi.');
   });
+})();
+
+/* Khung xem ảnh: bấm ảnh đầu trang / ảnh phòng → xem to, trước / sau, phím ← → Esc. */
+(function () {
+  var el = document.getElementById('rt-ks-anh');
+  if (!el) return;
+  var ds = JSON.parse(el.textContent || '{}'), list = [], i = 0;
+  var o = document.createElement('div');
+  o.className = 'rt-xem'; o.hidden = true;
+  o.innerHTML = '<button type="button" class="rt-xem-dong" aria-label="Đóng">×</button><button type="button" class="rt-xem-lui" aria-label="Ảnh trước">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="rt-xem-toi" aria-label="Ảnh sau">›</button>';
+  document.body.appendChild(o);
+  var img = o.querySelector('img'), cap = o.querySelector('figcaption');
+  var ve = function () { img.src = list[i].u; img.alt = list[i].a; cap.textContent = list[i].a + ' · ' + (i + 1) + '/' + list.length; };
+  var di = function (n) { i = (i + n + list.length) % list.length; ve(); };
+  var dong = function () { o.hidden = true; document.body.style.overflow = ''; };
+  document.querySelectorAll('[data-xem]').forEach(function (b) {
+    var l = ds[b.getAttribute('data-xem')] || [];
+    if (!l.length) return;
+    b.style.cursor = 'zoom-in';
+    b.addEventListener('click', function () { list = l; i = +b.getAttribute('data-i') || 0; ve(); o.hidden = false; document.body.style.overflow = 'hidden'; });
+  });
+  o.querySelector('.rt-xem-dong').onclick = dong;
+  o.querySelector('.rt-xem-lui').onclick = function () { di(-1); };
+  o.querySelector('.rt-xem-toi').onclick = function () { di(1); };
+  o.addEventListener('click', function (e) { if (e.target === o) dong(); });
+  document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') dong(); if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
 })();
 RTKS;
 ?>

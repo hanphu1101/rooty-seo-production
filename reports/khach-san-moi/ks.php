@@ -58,7 +58,7 @@ add_action( 'acf/init', function () {
 				'layout' => 'block', 'button_label' => 'Thêm hạng phòng', 'collapsed' => 'field_rtks_phong__ten',
 				'sub_fields' => array(
 					array( 'key' => 'field_rtks_phong__ten', 'name' => 'ten', 'label' => 'Tên hạng phòng', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
-					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh', 'type' => 'image', 'return_format' => 'url', 'preview_size' => 'thumbnail', 'wrapper' => array( 'width' => '20' ) ),
+					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh phòng (khoảng 5 ảnh; ảnh đầu hiện trên thẻ)', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append', 'max' => 8, 'wrapper' => array( 'width' => '20' ) ),
 					array( 'key' => 'field_rtks_phong__thong_so', 'name' => 'thong_so', 'label' => 'Thông số (diện tích · sức chứa · giường…)', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
 					array( 'key' => 'field_rtks_phong__uu_dai', 'name' => 'uu_dai', 'label' => 'Bao gồm (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
 				),
@@ -191,10 +191,11 @@ function rooty_ks_trang( $id ) {
 			return '<span class="rt-pill"><span class="rt-check">✓</span> ' . esc_html( $x ) . '</span>';
 		}, $nb ) ) . '</div>';
 	}
+	$xem = array( 'chung' => $tat ); // ảnh cho khung xem ảnh (ks.js)
 	$h .= '</header><section class="rt-gallery">';
 	if ( $anh ) {
 		foreach ( $anh as $i => $a ) {
-			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '"><img src="' . esc_url( $a['sizes'][ $i ? 'medium_large' : 'large' ] ?? $a['url'] ) . '" alt="' . esc_attr( $a['alt'] ?: $ten ) . '"' . ( $i ? ' loading="lazy"' : '' ) . '>'
+			$h .= '<div class="rt-gallery-item' . ( $i ? '' : ' main' ) . '" data-xem="chung" data-i="' . $i . '"><img src="' . esc_url( $a['sizes'][ $i ? 'medium_large' : 'large' ] ?? $a['url'] ) . '" alt="' . esc_attr( $a['alt'] ?: $ten ) . '"' . ( $i ? ' loading="lazy"' : '' ) . '>'
 				. ( 4 === $i && $tong > 5 ? '<span class="rt-gallery-btn">📷 ' . $tong . ' ảnh</span>' : '' ) . '</div>';
 		}
 		for ( $i = count( $anh ); $i < 5; $i++ ) {
@@ -213,9 +214,12 @@ function rooty_ks_trang( $id ) {
 		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
 	if ( $phong ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
-		foreach ( $phong as $r ) {
+		foreach ( $phong as $pi => $r ) {
 			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
-			$h .= '<article class="rt-room-card' . ( empty( $r['anh'] ) ? ' khong-anh' : '' ) . '">' . ( empty( $r['anh'] ) ? '' : '<div class="rt-room-thumb"><img src="' . esc_url( $r['anh'] ) . '" alt="' . esc_attr( $r['ten'] ) . '" loading="lazy"></div>' )
+			$pa = array_values( array_filter( (array) ( $r['anh'] ?? array() ), 'is_array' ) );
+			$xem[ 'p' . $pi ] = $pa;
+			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . '">' . ( $pa ? '<div class="rt-room-thumb" data-xem="p' . $pi . '" data-i="0"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
+				. ( count( $pa ) > 1 ? '<span class="rt-room-sl">📷 ' . count( $pa ) . '</span>' : '' ) . '</div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['thong_so'] ) ? '<p class="rt-room-specs">' . $e( $r['thong_so'] ) . '</p>' : '' )
 				. ( $uu ? '<p class="rt-room-perks">' . implode( ' • ', array_map( function ( $x ) {
 					return '✓ ' . esc_html( $x );
@@ -253,6 +257,13 @@ function rooty_ks_trang( $id ) {
 		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Báo Giá</button>'
 		. '<div class="rt-trust-list"><div><span class="rt-check">✓</span> Tư vấn miễn phí qua điện thoại / Zalo</div><div><span class="rt-check">✓</span> Phòng chỉ giữ khi Rooty đã xác nhận</div><div><span class="rt-check">✓</span> Đặt kèm vé VinWonders, tour, xe đưa đón</div></div>'
 		. '</form></div></aside></div></main></div>';
+	$ds = array();
+	foreach ( $xem as $k => $list ) {
+		$ds[ $k ] = array_map( function ( $a ) use ( $ten ) {
+			return array( 'u' => $a['sizes']['large'] ?? $a['url'], 'a' => $a['alt'] ?: $ten );
+		}, $list );
+	}
+	$h .= '<script type="application/json" id="rt-ks-anh">' . wp_json_encode( $ds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
 	return $h;
 }
 
