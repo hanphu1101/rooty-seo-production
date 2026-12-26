@@ -1753,6 +1753,461 @@ function rooty_dv_ks() {
 	return $out;
 }
 
+/** Bảng giá xe công ty từ 01/01/2027 (wiki NCC.4 · «Giá xe Cty từ 1.1.2027» — 1 giá duy nhất Sale báo khách; chị Hân 26/12/2026: «lấy xe của công ty thôi»). */
+function rooty_dv_xe_mau() {
+	static $m = null;
+	if ( null === $m ) {
+		$m = json_decode( <<<'RTDV'
+{
+ "_nguon": "wiki NCC.4 · sheet «Giá xe Cty từ 1.1.2027» (Giá xe Công ty – 1 giá duy nhất, khách đi từ 01/01/2027), đọc 26/12/2026",
+ "ap_dung_tu": "2027-01-01",
+ "ghi_chung": "Cước tạm tính theo bảng giá xe công ty, áp dụng ngày đi từ 01/01/2027. Chưa gồm tip tài xế và phụ thu đón trước 6h / sau 22h (xe 7–16 chỗ 100.000đ/giờ, xe 29–45 chỗ 200.000đ/giờ). Khu đón ngoài bảng hoặc hết xe công ty: Rooty báo giá lại. Đặt xe là gửi yêu cầu — Rooty xác nhận giá và giờ đón.",
+ "nhom": [
+  {
+   "ten": "Đón / tiễn sân bay, bến tàu (1 lượt)",
+   "don_vi": "lượt",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 250000,
+     "g16": 400000,
+     "g29": 700000,
+     "g45": 1250000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 300000,
+     "g16": 500000,
+     "g29": 800000,
+     "g45": 1500000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 400000,
+     "g16": 600000,
+     "g29": 1000000,
+     "g45": 1550000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 500000,
+     "g16": 750000,
+     "g29": 1300000,
+     "g45": 2000000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 600000,
+     "g16": 850000,
+     "g29": 1450000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 400000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 400000,
+     "g16": 750000,
+     "g29": 1300000,
+     "g45": 2050000
+    }
+   ]
+  },
+  {
+   "ten": "Nam Đảo · đi cano / cáp treo (2 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "2 chiều = xe chờ và đưa khách về.",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 800000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2650000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 800000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2650000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 900000,
+     "g16": 1150000,
+     "g29": 2200000,
+     "g45": 3450000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 1050000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3450000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 1250000,
+     "g16": 1600000,
+     "g29": 2750000,
+     "g45": 4250000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 800000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2650000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 1000000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3450000
+    }
+   ]
+  },
+  {
+   "ten": "Nam Đảo · land tour đường bộ (2 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 1050000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 1050000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 1100000,
+     "g16": 1150000,
+     "g29": 2200000,
+     "g45": 3450000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 1100000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3450000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 1250000,
+     "g16": 1650000,
+     "g29": 2750000,
+     "g45": 4250000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 1050000,
+     "g16": 1150000,
+     "g29": 1850000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 1200000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3450000
+    }
+   ]
+  },
+  {
+   "ten": "Nam Đảo · land tour đường bộ (1 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "1 chiều = đưa đi, không chờ.",
+   "dong": [
+    {
+     "khu": "Ông Lang",
+     "g7": 750000,
+     "g16": 800000,
+     "g29": 1550000,
+     "g45": 0
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 750000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 0
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 850000,
+     "g16": 1150000,
+     "g29": 1950000,
+     "g45": 0
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 850000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 0
+    }
+   ]
+  },
+  {
+   "ten": "Bắc Đảo · Vinpearl / VinWonders / Safari (2 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 900000,
+     "g16": 1200000,
+     "g29": 2050000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 1050000,
+     "g16": 1500000,
+     "g29": 2300000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 900000,
+     "g16": 1200000,
+     "g29": 2050000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 900000,
+     "g16": 1150000,
+     "g29": 2050000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 900000,
+     "g16": 1150000,
+     "g29": 2050000,
+     "g45": 2900000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 1300000,
+     "g16": 1650000,
+     "g29": 3000000,
+     "g45": 4250000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 1300000,
+     "g16": 1400000,
+     "g29": 2400000,
+     "g45": 2900000
+    }
+   ]
+  },
+  {
+   "ten": "Bắc Đảo · Vinpearl / VinWonders / Safari (1 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Bãi Trường",
+     "g7": 750000,
+     "g16": 1050000,
+     "g29": 1600000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 900000,
+     "g16": 1150000,
+     "g29": 2100000,
+     "g45": 3000000
+    }
+   ]
+  },
+  {
+   "ten": "Rạch Vẹm 1 ngày (2 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 1150000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3100000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 1300000,
+     "g16": 1500000,
+     "g29": 2650000,
+     "g45": 3100000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 1150000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3100000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 1150000,
+     "g16": 1400000,
+     "g29": 2300000,
+     "g45": 3100000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 1250000,
+     "g16": 1500000,
+     "g29": 2300000,
+     "g45": 3100000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 1550000,
+     "g16": 1650000,
+     "g29": 3200000,
+     "g45": 4500000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 1550000,
+     "g16": 0,
+     "g29": 2650000,
+     "g45": 3100000
+    }
+   ]
+  },
+  {
+   "ten": "Rạch Vẹm (1 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 800000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 2200000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 900000,
+     "g16": 1050000,
+     "g29": 1850000,
+     "g45": 2200000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 800000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 2200000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 800000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 2200000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 850000,
+     "g16": 1050000,
+     "g29": 1600000,
+     "g45": 2200000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 1100000,
+     "g16": 1150000,
+     "g29": 2250000,
+     "g45": 3150000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 1100000,
+     "g16": 0,
+     "g29": 1850000,
+     "g45": 2200000
+    }
+   ]
+  },
+  {
+   "ten": "Thuê xe theo km (gói 100 km)",
+   "don_vi": "gói",
+   "ghi": "Mỗi km vượt: xe 7 chỗ 10.000đ · 16 chỗ 12.000đ · 29 chỗ 20.000đ · 45 chỗ 30.000đ.",
+   "dong": [
+    {
+     "khu": "Gói 100 km",
+     "g7": 1250000,
+     "g16": 1500000,
+     "g29": 2700000,
+     "g45": 3700000
+    }
+   ]
+  }
+ ],
+ "khu_mo_ta": "Dương Đông | Trung tâm Dương Đông, bến tàu, sân bay\nBãi Trường | Khu Sol Beach, Novotel, Pullman, InterContinental\nÔng Lang | Từ KS The Shells đến vòng xoay tuyến tránh 2\nCửa Cạn | Cửa Cạn, lân cận Movenpick\nBắc đảo | Khu Vinpearl, Gành Dầu, Bãi Dài\nNam Đảo | An Thới, Suối Lớn, Bãi Khem, JW, New World, Premier, Sunset Town\nHàm Ninh, Cây Sao | Hàm Ninh, Cây Sao (Bãi Thơm, Rạch Vẹm: Rooty báo giá)"
+}
+RTDV
+			, true ) ?: array();
+	}
+	return $m;
+}
+
+/** Bảng giá xe đưa ra trang: CMS trước, trống thì dùng bảng wiki. */
+function rooty_dv_xe() {
+	$m    = rooty_dv_xe_mau();
+	$g    = function ( $k ) {
+		return function_exists( 'get_field' ) ? get_field( 'rt_dv_xe_' . $k, ROOTY_DV_TRANG ) : null;
+	};
+	$rows = $g( 'nhom' );
+	$nhom = array();
+	if ( $rows ) {
+		foreach ( (array) $rows as $r ) {
+			if ( ! is_array( $r ) || '' === trim( (string) ( $r['ten'] ?? '' ) ) ) {
+				continue;
+			}
+			$dong = array();
+			foreach ( (array) ( $r['dong'] ?? array() ) as $d ) {
+				if ( is_array( $d ) && '' !== trim( (string) ( $d['khu'] ?? '' ) ) ) {
+					$dong[] = array( 'khu' => trim( $d['khu'] ), 'g7' => (int) ( $d['g7'] ?? 0 ), 'g16' => (int) ( $d['g16'] ?? 0 ), 'g29' => (int) ( $d['g29'] ?? 0 ), 'g45' => (int) ( $d['g45'] ?? 0 ) );
+				}
+			}
+			$nhom[] = array( 'ten' => trim( $r['ten'] ), 'don_vi' => trim( (string) ( $r['don_vi'] ?? '' ) ) ?: 'chuyến', 'ghi' => trim( (string) ( $r['ghi'] ?? '' ) ), 'dong' => $dong );
+		}
+	}
+	return array(
+		'tu'   => (string) ( $g( 'tu' ) ?: ( $m['ap_dung_tu'] ?? '' ) ),
+		'ghi'  => trim( (string) ( $g( 'ghi' ) ?: ( $m['ghi_chung'] ?? '' ) ) ),
+		'khu'  => trim( (string) ( $g( 'khu' ) ?: ( $m['khu_mo_ta'] ?? '' ) ) ),
+		'nhom' => $nhom ?: ( $m['nhom'] ?? array() ),
+	);
+}
+
 /* ---------- Khung CMS trên trang sửa page 88153 ---------- */
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -1801,7 +2256,29 @@ add_action( 'acf/init', function () {
 			$f( 'api_url', 'Địa chỉ API (endpoint)', 'url', $w( 50 ) ),
 			$f( 'api_key', 'Khoá API', 'password', $w( 50 ) ),
 			$f( 'api_tk', 'Mã đại lý / tài khoản (nếu có)', 'text', $w( 50 ) ),
-			array( 'key' => 'field_rtdv_tab_form', 'label' => '③ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			array( 'key' => 'field_rtdv_tab_xe', 'label' => '③ Thuê xe (giá xe công ty)', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'xe_tu', 'Bảng giá áp dụng cho ngày đi từ', 'date_picker', $w( 30 ) + array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'default_value' => '20270101',
+				'instructions' => 'Khách chọn ngày đón trước mốc này: trang ghi «Liên hệ báo giá» thay cho cước tạm tính.' ) ),
+			$f( 'xe_ghi', 'Ghi chú dưới cước tạm tính', 'textarea', $w( 70 ) + array( 'rows' => 3, 'new_lines' => '', 'instructions' => 'Trống = ghi chú mặc định (chưa gồm tip, phụ thu trước 6h / sau 22h, hết xe công ty Rooty báo giá lại).' ) ),
+			$f( 'xe_khu', 'Khu đón gồm những chỗ nào (mỗi dòng: khu | địa điểm)', 'textarea', array( 'rows' => 4, 'new_lines' => '' ) ),
+			$f( 'xe_nhom', 'Bảng giá theo tuyến (VNĐ / xe; ô trống hoặc 0 = «Liên hệ báo giá»)', 'repeater', array(
+				'layout' => 'block', 'button_label' => 'Thêm tuyến', 'collapsed' => 'field_rtdv_xe__ten',
+				'instructions' => 'Trống = dùng bảng «Giá xe Cty từ 1.1.2027» trong wiki NCC.4 (bấm «Nạp bảng giá xe công ty» ở đầu trang để sửa trong ô). Chỉ giá xe công ty — không nhập giá Net nhà xe ngoài.',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtdv_xe__ten', 'name' => 'ten', 'label' => 'Tên tuyến (nút trên trang)', 'type' => 'text', 'wrapper' => array( 'width' => '50' ) ),
+					array( 'key' => 'field_rtdv_xe__don_vi', 'name' => 'don_vi', 'label' => 'Đơn vị (lượt / chuyến / gói)', 'type' => 'text', 'wrapper' => array( 'width' => '15' ) ),
+					array( 'key' => 'field_rtdv_xe__ghi', 'name' => 'ghi', 'label' => 'Ghi chú tuyến', 'type' => 'text', 'wrapper' => array( 'width' => '35' ) ),
+					array( 'key' => 'field_rtdv_xe__dong', 'name' => 'dong', 'label' => 'Giá theo khu đón', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm khu',
+						'sub_fields' => array(
+							array( 'key' => 'field_rtdv_xe_dong__khu', 'name' => 'khu', 'label' => 'Khu đón', 'type' => 'text' ),
+							array( 'key' => 'field_rtdv_xe_dong__g7', 'name' => 'g7', 'label' => 'Xe 7 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g16', 'name' => 'g16', 'label' => 'Xe 16 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g29', 'name' => 'g29', 'label' => 'Xe 29 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g45', 'name' => 'g45', 'label' => 'Xe 45 chỗ', 'type' => 'number' ),
+						) ),
+				),
+			) ),
+			array( 'key' => 'field_rtdv_tab_form', 'label' => '④ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			$f( 'cf7', 'ID form Contact Form 7 nhận yêu cầu (đặt phòng, vé máy bay, đặt xe, gọi lại)', 'number', $w( 50 ) + array( 'default_value' => 83196,
 				'instructions' => 'Mặc định 83196 (form đang nhận yêu cầu trang tour đoàn — email về cùng hộp thư). Nội dung email ghi rõ «[Dịch vụ] Đặt phòng / Vé máy bay / Đặt xe…».' ) ),
 		),
@@ -1819,7 +2296,32 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-info"><p><strong>Trang Dịch vụ giao diện mới</strong> — sửa trong khung «Rooty · Trang Dịch vụ» bên dưới. <a href="' . esc_url( get_preview_post_link( ROOTY_DV_TRANG ) ) . '" target="_blank" rel="noopener">Xem thử ↗</a></p>'
 		. '<form method="post"><p>' . ( $co ? '' : 'Danh sách khách sạn đang dùng 58 khách sạn từ wiki (chưa có trong ô). ' )
 		. wp_nonce_field( 'rooty_dv_nap', '_rtdv', true, false ) . '<input type="hidden" name="rooty_dv_nap" value="1"><button class="button">Nạp danh sách khách sạn</button> '
-		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè danh sách đã có</label></p></form></div>';
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè danh sách đã có</label></p></form>'
+		. '<form method="post"><p>' . ( get_field( 'rt_dv_xe_nhom', ROOTY_DV_TRANG ) ? '' : 'Bảng giá thuê xe đang dùng bảng «Giá xe Cty từ 1.1.2027» (wiki NCC.4, chưa có trong ô). ' )
+		. wp_nonce_field( 'rooty_dv_nap', '_rtdv', true, false ) . '<input type="hidden" name="rooty_dv_nap_xe" value="1"><button class="button">Nạp bảng giá xe công ty</button> '
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè bảng đã có</label></p></form></div>';
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_dv_nap_xe'] ) || ! current_user_can( 'edit_page', ROOTY_DV_TRANG ) || ! check_admin_referer( 'rooty_dv_nap', '_rtdv' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	if ( ! empty( $_POST['ghi_de'] ) || ! get_field( 'rt_dv_xe_nhom', ROOTY_DV_TRANG ) ) {
+		$rows = array();
+		foreach ( (array) ( rooty_dv_xe_mau()['nhom'] ?? array() ) as $n ) {
+			$rows[] = array(
+				'field_rtdv_xe__ten' => $n['ten'], 'field_rtdv_xe__don_vi' => $n['don_vi'], 'field_rtdv_xe__ghi' => $n['ghi'],
+				'field_rtdv_xe__dong' => array_map( function ( $d ) {
+					return array( 'field_rtdv_xe_dong__khu' => $d['khu'], 'field_rtdv_xe_dong__g7' => $d['g7'] ?: '', 'field_rtdv_xe_dong__g16' => $d['g16'] ?: '', 'field_rtdv_xe_dong__g29' => $d['g29'] ?: '', 'field_rtdv_xe_dong__g45' => $d['g45'] ?: '' );
+				}, (array) $n['dong'] ),
+			);
+		}
+		update_field( 'field_rtdv_xe_nhom', $rows, ROOTY_DV_TRANG );
+		$m = rooty_dv_xe_mau();
+		update_field( 'field_rtdv_xe_khu', $m['khu_mo_ta'] ?? '', ROOTY_DV_TRANG );
+	}
+	wp_safe_redirect( wp_get_referer() ?: admin_url( 'post.php?post=' . ROOTY_DV_TRANG . '&action=edit' ) );
+	exit;
 } );
 
 add_action( 'admin_init', function () {
@@ -2099,7 +2601,8 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 RTDV;
 ?>
 </style>
-<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
 <div class="rt-v2">
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -3942,15 +4445,10 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       const calc = state.calcState;
       const activeGroup = VEHICLE_PRICING[calc.category];
       const activeRoute = activeGroup.routes[calc.routeId] || Object.values(activeGroup.routes)[0];
-      const unitFare = activeRoute.prices[calc.seatType] || Object.values(activeRoute.prices)[0];
+      const unitFare = calc.seatType in activeRoute.prices ? activeRoute.prices[calc.seatType] : 0;
       const totalEstimatedVND = unitFare * calc.days;
 
-      const tabs = [
-        { id: 'airport', label: 'Đưa đón Sân bay (3 vùng)', icon: 'plane-landing' },
-        { id: 'driver', label: 'Thuê xe có tài xế theo ngày', icon: 'user-check' },
-        
-        
-      ];
+      const tabs = Object.keys(VEHICLE_PRICING).map(function (k) { return { id: k, label: VEHICLE_PRICING[k].tab || VEHICLE_PRICING[k].label, icon: VEHICLE_PRICING[k].icon || 'car-front' }; });
 
       return `
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
@@ -3995,7 +4493,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                         <h3 class="font-bold text-sm text-slate-900">${rObj.name}</h3>
                         <button onclick="selectRouteForCalc('${cat}', '${rKey}')"
                           class="text-xs font-bold text-brand-green hover:underline shrink-0">
-                          Chọn tuyến này →
+                          Chọn khu đón này →
                         </button>
                       </div>
                       <div class="divide-y divide-slate-100">
@@ -4027,7 +4525,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                   </div>
                   <div>
                     <h3 class="font-extrabold text-base text-slate-900">Tính Cước Tự Động & Đặt Xe</h3>
-                    <p class="text-[11px] text-slate-500">Báo giá trọn gói chính xác không phát sinh</p>
+                    <p class="text-[11px] text-slate-500">Cước tạm tính theo bảng giá xe công ty</p>
                   </div>
                 </div>
 
@@ -4035,8 +4533,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
                   <label class="block text-xs font-bold text-slate-700 mb-1">1. Loại hình dịch vụ</label>
                   <select onchange="updateCalcCategory(this.value)"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-brand-green">
-                    <option value="airport" ${calc.category === 'airport' ? 'selected' : ''}>Đưa đón Sân bay Phú Quốc</option>
-                    <option value="driver" ${calc.category === 'driver' ? 'selected' : ''}>Thuê xe có tài xế theo ngày/tuyến</option>
+                    ${Object.keys(VEHICLE_PRICING).map(k => `<option value="${k}" ${calc.category === k ? 'selected' : ''}>${VEHICLE_PRICING[k].label}</option>`).join('')}
                     
                     
                   </select>
@@ -5143,11 +5640,74 @@ window.renderFlightsPage = function () {
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var hom = iso(0), s = state.flightSearch;
   if (!s.departDate || s.departDate < hom) { s.departDate = iso(7); s.returnDate = iso(10); }
-  var sua = function () { document.querySelectorAll('.rt-v2 input[type="date"]').forEach(function (i) { if (i.value && i.value < hom) i.value = iso(7); }); };
+  var sua = function () { document.querySelectorAll('.rt-v2 input[type="date"], #modalContainer input[type="date"], #modalContainer input[type="datetime-local"]').forEach(function (i) { if (i.value && i.value.slice(0, 10) < hom) i.value = i.type === 'datetime-local' ? iso(7) + i.value.slice(10) : iso(7); }); };
   sua();
   var app = document.getElementById('appContent');
   if (app) new MutationObserver(sua).observe(app, { childList: true, subtree: true });
+  var mc = document.getElementById('modalContainer');
+  if (mc) new MutationObserver(sua).observe(mc, { childList: true, subtree: true });
   if (typeof renderApp === 'function' && state.currentView === 'flights') renderApp();
+})();
+/* Thuê xe (chị Hân 26/12/2026: «lấy xe của công ty thôi»): bảng giá xe công ty từ 01/01/2027 (CMS · window.RT_DV_XE, nạp từ wiki NCC.4 «Giá xe Cty từ 1.1.2027»).
+ * Giao diện giữ của mẫu (nút tuyến, bảng giá theo tuyến, máy tính cước bên phải); mỗi tuyến = 1 nút, mỗi khu đón = 1 dòng, giá theo xe 7 / 16 / 29 / 45 chỗ.
+ * Ô trống / 0 = «Liên hệ báo giá». Ngày đón trước mốc áp dụng = «Liên hệ báo giá». Đặt xe vẫn là gửi yêu cầu chờ Rooty xác nhận. */
+(function () {
+  var X = window.RT_DV_XE || {}, N = X.nhom || [];
+  if (!N.length || typeof VEHICLE_PRICING === 'undefined') return;
+  var XE = [{ id: '7', label: 'Xe 7 chỗ (Xpander)' }, { id: '16', label: 'Xe 16 chỗ (Hyundai Solati / Ford)' }, { id: '29', label: 'Xe 29 chỗ (Thaco)' }, { id: '45', label: 'Xe 45 chỗ (Thaco)' }];
+  var ICON = ['plane-landing', 'ship', 'map', 'map-pin', 'ferris-wheel', 'map-pin', 'mountain', 'map-pin', 'gauge'];
+  Object.keys(VEHICLE_PRICING).forEach(function (k) { delete VEHICLE_PRICING[k]; });
+  N.forEach(function (n, i) {
+    var routes = {};
+    n.dong.forEach(function (d, j) { routes['r' + j] = { name: d.khu, prices: { '7': d.g7 || 0, '16': d.g16 || 0, '29': d.g29 || 0, '45': d.g45 || 0 } }; });
+    VEHICLE_PRICING[i ? 'xe' + i : 'airport'] = { label: n.ten, tab: n.ten, ghi: n.ghi, icon: ICON[i] || 'car-front', unitLabel: n.don_vi || 'chuyến', routes: routes, seats: XE };
+  });
+  var dau = Object.keys(VEHICLE_PRICING)[0];
+  state.vehicleTab = dau;
+  state.calcState = { category: dau, routeId: Object.keys(VEHICLE_PRICING[dau].routes)[0], seatType: '7', days: 1 };
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var ngay = function (s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  var goc = window.renderVehiclesPage;
+  window.renderVehiclesPage = function () {
+    var g = VEHICLE_PRICING[state.calcState.category] || VEHICLE_PRICING[dau], out = goc();
+    var ghiTuyen = g.ghi ? '<p class="text-xs text-slate-500 -mt-2 mb-4">' + esc(g.ghi) + '</p>' : '';
+    out = out.replace(esc(VEHICLE_PRICING[state.vehicleTab].label) + '</h2>', esc(VEHICLE_PRICING[state.vehicleTab].label) + '</h2>' + ghiTuyen);
+    var khu = String(X.khu || '').split(/\r?\n/).filter(Boolean).map(function (d) { var p = d.split('|'); return '<li><strong>' + esc(p[0].trim()) + ':</strong> ' + esc((p[1] || '').trim()) + '</li>'; }).join('');
+    var note = '<div class="text-[11px] leading-relaxed text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">' +
+      (X.tu ? '<p class="font-bold text-slate-800 mb-1">Bảng giá xe công ty · ngày đi từ ' + ngay(X.tu) + '</p>' : '') + '<p>' + esc(X.ghi || '') + '</p>' +
+      (khu ? '<details class="mt-1.5"><summary class="cursor-pointer font-bold text-brand-green">Khu đón gồm những chỗ nào?</summary><ul class="mt-1 space-y-0.5">' + khu + '</ul></details>' : '') + '</div>';
+    return out.replace('<!-- Summary Box -->', note + '<!-- Summary Box -->');
+  };
+
+  /* Hộp đặt xe: dòng dưới tiêu đề ghi «tuyến · đón: khu» (mẫu chỉ có tên khu) — gửi kèm email */
+  var gocM = window.openVehicleBookingModal;
+  window.openVehicleBookingModal = function () {
+    gocM.apply(window, arguments);
+    var p = document.querySelector('#modalContainer h3 + p'), g = VEHICLE_PRICING[state.calcState.category];
+    if (p && g) p.textContent = g.label + ' · đón: ' + p.textContent;
+  };
+
+  /* Ô «Thuê xe» ở khung tìm nhanh trang Tổng quan: lựa chọn theo đúng tuyến trong bảng giá */
+  var ds = Object.keys(VEHICLE_PRICING).map(function (k) { return '<option value="' + k + '">' + esc(VEHICLE_PRICING[k].label) + '</option>'; }).join('');
+  var sua = function () {
+    var s = document.getElementById('qsVehicleCategory');
+    if (s && !s.querySelector('option[value="' + dau + '"][data-rt]')) { s.innerHTML = ds; if (s.firstChild) s.firstChild.setAttribute('data-rt', '1'); }
+  };
+  sua();
+  var app = document.getElementById('appContent');
+  if (app) new MutationObserver(sua).observe(app, { childList: true, subtree: true });
+
+  /* Ngày đón trong form đặt xe trước mốc áp dụng → báo «Liên hệ báo giá» ngay trong form */
+  document.addEventListener('change', function (e) {
+    var i = e.target;
+    if (!X.tu || !i.matches || !i.matches('#modalContainer input[type="datetime-local"]')) return;
+    var p = i.closest('form'), b = p && p.querySelector('.rt-xe-moc');
+    if (!b) { b = document.createElement('p'); b.className = 'rt-xe-moc rt-dv-loi'; i.parentNode.appendChild(b); }
+    b.textContent = i.value && i.value.slice(0, 10) < X.tu ? 'Bảng giá áp dụng từ ' + ngay(X.tu) + ' — ngày này Rooty sẽ báo giá riêng.' : '';
+  });
+
+  if (state.currentView === 'vehicles' && typeof renderApp === 'function') renderApp();
 })();
 RTDV;
 ?>
@@ -5179,6 +5739,12 @@ RTDV;
     });
     return x;
   }
+  /* tóm tắt trong hộp đặt (tuyến, xe, cước tạm tính…) nằm ngoài form → gửi kèm */
+  function tomTat(form) {
+    var m = form.closest('#modalContainer');
+    if (!m) return [];
+    return [].slice.call(m.querySelectorAll('p')).filter(function (p) { return !form.contains(p) && p.textContent.trim(); }).map(function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); });
+  }
   function loi(form, t) {
     var p = form.querySelector('.rt-dv-loi');
     if (!p) { p = document.createElement('p'); p.className = 'rt-dv-loi'; var n = form.querySelector('button[type="submit"]'); n ? n.before(p) : form.appendChild(p); }
@@ -5191,7 +5757,7 @@ RTDV;
     var tieu = ((form.closest('#modalContainer, #globalModal') || document).querySelector('h3, h1') || {}).textContent || '';
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', x.ten); set('dien-thoai', x.sdt);
-    set('noi-dung', ['[Dịch vụ] ' + loai + (tieu ? ' – ' + tieu.trim() : ''), '(trang /dich-vu/ – giao diện mới)'].concat(x.dong).join('\n'));
+    set('noi-dung', ['[Dịch vụ] ' + loai + (tieu ? ' – ' + tieu.trim() : ''), '(trang /dich-vu/ – giao diện mới)'].concat(tomTat(form), x.dong).join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {
       loi(form, ''); nut(form, true);

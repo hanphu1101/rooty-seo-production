@@ -51,9 +51,11 @@ window.renderFlightsPage = function () {
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var hom = iso(0), s = state.flightSearch;
   if (!s.departDate || s.departDate < hom) { s.departDate = iso(7); s.returnDate = iso(10); }
-  var sua = function () { document.querySelectorAll('.rt-v2 input[type="date"]').forEach(function (i) { if (i.value && i.value < hom) i.value = iso(7); }); };
+  var sua = function () { document.querySelectorAll('.rt-v2 input[type="date"], #modalContainer input[type="date"], #modalContainer input[type="datetime-local"]').forEach(function (i) { if (i.value && i.value.slice(0, 10) < hom) i.value = i.type === 'datetime-local' ? iso(7) + i.value.slice(10) : iso(7); }); };
   sua();
   var app = document.getElementById('appContent');
   if (app) new MutationObserver(sua).observe(app, { childList: true, subtree: true });
+  var mc = document.getElementById('modalContainer');
+  if (mc) new MutationObserver(sua).observe(mc, { childList: true, subtree: true });
   if (typeof renderApp === 'function' && state.currentView === 'flights') renderApp();
 })();

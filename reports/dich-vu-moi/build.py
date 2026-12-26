@@ -51,6 +51,20 @@ assert js.count(a) == 1 and js.count(b) == 1
 js = js.replace(a, "(h.img ? '<img src=\"' + esc(h.img) + '\" alt=\"' + esc(h.name) + '\" loading=\"lazy\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover\">' : " + a)
 js = js.replace(b, "Ảnh khách sạn: đang cập nhật</div></div>') +")
 
+# Thuê xe: tuyến / nút / ô chọn lấy theo bảng giá xe công ty (xe.js dựng VEHICLE_PRICING từ CMS) thay cho 2 nhóm viết cứng của mẫu
+X = [
+    (re.compile(r"const tabs = \[\s*\{ id: 'airport'.*?\];", re.S),
+     "const tabs = Object.keys(VEHICLE_PRICING).map(function (k) { return { id: k, label: VEHICLE_PRICING[k].tab || VEHICLE_PRICING[k].label, icon: VEHICLE_PRICING[k].icon || 'car-front' }; });"),
+    (re.compile(r"""<option value="airport" \$\{calc\.category === 'airport' \? 'selected' : ''\}>[^<]*</option>\s*<option value="driver" \$\{calc\.category === 'driver' \? 'selected' : ''\}>[^<]*</option>"""),
+     "${Object.keys(VEHICLE_PRICING).map(k => `<option value=\"${k}\" ${calc.category === k ? 'selected' : ''}>${VEHICLE_PRICING[k].label}</option>`).join('')}"),
+    (re.compile(re.escape("const unitFare = activeRoute.prices[calc.seatType] || Object.values(activeRoute.prices)[0];")),
+     "const unitFare = calc.seatType in activeRoute.prices ? activeRoute.prices[calc.seatType] : 0;"),  # ô «Chưa có» = 0 → «Liên hệ báo giá», không lấy giá xe khác
+    (re.compile(re.escape("Báo giá trọn gói chính xác không phát sinh")), "Cước tạm tính theo bảng giá xe công ty"),
+    (re.compile(re.escape("Chọn tuyến này →")), "Chọn khu đón này →"),
+]
+for r_, b_ in X:
+    js, n = r_.subn(b_, js)
+    assert n == 1, r_.pattern[:60]
 us = (N / 'unified-search.js').read_text(encoding='utf-8')
 dv = us[us.index('/* Trang Dịch vụ: khung tìm'): us.index('/* Breadcrumb «Trang chủ › …»')]
 them_js = '\n'.join((N / f).read_text(encoding='utf-8') for f in ('chu-toi.js', 'chon-dep.js', 'lich-dep.js')) + '\n' + dv
@@ -58,8 +72,8 @@ them_css = (N / 'unified-search.css').read_text(encoding='utf-8')
 
 s = (D / 'dich-vu.php').read_text(encoding='utf-8')
 for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'dich-vu.css').read_text(encoding='utf-8').rstrip(),
-             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
-             '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip()}.items():
+             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'xe.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
+             '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip(), '/*XEMAU*/': (D / 'gia-xe-cty-2027.json').read_text(encoding='utf-8').strip()}.items():
     assert s.count(k) == 1 and 'RTDV' not in v, k
     s = s.replace(k, v)
 s = s.replace('<?php\n', '', 1)

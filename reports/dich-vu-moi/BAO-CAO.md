@@ -32,3 +32,12 @@
 - **Vé máy bay** dựng lại đúng bố cục mẫu: banner + Khứ hồi / Một chiều + Điểm khởi hành / Điểm đến PQC / Ngày đi / Ngày về / Số hành khách + lọc Hãng bay, Khung giờ. Chỗ danh sách chuyến bay + giá của mẫu → khung «Gửi yêu cầu báo giá vé» kèm tóm tắt hành trình khách chọn (gửi cùng email); không chuyến / giá / PNR giả (luật 09/12, chờ API).
 - Ngày mặc định của mẫu (20/12/2026, đã qua) → hôm nay + 7 / + 10.
 - Kiểm (Chrome đăng nhập, bản nháp): thanh mục hiện 4 tab, trang vé đúng bố cục, không giá, form vé đã nối CF7, ngày 02/01/2027 – 05/01/2027, không lỗi JS.
+
+## 26/12/2026 (lần 3) · Thuê xe: giá xe công ty từ 01/01/2027
+Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59iGB0kk4ILzl64tvgah) + «em lấy xe của công ty thôi nha».
+- Nguồn: sheet «Giá xe Cty từ 1.1.2027» — «Giá xe Công ty (1 giá duy nhất): Sale báo khách và Kế toán ghi chi phí xe đều theo bảng này», khách đi từ 01/01/2027. **Không dùng** các sheet giá Net nhà xe ngoài. Dữ liệu: `reports/dich-vu-moi/gia-xe-cty-2027.json` (bỏ câu nội bộ Sale / Kế toán / Điều hành, bỏ công thức 70%).
+- 9 tuyến = 9 nút trên trang Thuê xe: Đón / tiễn sân bay, bến tàu (1 lượt) · Nam Đảo đi cano / cáp treo (2 chiều) · Nam Đảo land tour (2 chiều / 1 chiều) · Bắc Đảo Vinpearl / VinWonders / Safari (2 chiều / 1 chiều) · Rạch Vẹm (2 chiều / 1 chiều) · Thuê theo km (gói 100 km + km vượt). Mỗi khu đón 1 dòng, giá xe 7 / 16 / 29 / 45 chỗ (Xpander · Hyundai Solati / Ford · Thaco · Thaco). Ô «Chưa có» → «Liên hệ báo giá» (đã sửa lỗi mẫu lấy giá xe khác khi ô trống).
+- Ghi chú dưới cước tạm tính: áp dụng ngày đi từ 01/01/2027; chưa gồm tip tài xế, phụ thu trước 6h / sau 22h (7–16 chỗ 100.000đ/giờ, 29–45 chỗ 200.000đ/giờ); khu ngoài bảng / hết xe công ty Rooty báo giá lại; «Khu đón gồm những chỗ nào?». Chọn ngày đón trước 01/01/2027 trong form → báo Rooty báo giá riêng.
+- CMS tab «③ Thuê xe»: mốc áp dụng, ghi chú, khu đón, bảng giá theo tuyến (tuyến → khu → 4 loại xe). Đã nạp bảng wiki vào ô (9 tuyến, 49 khu).
+- Email đặt xe ghi «tuyến · đón: khu», loại xe, số lượt/chuyến, cước tạm tính.
+- Kiểm (Chrome đăng nhập, bản nháp): 9 nút tuyến; sân bay Dương Đông 250.000 / 400.000 / 700.000 / 1.250.000đ đúng wiki; Ông Lang land tour 1 chiều xe 45 = «Liên hệ báo giá»; hộp đặt xe Bãi Trường 16 chỗ = 500.000đ; ngày đón mặc định 02/01/2027.

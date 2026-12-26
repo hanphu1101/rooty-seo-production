@@ -58,6 +58,48 @@ function rooty_dv_ks() {
 	return $out;
 }
 
+/** Bảng giá xe công ty từ 01/01/2027 (wiki NCC.4 · «Giá xe Cty từ 1.1.2027» — 1 giá duy nhất Sale báo khách; chị Hân 26/12/2026: «lấy xe của công ty thôi»). */
+function rooty_dv_xe_mau() {
+	static $m = null;
+	if ( null === $m ) {
+		$m = json_decode( <<<'RTDV'
+/*XEMAU*/
+RTDV
+			, true ) ?: array();
+	}
+	return $m;
+}
+
+/** Bảng giá xe đưa ra trang: CMS trước, trống thì dùng bảng wiki. */
+function rooty_dv_xe() {
+	$m    = rooty_dv_xe_mau();
+	$g    = function ( $k ) {
+		return function_exists( 'get_field' ) ? get_field( 'rt_dv_xe_' . $k, ROOTY_DV_TRANG ) : null;
+	};
+	$rows = $g( 'nhom' );
+	$nhom = array();
+	if ( $rows ) {
+		foreach ( (array) $rows as $r ) {
+			if ( ! is_array( $r ) || '' === trim( (string) ( $r['ten'] ?? '' ) ) ) {
+				continue;
+			}
+			$dong = array();
+			foreach ( (array) ( $r['dong'] ?? array() ) as $d ) {
+				if ( is_array( $d ) && '' !== trim( (string) ( $d['khu'] ?? '' ) ) ) {
+					$dong[] = array( 'khu' => trim( $d['khu'] ), 'g7' => (int) ( $d['g7'] ?? 0 ), 'g16' => (int) ( $d['g16'] ?? 0 ), 'g29' => (int) ( $d['g29'] ?? 0 ), 'g45' => (int) ( $d['g45'] ?? 0 ) );
+				}
+			}
+			$nhom[] = array( 'ten' => trim( $r['ten'] ), 'don_vi' => trim( (string) ( $r['don_vi'] ?? '' ) ) ?: 'chuyến', 'ghi' => trim( (string) ( $r['ghi'] ?? '' ) ), 'dong' => $dong );
+		}
+	}
+	return array(
+		'tu'   => (string) ( $g( 'tu' ) ?: ( $m['ap_dung_tu'] ?? '' ) ),
+		'ghi'  => trim( (string) ( $g( 'ghi' ) ?: ( $m['ghi_chung'] ?? '' ) ) ),
+		'khu'  => trim( (string) ( $g( 'khu' ) ?: ( $m['khu_mo_ta'] ?? '' ) ) ),
+		'nhom' => $nhom ?: ( $m['nhom'] ?? array() ),
+	);
+}
+
 /* ---------- Khung CMS trên trang sửa page 88153 ---------- */
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -106,7 +148,29 @@ add_action( 'acf/init', function () {
 			$f( 'api_url', 'Địa chỉ API (endpoint)', 'url', $w( 50 ) ),
 			$f( 'api_key', 'Khoá API', 'password', $w( 50 ) ),
 			$f( 'api_tk', 'Mã đại lý / tài khoản (nếu có)', 'text', $w( 50 ) ),
-			array( 'key' => 'field_rtdv_tab_form', 'label' => '③ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			array( 'key' => 'field_rtdv_tab_xe', 'label' => '③ Thuê xe (giá xe công ty)', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'xe_tu', 'Bảng giá áp dụng cho ngày đi từ', 'date_picker', $w( 30 ) + array( 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'default_value' => '20270101',
+				'instructions' => 'Khách chọn ngày đón trước mốc này: trang ghi «Liên hệ báo giá» thay cho cước tạm tính.' ) ),
+			$f( 'xe_ghi', 'Ghi chú dưới cước tạm tính', 'textarea', $w( 70 ) + array( 'rows' => 3, 'new_lines' => '', 'instructions' => 'Trống = ghi chú mặc định (chưa gồm tip, phụ thu trước 6h / sau 22h, hết xe công ty Rooty báo giá lại).' ) ),
+			$f( 'xe_khu', 'Khu đón gồm những chỗ nào (mỗi dòng: khu | địa điểm)', 'textarea', array( 'rows' => 4, 'new_lines' => '' ) ),
+			$f( 'xe_nhom', 'Bảng giá theo tuyến (VNĐ / xe; ô trống hoặc 0 = «Liên hệ báo giá»)', 'repeater', array(
+				'layout' => 'block', 'button_label' => 'Thêm tuyến', 'collapsed' => 'field_rtdv_xe__ten',
+				'instructions' => 'Trống = dùng bảng «Giá xe Cty từ 1.1.2027» trong wiki NCC.4 (bấm «Nạp bảng giá xe công ty» ở đầu trang để sửa trong ô). Chỉ giá xe công ty — không nhập giá Net nhà xe ngoài.',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtdv_xe__ten', 'name' => 'ten', 'label' => 'Tên tuyến (nút trên trang)', 'type' => 'text', 'wrapper' => array( 'width' => '50' ) ),
+					array( 'key' => 'field_rtdv_xe__don_vi', 'name' => 'don_vi', 'label' => 'Đơn vị (lượt / chuyến / gói)', 'type' => 'text', 'wrapper' => array( 'width' => '15' ) ),
+					array( 'key' => 'field_rtdv_xe__ghi', 'name' => 'ghi', 'label' => 'Ghi chú tuyến', 'type' => 'text', 'wrapper' => array( 'width' => '35' ) ),
+					array( 'key' => 'field_rtdv_xe__dong', 'name' => 'dong', 'label' => 'Giá theo khu đón', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm khu',
+						'sub_fields' => array(
+							array( 'key' => 'field_rtdv_xe_dong__khu', 'name' => 'khu', 'label' => 'Khu đón', 'type' => 'text' ),
+							array( 'key' => 'field_rtdv_xe_dong__g7', 'name' => 'g7', 'label' => 'Xe 7 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g16', 'name' => 'g16', 'label' => 'Xe 16 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g29', 'name' => 'g29', 'label' => 'Xe 29 chỗ', 'type' => 'number' ),
+							array( 'key' => 'field_rtdv_xe_dong__g45', 'name' => 'g45', 'label' => 'Xe 45 chỗ', 'type' => 'number' ),
+						) ),
+				),
+			) ),
+			array( 'key' => 'field_rtdv_tab_form', 'label' => '④ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			$f( 'cf7', 'ID form Contact Form 7 nhận yêu cầu (đặt phòng, vé máy bay, đặt xe, gọi lại)', 'number', $w( 50 ) + array( 'default_value' => 83196,
 				'instructions' => 'Mặc định 83196 (form đang nhận yêu cầu trang tour đoàn — email về cùng hộp thư). Nội dung email ghi rõ «[Dịch vụ] Đặt phòng / Vé máy bay / Đặt xe…».' ) ),
 		),
@@ -124,7 +188,32 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-info"><p><strong>Trang Dịch vụ giao diện mới</strong> — sửa trong khung «Rooty · Trang Dịch vụ» bên dưới. <a href="' . esc_url( get_preview_post_link( ROOTY_DV_TRANG ) ) . '" target="_blank" rel="noopener">Xem thử ↗</a></p>'
 		. '<form method="post"><p>' . ( $co ? '' : 'Danh sách khách sạn đang dùng 58 khách sạn từ wiki (chưa có trong ô). ' )
 		. wp_nonce_field( 'rooty_dv_nap', '_rtdv', true, false ) . '<input type="hidden" name="rooty_dv_nap" value="1"><button class="button">Nạp danh sách khách sạn</button> '
-		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè danh sách đã có</label></p></form></div>';
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè danh sách đã có</label></p></form>'
+		. '<form method="post"><p>' . ( get_field( 'rt_dv_xe_nhom', ROOTY_DV_TRANG ) ? '' : 'Bảng giá thuê xe đang dùng bảng «Giá xe Cty từ 1.1.2027» (wiki NCC.4, chưa có trong ô). ' )
+		. wp_nonce_field( 'rooty_dv_nap', '_rtdv', true, false ) . '<input type="hidden" name="rooty_dv_nap_xe" value="1"><button class="button">Nạp bảng giá xe công ty</button> '
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè bảng đã có</label></p></form></div>';
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_dv_nap_xe'] ) || ! current_user_can( 'edit_page', ROOTY_DV_TRANG ) || ! check_admin_referer( 'rooty_dv_nap', '_rtdv' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	if ( ! empty( $_POST['ghi_de'] ) || ! get_field( 'rt_dv_xe_nhom', ROOTY_DV_TRANG ) ) {
+		$rows = array();
+		foreach ( (array) ( rooty_dv_xe_mau()['nhom'] ?? array() ) as $n ) {
+			$rows[] = array(
+				'field_rtdv_xe__ten' => $n['ten'], 'field_rtdv_xe__don_vi' => $n['don_vi'], 'field_rtdv_xe__ghi' => $n['ghi'],
+				'field_rtdv_xe__dong' => array_map( function ( $d ) {
+					return array( 'field_rtdv_xe_dong__khu' => $d['khu'], 'field_rtdv_xe_dong__g7' => $d['g7'] ?: '', 'field_rtdv_xe_dong__g16' => $d['g16'] ?: '', 'field_rtdv_xe_dong__g29' => $d['g29'] ?: '', 'field_rtdv_xe_dong__g45' => $d['g45'] ?: '' );
+				}, (array) $n['dong'] ),
+			);
+		}
+		update_field( 'field_rtdv_xe_nhom', $rows, ROOTY_DV_TRANG );
+		$m = rooty_dv_xe_mau();
+		update_field( 'field_rtdv_xe_khu', $m['khu_mo_ta'] ?? '', ROOTY_DV_TRANG );
+	}
+	wp_safe_redirect( wp_get_referer() ?: admin_url( 'post.php?post=' . ROOTY_DV_TRANG . '&action=edit' ) );
+	exit;
 } );
 
 add_action( 'admin_init', function () {
@@ -172,7 +261,8 @@ add_action( 'template_redirect', function () {
 RTDV;
 ?>
 </style>
-<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
 /*BODY*/
 RTDV;

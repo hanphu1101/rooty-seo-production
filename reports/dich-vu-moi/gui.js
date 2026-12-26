@@ -23,6 +23,12 @@
     });
     return x;
   }
+  /* tóm tắt trong hộp đặt (tuyến, xe, cước tạm tính…) nằm ngoài form → gửi kèm */
+  function tomTat(form) {
+    var m = form.closest('#modalContainer');
+    if (!m) return [];
+    return [].slice.call(m.querySelectorAll('p')).filter(function (p) { return !form.contains(p) && p.textContent.trim(); }).map(function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); });
+  }
   function loi(form, t) {
     var p = form.querySelector('.rt-dv-loi');
     if (!p) { p = document.createElement('p'); p.className = 'rt-dv-loi'; var n = form.querySelector('button[type="submit"]'); n ? n.before(p) : form.appendChild(p); }
@@ -35,7 +41,7 @@
     var tieu = ((form.closest('#modalContainer, #globalModal') || document).querySelector('h3, h1') || {}).textContent || '';
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', x.ten); set('dien-thoai', x.sdt);
-    set('noi-dung', ['[Dịch vụ] ' + loai + (tieu ? ' – ' + tieu.trim() : ''), '(trang /dich-vu/ – giao diện mới)'].concat(x.dong).join('\n'));
+    set('noi-dung', ['[Dịch vụ] ' + loai + (tieu ? ' – ' + tieu.trim() : ''), '(trang /dich-vu/ – giao diện mới)'].concat(tomTat(form), x.dong).join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {
       loi(form, ''); nut(form, true);
