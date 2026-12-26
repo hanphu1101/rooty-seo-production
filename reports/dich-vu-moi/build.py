@@ -35,7 +35,17 @@ body, n = re.subn(r'<div class="bg-brand-green text-white text-xs py-1\.5 px-4">
 assert n == 1
 body = re.sub(r'<section(?:(?!<section).)*?openComboBookingModal.*?</section>', '', body, flags=re.S)
 body = re.sub(r'<button[^>]*openBannerMediaModal[^>]*>.*?</button>', '', body, flags=re.S)
-assert 'cấp 1' not in body and 'openComboBookingModal' not in body
+# Nội dung trang Tổng quan chụp sẵn trong mã là chữ gốc của mẫu (quỹ sỉ, giá «Từ 1.150.000₫»…) — JS dựng lại bản đã sửa khi tải trang → để trống khung #appContent
+i_ = body.index('id="appContent"')
+i_ = body.index('>', i_) + 1
+d_, j_ = 1, i_
+for m_ in re.finditer(r'<(/?)(div|main|section)\b[^>]*>', body[i_:]):
+    d_ += -1 if m_.group(1) else 1
+    if not d_:
+        j_ = i_ + m_.start()
+        break
+body = body[:i_] + body[j_:]
+assert 'cấp 1' not in body and 'openComboBookingModal' not in body and 'quỹ sỉ' not in body and '1.150.000' not in body
 for a, b in (('Tất cả khu vực Phú Quốc (8 Resort tiêu biểu)', 'Tất cả khu vực Phú Quốc'),):
     body, js = body.replace(a, b), js.replace(a, b)
 
@@ -64,6 +74,8 @@ X = [
 ]
 X += [(re.compile(re.escape(a_)), b_) for a_, b_ in (("'Khách sạn & Resort (/dich-vu/khach-san)'", "'Khách sạn & Resort'"),
        ("'Vé máy bay (/dich-vu/ve-may-bay)'", "'Vé máy bay'"), ("'Thuê xe (/dich-vu/thue-xe)'", "'Thuê xe'"))]  # breadcrumb «Trang chủ › Dịch vụ › Thuê xe» như bản local
+# Khối combo của mẫu (giá 4.290.000đ «giảm 25%» tự đặt) → combo đang bán trên web (combo.js · window.RT_DV_COMBO)
+X += [(re.compile(r'<!-- FEATURED COMBO.*?</section>', re.S), '${typeof rtComboHtml === "function" ? rtComboHtml() : ""}')]
 for r_, b_ in X:
     js, n = r_.subn(b_, js)
     assert n == 1, r_.pattern[:60]
@@ -74,7 +86,7 @@ them_css = (N / 'unified-search.css').read_text(encoding='utf-8')
 
 s = (D / 'dich-vu.php').read_text(encoding='utf-8')
 for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'dich-vu.css').read_text(encoding='utf-8').rstrip(),
-             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'xe.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
+             '/*BODY*/': body, '/*JS*/': js.rstrip() + '\n' + them_js.rstrip() + '\n' + (D / 've-may-bay.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'xe.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'combo.js').read_text(encoding='utf-8').rstrip(), '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip(),
              '/*LUCIDE*/': lucide, '/*KSMAU*/': (N / 'khach-san.json').read_text(encoding='utf-8').strip(), '/*XEMAU*/': (D / 'gia-xe-cty-2027.json').read_text(encoding='utf-8').strip()}.items():
     assert s.count(k) == 1 and 'RTDV' not in v, k
     s = s.replace(k, v)

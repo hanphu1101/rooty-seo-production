@@ -46,3 +46,11 @@ Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59i
 - Bỏ lại thanh tab của mẫu (Tổng quan / Khách sạn / Vé máy bay / Thuê xe) — vào từng mục bằng menu xổ «Dịch vụ» trên header như bản local.
 - Breadcrumb gọn «Trang chủ › Dịch vụ › Thuê xe» (bỏ «(/dich-vu/thue-xe)»).
 - Header web hiện **chưa có** mục «Dịch vụ» (menu xổ Khách sạn & Resort · Vé máy bay · Thuê xe → /dich-vu/#khach-san · #ve-may-bay · #thue-xe): thêm vào menu (Giao diện › Menu) **khi đăng trang** — thêm trước thì khách bấm vào trang nháp sẽ ra 404.
+
+## 26/12/2026 (lần 5) · Khối «Combo nổi bật» (chị Hân: «bổ sung phần này», chọn «lấy 1 combo 3N2Đ đang bán trên web»)
+- Khung giữ của mẫu (nền xanh, nhãn cam, tiêu đề, mô tả, 3 ô thông tin, hộp giá trắng, nút cam). Không dùng giá mẫu 4.290.000đ «giảm 25%».
+- Mặc định: **Combo Phú Quốc 3N2Đ Địa Trung Hải Ngắm Hoàng Hôn** (#64105) — tên, giá **3.999.000đ / khách**, link lấy thẳng từ sản phẩm; giá gạch / «Giảm %» chỉ hiện khi sản phẩm có giá gốc cao hơn (hiện không có).
+- Chữ mô tả / 3 ô / 2 dòng tích nhập theo trang sản phẩm (2 đêm KS 3★ Địa Trung Hải, xe đón tiễn sân bay 2 chiều, cáp treo Hòn Thơm, show Symphony, Cầu Hôn, cano 3 đảo, bữa ăn; **chưa gồm vé máy bay** — trang sản phẩm ghi «Không bao gồm: vé máy bay»).
+- CMS tab «④ Combo nổi bật»: chọn sản phẩm combo khác, nhãn, mô tả, ô thông tin, dòng tích, chữ nút. Sản phẩm ngưng / nháp → khối tự ẩn.
+- Phần Tổng quan chụp sẵn trong mã (chữ gốc mẫu «quỹ sỉ», «Từ 1.150.000₫»…) bỏ khỏi mã — JS dựng bản đã sửa khi tải trang.
+- Sửa lỗi ký tự xuống dòng hỏng trong hàm tách dòng của khối combo (3 ô dồn thành 1).

@@ -2208,6 +2208,36 @@ function rooty_dv_xe() {
 	);
 }
 
+/** Khối «Combo nổi bật» ở trang Tổng quan (chị Hân 26/12/2026): lấy 1 combo đang bán trên web — tên, giá, giá gạch, link đúng sản phẩm. */
+function rooty_dv_combo() {
+	$g   = function ( $k ) {
+		return function_exists( 'get_field' ) ? get_field( 'rt_dv_combo_' . $k, ROOTY_DV_TRANG ) : null;
+	};
+	$id  = (int) ( $g( 'sp' ) ?: 64105 );
+	$sp  = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+	if ( ! $sp || 'publish' !== get_post_status( $id ) ) {
+		return null;
+	}
+	$gia = (int) $sp->get_price();
+	$goc = (int) $sp->get_regular_price();
+	$mo  = trim( (string) $g( 'mo_ta' ) );
+	if ( '' === $mo ) {
+		$mo = wp_trim_words( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) ), 45, '…' );
+	}
+	$dong = function ( $s ) {
+		return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $s ) ), 'strlen' ) );
+	};
+	return array(
+		'ten' => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $id ), 'gia' => $gia, 'goc' => $goc > $gia ? $goc : 0,
+		'nhan' => trim( (string) $g( 'nhan' ) ) ?: 'Combo 3N2Đ đang bán trên Rooty Trip', 'mo_ta' => $mo, 'nhan_gia' => trim( (string) $g( 'nhan_gia' ) ) ?: 'Giá combo / 1 khách',
+		'o' => array_map( function ( $d ) {
+			$p = array_map( 'trim', explode( '|', $d, 2 ) );
+			return array( $p[0], $p[1] ?? '' );
+		}, $dong( $g( 'o' ) ) ),
+		'ds' => $dong( $g( 'ds' ) ), 'nut' => trim( (string) $g( 'nut' ) ) ?: 'Xem & Đặt Combo',
+	);
+}
+
 /* ---------- Khung CMS trên trang sửa page 88153 ---------- */
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -2278,7 +2308,16 @@ add_action( 'acf/init', function () {
 						) ),
 				),
 			) ),
-			array( 'key' => 'field_rtdv_tab_form', 'label' => '④ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			array( 'key' => 'field_rtdv_tab_combo', 'label' => '④ Combo nổi bật', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'combo_sp', 'Combo hiện ở khối «Combo nổi bật» (trang Tổng quan)', 'post_object', $w( 50 ) + array( 'post_type' => array( 'product' ), 'return_format' => 'id', 'allow_null' => 1, 'ui' => 1,
+				'instructions' => 'Tên, giá, giá gạch, link lấy đúng sản phẩm đang bán (trống = Combo 3N2Đ Địa Trung Hải Show Symphony #64105). Sản phẩm ngưng / nháp → khối tự ẩn.' ) ),
+			$f( 'combo_nhan', 'Nhãn cam trên tiêu đề', 'text', $w( 50 ) + array( 'placeholder' => 'Combo 3N2Đ đang bán trên Rooty Trip' ) ),
+			$f( 'combo_mo_ta', 'Mô tả (trống = mô tả ngắn của sản phẩm)', 'textarea', array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_o', 'Ô thông tin dưới mô tả (mỗi dòng: nhãn | nội dung — vd «Lưu trú | 2 đêm Địa Trung Hải»); trống = không hiện', 'textarea', $w( 50 ) + array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_ds', 'Dòng tích xanh dưới giá (mỗi dòng một ý); trống = không hiện', 'textarea', $w( 50 ) + array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_nhan_gia', 'Chữ trên giá', 'text', $w( 50 ) + array( 'placeholder' => 'Giá combo / 1 khách' ) ),
+			$f( 'combo_nut', 'Chữ nút', 'text', $w( 50 ) + array( 'placeholder' => 'Xem & Đặt Combo' ) ),
+			array( 'key' => 'field_rtdv_tab_form', 'label' => '⑤ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			$f( 'cf7', 'ID form Contact Form 7 nhận yêu cầu (đặt phòng, vé máy bay, đặt xe, gọi lại)', 'number', $w( 50 ) + array( 'default_value' => 83196,
 				'instructions' => 'Mặc định 83196 (form đang nhận yêu cầu trang tour đoàn — email về cùng hộp thư). Nội dung email ghi rõ «[Dịch vụ] Đặt phòng / Vé máy bay / Đặt xe…».' ) ),
 		),
@@ -2602,6 +2641,7 @@ RTDV;
 ?>
 </style>
 <script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+window.RT_DV_COMBO = <?php echo wp_json_encode( rooty_dv_combo(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
 <div class="rt-v2">
@@ -2696,333 +2736,7 @@ window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_
       </div>
     </div>
   </div>
-<main id="appContent" class="min-h-[75vh]">
-        <div class="animate-fade-in">
-          <!-- SPLIT VISUAL COLLAGE HERO BANNER -->
-          <section class="relative bg-gradient-to-br from-brand-greenDark via-brand-green to-brand-forest text-white overflow-hidden">
-            <img src="https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Phú Quốc Island Panorama" onerror="this.src='https://placehold.co/1600x900/1e6b5d/ffffff?text=Rooty+Trip+Phu+Quoc'" class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity">
-            <div class="absolute inset-0 bg-gradient-to-r from-brand-greenDark/95 via-brand-green/85 to-brand-greenDark/75"></div>
-
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-14 md:pb-16">
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                <!-- Left Column: Editorial Headline + 3 Key Metrics -->
-                <div class="lg:col-span-6 space-y-5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/25 text-xs font-bold text-amber-300">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
-                      HỆ SINH THÁI DỊCH VỤ BẢN ĐỊA PHÚ QUỐC
-                    </span>
-                    
-                  </div>
-
-                  <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15]">
-                    Trọn Bộ Dịch Vụ Du Lịch Phú Quốc — <span class="text-amber-300">Một Đầu Mối Tại Đảo</span>
-                  </h1>
-
-                  <p class="text-sm sm:text-base text-emerald-50/95 leading-relaxed">
-                    Đặt khách sạn, resort, vé máy bay và thuê xe tại Phú Quốc qua đội ngũ Rooty Trip ngay tại đảo: chị gửi yêu cầu, Rooty báo giá và xác nhận.
-                  </p>
-
-                  <!-- 3 Key Metrics -->
-                  <div class="grid grid-cols-3 gap-3 pt-1">
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
-                      <span class="text-xl sm:text-2xl font-extrabold text-amber-300 block">50+</span>
-                      <span class="text-[11px] sm:text-xs text-emerald-100">Resort &amp; Villa quỹ sỉ</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
-                      <span class="text-xl sm:text-2xl font-extrabold text-amber-300 block">3</span>
-                      <span class="text-[11px] sm:text-xs text-emerald-100">Dịch vụ: phòng · vé · xe</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
-                      <span class="text-xl sm:text-2xl font-extrabold text-amber-300 block">2025</span>
-                      <span class="text-[11px] sm:text-xs text-emerald-100">Đời xe công ty</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Right Column: 3-Service Layered Visual Collage -->
-                <div class="lg:col-span-6">
-                  <div class="grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
-                    <!-- Main Featured Image (Hotels & Resort) -->
-                    <div onclick="navigateTo('hotels')" class="col-span-7 relative rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl cursor-pointer group min-h-[260px] sm:min-h-[310px]">
-                      <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Khách sạn &amp; Resort Phú Quốc" onerror="this.src='https://placehold.co/800x600/165247/ffffff?text=Khach+San+%26+Resort'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-transparent"></div>
-                      <span class="absolute top-3 left-3 bg-brand-green text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">
-                        01. Lưu trú 4–5*
-                      </span>
-                      <div class="absolute bottom-3.5 left-3.5 right-3.5">
-                        <p class="font-extrabold text-base sm:text-lg text-white leading-snug">Khách Sạn &amp; Resort</p>
-                        <p class="text-xs text-amber-300 font-bold mt-0.5">Từ 1.150.000₫ / đêm →</p>
-                      </div>
-                    </div>
-
-                    <!-- Right Stacked 2 Cards (Flights + Vehicles/Cano) -->
-                    <div class="col-span-5 flex flex-col gap-3 sm:gap-4">
-                      <!-- Flights Card -->
-                      <div onclick="navigateTo('flights')" class="relative flex-1 rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl cursor-pointer group min-h-[124px] sm:min-h-[147px]">
-                        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Vé máy bay đi Phú Quốc" onerror="this.src='https://placehold.co/600x400/E16516/ffffff?text=Ve+May+Bay'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent"></div>
-                        <span class="absolute top-2.5 left-2.5 bg-brand-orange text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          02. Hàng không
-                        </span>
-                        <div class="absolute bottom-2.5 left-3 right-2.5">
-                          <p class="font-extrabold text-sm text-white leading-tight">Vé Máy Bay PQC</p>
-                          <p class="text-[11px] text-amber-300 font-bold">Từ 980.000₫ →</p>
-                        </div>
-                      </div>
-
-                      <!-- Vehicles & Cano Card -->
-                      <div onclick="navigateTo('vehicles')" class="relative flex-1 rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl cursor-pointer group min-h-[124px] sm:min-h-[147px]">
-                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe Phú Quốc" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=Thue+Xe+%26+Cano'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent"></div>
-                        <span class="absolute top-2.5 left-2.5 bg-slate-900/90 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          03. Thuê xe
-                        </span>
-                        <div class="absolute bottom-2.5 left-3 right-2.5">
-                          <p class="font-extrabold text-sm text-white leading-tight">Thuê Xe</p>
-                          <p class="text-[11px] text-amber-300 font-bold">Từ 200.000₫ →</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3-TAB QUICK SEARCH WIDGET -->
-              <div class="mt-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-6 text-slate-800">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="setOverviewSearchTab('hotels')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-brand-green text-white shadow-sm">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" aria-hidden="true" class="lucide lucide-building-2 w-4 h-4"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg> Tìm Khách sạn &amp; Resort
-                    </button>
-                    <button onclick="setOverviewSearchTab('flights')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plane" aria-hidden="true" class="lucide lucide-plane w-4 h-4"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"></path></svg> Tra Vé máy bay
-                    </button>
-                    <button onclick="setOverviewSearchTab('vehicles')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-4 h-4"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Đặt xe đưa đón
-                    </button>
-                  </div>
-                  <span class="text-xs text-slate-400 hidden xl:inline">Gửi yêu cầu, Rooty báo giá</span>
-                </div>
-
-                
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-            <div class="md:col-span-5">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Khu vực lưu trú tại Phú Quốc</label>
-              <select id="qsHotelArea" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green">
-                <option value="ALL">Tất cả khu vực Phú Quốc</option>
-                <option value="Dương Đông">Trung tâm Dương Đông (Gần Chợ Đêm)</option>
-                <option value="Bãi Trường">Bãi Trường (Resort 5* sát biển)</option>
-                <option value="An Thới / Địa Trung Hải">An Thới / Thị trấn Địa Trung Hải</option>
-                <option value="Bắc Đảo / Vinpearl">Bắc Đảo / Vinpearl / Grand World</option>
-              </select>
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nhận phòng dự kiến</label>
-              <input type="date" value="2026-12-20" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-green">
-            </div>
-            <div class="md:col-span-3">
-              <button onclick="submitQuickHotelSearch()" class="w-full py-2.5 px-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-sm transition flex items-center justify-center gap-2 h-[42px]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" aria-hidden="true" class="lucide lucide-search w-4 h-4"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg> Xem khách sạn
-              </button>
-            </div>
-          </div>
-        
-              </div>
-            </div>
-          </section>
-
-          <!-- 3 LARGE VISUAL CATEGORY CARDS (16:10 ASPECT RATIO + DIRECT IMAGE CUSTOMIZATION) -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-              <div>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-orange">Danh mục dịch vụ trọng tâm</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Khám Phá 3 Phân Hệ Dịch Vụ Chuyên Sâu</h2>
-              </div>
-              
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
-              <!-- Category Card 1: Khách sạn & Resort -->
-              <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
-                <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Khách sạn &amp; Resort Phú Quốc" onerror="this.src='https://placehold.co/960x600/1e6b5d/ffffff?text=Khach+San+%26+Resort+Phu+Quoc'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
-
-                  <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                    <span class="bg-brand-green/95 backdrop-blur text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-                      50+ khách sạn & resort
-                    </span>
-                    
-                  </div>
-
-                  <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" aria-hidden="true" class="lucide lucide-building-2 w-3.5 h-3.5"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg> Lưu trú đẳng cấp 4–5 Sao
-                    </span>
-                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Khách Sạn &amp; Resort Phú Quốc</h3>
-                  </div>
-                </div>
-
-                <div class="p-6 flex-1 flex flex-col">
-                  <p class="text-sm text-slate-600 leading-relaxed">
-                    Từ khách sạn trung tâm Dương Đông gần Chợ Đêm đến Resort 5 sao Bãi Trường, Villa Địa Trung Hải &amp; Vinpearl Bắc Đảo.
-                  </p>
-                  <ul class="mt-4 space-y-2 text-xs text-slate-700">
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Nhiều khách sạn có đón tiễn sân bay miễn phí</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Lọc theo khu vực, hạng sao, tiện ích</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Rooty kiểm tra phòng trống và báo giá trước khi xác nhận</li>
-                  </ul>
-                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span class="text-[11px] text-slate-400 block">Giá phòng</span>
-                      <span class="text-lg font-extrabold text-brand-orange">Liên hệ báo giá</span>
-                    </div>
-                    <button onclick="navigateTo('hotels')" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
-                      Xem khách sạn <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Category Card 2: Vé máy bay -->
-              <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
-                <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Vé máy bay đi Phú Quốc" onerror="this.src='https://placehold.co/960x600/E16516/ffffff?text=Ve+May+Bay+Di+Phu+Quoc'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
-
-                  <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                    <span class="bg-brand-orange/95 backdrop-blur text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-                      Gửi yêu cầu báo giá
-                    </span>
-                    
-                  </div>
-
-                  <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plane" aria-hidden="true" class="lucide lucide-plane w-3.5 h-3.5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"></path></svg> Hàng không nội địa &amp; quốc tế
-                    </span>
-                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Vé Máy Bay Đi Phú Quốc</h3>
-                  </div>
-                </div>
-
-                <div class="p-6 flex-1 flex flex-col">
-                  <p class="text-sm text-slate-600 leading-relaxed">
-                    So sánh trực tiếp giờ bay &amp; giá vé từ TP.HCM, Hà Nội, Đà Nẵng, Hải Phòng, Cần Thơ &amp; Seoul đến Cảng HKQT Phú Quốc (PQC).
-                  </p>
-                  <ul class="mt-4 space-y-2 text-xs text-slate-700">
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Rooty tra chỗ và báo giá theo ngày bay</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Hỗ trợ mua thêm hành lý &amp; đổi giờ bay</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Một đầu mối cho vé, phòng, xe và tour</li>
-                  </ul>
-                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span class="text-[11px] text-slate-400 block">Giá vé</span>
-                      <span class="text-lg font-extrabold text-brand-orange">Liên hệ báo giá</span>
-                    </div>
-                    <button onclick="navigateTo('flights')" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
-                      Tra chuyến bay <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Category Card 3: Thuê xe -->
-              <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
-                <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Thuê xe Phú Quốc" onerror="this.src='https://placehold.co/960x600/0f172a/ffffff?text=Thue+Xe+%26+Cano+Phu+Quoc'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
-
-                  <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                    <span class="bg-slate-900/90 backdrop-blur text-amber-300 text-xs font-bold px-3 py-1 rounded-full shadow">
-                      Xe có tài xế tại đảo
-                    </span>
-                    
-                  </div>
-
-                  <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car-front" aria-hidden="true" class="lucide lucide-car-front w-3.5 h-3.5"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"></path><path d="M7 14h.01"></path><path d="M17 14h.01"></path><rect width="18" height="8" x="3" y="10" rx="2"></rect><path d="M5 18v2"></path><path d="M19 18v2"></path></svg> Di chuyển trên đảo
-                    </span>
-                    <h3 class="text-xl font-extrabold mt-0.5 leading-snug">Thuê Xe Riêng</h3>
-                  </div>
-                </div>
-
-                <div class="p-6 flex-1 flex flex-col">
-                  <p class="text-sm text-slate-600 leading-relaxed">
-                    Đưa đón sân bay, thuê xe 4–45 chỗ có tài xế đi Nam/Bắc đảo theo tuyến hoặc theo ngày.
-                  </p>
-                  <ul class="mt-4 space-y-2 text-xs text-slate-700">
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Xe công ty đời 2025 và nhà xe đối tác</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Tài xế quen đường trên đảo</li>
-                    <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-brand-green shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Chọn tuyến, loại xe rồi gửi yêu cầu</li>
-                  </ul>
-                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span class="text-[11px] text-slate-400 block">Đón sân bay</span>
-                      <span class="text-lg font-extrabold text-brand-orange">Liên hệ báo giá</span>
-                    </div>
-                    <button onclick="navigateTo('vehicles')" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-xs sm:text-sm transition inline-flex items-center gap-1.5 shadow-sm">
-                      Tính cước &amp; Đặt xe <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- LOCAL PHU QUOC ADVANTAGE STRIP (4 TRUST BADGES) -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-              <div class="text-center max-w-2xl mx-auto mb-6">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-green">Tại sao nên đặt dịch vụ qua Rooty Trip?</span>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Lợi Thế Thổ Địa Phú Quốc — Không Qua Trung Gian</h2>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-cream border border-slate-200/70">
-                  <div class="w-10 h-10 rounded-xl bg-brand-greenLight text-brand-green flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="badge-percent" aria-hidden="true" class="lucide lucide-badge-percent w-5 h-5"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"></path><path d="m15 9-6 6"></path><path d="M9 9h.01"></path><path d="M15 15h.01"></path></svg>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-slate-900">Đặt phòng qua người tại đảo</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Rooty Trip đặt phòng tại hơn 50 khách sạn, resort ở Phú Quốc và báo giá theo ngày ở.</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-cream border border-slate-200/70">
-                  <div class="w-10 h-10 rounded-xl bg-brand-orangeLight text-brand-orange flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clock-check" aria-hidden="true" class="lucide lucide-clock-check w-5 h-5"><path d="M21.95 13a10 10 0 1 0-8.685 8.92"></path><path d="M12 6v6l4 2"></path><path d="m16 19 2 2 4-4"></path></svg>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-slate-900">Báo giá vé máy bay</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Rooty tra chỗ và giá vé các hãng bay đến Phú Quốc, xác nhận với khách trước khi xuất vé.</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-cream border border-slate-200/70">
-                  <div class="w-10 h-10 rounded-xl bg-brand-greenLight text-brand-green flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="car" aria-hidden="true" class="lucide lucide-car w-5 h-5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-slate-900">Xe công ty đời 2025</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Sở hữu trực tiếp xe 4–45 chỗ &amp; Cano cao tốc tại cảng An Thới, không qua cò.</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-cream border border-slate-200/70">
-                  <div class="w-10 h-10 rounded-xl bg-brand-orangeLight text-brand-orange flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="headset" aria-hidden="true" class="lucide lucide-headset w-5 h-5"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"></path><path d="M21 16v2a4 4 0 0 1-4 4h-5"></path></svg>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-sm text-slate-900">Hỗ trợ bản địa</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Trụ sở ngay trung tâm Dương Đông, xử lý phát sinh nhận phòng &amp; đổi chuyến trong 5 phút.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- FEATURED COMBO TIẾT KIỆM 3N2Đ (-25%) -->
-          
-        </div>
-      </main>
+<main id="appContent" class="min-h-[75vh]"></main>
 <footer class="rt-site-footer"><div class="split">
  <div class="L">
   <a class="logo" href="/"><img src="https://rootytrip.com/wp-content/uploads/2026/03/logo-cong-ty-rooty-trip-phu-quoc-trang.png" alt="Rooty Trip"></a>
@@ -3904,62 +3618,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
             </div>
           </section>
 
-          <!-- FEATURED COMBO TIẾT KIỆM 3N2Đ (-25%) -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-            <div class="rounded-3xl bg-gradient-to-r from-brand-greenDark via-brand-green to-teal-800 text-white p-6 sm:p-10 shadow-xl relative overflow-hidden">
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                <div class="lg:col-span-7 space-y-4">
-                  <div class="inline-flex items-center gap-2 bg-brand-orange text-white text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wide shadow">
-                    <i data-lucide="flame" class="w-4 h-4"></i> Ưu Đãi Độc Quyền — Tiết Kiệm 25%
-                  </div>
-                  <h2 class="text-2xl sm:text-3xl md:text-4xl font-black leading-tight">
-                    Combo Phú Quốc 3N2Đ: Resort 5 Sao + Vé Máy Bay Khứ Hồi + Đón Tiễn Sân Bay
-                  </h2>
-                  <p class="text-sm sm:text-base text-emerald-100 leading-relaxed">
-                    Gói dịch vụ kết hợp thông minh dành cho gia đình & cặp đôi: Nghỉ dưỡng 2 đêm tại <strong>Sol by Meliá / Seashells 5*</strong>, vé máy bay khứ hồi giờ đẹp, xe riêng đón tiễn sân bay 2 chiều và miễn phí Buffet sáng hằng ngày.
-                  </p>
-                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                    <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/15">
-                      <span class="text-xs text-emerald-200 block">Lưu trú 3N2Đ</span>
-                      <span class="font-bold text-sm">Resort 5* Biển</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/15">
-                      <span class="text-xs text-emerald-200 block">Di chuyển</span>
-                      <span class="font-bold text-sm">Vé Bay + Xe Riêng</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/15 col-span-2 sm:col-span-1">
-                      <span class="text-xs text-emerald-200 block">Quà tặng kèm</span>
-                      <span class="font-bold text-sm">Vé Cầu Hôn / Sunset</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="lg:col-span-5">
-                  <div class="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border border-emerald-200/50">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <span class="text-xs font-bold uppercase text-slate-500">Giá trọn gói / 1 khách</span>
-                      <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 font-extrabold text-xs">Giảm 25%</span>
-                    </div>
-                    <div class="my-4">
-                      <span class="text-sm text-slate-400 line-through block">${formatPrice(5720000)}</span>
-                      <div class="flex items-baseline gap-2">
-                        <span class="text-3xl sm:text-4xl font-black text-brand-orange">${formatPrice(4290000)}</span>
-                        <span class="text-xs text-slate-500 font-medium">/ khách (từ 2 khách)</span>
-                      </div>
-                    </div>
-                    <ul class="space-y-2 text-xs text-slate-600 mb-5">
-                      <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green"></i> Áp dụng khởi hành từ TP.HCM / Hà Nội / Cần Thơ</li>
-                      <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green"></i> Hỗ trợ dời ngày linh hoạt nếu thay đổi lịch trình</li>
-                    </ul>
-                    <button onclick="openComboBookingModal()"
-                      class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
-                      <i data-lucide="calendar-check" class="w-4 h-4"></i> Đặt Combo 3N2Đ Ngay
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          ${typeof rtComboHtml === "function" ? rtComboHtml() : ""}
         </div>
       `;
     }
@@ -5709,6 +5368,32 @@ window.renderFlightsPage = function () {
 
   if (state.currentView === 'vehicles' && typeof renderApp === 'function') renderApp();
 })();
+/* Khối «Combo nổi bật» trang Tổng quan (chị Hân 26/12/2026: «bổ sung phần này» + chọn «lấy 1 combo 3N2Đ đang bán trên web»).
+ * Khung giữ của mẫu; tên, giá, giá gạch (chỉ khi sản phẩm có giá gốc cao hơn), link lấy từ sản phẩm thật (window.RT_DV_COMBO, chọn trong CMS tab «④ Combo nổi bật»).
+ * Không dùng giá 4.290.000đ «giảm 25%» tự đặt của mẫu. Sản phẩm ngưng / chưa chọn → không hiện khối. */
+window.rtComboHtml = function () {
+  var c = window.RT_DV_COMBO;
+  if (!c || !c.url) return '';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return '&#' + x.charCodeAt(0) + ';'; }); };
+  var giam = c.goc && c.gia ? Math.round((c.goc - c.gia) / c.goc * 100) : 0;
+  return '<section class="max-w-7xl mx-auto px-4 sm:px-6 pb-8"><div class="rounded-3xl bg-gradient-to-r from-brand-greenDark via-brand-green to-teal-800 text-white p-6 sm:p-10 shadow-xl relative overflow-hidden">' +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10"><div class="lg:col-span-7 space-y-4">' +
+      '<div class="inline-flex items-center gap-2 bg-brand-orange text-white text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wide shadow"><i data-lucide="flame" class="w-4 h-4"></i> ' + esc(c.nhan) + '</div>' +
+      '<h2 class="text-2xl sm:text-3xl md:text-4xl font-black leading-tight">' + esc(c.ten) + '</h2>' +
+      (c.mo_ta ? '<p class="text-sm sm:text-base text-emerald-100 leading-relaxed">' + esc(c.mo_ta) + '</p>' : '') +
+      (c.o && c.o.length ? '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">' + c.o.map(function (x, i) {
+        return '<div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/15' + (i === 2 ? ' col-span-2 sm:col-span-1' : '') + '"><span class="text-xs text-emerald-200 block">' + esc(x[0]) + '</span><span class="font-bold text-sm">' + esc(x[1]) + '</span></div>';
+      }).join('') + '</div>' : '') +
+    '</div><div class="lg:col-span-5"><div class="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border border-emerald-200/50">' +
+      '<div class="flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold uppercase text-slate-500">' + esc(c.nhan_gia) + '</span>' +
+        (giam > 0 ? '<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 font-extrabold text-xs">Giảm ' + giam + '%</span>' : '') + '</div>' +
+      '<div class="my-4">' + (giam > 0 ? '<span class="text-sm text-slate-400 line-through block">' + formatPrice(c.goc) + '</span>' : '') +
+        '<div class="flex items-baseline gap-2"><span class="text-3xl sm:text-4xl font-black text-brand-orange">' + (c.gia ? formatPrice(c.gia) : 'Liên hệ báo giá') + '</span>' + (c.gia ? '<span class="text-xs text-slate-500 font-medium">/ khách</span>' : '') + '</div></div>' +
+      (c.ds && c.ds.length ? '<ul class="space-y-2 text-xs text-slate-600 mb-5">' + c.ds.map(function (d) { return '<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-green"></i> ' + esc(d) + '</li>'; }).join('') + '</ul>' : '<div class="mb-5"></div>') +
+      '<a href="' + esc(c.url) + '" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4"></i> ' + esc(c.nut) + '</a>' +
+    '</div></div></div></div></section>';
+};
+if (typeof state !== 'undefined' && state.currentView === 'overview' && typeof renderApp === 'function') renderApp();
 RTDV;
 ?>
 </script>

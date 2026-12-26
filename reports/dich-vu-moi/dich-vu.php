@@ -100,6 +100,36 @@ function rooty_dv_xe() {
 	);
 }
 
+/** Khối «Combo nổi bật» ở trang Tổng quan (chị Hân 26/12/2026): lấy 1 combo đang bán trên web — tên, giá, giá gạch, link đúng sản phẩm. */
+function rooty_dv_combo() {
+	$g   = function ( $k ) {
+		return function_exists( 'get_field' ) ? get_field( 'rt_dv_combo_' . $k, ROOTY_DV_TRANG ) : null;
+	};
+	$id  = (int) ( $g( 'sp' ) ?: 64105 );
+	$sp  = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+	if ( ! $sp || 'publish' !== get_post_status( $id ) ) {
+		return null;
+	}
+	$gia = (int) $sp->get_price();
+	$goc = (int) $sp->get_regular_price();
+	$mo  = trim( (string) $g( 'mo_ta' ) );
+	if ( '' === $mo ) {
+		$mo = wp_trim_words( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $id ) ), 45, '…' );
+	}
+	$dong = function ( $s ) {
+		return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $s ) ), 'strlen' ) );
+	};
+	return array(
+		'ten' => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $id ), 'gia' => $gia, 'goc' => $goc > $gia ? $goc : 0,
+		'nhan' => trim( (string) $g( 'nhan' ) ) ?: 'Combo 3N2Đ đang bán trên Rooty Trip', 'mo_ta' => $mo, 'nhan_gia' => trim( (string) $g( 'nhan_gia' ) ) ?: 'Giá combo / 1 khách',
+		'o' => array_map( function ( $d ) {
+			$p = array_map( 'trim', explode( '|', $d, 2 ) );
+			return array( $p[0], $p[1] ?? '' );
+		}, $dong( $g( 'o' ) ) ),
+		'ds' => $dong( $g( 'ds' ) ), 'nut' => trim( (string) $g( 'nut' ) ) ?: 'Xem & Đặt Combo',
+	);
+}
+
 /* ---------- Khung CMS trên trang sửa page 88153 ---------- */
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -170,7 +200,16 @@ add_action( 'acf/init', function () {
 						) ),
 				),
 			) ),
-			array( 'key' => 'field_rtdv_tab_form', 'label' => '④ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			array( 'key' => 'field_rtdv_tab_combo', 'label' => '④ Combo nổi bật', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
+			$f( 'combo_sp', 'Combo hiện ở khối «Combo nổi bật» (trang Tổng quan)', 'post_object', $w( 50 ) + array( 'post_type' => array( 'product' ), 'return_format' => 'id', 'allow_null' => 1, 'ui' => 1,
+				'instructions' => 'Tên, giá, giá gạch, link lấy đúng sản phẩm đang bán (trống = Combo 3N2Đ Địa Trung Hải Show Symphony #64105). Sản phẩm ngưng / nháp → khối tự ẩn.' ) ),
+			$f( 'combo_nhan', 'Nhãn cam trên tiêu đề', 'text', $w( 50 ) + array( 'placeholder' => 'Combo 3N2Đ đang bán trên Rooty Trip' ) ),
+			$f( 'combo_mo_ta', 'Mô tả (trống = mô tả ngắn của sản phẩm)', 'textarea', array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_o', 'Ô thông tin dưới mô tả (mỗi dòng: nhãn | nội dung — vd «Lưu trú | 2 đêm Địa Trung Hải»); trống = không hiện', 'textarea', $w( 50 ) + array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_ds', 'Dòng tích xanh dưới giá (mỗi dòng một ý); trống = không hiện', 'textarea', $w( 50 ) + array( 'rows' => 3, 'new_lines' => '' ) ),
+			$f( 'combo_nhan_gia', 'Chữ trên giá', 'text', $w( 50 ) + array( 'placeholder' => 'Giá combo / 1 khách' ) ),
+			$f( 'combo_nut', 'Chữ nút', 'text', $w( 50 ) + array( 'placeholder' => 'Xem & Đặt Combo' ) ),
+			array( 'key' => 'field_rtdv_tab_form', 'label' => '⑤ Form yêu cầu', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			$f( 'cf7', 'ID form Contact Form 7 nhận yêu cầu (đặt phòng, vé máy bay, đặt xe, gọi lại)', 'number', $w( 50 ) + array( 'default_value' => 83196,
 				'instructions' => 'Mặc định 83196 (form đang nhận yêu cầu trang tour đoàn — email về cùng hộp thư). Nội dung email ghi rõ «[Dịch vụ] Đặt phòng / Vé máy bay / Đặt xe…».' ) ),
 		),
@@ -262,6 +301,7 @@ RTDV;
 ?>
 </style>
 <script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+window.RT_DV_COMBO = <?php echo wp_json_encode( rooty_dv_combo(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
 /*BODY*/
