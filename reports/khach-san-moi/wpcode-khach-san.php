@@ -130,6 +130,26 @@ add_action( 'admin_init', function () {
 } );
 
 /* ---------- Dựng trang ---------- */
+function rooty_ks_icon( $t ) { // biểu tượng theo chữ trong thông số phòng
+	$d = array(
+		'/giường/iu'                        => '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M7 9V6h10v3"/>',
+		'/m²|m2/iu'                         => '<path d="M4 4h16v16H4zM4 9h5M15 4v5M20 15h-5M9 20v-5"/>',
+		'/hướng|view|cửa sổ|ban công/iu'    => '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+		'/người|tối đa|trẻ em/iu'           => '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+		'/hút thuốc/iu'                     => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8M7 13h7M16 13h1"/>',
+		'/điều hòa|điều hoà/iu'             => '<rect x="3" y="5" width="18" height="7" rx="1.5"/><path d="M7 15v3M12 15v4M17 15v3"/>',
+		'/tắm|bồn/iu'                       => '<path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/>',
+	);
+	$p = '<path d="M5 12l4 4 10-10"/>';
+	foreach ( $d as $re => $v ) {
+		if ( preg_match( $re, $t ) ) {
+			$p = $v;
+			break;
+		}
+	}
+	return '<svg viewBox="0 0 24 24" aria-hidden="true">' . $p . '</svg>';
+}
+
 function rooty_ks_dong( $s ) {
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $s ) ), 'strlen' ) );
 }
@@ -217,13 +237,19 @@ function rooty_ks_trang( $id ) {
 			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
 			$pa = array_values( array_filter( (array) ( $r['anh'] ?? array() ), 'is_array' ) );
 			$xem[ 'p' . $pi ] = $pa;
+			$tags = array_values( array_filter( array_map( 'trim', explode( '·', (string) ( $r['thong_so'] ?? '' ) ) ), 'strlen' ) );
+			$the  = function ( $list, $cls ) {
+				return $list ? '<ul class="rt-room-tags' . $cls . '">' . implode( '', array_map( function ( $x ) {
+					return '<li>' . rooty_ks_icon( $x ) . esc_html( $x ) . '</li>';
+				}, $list ) ) . '</ul>' : '';
+			};
 			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . '">' . ( $pa ? '<div class="rt-room-thumb" data-xem="p' . $pi . '" data-i="0"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
-				. ( count( $pa ) > 1 ? '<span class="rt-room-sl">📷 ' . count( $pa ) . '</span>' : '' ) . '</div>' : '' )
-				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['thong_so'] ) ? '<p class="rt-room-specs">' . $e( $r['thong_so'] ) . '</p>' : '' )
-				. ( $uu ? '<p class="rt-room-perks">' . implode( ' • ', array_map( function ( $x ) {
-					return '✓ ' . esc_html( $x );
-				}, $uu ) ) . '</p>' : '' ) . '</div><div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
-				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Gửi yêu cầu →</button></div></article>';
+				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
+				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( $uu, ' phu' )
+				. ( $pa ? '<button type="button" class="rt-room-info" data-xem="p' . $pi . '" data-i="0">Xem ảnh phòng</button>' : '' ) . '</div>'
+				. '<div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
+				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
+				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Kiểm Tra Phòng Trống</button></div></article>';
 		}
 		$h .= '</div></section>';
 	}
@@ -246,10 +272,8 @@ function rooty_ks_trang( $id ) {
 	$h .= '<aside class="rt-sidebar"><div class="rt-booking-card" id="rtBookingFormBox"><div class="rt-booking-banner">🏨 Đặt phòng qua Rooty Trip</div>'
 		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Yêu cầu tư vấn & báo giá</h3>'
 		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nhan">Nhận phòng</label><input type="date" class="rt-input" id="rtks-nhan" required></div><div><label for="rtks-tra">Trả phòng</label><input type="date" class="rt-input" id="rtks-tra" required></div></div>'
-		. '<div class="rt-form-group"><label for="rtks-khach">Số khách</label><select class="rt-select" id="rtks-khach"><option>2 người lớn (1 phòng)</option><option>2 người lớn, 1 trẻ em (1 phòng)</option><option>2 người lớn, 2 trẻ em (1 phòng)</option><option>4 người lớn, 2 trẻ em (2 phòng)</option><option>Đoàn đông / công ty (ghi chú khi Rooty gọi)</option></select></div>'
-		. '<div class="rt-form-group"><label for="rtks-phong">Hạng phòng</label><select class="rt-select" id="rtks-phong"><option value="">Để Rooty tư vấn</option>' . implode( '', array_map( function ( $r ) {
-			return '<option value="' . esc_attr( $r['ten'] ) . '">' . esc_html( $r['ten'] ) . '</option>';
-		}, $phong ) ) . '</select></div>'
+		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nl">Người lớn</label><input type="number" class="rt-input" id="rtks-nl" min="1" max="50" value="2"></div><div><label for="rtks-te">Trẻ em</label><input type="number" class="rt-input" id="rtks-te" min="0" max="30" value="0"></div></div>'
+		. '<div class="rt-form-group"><label>Phòng muốn đặt</label><div id="rtks-chon" class="rt-chon"><p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p></div></div>'
 		. '<div class="rt-form-group"><label for="rtks-ten">Họ tên</label><input type="text" class="rt-input" id="rtks-ten" autocomplete="name" required></div>'
 		. '<div class="rt-form-group"><label for="rtks-sdt">Số điện thoại / Zalo</label><input type="tel" class="rt-input" id="rtks-sdt" autocomplete="tel" placeholder="09xxxxxxxx" required></div>'
 		. '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>'
@@ -391,6 +415,37 @@ add_action( 'template_redirect', function () {
 .rt-ks .rt-room-thumb { position: relative; }
 .rt-ks .rt-room-sl { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
 .rt-ks .rt-gallery-btn { cursor: zoom-in; }
+
+/* Thẻ phòng kiểu «Chọn phòng» (chị Hân 26/12/2026) */
+.rt-ks .rt-room-card { grid-template-columns: 300px 1fr 190px; align-items: stretch; padding: 16px; }
+.rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr 190px; }
+.rt-ks .rt-room-thumb { height: 190px; border-radius: 10px; }
+.rt-ks .rt-room-sl { display: inline-flex; align-items: center; gap: 5px; right: 10px; bottom: 10px; padding: 4px 10px; font-size: 13px; }
+.rt-ks .rt-room-sl svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; }
+.rt-ks .rt-room-details { gap: 10px; justify-content: flex-start; }
+.rt-ks .rt-room-name { font-size: 17px; }
+.rt-ks .rt-room-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--rt-text-dark); }
+.rt-ks .rt-room-tags.phu { color: var(--rt-text-muted); }
+.rt-ks .rt-room-tags li { display: inline-flex; align-items: center; gap: 7px; }
+.rt-ks .rt-room-tags svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rt-ks .rt-room-info { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 13.5px; color: var(--rt-text-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-top: auto; }
+.rt-ks .rt-room-action { justify-content: flex-end; gap: 10px; }
+.rt-ks .rt-sl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rt-text-muted); }
+.rt-ks .rt-sl button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rt-border); background: #fff; font-size: 17px; line-height: 1; cursor: pointer; color: var(--rt-text-dark); }
+.rt-ks .rt-sl button:hover { border-color: var(--rt-teal); color: var(--rt-teal); }
+.rt-ks .rt-sl b { min-width: 18px; text-align: center; color: var(--rt-text-dark); font-size: 15px; }
+.rt-ks .rt-room-action .rt-btn-coral { width: 100%; padding: 11px 14px; font-size: 14px; }
+.rt-ks .rt-chon { border: 1px dashed var(--rt-border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.rt-ks .rt-chon-trong { margin: 0; color: var(--rt-text-muted); line-height: 1.45; }
+.rt-ks .rt-chon-dong { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--rt-border); }
+.rt-ks .rt-chon-dong button { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: var(--rt-text-muted); }
+.rt-ks .rt-chon-tong { margin: 6px 0 0; font-weight: 700; color: var(--rt-teal-dark); }
+@media (max-width: 900px) {
+  .rt-ks .rt-room-card, .rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr; }
+  .rt-ks .rt-room-thumb { height: 210px; }
+  .rt-ks .rt-room-action { flex-wrap: wrap; }
+  .rt-ks .rt-room-action .rt-btn-coral { width: auto; }
+}
 RTKS;
 ?>
 </style>
@@ -405,11 +460,28 @@ RTKS;
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   $('rtks-nhan').min = iso(0); $('rtks-tra').min = iso(1);
   $('rtks-nhan').addEventListener('change', function () { if ($('rtks-tra').value <= this.value) { var d = new Date(this.value); d.setDate(d.getDate() + 1); $('rtks-tra').value = d.toISOString().slice(0, 10); } });
+  // Chọn phòng: mỗi hạng có ô số phòng; «Kiểm Tra Phòng Trống» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
+  var chon = {}, hop = $('rtks-chon');
+  var veChon = function () {
+    var ten = Object.keys(chon);
+    hop.innerHTML = ten.length ? ten.map(function (t) {
+      return '<div class="rt-chon-dong"><span><b>' + chon[t] + ' ×</b> ' + t.replace(/</g, '&lt;') + '</span><button type="button" data-bo="' + t.replace(/"/g, '&quot;') + '" aria-label="Bỏ">×</button></div>';
+    }).join('') + '<p class="rt-chon-tong">Tổng: ' + ten.reduce(function (n, t) { return n + chon[t]; }, 0) + ' phòng</p>'
+      : '<p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
+    hop.querySelectorAll('[data-bo]').forEach(function (x) { x.onclick = function () { delete chon[x.getAttribute('data-bo')]; veChon(); }; });
+  };
+  document.querySelectorAll('[data-sl]').forEach(function (w) {
+    var so = w.querySelector('b');
+    w.querySelector('[data-sl-tru]').onclick = function () { so.textContent = Math.max(1, +so.textContent - 1); };
+    w.querySelector('[data-sl-cong]').onclick = function () { so.textContent = Math.min(20, +so.textContent + 1); };
+  });
   document.querySelectorAll('[data-ks-phong]').forEach(function (b) {
     b.addEventListener('click', function () {
-      $('rtks-phong').value = b.getAttribute('data-ks-phong');
+      var w = b.parentNode.querySelector('[data-sl] b');
+      chon[b.getAttribute('data-ks-phong')] = w ? +w.textContent : 1;
+      veChon();
       $('rtBookingFormBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(function () { $('rtks-ten').focus(); }, 400);
+      setTimeout(function () { (!$('rtks-nhan').value ? $('rtks-nhan') : $('rtks-ten')).focus(); }, 400);
     });
   });
   document.querySelectorAll('.rt-ks .rt-subnav-link').forEach(function (a) {
@@ -429,7 +501,8 @@ RTKS;
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', ten); set('dien-thoai', sdt);
     set('noi-dung', ['[Dịch vụ] Đặt phòng khách sạn – ' + (window.RT_KS_TEN || ''), '(trang chi tiết khách sạn)', 'Nhận phòng: ' + ngay($('rtks-nhan').value), 'Trả phòng: ' + ngay($('rtks-tra').value),
-      'Số khách: ' + $('rtks-khach').value, 'Hạng phòng: ' + ($('rtks-phong').value || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
+      'Số khách: ' + $('rtks-nl').value + ' người lớn, ' + $('rtks-te').value + ' trẻ em',
+      'Phòng: ' + (Object.keys(chon).map(function (t) { return chon[t] + ' × ' + t; }).join('; ') || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {
       bao(''); nut.disabled = true;

@@ -6,11 +6,28 @@
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   $('rtks-nhan').min = iso(0); $('rtks-tra').min = iso(1);
   $('rtks-nhan').addEventListener('change', function () { if ($('rtks-tra').value <= this.value) { var d = new Date(this.value); d.setDate(d.getDate() + 1); $('rtks-tra').value = d.toISOString().slice(0, 10); } });
+  // Chọn phòng: mỗi hạng có ô số phòng; «Kiểm Tra Phòng Trống» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
+  var chon = {}, hop = $('rtks-chon');
+  var veChon = function () {
+    var ten = Object.keys(chon);
+    hop.innerHTML = ten.length ? ten.map(function (t) {
+      return '<div class="rt-chon-dong"><span><b>' + chon[t] + ' ×</b> ' + t.replace(/</g, '&lt;') + '</span><button type="button" data-bo="' + t.replace(/"/g, '&quot;') + '" aria-label="Bỏ">×</button></div>';
+    }).join('') + '<p class="rt-chon-tong">Tổng: ' + ten.reduce(function (n, t) { return n + chon[t]; }, 0) + ' phòng</p>'
+      : '<p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
+    hop.querySelectorAll('[data-bo]').forEach(function (x) { x.onclick = function () { delete chon[x.getAttribute('data-bo')]; veChon(); }; });
+  };
+  document.querySelectorAll('[data-sl]').forEach(function (w) {
+    var so = w.querySelector('b');
+    w.querySelector('[data-sl-tru]').onclick = function () { so.textContent = Math.max(1, +so.textContent - 1); };
+    w.querySelector('[data-sl-cong]').onclick = function () { so.textContent = Math.min(20, +so.textContent + 1); };
+  });
   document.querySelectorAll('[data-ks-phong]').forEach(function (b) {
     b.addEventListener('click', function () {
-      $('rtks-phong').value = b.getAttribute('data-ks-phong');
+      var w = b.parentNode.querySelector('[data-sl] b');
+      chon[b.getAttribute('data-ks-phong')] = w ? +w.textContent : 1;
+      veChon();
       $('rtBookingFormBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(function () { $('rtks-ten').focus(); }, 400);
+      setTimeout(function () { (!$('rtks-nhan').value ? $('rtks-nhan') : $('rtks-ten')).focus(); }, 400);
     });
   });
   document.querySelectorAll('.rt-ks .rt-subnav-link').forEach(function (a) {
@@ -30,7 +47,8 @@
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', ten); set('dien-thoai', sdt);
     set('noi-dung', ['[Dịch vụ] Đặt phòng khách sạn – ' + (window.RT_KS_TEN || ''), '(trang chi tiết khách sạn)', 'Nhận phòng: ' + ngay($('rtks-nhan').value), 'Trả phòng: ' + ngay($('rtks-tra').value),
-      'Số khách: ' + $('rtks-khach').value, 'Hạng phòng: ' + ($('rtks-phong').value || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
+      'Số khách: ' + $('rtks-nl').value + ' người lớn, ' + $('rtks-te').value + ' trẻ em',
+      'Phòng: ' + (Object.keys(chon).map(function (t) { return chon[t] + ' × ' + t; }).join('; ') || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {
       bao(''); nut.disabled = true;

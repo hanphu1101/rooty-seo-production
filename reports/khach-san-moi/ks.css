@@ -105,3 +105,34 @@
 .rt-ks .rt-room-thumb { position: relative; }
 .rt-ks .rt-room-sl { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
 .rt-ks .rt-gallery-btn { cursor: zoom-in; }
+
+/* Thẻ phòng kiểu «Chọn phòng» (chị Hân 26/12/2026) */
+.rt-ks .rt-room-card { grid-template-columns: 300px 1fr 190px; align-items: stretch; padding: 16px; }
+.rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr 190px; }
+.rt-ks .rt-room-thumb { height: 190px; border-radius: 10px; }
+.rt-ks .rt-room-sl { display: inline-flex; align-items: center; gap: 5px; right: 10px; bottom: 10px; padding: 4px 10px; font-size: 13px; }
+.rt-ks .rt-room-sl svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; }
+.rt-ks .rt-room-details { gap: 10px; justify-content: flex-start; }
+.rt-ks .rt-room-name { font-size: 17px; }
+.rt-ks .rt-room-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--rt-text-dark); }
+.rt-ks .rt-room-tags.phu { color: var(--rt-text-muted); }
+.rt-ks .rt-room-tags li { display: inline-flex; align-items: center; gap: 7px; }
+.rt-ks .rt-room-tags svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rt-ks .rt-room-info { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 13.5px; color: var(--rt-text-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-top: auto; }
+.rt-ks .rt-room-action { justify-content: flex-end; gap: 10px; }
+.rt-ks .rt-sl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rt-text-muted); }
+.rt-ks .rt-sl button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--rt-border); background: #fff; font-size: 17px; line-height: 1; cursor: pointer; color: var(--rt-text-dark); }
+.rt-ks .rt-sl button:hover { border-color: var(--rt-teal); color: var(--rt-teal); }
+.rt-ks .rt-sl b { min-width: 18px; text-align: center; color: var(--rt-text-dark); font-size: 15px; }
+.rt-ks .rt-room-action .rt-btn-coral { width: 100%; padding: 11px 14px; font-size: 14px; }
+.rt-ks .rt-chon { border: 1px dashed var(--rt-border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.rt-ks .rt-chon-trong { margin: 0; color: var(--rt-text-muted); line-height: 1.45; }
+.rt-ks .rt-chon-dong { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--rt-border); }
+.rt-ks .rt-chon-dong button { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: var(--rt-text-muted); }
+.rt-ks .rt-chon-tong { margin: 6px 0 0; font-weight: 700; color: var(--rt-teal-dark); }
+@media (max-width: 900px) {
+  .rt-ks .rt-room-card, .rt-ks .rt-room-card.khong-anh { grid-template-columns: 1fr; }
+  .rt-ks .rt-room-thumb { height: 210px; }
+  .rt-ks .rt-room-action { flex-wrap: wrap; }
+  .rt-ks .rt-room-action .rt-btn-coral { width: auto; }
+}
