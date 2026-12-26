@@ -24,3 +24,13 @@
 - Ô «Ước tính ngân sách tham khảo» (mẫu ghi 3.450.000đ – 4.200.000đ / khách, tính bằng số tự đặt): **chưa có nguồn giá → đang ẩn**. Muốn hiện: nhập bảng ước tính ở tab ⑦ (dòng «gốc | từ | đến» + các mục cộng thêm).
 - Lịch trình mẫu gói 2 có «vui chơi tại công viên nước Aquatopia» (từ 01/01/2027 không còn trong vé cáp treo) và «cáp treo 3 dây vượt biển dài nhất thế giới» — điều hành rà lại trước khi bật.
 - Bật cho khách khi chị duyệt xong (bật ô ở tab ①, rồi xoá cache WP Rocket trang này).
+
+## 26/12/2026 (lần 2) · Chị Hân: «check lại mẫu, bổ sung cho giống mẫu»
+So máy từng chữ trên trang (cỡ, đậm, phông, màu, nền, rộng/cao) giữa mẫu và trang mới, khung 1366px. Trước sửa: 22 chữ thiếu + ~70 chỗ lệch; sau sửa: **0 chỗ lệch kiểu**; còn thiếu duy nhất ô «Ước tính ngân sách» (đang ẩn vì chưa có nguồn giá).
+- Phông Be Vietnam Pro chưa tải (chữ rộng hơn mẫu ~7%) → tải như mẫu.
+- Mẫu có script «bộ màu 11/12/2026» tô lại sau khi tải: H1/H2 xanh ngọc #31827b, chữ giá #e05a44, chữ cam → vàng #fcd34d (nhãn, «Tư vấn gói») → viết thành CSS cố định trong trang tour đoàn.
+- Mẫu ẩn nút lọc gói (#tour-filters) → ẩn theo.
+- «Vì sao chọn»: ô 1 nhãn cam, ô 3–4 màu xanh đậm như mẫu (ô «Màu» thêm lựa chọn tealDark).
+- **Lỗi thật đã sửa:** đoạn mô tả trong 4 trụ cột / Vì sao chọn / Checklist hiện trống — mã ô con «mo_ta» trùng mã ô mô tả của khối (field_rtdoan_tc_mo_ta…). Đổi mã ô con sang «__», nạp lại nội dung mẫu (ghi đè; nút nạp có thêm ô «Ghi đè»).
+- Biểu tượng 🏆 tách riêng, khoảng trắng nút Zalo như mẫu.
+- Lần đưa lên đầu bị WPCode tắt snippet vì lỗi cú pháp (chú thích cắt mất nửa dòng) — đã sửa, bật lại; khách không bị ảnh hưởng (trang mới đang tắt).

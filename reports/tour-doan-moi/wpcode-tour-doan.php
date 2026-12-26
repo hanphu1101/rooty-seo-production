@@ -249,14 +249,14 @@ function rooty_doan_mau() {
   },
   {
    "icon": "fa-video",
-   "mau": "teal",
+   "mau": "tealDark",
    "nhan": "Đặc quyền miễn phí cho đoàn",
    "tieu_de": "Đội Ngũ Media & Flycam \"In-House\"",
    "mo_ta": "Khác biệt lớn nhất của Rooty Trip: ekip phó nháy & quay phim chuyên nghiệp theo sát đoàn suốt hành trình, trả ảnh đẹp ngay trong ngày để nhân sự đăng mạng xã hội và dựng video recap 4K cực chất."
   },
   {
    "icon": "fa-shield-halved",
-   "mau": "teal",
+   "mau": "tealDark",
    "nhan": "An tâm tuyệt đối cho HR/Admin",
    "tieu_de": "Vận Hành Chuẩn Xác – Xử Lý Sự Cố Tại Chỗ",
    "mo_ta": "Đội ngũ điều hành trực tiếp có mặt tại hiện trường từ lúc đón sân bay Phú Quốc đến khi tiễn đoàn. Luôn có sẵn phương án B dự phòng thời tiết biển đảo và xuất hóa đơn đỏ VAT đầy đủ 100% hạng mục."
@@ -405,8 +405,8 @@ function rooty_doan_khung() {
 		return array( 'key' => 'field_rtdoan_' . $k, 'name' => 'rt_doan_' . $k, 'label' => $l, 'type' => $anh ? 'image' : ( $dai ? 'textarea' : 'text' ) )
 			+ ( $anh ? array( 'return_format' => 'url', 'preview_size' => 'medium' ) : array( 'default_value' => (string) $v ) ) + ( $dai ? array( 'rows' => 3, 'new_lines' => '' ) : array() );
 	};
-	$sub = function ( $rep, $k, $l, $t = 'text' ) {
-		return array( 'key' => 'field_rtdoan_' . $rep . '_' . $k, 'name' => $k, 'label' => $l, 'type' => $t ) + ( 'image' === $t ? array( 'return_format' => 'url', 'preview_size' => 'thumbnail' ) : array() ) + ( 'textarea' === $t ? array( 'rows' => 3, 'new_lines' => '' ) : array() );
+	$sub = function ( $rep, $k, $l, $t = 'text' ) { // mã ô con có «__»: không trùng mã ô của khối (vd tc_mo_ta)
+		return array( 'key' => 'field_rtdoan_' . $rep . '__' . $k, 'name' => $k, 'label' => $l, 'type' => $t ) + ( 'image' === $t ? array( 'return_format' => 'url', 'preview_size' => 'thumbnail' ) : array() ) + ( 'textarea' === $t ? array( 'rows' => 3, 'new_lines' => '' ) : array() );
 	};
 	$rep = array(
 		'tc'  => array( 'Các trụ cột', array( $sub( 'tc', 'anh', 'Ảnh', 'image' ), $sub( 'tc', 'nhan', 'Nhãn trên ảnh' ), $sub( 'tc', 'tieu_de', 'Tiêu đề' ), $sub( 'tc', 'mo_ta', 'Mô tả', 'textarea' ), $sub( 'tc', 'nhan_duoi', 'Nhãn dưới' ), $sub( 'tc', 'dich_vu', 'Bấm «Tư vấn gói» → tích sẵn hạng mục (đúng chữ ở mục 4 form)' ) ) ),
@@ -416,7 +416,7 @@ function rooty_doan_khung() {
 			array( 'key' => 'field_rtdoan_goi_ngay', 'name' => 'ngay', 'label' => 'Lịch trình mẫu từng ngày', 'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm ngày',
 				'sub_fields' => array( $sub( 'goi_ngay', 'tieu_de', 'Tiêu đề ngày' ), $sub( 'goi_ngay', 'noi_dung', 'Nội dung', 'textarea' ) ) ),
 		) ),
-		'vs'  => array( 'Các lý do', array( $sub( 'vs', 'icon', 'Biểu tượng (Font Awesome, vd fa-video)' ), $sub( 'vs', 'mau', 'Màu ô biểu tượng (teal / amber)' ), $sub( 'vs', 'nhan', 'Nhãn nhỏ' ), $sub( 'vs', 'tieu_de', 'Tiêu đề' ), $sub( 'vs', 'mo_ta', 'Mô tả', 'textarea' ) ) ),
+		'vs'  => array( 'Các lý do', array( $sub( 'vs', 'icon', 'Biểu tượng (Font Awesome, vd fa-video)' ), $sub( 'vs', 'mau', 'Màu ô biểu tượng (teal / tealDark / amber)' ), $sub( 'vs', 'nhan', 'Nhãn nhỏ' ), $sub( 'vs', 'tieu_de', 'Tiêu đề' ), $sub( 'vs', 'mo_ta', 'Mô tả', 'textarea' ) ) ),
 		'cl'  => array( 'Các hạng mục', array( $sub( 'cl', 'icon', 'Biểu tượng (Font Awesome, vd fa-gift)' ), $sub( 'cl', 'tieu_de', 'Tiêu đề' ), $sub( 'cl', 'mo_ta', 'Mô tả', 'textarea' ) ) ),
 	);
 	$f = array(
@@ -470,10 +470,9 @@ add_action( 'admin_notices', function () {
 	}
 	$link = add_query_arg( 'giao_dien', 'moi', get_permalink( ROOTY_DOAN_TRANG ) );
 	echo '<div class="notice notice-info"><p><strong>Trang tour đoàn giao diện mới</strong> — sửa trong khung «Rooty · Trang tour đoàn» bên dưới. <a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">Xem thử giao diện mới ↗</a></p>';
-	if ( $trong ) {
-		echo '<form method="post"><p>Các danh sách đang dùng nội dung mẫu (chưa có trong ô): ' . esc_html( implode( ', ', $trong ) ) . '. '
-			. wp_nonce_field( 'rooty_doan_nap', '_rtdoan', true, false ) . '<input type="hidden" name="rooty_doan_nap" value="1"><button class="button">Nạp nội dung mẫu vào ô</button> (chỉ ghi danh sách đang trống)</p></form>';
-	}
+	echo '<form method="post"><p>' . ( $trong ? 'Các danh sách đang dùng nội dung mẫu (chưa có trong ô): ' . esc_html( implode( ', ', $trong ) ) . '. ' : '' )
+		. wp_nonce_field( 'rooty_doan_nap', '_rtdoan', true, false ) . '<input type="hidden" name="rooty_doan_nap" value="1"><button class="button">Nạp nội dung mẫu vào ô</button> '
+		. '<label><input type="checkbox" name="ghi_de" value="1"> Ghi đè danh sách đã có (mất chữ đã sửa)</label></p></form>';
 	echo '</div>';
 } );
 
@@ -483,7 +482,7 @@ add_action( 'admin_init', function () {
 	}
 	$m = rooty_doan_mau();
 	foreach ( array( 'tc', 'goi', 'vs', 'cl' ) as $k ) {
-		if ( get_field( 'rt_doan_' . $k, ROOTY_DOAN_TRANG ) ) {
+		if ( empty( $_POST['ghi_de'] ) && get_field( 'rt_doan_' . $k, ROOTY_DOAN_TRANG ) ) {
 			continue;
 		}
 		$rows = array();
@@ -492,11 +491,11 @@ add_action( 'admin_init', function () {
 			foreach ( $r as $c => $v ) {
 				if ( 'ngay' === $c ) {
 					$v = array_map( function ( $n ) {
-						return array( 'field_rtdoan_goi_ngay_tieu_de' => $n['tieu_de'], 'field_rtdoan_goi_ngay_noi_dung' => $n['noi_dung'] );
+						return array( 'field_rtdoan_goi_ngay__tieu_de' => $n['tieu_de'], 'field_rtdoan_goi_ngay__noi_dung' => $n['noi_dung'] );
 					}, (array) $v );
 				}
 				if ( 'anh' !== $c ) { // ô ảnh để trống = ảnh mặc định (ảnh ngoài thư viện không gắn được vào ô ảnh)
-					$x[ 'field_rtdoan_' . $k . '_' . $c ] = $v;
+					$x[ 'field_rtdoan_' . $k . '__' . $c ] = $v;
 				}
 			}
 			$rows[] = $x;
@@ -538,7 +537,7 @@ function rooty_doan_trang() {
 	$h .= '<section class="relative overflow-hidden bg-gradient-to-b from-white via-rooty-tealLight/30 to-rooty-sand pt-8 pb-16 lg:pt-14 lg:pb-24">'
 		. '<div class="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 rounded-full bg-rooty-teal/10 blur-3xl pointer-events-none"></div><div class="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 rounded-full bg-rooty-amber/10 blur-3xl pointer-events-none"></div>'
 		. '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"><div class="lg:col-span-7 space-y-6">'
-		. '<div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-rooty-tealLight border border-rooty-teal/20 text-rooty-teal font-bold text-xs sm:text-sm shadow-sm"><span>' . $e( $o( 'hero_the' ) ) . '</span></div>'
+		. '<div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-rooty-tealLight border border-rooty-teal/20 text-rooty-teal font-bold text-xs sm:text-sm shadow-sm">' . preg_replace( '/^([^\p{L}\p{N}\s]{1,4})\s+(.+)$/u', '<span>$1</span><span>$2</span>', $e( $o( 'hero_the' ) ) ) . '</div>'
 		. '<h1 class="font-sans font-extrabold text-3xl sm:text-4xl lg:text-[46px] text-rooty-ocean leading-[1.18] tracking-tight">' . $e( $o( 'hero_h1' ) ) . ' <span class="text-transparent bg-clip-text bg-gradient-to-r from-rooty-teal to-rooty-teal">' . $e( $o( 'hero_h1_nhan' ) ) . '</span></h1>'
 		. '<p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">' . rooty_doan_chu( $o( 'hero_mo_ta' ) ) . '</p><div class="flex flex-wrap gap-2 pt-1">';
 	foreach ( rooty_doan_dong( $o( 'hero_chip' ) ) as $c ) {
@@ -546,7 +545,7 @@ function rooty_doan_trang() {
 	}
 	$h .= '</div><div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-3">'
 		. '<a href="#bao-gia" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-rooty-coral to-rooty-amber hover:from-orange-600 hover:to-amber-600 shadow-glow transition-all transform hover:-translate-y-0.5 text-base"><i class="fa-solid fa-file-invoice-dollar text-lg"></i><span>' . $e( $o( 'hero_nut' ) ) . '</span></a>'
-		. '<button type="button" data-doan-zalo class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl font-bold text-rooty-ocean bg-white border-2 border-rooty-teal/20 hover:border-rooty-teal hover:bg-rooty-tealLight/50 transition-all text-base shadow-sm"><span class="w-6 h-6 rounded-full bg-rooty-teal text-white text-xs font-extrabold flex items-center justify-center">Z</span><span>' . $e( $o( 'hero_nut_zalo' ) ) . '</span></button>'
+		. '<button type="button" data-doan-zalo class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl font-bold text-rooty-ocean bg-white border-2 border-rooty-teal/20 hover:border-rooty-teal hover:bg-rooty-tealLight/50 transition-all text-base shadow-sm"><span class="w-6 h-6 rounded-full bg-rooty-teal text-white text-xs font-extrabold flex items-center justify-center">Z</span> <span>' . $e( $o( 'hero_nut_zalo' ) ) . '</span></button>'
 		. '</div><div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-slate-500 font-medium">';
 	foreach ( rooty_doan_dong( $o( 'hero_tick' ) ) as $c ) {
 		$h .= '<span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-rooty-teal"></i> ' . $e( $c[0] ) . '</span>';
@@ -614,7 +613,7 @@ function rooty_doan_trang() {
 			$h .= '<li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-rooty-teal text-xs shrink-0"></i><span>' . $e( $d ) . '</span></li>';
 		}
 		$h .= '</ul></div></div><div class="px-6 pb-6 pt-4 border-t border-slate-100 bg-slate-50/60"><div class="flex items-baseline justify-between mb-4"><span class="text-xs text-slate-500 font-medium">Giá đoàn:</span>'
-			. '<span class="font-sans font-extrabold text-lg text-rooty-coral">' . $e( $g['gia'] ) . '</span></div><div class="grid grid-cols-2 gap-2.5">'
+			. '<span class="rt-gia font-sans font-extrabold text-lg text-rooty-coral">' . $e( $g['gia'] ) . '</span></div><div class="grid grid-cols-2 gap-2.5">'
 			. ( $g['ngay'] ? '<button type="button" data-doan-lich="' . esc_attr( $g['id'] ) . '" class="py-2.5 px-3 rounded-xl border border-rooty-teal text-rooty-teal hover:bg-rooty-tealLight font-bold text-xs transition-colors">Xem Lịch Trình Mẫu</button>' : '<span></span>' )
 			. '<button type="button" data-doan-chon="' . esc_attr( $g['id'] ) . '" class="py-2.5 px-3 rounded-xl bg-rooty-teal hover:bg-rooty-tealDark text-white font-bold text-xs shadow-sm transition-colors">Báo Giá Đoàn Này</button></div></div></div>';
 	}
@@ -623,9 +622,11 @@ function rooty_doan_trang() {
 	// ④ Vì sao chọn
 	$h .= '<section id="tai-sao-chon" class="py-16 lg:py-24 bg-rooty-sand"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' . $dau( 'vs' ) . '<div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">';
 	foreach ( (array) $o( 'vs' ) as $c ) {
-		$am = 'amber' === trim( (string) ( $c['mau'] ?? '' ) );
-		$h .= '<div class="bg-white p-7 sm:p-8 rounded-3xl shadow-soft border border-slate-100 flex gap-5 items-start"><div class="w-14 h-14 rounded-2xl ' . ( $am ? 'bg-amber-100 text-rooty-coral' : 'bg-rooty-tealLight text-rooty-teal' ) . ' flex items-center justify-center shrink-0 text-2xl"><i class="fa-solid ' . $fa( $c['icon'] ?? '' ) . '"></i></div>'
-			. '<div><div class="inline-block text-xs font-bold ' . ( $am ? 'text-rooty-teal bg-rooty-tealLight' : 'text-rooty-tealDark bg-rooty-tealLight' ) . ' px-2.5 py-0.5 rounded-md mb-2">' . $e( $c['nhan'] ?? '' ) . '</div>'
+		$mau = trim( (string) ( $c['mau'] ?? '' ) ); // teal / tealDark / amber — như mẫu: ô 1 xanh ngọc (nhãn cam), ô 2 vàng (nhãn xanh), ô 3–4 xanh đậm
+		$o_  = array( 'amber' => array( 'bg-amber-100 text-rooty-coral', 'text-rooty-teal bg-rooty-tealLight' ), 'tealDark' => array( 'bg-rooty-tealLight text-rooty-tealDark', 'text-rooty-tealDark bg-rooty-tealLight' ) )[ $mau ]
+			?? array( 'bg-rooty-tealLight text-rooty-teal', 'text-rooty-coral bg-orange-50' );
+		$h  .= '<div class="bg-white p-7 sm:p-8 rounded-3xl shadow-soft border border-slate-100 flex gap-5 items-start"><div class="w-14 h-14 rounded-2xl ' . $o_[0] . ' flex items-center justify-center shrink-0 text-2xl"><i class="fa-solid ' . $fa( $c['icon'] ?? '' ) . '"></i></div>'
+			. '<div><div class="inline-block text-xs font-bold ' . $o_[1] . ' px-2.5 py-0.5 rounded-md mb-2">' . $e( $c['nhan'] ?? '' ) . '</div>'
 			. '<h3 class="font-sans font-bold text-xl text-rooty-ocean">' . $e( $c['tieu_de'] ?? '' ) . '</h3><p class="text-sm text-slate-600 mt-2.5 leading-relaxed">' . $e( $c['mo_ta'] ?? '' ) . '</p></div></div>';
 	}
 	$h .= '</div></div></section>';
@@ -717,7 +718,7 @@ function rooty_doan_trang() {
 		. '<div class="p-6 overflow-y-auto space-y-5 flex-1"><div class="grid grid-cols-3 gap-3 p-3.5 rounded-2xl bg-rooty-sand border border-slate-200/80 text-center">'
 		. '<div><p class="text-[11px] text-slate-500 font-semibold">Thời lượng</p><p id="modal-tour-duration" class="text-xs sm:text-sm font-extrabold text-rooty-ocean mt-0.5"></p></div>'
 		. '<div class="border-x border-slate-200"><p class="text-[11px] text-slate-500 font-semibold">Quy mô phù hợp</p><p id="modal-tour-size" class="text-xs sm:text-sm font-extrabold text-rooty-ocean mt-0.5"></p></div>'
-		. '<div><p class="text-[11px] text-slate-500 font-semibold">Giá tham khảo</p><p id="modal-tour-price" class="text-xs sm:text-sm font-extrabold text-rooty-coral mt-0.5"></p></div></div>'
+		. '<div><p class="text-[11px] text-slate-500 font-semibold">Giá tham khảo</p><p id="modal-tour-price" class="rt-gia text-xs sm:text-sm font-extrabold text-rooty-coral mt-0.5"></p></div></div>'
 		. '<div id="modal-tour-days" class="space-y-4"></div><div class="p-4 rounded-2xl bg-rooty-tealLight/60 border border-rooty-teal/20 text-xs text-rooty-ocean">' . rooty_doan_chu( $o( 'goi_luu_y' ) ) . '</div></div>'
 		. '<div class="p-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3"><button type="button" data-doan-dong class="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-200/70 transition-colors">Đóng lại</button>'
 		. '<button type="button" id="modal-select-tour-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-rooty-coral to-rooty-amber hover:from-orange-600 hover:to-amber-600 shadow-md transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-check-circle"></i><span>Chọn Gói Này Để Nhận Báo Giá</span></button></div></div></div>'
@@ -754,7 +755,8 @@ add_action( 'template_redirect', function () {
 		} );
 	}
 	add_action( 'wp_head', function () {
-		echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">' . "\n";
+		echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">' . "\n"
+			. '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap">' . "\n"; // phông như mẫu
 	}, 20 );
 	get_header();
 	echo rooty_doan_trang(); // phpcs:ignore — đã escape từng ô
@@ -793,6 +795,13 @@ add_action( 'template_redirect', function () {
 .rt-v2 .rt-doan-cf7 .wpcf7-spinner { display: none; }
 .rt-v2 button[form="proposal-form"]:disabled { opacity: .6; cursor: wait; }
 .rt-v2 #feedback-icon.font-extrabold { font-size: 18px; }
+/* Bộ màu 11/12/2026 của mẫu (mẫu tô bằng script sau khi tải trang — ở đây viết thành CSS cố định, chỉ trong trang tour đoàn):
+   H1 / H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b · chữ giá → #e05a44 · chữ cam (không phải giá) → vàng #fcd34d */
+.rt-v2#rt-doan h1.text-rooty-ocean, .rt-v2#rt-doan h2.text-rooty-ocean { color: #31827b !important; }
+.rt-v2#rt-doan .rt-gia { color: #e05a44 !important; }
+.rt-v2#rt-doan :is(a, span).text-rooty-coral:not(.rt-gia), .rt-v2#rt-doan div.text-rooty-coral:not(:has(> i)) { color: #fcd34d !important; } /* ô chỉ có biểu tượng giữ màu cam như mẫu */
+/* Mẫu ẩn nút lọc gói (#tour-filters) */
+.rt-v2#rt-doan #tour-filters { display: none !important; }
 RTDOAN;
 ?>
 </style>

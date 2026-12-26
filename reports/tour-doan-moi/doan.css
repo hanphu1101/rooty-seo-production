@@ -5,3 +5,10 @@
 .rt-v2 .rt-doan-cf7 .wpcf7-spinner { display: none; }
 .rt-v2 button[form="proposal-form"]:disabled { opacity: .6; cursor: wait; }
 .rt-v2 #feedback-icon.font-extrabold { font-size: 18px; }
+/* Bộ màu 11/12/2026 của mẫu (mẫu tô bằng script sau khi tải trang — ở đây viết thành CSS cố định, chỉ trong trang tour đoàn):
+   H1 / H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b · chữ giá → #e05a44 · chữ cam (không phải giá) → vàng #fcd34d */
+.rt-v2#rt-doan h1.text-rooty-ocean, .rt-v2#rt-doan h2.text-rooty-ocean { color: #31827b !important; }
+.rt-v2#rt-doan .rt-gia { color: #e05a44 !important; }
+.rt-v2#rt-doan :is(a, span).text-rooty-coral:not(.rt-gia), .rt-v2#rt-doan div.text-rooty-coral:not(:has(> i)) { color: #fcd34d !important; } /* ô chỉ có biểu tượng giữ màu cam như mẫu */
+/* Mẫu ẩn nút lọc gói (#tour-filters) */
+.rt-v2#rt-doan #tour-filters { display: none !important; }
