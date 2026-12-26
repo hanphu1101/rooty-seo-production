@@ -5,5 +5,5 @@
 .rt-v2 form button[type="submit"]:disabled { opacity: .6; cursor: wait; }
 /* chỉ VND (chốt 09/12): ẩn dòng «Tiền tệ tham khảo» trên thanh breadcrumb */
 .rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }
-/* Thanh mục Dịch vụ của mẫu hiện lại (chị Hân 26/12/2026) — CSS chung từng ẩn thanh này khi dùng menu xổ Dịch vụ */
-.rt-v2 > header:has(.nav-tab) { display: block !important; }
+/* Chị Hân 26/12/2026 (ảnh bản local): không dùng thanh tab của mẫu — vào từng mục bằng menu xổ «Dịch vụ» trên header */
+.rt-v2 > header:has(.nav-tab) { display: none !important; }

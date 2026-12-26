@@ -41,3 +41,8 @@ Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59i
 - CMS tab «③ Thuê xe»: mốc áp dụng, ghi chú, khu đón, bảng giá theo tuyến (tuyến → khu → 4 loại xe). Đã nạp bảng wiki vào ô (9 tuyến, 49 khu).
 - Email đặt xe ghi «tuyến · đón: khu», loại xe, số lượt/chuyến, cước tạm tính.
 - Kiểm (Chrome đăng nhập, bản nháp): 9 nút tuyến; sân bay Dương Đông 250.000 / 400.000 / 700.000 / 1.250.000đ đúng wiki; Ông Lang land tour 1 chiều xe 45 = «Liên hệ báo giá»; hộp đặt xe Bãi Trường 16 chỗ = 500.000đ; ngày đón mặc định 02/01/2027.
+
+## 26/12/2026 (lần 4) · Chị Hân gửi ảnh bản local: «dịch vụ làm kiểu này»
+- Bỏ lại thanh tab của mẫu (Tổng quan / Khách sạn / Vé máy bay / Thuê xe) — vào từng mục bằng menu xổ «Dịch vụ» trên header như bản local.
+- Breadcrumb gọn «Trang chủ › Dịch vụ › Thuê xe» (bỏ «(/dich-vu/thue-xe)»).
+- Header web hiện **chưa có** mục «Dịch vụ» (menu xổ Khách sạn & Resort · Vé máy bay · Thuê xe → /dich-vu/#khach-san · #ve-may-bay · #thue-xe): thêm vào menu (Giao diện › Menu) **khi đăng trang** — thêm trước thì khách bấm vào trang nháp sẽ ra 404.

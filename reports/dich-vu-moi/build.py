@@ -62,6 +62,8 @@ X = [
     (re.compile(re.escape("Báo giá trọn gói chính xác không phát sinh")), "Cước tạm tính theo bảng giá xe công ty"),
     (re.compile(re.escape("Chọn tuyến này →")), "Chọn khu đón này →"),
 ]
+X += [(re.compile(re.escape(a_)), b_) for a_, b_ in (("'Khách sạn & Resort (/dich-vu/khach-san)'", "'Khách sạn & Resort'"),
+       ("'Vé máy bay (/dich-vu/ve-may-bay)'", "'Vé máy bay'"), ("'Thuê xe (/dich-vu/thue-xe)'", "'Thuê xe'"))]  # breadcrumb «Trang chủ › Dịch vụ › Thuê xe» như bản local
 for r_, b_ in X:
     js, n = r_.subn(b_, js)
     assert n == 1, r_.pattern[:60]

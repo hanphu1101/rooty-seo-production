@@ -2596,8 +2596,8 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 form button[type="submit"]:disabled { opacity: .6; cursor: wait; }
 /* chỉ VND (chốt 09/12): ẩn dòng «Tiền tệ tham khảo» trên thanh breadcrumb */
 .rt-v2 div:has(> #currentCurrencyLabel) { display: none !important; }
-/* Thanh mục Dịch vụ của mẫu hiện lại (chị Hân 26/12/2026) — CSS chung từng ẩn thanh này khi dùng menu xổ Dịch vụ */
-.rt-v2 > header:has(.nav-tab) { display: block !important; }
+/* Chị Hân 26/12/2026 (ảnh bản local): không dùng thanh tab của mẫu — vào từng mục bằng menu xổ «Dịch vụ» trên header */
+.rt-v2 > header:has(.nav-tab) { display: none !important; }
 RTDV;
 ?>
 </style>
@@ -3526,9 +3526,9 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       const breadcrumbEl = document.getElementById('breadcrumbDynamic');
       const mapTitles = {
         overview: '',
-        hotels: 'Khách sạn & Resort (/dich-vu/khach-san)',
-        flights: 'Vé máy bay (/dich-vu/ve-may-bay)',
-        vehicles: 'Thuê xe (/dich-vu/thue-xe)'
+        hotels: 'Khách sạn & Resort',
+        flights: 'Vé máy bay',
+        vehicles: 'Thuê xe'
       };
       if (view === 'overview') {
         breadcrumbEl.innerHTML = '';
