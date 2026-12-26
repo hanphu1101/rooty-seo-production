@@ -1,8 +1,8 @@
 /* Khách sạn (chị Hân 26/12/2026: «cho hiển thị full mà cuộn cuộn sổ ra, chứ 1 danh sách dài quá»):
- * hiện 10 khách sạn đầu, cuộn gần cuối danh sách thì tự sổ thêm 10, đến hết; có nút «Xem thêm» khi máy không tự cuộn được.
+ * hiện 5 khách sạn đầu, cuộn gần cuối danh sách thì tự sổ thêm 5, đến hết; có nút «Xem thêm» khi máy không tự cuộn được.
  * Áp lại mỗi lần danh sách vẽ lại (đổi khu vực, hạng sao, tiện ích, gõ tên). */
 (function () {
-  var LO = 10, quan = null;
+  var LO = 5, quan = null; // chị Hân 26/12/2026: hiện 5, kéo xuống sổ thêm 5
   function ap() {
     var ds = document.getElementById('rt-ks-ds');
     if (!ds || ds.getAttribute('data-cuon') === String(ds.children.length)) return;
@@ -28,7 +28,7 @@
     ch.querySelector('button').addEventListener('click', so);
     if (quan) quan.disconnect();
     if ('IntersectionObserver' in window) {
-      quan = new IntersectionObserver(function (es) { if (es[0].isIntersecting) so(); }, { rootMargin: '400px 0px' });
+      quan = new IntersectionObserver(function (es) { if (es[0].isIntersecting) so(); }, { rootMargin: '150px 0px' });
       quan.observe(ch);
     }
   }

@@ -58,3 +58,4 @@ Chị Hân gửi wiki NCC.4 (https://rootytrip2.sg.larksuite.com/wiki/BMoxw8e59i
 ## 26/12/2026 (lần 6) · Khách sạn: «cho hiển thị full mà cuộn cuộn sổ ra»
 - Danh sách khách sạn hiện 10 đầu; cuộn gần cuối tự sổ thêm 10 (đến hết 58); dòng «Đang hiện N / 58 khách sạn» + nút «Xem thêm khách sạn» (khi máy không tự cuộn). Lọc khu vực / hạng sao / tiện ích / gõ tên → áp lại từ 10 đầu; ≤ 10 kết quả thì không có nút. (`ks-cuon.js`)
 - Kiểm: đầu 10/58 → cuộn 20 → 30; lọc Bắc Đảo 9/9 không có nút.
+- Chị Hân: «hiển thị 5 cái thôi, kéo thì sổ xuống» → hiện 5, kéo xuống sổ thêm 5. Kiểm: 5/58 → 10 → 15.
