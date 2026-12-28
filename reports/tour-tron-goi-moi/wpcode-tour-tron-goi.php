@@ -68,6 +68,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
+			'lt'    => function_exists( 'get_field' ) ? (string) get_field( 'rt_tg_lich_trinh', $p->ID ) : '',
 		);
 	}
 	return $out;
@@ -98,6 +99,32 @@ add_action( 'acf/init', function () {
 				'instructions' => 'Trang chi tiết tour theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
+} );
+
+/* Ô «Lịch trình (giao diện mới)» từng tour trọn gói (chị Hân 28/12/2026): trống = lịch trình tự đọc từ trang sản phẩm. */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( array(
+		'key'      => 'group_rttg_lt',
+		'title'    => 'Rooty · Lịch trình tour trọn gói (giao diện mới)',
+		'position' => 'normal',
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'fields'   => array(
+			array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình (trống = tự lấy từ mô tả sản phẩm)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
+				'instructions' => "Mỗi dòng một phần:
+## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
+@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
+### Tiêu đề phụ (vd tên đảo)
+- Gạch đầu dòng
+Dòng thường = đoạn mô tả." ),
+		),
+	) );
+} );
+add_filter( 'acf/prepare_field/key=field_rttg_lt', function ( $field ) {
+	global $post;
+	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
@@ -2511,7 +2538,7 @@ window.__tailwindConfig = {
 
       allTourDaysOpen = true;
       document.getElementById('td-toggle-days-btn').textContent = 'Thu gọn tất cả';
-      document.getElementById('td-itinerary-list').innerHTML = activeTour.itinerary.map(d => `
+      document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `
         <div class="td-day-box border border-slate-200 rounded-xl overflow-hidden">
           <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full px-4 py-3.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-left">
             <div class="flex items-center gap-2.5 flex-wrap">
@@ -2522,7 +2549,7 @@ window.__tailwindConfig = {
           </button>
           <div class="td-day-body p-4 bg-white border-t border-slate-100">
             <div class="border-l-2 border-slate-200 ml-2 pl-4 space-y-3">
-              ${typeof rtMoc === 'function' ? rtMoc(d.slots) : ''}
+              ${d.html || (typeof rtMoc === 'function' ? rtMoc(d.slots) : '')}
             </div>
           </div>
         </div>
@@ -5306,6 +5333,43 @@ window.__tailwindConfig = {
   if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();
 })();
 
+
+function rtLT(t) {
+  var x = ((window.RT_TG_SP || {})[t && t.slug] || {}).lt;
+  if (!x || !/^\s*##(?!#)/m.test(x)) return null;
+  var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ngay = [], d = null, m = null, ds = null;
+  var moc = function (t, ti) { m = { t: t, ti: ti, h: '' }; d.moc.push(m); ds = null; };
+  x.split(/\r?\n/).forEach(function (l) {
+    l = l.trim();
+    if (!l) return;
+    var k;
+    if ((k = l.match(/^##(?!#)\s*(.*)$/))) {
+      var p = k[1].split('|').map(function (s) { return s.trim(); });
+      d = { day: e((p[0] || 'Ngày ' + (ngay.length + 1)).toUpperCase()), title: e(p[1] || ''), meals: e(p[2] || 'Theo chương trình'), moc: [] };
+      ngay.push(d); m = null; ds = null; return;
+    }
+    if (!d) return;
+    if ((k = l.match(/^@\s*(.*)$/))) {
+      var q = k[1].split(/\s+·\s+/);
+      moc(e(q[0] || ''), e(q.slice(1).join(' · '))); return;
+    }
+    if (!m) moc('', '');
+    if ((k = l.match(/^###\s*(.*)$/))) { m.h += '<div class="rt-moc-phu">' + e(k[1]) + '</div>'; ds = null; return; }
+    if ((k = l.match(/^[-•]\s*(.*)$/))) {
+      if (!ds) { m.h += '<ul class="rt-it-sub"></ul>'; ds = true; }
+      m.h = m.h.replace(/<\/ul>$/, '<li>' + e(k[1]) + '</li></ul>'); return;
+    }
+    m.h += '<p>' + e(l) + '</p>'; ds = null;
+  });
+  if (!ngay.length) return null;
+  return ngay.map(function (d) {
+    return { day: d.day, title: d.title, meals: d.meals, slots: [], html: d.moc.map(function (m) {
+      var tieu = [m.t, m.ti].filter(Boolean).join(' · ');
+      return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') + (m.h ? '<div class="rt-moc-noi">' + m.h + '</div>' : '') + '</div>';
+    }).join('') };
+  });
+}
 
 function rtMoc(slots) {
   var out = [], cur = null;

@@ -157,7 +157,48 @@ js = thay(js, """              ${d.slots.map(s => `
                   <div class="text-xs font-extrabold text-brand">${s.time}</div>
                   <div class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${s.desc}</div>
                 </div>
-              `).join('')}""", """              ${typeof rtMoc === 'function' ? rtMoc(d.slots) : ''}""")
+              `).join('')}""", """              ${d.html || (typeof rtMoc === 'function' ? rtMoc(d.slots) : '')}""")
+# Lịch trình nhập tay trong CMS (ô «Lịch trình (giao diện mới)» của sản phẩm) thay cho lịch trình tự đọc
+js = thay(js, "document.getElementById('td-itinerary-list').innerHTML = activeTour.itinerary.map(d => `",
+          "document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `")
+js += r"""
+function rtLT(t) {
+  var x = ((window.RT_TG_SP || {})[t && t.slug] || {}).lt;
+  if (!x || !/^\s*##(?!#)/m.test(x)) return null;
+  var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ngay = [], d = null, m = null, ds = null;
+  var moc = function (t, ti) { m = { t: t, ti: ti, h: '' }; d.moc.push(m); ds = null; };
+  x.split(/\r?\n/).forEach(function (l) {
+    l = l.trim();
+    if (!l) return;
+    var k;
+    if ((k = l.match(/^##(?!#)\s*(.*)$/))) {
+      var p = k[1].split('|').map(function (s) { return s.trim(); });
+      d = { day: e((p[0] || 'Ngày ' + (ngay.length + 1)).toUpperCase()), title: e(p[1] || ''), meals: e(p[2] || 'Theo chương trình'), moc: [] };
+      ngay.push(d); m = null; ds = null; return;
+    }
+    if (!d) return;
+    if ((k = l.match(/^@\s*(.*)$/))) {
+      var q = k[1].split(/\s+·\s+/);
+      moc(e(q[0] || ''), e(q.slice(1).join(' · '))); return;
+    }
+    if (!m) moc('', '');
+    if ((k = l.match(/^###\s*(.*)$/))) { m.h += '<div class="rt-moc-phu">' + e(k[1]) + '</div>'; ds = null; return; }
+    if ((k = l.match(/^[-•]\s*(.*)$/))) {
+      if (!ds) { m.h += '<ul class="rt-it-sub"></ul>'; ds = true; }
+      m.h = m.h.replace(/<\/ul>$/, '<li>' + e(k[1]) + '</li></ul>'); return;
+    }
+    m.h += '<p>' + e(l) + '</p>'; ds = null;
+  });
+  if (!ngay.length) return null;
+  return ngay.map(function (d) {
+    return { day: d.day, title: d.title, meals: d.meals, slots: [], html: d.moc.map(function (m) {
+      var tieu = [m.t, m.ti].filter(Boolean).join(' · ');
+      return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') + (m.h ? '<div class="rt-moc-noi">' + m.h + '</div>' : '') + '</div>';
+    }).join('') };
+  });
+}
+"""
 js += r"""
 function rtMoc(slots) {
   var out = [], cur = null;

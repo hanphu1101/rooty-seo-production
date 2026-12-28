@@ -69,6 +69,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
+			'lt'    => function_exists( 'get_field' ) ? (string) get_field( 'rt_tg_lich_trinh', $p->ID ) : '',
 		);
 	}
 	return $out;
@@ -99,6 +100,32 @@ add_action( 'acf/init', function () {
 				'instructions' => 'Trang chi tiết tour theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
+} );
+
+/* Ô «Lịch trình (giao diện mới)» từng tour trọn gói (chị Hân 28/12/2026): trống = lịch trình tự đọc từ trang sản phẩm. */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( array(
+		'key'      => 'group_rttg_lt',
+		'title'    => 'Rooty · Lịch trình tour trọn gói (giao diện mới)',
+		'position' => 'normal',
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'fields'   => array(
+			array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình (trống = tự lấy từ mô tả sản phẩm)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
+				'instructions' => "Mỗi dòng một phần:
+## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
+@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
+### Tiêu đề phụ (vd tên đảo)
+- Gạch đầu dòng
+Dòng thường = đoạn mô tả." ),
+		),
+	) );
+} );
+add_filter( 'acf/prepare_field/key=field_rttg_lt', function ( $field ) {
+	global $post;
+	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
