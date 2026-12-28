@@ -133,7 +133,7 @@ add_action( 'admin_init', function () {
 } );
 
 /* Nạp chi tiết từ wiki 05.1 (chị Hân 28/12/2026): dán JSON đã lọc (chỉ thông tin công khai — không giá, không liên hệ KS, không điều kiện huỷ của KS).
- * Mỗi mục: ma (ks_ma), ten, sao, khu, dia_chi, phong[{ten, thong_so}], an_sang, nhan_phong, tra_phong, tien_ich[], tre_em[], anh_goc.
+ * Mỗi mục: ma (ks_ma), ten, sao, khu, dia_chi, ban_do, mo_ta, phong[{ten, thong_so, gia, mo_ta, uu_dai[]}], an_sang, nhan_phong, tra_phong, tien_ich[], tre_em[], anh_goc.
  * Có trang cùng ks_ma → điền vào (giữ ảnh / mô tả / bản đồ đã nhập); chưa có → tạo Nháp. Ô trống trong JSON không xoá ô đã có. ≤ 20 mục / lần. */
 add_action( 'admin_notices', function () {
 	$sc = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -203,7 +203,7 @@ add_action( 'admin_init', function () {
 		$set = array(
 			'sao' => isset( $h['sao'] ) && $h['sao'] ? (int) $h['sao'] : null, 'khu' => $h['khu'] ?? '', 'dia_chi' => $h['dia_chi'] ?? '', 'an_sang' => $h['an_sang'] ?? '',
 			'nhan_phong' => $h['nhan_phong'] ?? '', 'tra_phong' => $h['tra_phong'] ?? '', 'tien_ich' => $dong( array_unique( array_merge( rooty_ks_dong( get_field( 'field_rtks_tien_ich', $id, false ) ), (array) ( $h['tien_ich'] ?? array() ) ) ) ), // giữ tiện ích đã có + thêm từ wiki
-			'chinh_sach' => $dong( $h['tre_em'] ?? array() ), 'anh_goc' => esc_url_raw( $h['anh_goc'] ?? '' ),
+			'chinh_sach' => $dong( $h['tre_em'] ?? array() ), 'anh_goc' => esc_url_raw( $h['anh_goc'] ?? '' ), 'ban_do' => esc_url_raw( $h['ban_do'] ?? '' ), 'mo_ta' => $h['mo_ta'] ?? '',
 		);
 		foreach ( $set as $k => $v ) {
 			if ( null !== $v && '' !== $v ) {
