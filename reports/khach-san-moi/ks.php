@@ -61,10 +61,27 @@ add_action( 'acf/init', function () {
 					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh phòng (khoảng 5 ảnh; ảnh đầu hiện trên thẻ)', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append', 'max' => 8, 'wrapper' => array( 'width' => '20' ) ),
 					array( 'key' => 'field_rtks_phong__thong_so', 'name' => 'thong_so', 'label' => 'Thông số (diện tích · sức chứa · giường…)', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
 					array( 'key' => 'field_rtks_phong__gia', 'name' => 'gia', 'label' => 'Giá từ (VNĐ/đêm, đã gồm thuế phí — giá bán công khai; trống = «Liên hệ báo giá»)', 'type' => 'number', 'min' => 0, 'wrapper' => array( 'width' => '30' ) ),
+					array( 'key' => 'field_rtks_phong__gd', 'name' => 'gd', 'label' => 'Giá theo giai đoạn (ngày nằm trong giai đoạn dùng giá này; ngoài các giai đoạn dùng «Giá từ»). Vd tháng 1: 01/01 – 31/01', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm giai đoạn',
+						'sub_fields' => array(
+							array( 'key' => 'field_rtks_phong__gd__tu', 'name' => 'tu', 'label' => 'Từ ngày', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'wrapper' => array( 'width' => '20' ) ),
+							array( 'key' => 'field_rtks_phong__gd__den', 'name' => 'den', 'label' => 'Đến ngày (gồm cả ngày này)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'wrapper' => array( 'width' => '20' ) ),
+							array( 'key' => 'field_rtks_phong__gd__gia', 'name' => 'gia', 'label' => 'Giá / đêm (VNĐ)', 'type' => 'number', 'min' => 0, 'wrapper' => array( 'width' => '20' ) ),
+							array( 'key' => 'field_rtks_phong__gd__dung', 'name' => 'dung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'wrapper' => array( 'width' => '12' ) ),
+							array( 'key' => 'field_rtks_phong__gd__ghi', 'name' => 'ghi', 'label' => 'Ghi chú (vd Tháng 1, Hè…)', 'type' => 'text', 'wrapper' => array( 'width' => '28' ) ),
+						),
+					),
 					array( 'key' => 'field_rtks_phong__mo_ta', 'name' => 'mo_ta', 'label' => 'Mô tả ngắn (hiện trong hộp «Thông tin phòng»)', 'type' => 'text', 'wrapper' => array( 'width' => '70' ) ),
 					array( 'key' => 'field_rtks_phong__uu_dai', 'name' => 'uu_dai', 'label' => 'Bao gồm (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
 				),
 			) ),
+			array( 'key' => 'field_rtks_pt', 'name' => 'ks_pt', 'label' => 'Phụ thu chung theo ngày — cộng thêm cho MỌI hạng phòng (vd Lễ Tết +500.000/đêm; số âm = giảm)', 'type' => 'repeater', 'layout' => 'table', 'button_label' => 'Thêm phụ thu',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtks_pt__tu', 'name' => 'tu', 'label' => 'Từ ngày', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'wrapper' => array( 'width' => '22' ) ),
+					array( 'key' => 'field_rtks_pt__den', 'name' => 'den', 'label' => 'Đến ngày (gồm cả ngày này)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'wrapper' => array( 'width' => '22' ) ),
+					array( 'key' => 'field_rtks_pt__cong', 'name' => 'cong', 'label' => 'Cộng thêm / đêm (VNĐ)', 'type' => 'number', 'wrapper' => array( 'width' => '22' ) ),
+					array( 'key' => 'field_rtks_pt__ten', 'name' => 'ten', 'label' => 'Tên (vd Lễ Tết)', 'type' => 'text', 'wrapper' => array( 'width' => '34' ) ),
+				),
+			),
 			array( 'key' => 'field_rtks_tab_3', 'label' => '③ Tiện ích & chính sách', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
 			$f( 'tien_ich', 'Tiện ích (mỗi dòng một ý)', 'textarea', $w( 50 ) + $ta ),
 			$f( 'di_chuyen', 'Thời gian di chuyển (mỗi dòng: nơi | phút)', 'textarea', $w( 50 ) + $ta ),
@@ -267,6 +284,39 @@ function rooty_ks_icon( $t ) { // biểu tượng theo chữ trong thông số p
 	return '<svg viewBox="0 0 24 24" aria-hidden="true">' . $p . '</svg>';
 }
 
+/* Giá theo ngày (chị Hân 28/12/2026): «Giá từ» = giá mặc định; giai đoạn của hạng phòng ghi đè; phụ thu chung cộng thêm cho mọi hạng. */
+function rooty_ks_gd( $r ) {
+	$o = array();
+	foreach ( (array) ( $r['gd'] ?? array() ) as $x ) {
+		if ( is_array( $x ) && ! empty( $x['tu'] ) && ! empty( $x['den'] ) ) {
+			$o[] = array( 'tu' => (string) $x['tu'], 'den' => (string) $x['den'], 'gia' => (int) ( $x['gia'] ?? 0 ), 'dung' => ! empty( $x['dung'] ) );
+		}
+	}
+	return $o;
+}
+function rooty_ks_gia_tu( $r ) { // giá thấp nhất từ hôm nay trở đi (giá mặc định + giai đoạn chưa qua, đang bán)
+	$hn = wp_date( 'Y-m-d' );
+	$l  = array_filter( array_merge( array( (int) ( $r['gia'] ?? 0 ) ), array_map( function ( $x ) use ( $hn ) {
+		return ( $x['den'] >= $hn && ! $x['dung'] ) ? $x['gia'] : 0;
+	}, rooty_ks_gd( $r ) ) ) );
+	return $l ? min( $l ) : 0;
+}
+function rooty_ks_gia_data( $id ) {
+	$ph = array();
+	foreach ( (array) get_field( 'ks_phong', $id ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) ) ) {
+			$ph[ trim( $r['ten'] ) ] = array( 'g' => (int) ( $r['gia'] ?? 0 ), 'gd' => rooty_ks_gd( $r ) );
+		}
+	}
+	$pt = array();
+	foreach ( (array) get_field( 'ks_pt', $id ) as $x ) {
+		if ( is_array( $x ) && ! empty( $x['tu'] ) && ! empty( $x['den'] ) && (int) ( $x['cong'] ?? 0 ) ) {
+			$pt[] = array( 'tu' => (string) $x['tu'], 'den' => (string) $x['den'], 'cong' => (int) $x['cong'], 'ten' => sanitize_text_field( $x['ten'] ?? '' ) );
+		}
+	}
+	return array( 'phong' => $ph, 'pt' => $pt );
+}
+
 function rooty_ks_nhan( $t ) { // nhãn cho ô thông số phòng (hộp «Thông tin phòng»)
 	foreach ( array( '/m²|m2/iu' => 'Diện tích', '/hướng|view|nhìn/iu' => 'Hướng nhìn', '/người|khách|trẻ em/iu' => 'Sức chứa', '/giường/iu' => 'Giường', '/tầng/iu' => 'Tầng' ) as $re => $n ) {
 		if ( preg_match( $re, $t ) ) {
@@ -304,7 +354,7 @@ function rooty_ks_trang( $id ) {
 		return is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) );
 	} ) );
 	$giamin = min( array_merge( array( PHP_INT_MAX ), array_filter( array_map( function ( $r ) {
-		return (int) ( $r['gia'] ?? 0 );
+		return rooty_ks_gia_tu( $r );
 	}, $phong ) ) ) );
 	$giamin = PHP_INT_MAX === $giamin ? 0 : $giamin;
 	$map  = (string) $g( 'ban_do' );
@@ -373,7 +423,7 @@ function rooty_ks_trang( $id ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
 		foreach ( $phong as $pi => $r ) {
 			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
-			$gia = (int) ( $r['gia'] ?? 0 );
+			$gia = rooty_ks_gia_tu( $r );
 			$giah = $gia ? '<div class="rt-contact-price co-gia"><small>Giá từ</small><b>' . number_format( $gia, 0, ',', '.' ) . 'đ</b><small>/đêm · đã gồm thuế phí</small></div>' : '<div class="rt-contact-price">Liên hệ báo giá</div>';
 			$pa = array_values( array_filter( (array) ( $r['anh'] ?? array() ), 'is_array' ) );
 			$xem[ 'p' . $pi ] = $pa;
@@ -458,7 +508,7 @@ RTKS;
 ?>
 </style>
 <script id="rt-ks-js">
-<?php echo 'window.RT_KS_TEN = ' . wp_json_encode( get_the_title( $id ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ";\n"; ?>
+<?php echo 'window.RT_KS_TEN = ' . wp_json_encode( get_the_title( $id ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ";\nwindow.RT_KS_GIA = " . wp_json_encode( rooty_ks_gia_data( $id ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ";\n"; ?>
 <?php echo <<<'RTKS'
 /*JS*/
 RTKS;

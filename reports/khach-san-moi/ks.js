@@ -15,7 +15,41 @@
     }).join('') + '<p class="rt-chon-tong">Tổng: ' + ten.reduce(function (n, t) { return n + chon[t]; }, 0) + ' phòng</p>'
       : '<p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
     hop.querySelectorAll('[data-bo]').forEach(function (x) { x.onclick = function () { delete chon[x.getAttribute('data-bo')]; veChon(); }; });
+    tinh();
   };
+  // Tạm tính theo từng đêm (chị Hân 28/12/2026): giai đoạn của hạng phòng ghi đè «Giá từ», cộng phụ thu chung; chỉ là tạm tính, Rooty báo giá chốt.
+  var G = window.RT_KS_GIA || { phong: {}, pt: [] }, hopGia = f.querySelector('.rt-price-box'), giaGoc = hopGia ? hopGia.innerHTML : '', tamTinh = '';
+  var vnd = function (n) { return n.toLocaleString('vi-VN') + 'đ'; };
+  var giaDem = function (p, d) { // null = ngưng bán / chưa có giá
+    var gd = (p.gd || []).filter(function (x) { return x.tu <= d && d <= x.den; })[0];
+    var g = gd ? (gd.dung ? null : gd.gia) : p.g;
+    if (!g) return null;
+    (G.pt || []).forEach(function (x) { if (x.tu <= d && d <= x.den) g += x.cong; });
+    return g;
+  };
+  var tinh = function () {
+    tamTinh = '';
+    if (!hopGia) return;
+    var a = $('rtks-nhan').value, b = $('rtks-tra').value, ten = Object.keys(chon);
+    if (!a || !b || b <= a || !ten.length) { hopGia.innerHTML = giaGoc; return; }
+    var dem = [], d = new Date(a + 'T00:00:00Z'), het = new Date(b + 'T00:00:00Z');
+    for (; d < het && dem.length < 60; d.setUTCDate(d.getUTCDate() + 1)) dem.push(d.toISOString().slice(0, 10));
+    var tong = 0, du = true, dong = [], ghi = [];
+    ten.forEach(function (t) {
+      var p = G.phong[t] || {}, cong = 0, thieu = [];
+      dem.forEach(function (x) { var g = giaDem(p, x); if (g === null) thieu.push(x.slice(8, 10) + '/' + x.slice(5, 7)); else cong += g; });
+      if (thieu.length) { du = false; dong.push('<li>' + chon[t] + ' × ' + t.replace(/</g, '&lt;') + ': <b>liên hệ</b> (đêm ' + thieu.join(', ') + ' chưa có giá / ngưng bán)</li>'); ghi.push(chon[t] + ' × ' + t + ': liên hệ'); return; }
+      tong += cong * chon[t];
+      dong.push('<li>' + chon[t] + ' × ' + t.replace(/</g, '&lt;') + ' · ' + dem.length + ' đêm: <b>' + vnd(cong * chon[t]) + '</b></li>');
+      ghi.push(chon[t] + ' × ' + t + ' · ' + dem.length + ' đêm: ' + vnd(cong * chon[t]));
+    });
+    hopGia.innerHTML = '<div class="rt-price-label">Tạm tính ' + dem.length + ' đêm</div><ul class="rt-tam">' + dong.join('') + '</ul>'
+      + (tong ? '<div class="rt-price-main">' + vnd(tong) + (du ? '' : '<small> + phần liên hệ</small>') + '</div>' : '')
+      + '<div class="rt-price-sub">Giá theo từng đêm, đã gồm thuế phí. Đây là tạm tính — Rooty xác nhận phòng trống rồi báo giá chốt.</div>';
+    tamTinh = 'Tạm tính: ' + ghi.join('; ') + (tong ? ' — tổng ' + vnd(tong) : '');
+  };
+  $('rtks-nhan').addEventListener('change', function () { setTimeout(tinh, 0); });
+  $('rtks-tra').addEventListener('change', tinh);
   document.querySelectorAll('[data-sl]').forEach(function (w) {
     var so = w.querySelector('b');
     w.querySelector('[data-sl-tru]').onclick = function () { so.textContent = Math.max(1, +so.textContent - 1); };
@@ -48,7 +82,7 @@
     set('ho-ten', ten); set('dien-thoai', sdt);
     set('noi-dung', ['[Dịch vụ] Đặt phòng khách sạn – ' + (window.RT_KS_TEN || ''), '(trang chi tiết khách sạn)', 'Nhận phòng: ' + ngay($('rtks-nhan').value), 'Trả phòng: ' + ngay($('rtks-tra').value),
       'Số khách: ' + $('rtks-nl').value + ' người lớn, ' + $('rtks-te').value + ' trẻ em',
-      'Phòng: ' + (Object.keys(chon).map(function (t) { return chon[t] + ' × ' + t; }).join('; ') || 'Để Rooty tư vấn'), 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].join('\n'));
+      'Phòng: ' + (Object.keys(chon).map(function (t) { return chon[t] + ' × ' + t; }).join('; ') || 'Để Rooty tư vấn'), tamTinh, 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].filter(Boolean).join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {
       bao(''); nut.disabled = true;
