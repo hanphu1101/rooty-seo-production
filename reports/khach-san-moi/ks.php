@@ -130,6 +130,105 @@ add_action( 'admin_init', function () {
 	exit;
 } );
 
+/* Nạp chi tiết từ wiki 05.1 (chị Hân 28/12/2026): dán JSON đã lọc (chỉ thông tin công khai — không giá, không liên hệ KS, không điều kiện huỷ của KS).
+ * Mỗi mục: ma (ks_ma), ten, sao, khu, dia_chi, phong[{ten, thong_so}], an_sang, nhan_phong, tra_phong, tien_ich[], tre_em[], anh_goc.
+ * Có trang cùng ks_ma → điền vào (giữ ảnh / mô tả / bản đồ đã nhập); chưa có → tạo Nháp. Ô trống trong JSON không xoá ô đã có. ≤ 20 mục / lần. */
+add_action( 'admin_notices', function () {
+	$sc = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $sc || 'edit-khach_san' !== $sc->id || ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	$kq = get_transient( 'rooty_ks_nap_kq' );
+	if ( $kq ) {
+		delete_transient( 'rooty_ks_nap_kq' );
+		echo '<div class="notice notice-success"><p>' . esc_html( $kq ) . '</p></div>';
+	}
+	echo '<div class="notice notice-info"><form method="post"><p><strong>Nạp chi tiết khách sạn (JSON từ wiki 05.1)</strong> — tối đa 20 khách sạn / lần; trang mới tạo ở dạng Nháp.</p>'
+		. '<p><textarea name="rooty_ks_json" rows="3" style="width:100%" placeholder="[ { &quot;ma&quot;: &quot;Praha Hotel&quot;, &quot;phong&quot;: [...] } ]"></textarea></p><p>'
+		. wp_nonce_field( 'rooty_ks_nap', '_rtksn', true, false ) . '<button class="button">Nạp chi tiết</button></p></form></div>';
+} );
+
+add_action( 'admin_init', function () {
+	if ( empty( $_POST['rooty_ks_json'] ) || ! current_user_can( 'edit_posts' ) || ! check_admin_referer( 'rooty_ks_nap', '_rtksn' ) || ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	$ds = json_decode( wp_unslash( $_POST['rooty_ks_json'] ), true );
+	$tao = $dien = 0;
+	foreach ( array_slice( is_array( $ds ) ? $ds : array(), 0, 20 ) as $h ) {
+		$ma = sanitize_text_field( $h['ma'] ?? '' );
+		if ( '' === $ma ) {
+			continue;
+		}
+		$co = get_posts( array( 'post_type' => 'khach_san', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'ks_ma', 'meta_value' => $ma ) );
+		$id = $co ? (int) $co[0] : 0;
+		if ( ! $id ) {
+			$ten = sanitize_text_field( $h['ten'] ?? $ma );
+			$ten .= false === stripos( $ten, 'phú quốc' ) ? ' Phú Quốc' : '';
+			$id  = wp_insert_post( array( 'post_type' => 'khach_san', 'post_status' => 'draft', 'post_title' => $ten, 'post_name' => sanitize_title( remove_accents( $ten ) ) ) );
+			if ( ! $id || is_wp_error( $id ) ) {
+				continue;
+			}
+			update_post_meta( $id, 'ks_ma', $ma );
+			$tao++;
+		} else {
+			$dien++;
+		}
+		// Danh sách KS của trang Dịch vụ (wiki «Thông Tin KS Chi Tiết»): thêm thời gian di chuyển + tiện ích nếu trang chưa có
+		foreach ( function_exists( 'rooty_dv_ks' ) ? rooty_dv_ks() : array() as $l ) {
+			if ( $l['name'] !== $ma ) {
+				continue;
+			}
+			if ( '' === trim( (string) get_field( 'field_rtks_di_chuyen', $id, false ) ) && ! empty( $l['travel'] ) ) {
+				$dc = array();
+				foreach ( (array) $l['travel'] as $noi => $phut ) {
+					$dc[] = $noi . ' | ' . $phut;
+				}
+				update_field( 'field_rtks_di_chuyen', implode( "\n", $dc ), $id );
+			}
+			$h['tien_ich'] = array_merge( (array) $l['amenities'], (array) ( $h['tien_ich'] ?? array() ) );
+			foreach ( array( 'dia_chi' => 'address', 'an_sang' => 'breakfast', 'nhan_phong' => 'checkin', 'tra_phong' => 'checkout' ) as $k => $lk ) {
+				if ( empty( $h[ $k ] ) && ! empty( $l[ $lk ] ) && '' === trim( (string) get_field( 'field_rtks_' . $k, $id, false ) ) ) {
+					$h[ $k ] = $l[ $lk ];
+				}
+			}
+			if ( empty( $h['sao'] ) && ! empty( $l['stars'] ) ) {
+				$h['sao'] = (int) $l['stars'];
+			}
+		}
+		$dong = function ( $a ) {
+			return implode( "\n", array_filter( array_map( 'sanitize_text_field', (array) $a ), 'strlen' ) );
+		};
+		$set = array(
+			'sao' => isset( $h['sao'] ) && $h['sao'] ? (int) $h['sao'] : null, 'khu' => $h['khu'] ?? '', 'dia_chi' => $h['dia_chi'] ?? '', 'an_sang' => $h['an_sang'] ?? '',
+			'nhan_phong' => $h['nhan_phong'] ?? '', 'tra_phong' => $h['tra_phong'] ?? '', 'tien_ich' => $dong( array_unique( array_merge( rooty_ks_dong( get_field( 'field_rtks_tien_ich', $id, false ) ), (array) ( $h['tien_ich'] ?? array() ) ) ) ), // giữ tiện ích đã có + thêm từ wiki
+			'chinh_sach' => $dong( $h['tre_em'] ?? array() ), 'anh_goc' => esc_url_raw( $h['anh_goc'] ?? '' ),
+		);
+		foreach ( $set as $k => $v ) {
+			if ( null !== $v && '' !== $v ) {
+				update_field( 'field_rtks_' . $k, is_string( $v ) ? sanitize_textarea_field( $v ) : $v, $id );
+			}
+		}
+		$ph = array_values( array_filter( (array) ( $h['phong'] ?? array() ), function ( $r ) {
+			return is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) );
+		} ) );
+		if ( $ph ) { // thay danh sách hạng phòng, giữ ảnh / «bao gồm» của hạng cùng tên đã nhập
+			$cu = array();
+			foreach ( (array) get_field( 'field_rtks_phong', $id, false ) as $r ) {
+				$cu[ strtolower( trim( (string) ( $r['field_rtks_phong__ten'] ?? '' ) ) ) ] = $r;
+			}
+			update_field( 'field_rtks_phong', array_map( function ( $r ) use ( $cu ) {
+				$t = sanitize_text_field( $r['ten'] );
+				$o = $cu[ strtolower( $t ) ] ?? array();
+				return array( 'field_rtks_phong__ten' => $t, 'field_rtks_phong__thong_so' => sanitize_text_field( $r['thong_so'] ?? '' ) ?: ( $o['field_rtks_phong__thong_so'] ?? '' ),
+					'field_rtks_phong__anh' => $o['field_rtks_phong__anh'] ?? array(), 'field_rtks_phong__uu_dai' => $o['field_rtks_phong__uu_dai'] ?? '' );
+			}, $ph ), $id );
+		}
+	}
+	set_transient( 'rooty_ks_nap_kq', 'Đã nạp chi tiết: điền ' . $dien . ' trang có sẵn, tạo mới ' . $tao . ' trang nháp.', 120 );
+	wp_safe_redirect( admin_url( 'edit.php?post_type=khach_san&post_status=draft' ) );
+	exit;
+} );
+
 /* ---------- Dựng trang ---------- */
 function rooty_ks_icon( $t ) { // biểu tượng theo chữ trong thông số phòng
 	$d = array(
@@ -186,7 +285,7 @@ function rooty_ks_trang( $id ) {
 	}
 	$mo   = (string) $g( 'mo_ta' );
 	if ( '' === trim( wp_strip_all_tags( $mo ) ) ) { // câu tự ghép từ dữ liệu có thật (wiki), không thêm số liệu
-		$c   = array( $ten . ' là ' . ( $sao ? 'khách sạn ' . $sao . ' sao' : 'căn hộ / khách sạn' ) . ( $khu ? ' ở khu ' . $khu : '' ) . ( $g( 'dia_chi' ) ? ', địa chỉ ' . $g( 'dia_chi' ) : '' ) . '.' );
+		$c   = array( $ten . ' là ' . ( $sao ? 'khách sạn ' . $sao . ' sao' : 'khách sạn' ) . ( $khu ? ' ở khu ' . $khu : '' ) . ( $g( 'dia_chi' ) ? ', địa chỉ ' . $g( 'dia_chi' ) : '' ) . '.' );
 		if ( $dc ) {
 			$c[] = 'Từ khách sạn đi ' . implode( ', ', array_map( function ( $n, $p ) {
 				return $n . ' khoảng ' . $p . ' phút';

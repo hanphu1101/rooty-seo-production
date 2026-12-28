@@ -1,0 +1,1827 @@
+[
+ {
+  "ten": "Grand Bay",
+  "sao": 3,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior Double",
+    "thong_so": "18 m² · City View · 1 giường 1,8 m"
+   },
+   {
+    "ten": "Deluxe Double",
+    "thong_so": "20 m² · Street View · 1 giường 1,8 m"
+   },
+   {
+    "ten": "Deluxe Twin",
+    "thong_so": "22 m² · Street View · 2 giường 1,4 m"
+   },
+   {
+    "ten": "Executive Double",
+    "thong_so": "20 m² · Panorama View · 1 giường 1,8 m"
+   },
+   {
+    "ten": "Executive Twin",
+    "thong_so": "22 m² · Panorama View · 2 giường 1,4 m"
+   },
+   {
+    "ten": "Junior Suite",
+    "thong_so": "30 m² · City View · 1 giường 1,8 m"
+   },
+   {
+    "ten": "Grand Bay Suite",
+    "thong_so": "25 m² · Panorama View · 1 giường 1,8 m"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng buffet",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nước suối, trà, cà phê trong phòng",
+   "Xe đưa đón từ bãi xe T2 đến khách sạn"
+  ],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi miễn phí",
+   "Giường phụ chỉ kê được ở phòng Deluxe Double và Deluxe Twin"
+  ],
+  "ma": "Grand Bay"
+ },
+ {
+  "ten": "Boss Hotel",
+  "sao": 3,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior Queen Forest View",
+    "thong_so": "16 m² · giường Queen · view rừng"
+   },
+   {
+    "ten": "Superior Queen Partial Sea View",
+    "thong_so": "16 m² · giường Queen · view biển một phần"
+   },
+   {
+    "ten": "Deluxe Queen Forest View",
+    "thong_so": "18 m² · giường Queen · view rừng"
+   },
+   {
+    "ten": "Deluxe Queen Sea View",
+    "thong_so": "18 m² · giường Queen · view biển"
+   },
+   {
+    "ten": "Deluxe Double Courtyard View",
+    "thong_so": "18 m² · giường đôi · view sân trong"
+   },
+   {
+    "ten": "Deluxe Twin Courtyard View",
+    "thong_so": "23 m² · giường Twin · view sân trong"
+   },
+   {
+    "ten": "Premium Family 2 Queen Beds",
+    "thong_so": "26 m² · 2 giường Queen"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi miễn phí"
+  ],
+  "ma": "Boss Hotel"
+ },
+ {
+  "ten": "TK Hotel",
+  "sao": 0,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior Double",
+    "thong_so": "20 m² · giường đôi"
+   },
+   {
+    "ten": "Deluxe Double",
+    "thong_so": "25 m² · giường đôi"
+   },
+   {
+    "ten": "Deluxe Twin",
+    "thong_so": "30 m² · giường Twin"
+   },
+   {
+    "ten": "Deluxe Triple",
+    "thong_so": "30 m²"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi miễn phí"
+  ],
+  "ma": "TK Hotel"
+ },
+ {
+  "ten": "Aurora Grandworld",
+  "sao": 0,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior Double Room",
+    "thong_so": "17 m² · giường đôi · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Deluxe Double Room",
+    "thong_so": "19 m² · giường đôi · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Executive Twin Room",
+    "thong_so": "25 m² · giường Twin"
+   },
+   {
+    "ten": "Family Suite 3 Pax",
+    "thong_so": "27 m² · 3 khách"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng hằng ngày",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nước suối, cà phê, trà trong phòng mỗi ngày",
+   "Wi-Fi"
+  ],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi miễn phí (01 trẻ/phòng), ngủ chung giường với bố mẹ",
+   "Trẻ em ngủ chung giường bố mẹ, không kê giường phụ"
+  ],
+  "ma": "Aurora Grandworld"
+ },
+ {
+  "ten": "La Racine",
+  "sao": 4,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Classic Room",
+    "thong_so": "23 m² · Double · phù hợp 1–2 khách"
+   },
+   {
+    "ten": "Deluxe Room",
+    "thong_so": "25–28 m² · Double hoặc Twin · phù hợp 1–2 khách"
+   },
+   {
+    "ten": "Premier Room",
+    "thong_so": "35 m² · Double · bồn tắm · bếp"
+   },
+   {
+    "ten": "Signature Room",
+    "thong_so": "45 m² · Double · bồn tắm · bếp"
+   },
+   {
+    "ten": "Deluxe Connecting Room",
+    "thong_so": "Căn kết nối 1 Deluxe Double và 1 Deluxe Twin · phù hợp gia đình, đoàn từ 4 khách"
+   },
+   {
+    "ten": "Premier Connecting Room",
+    "thong_so": "Căn kết nối 1 Premier và 1 Deluxe (Double hoặc Twin) · phù hợp gia đình, đoàn từ 4 khách"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nôi em bé miễn phí khi yêu cầu"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí (tối đa 01 trẻ), ngủ chung giường với bố mẹ, không kèm giường phụ",
+   "Nôi em bé miễn phí khi yêu cầu"
+  ],
+  "ma": "La Racine"
+ },
+ {
+  "ten": "Vinholiday",
+  "sao": 3,
+  "khu": "Bắc Đảo / Vinpearl",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Standard",
+    "thong_so": ""
+   },
+   {
+    "ten": "Standard Pool",
+    "thong_so": ""
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 4 tuổi miễn phí"
+  ],
+  "ma": "Vinholiday"
+ },
+ {
+  "ten": "Lyn Hotel 2",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Room",
+    "thong_so": "25 m² · 2 khách"
+   },
+   {
+    "ten": "Triple Room",
+    "thong_so": "35 m² · 3 khách"
+   },
+   {
+    "ten": "Family Room",
+    "thong_so": "35 m² · 4 khách"
+   }
+  ],
+  "an_sang": "Đã gồm bữa sáng gọi món tại khách sạn",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [],
+  "ma": "Lyn Hotel 2"
+ },
+ {
+  "ten": "Times Corner Sorrento",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "201 Sorrento, Sunset Town, An Thới, Phú Quốc",
+  "phong": [
+   {
+    "ten": "Double/Twin Standard Room City View",
+    "thong_so": "20 m² · 1 giường đôi hoặc 2 giường đơn · hướng thành phố"
+   },
+   {
+    "ten": "Standard Double Room Sea View",
+    "thong_so": "15 m² · 1 giường đôi · hướng biển"
+   },
+   {
+    "ten": "Double/Twin Superior Room Sea View",
+    "thong_so": "20 m² · 1 giường đôi hoặc 2 giường đơn · hướng biển"
+   },
+   {
+    "ten": "Double/Twin Deluxe Room Partial Sea View",
+    "thong_so": "25 m² · 1 giường đôi hoặc 2 giường đơn · hướng biển một phần"
+   },
+   {
+    "ten": "Double/Twin Deluxe Room Sea View",
+    "thong_so": "25 m² · 1 giường đôi hoặc 2 giường đơn · hướng biển"
+   },
+   {
+    "ten": "Suite Double Sea View",
+    "thong_so": "40 m² · 1 giường đôi · hướng biển"
+   },
+   {
+    "ten": "Family Suite 2 Phòng Ngủ",
+    "thong_so": "70 m² · 2 giường đôi"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng hằng ngày (1 tô + 1 ly)",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "2 chai nước suối, trà và cà phê mỗi phòng mỗi ngày",
+   "Wifi",
+   "Miễn phí đón hoặc tiễn sân bay 09:00–17:00 (báo chuyến bay trước 24 giờ)",
+   "Miễn phí tour tham quan Thị trấn Hoàng Hôn 16:00–17:00"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí, ngủ chung giường bố mẹ, tối đa 1 bé mỗi phòng",
+   "Giường phụ chỉ kê được ở hạng Deluxe Partial Sea View và Suite Sea View, tùy tình trạng phòng"
+  ],
+  "ma": "Times Corner Sorrento"
+ },
+ {
+  "ten": "Times Corner Amalfi",
+  "sao": 4,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Timeless City View",
+    "thong_so": "20 m² · 1 giường đôi hoặc 2 giường đơn · hướng phố · cửa lùa lớn · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Panoramic City View",
+    "thong_so": "25 m² · 1 giường đôi hoặc 2 giường đơn · hướng phố · cửa lùa lớn · tối đa 2 người lớn + 1 trẻ em hoặc 3 người lớn (có giường phụ)"
+   },
+   {
+    "ten": "Premium City View",
+    "thong_so": "23 m² · hướng phố · cửa lùa lớn và góc ban công nhìn pháo hoa · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Timeless Sea View",
+    "thong_so": "23 m² · 1 giường đôi hoặc 2 giường đơn · 1 ban công · view biển và pháo hoa · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Panoramic Sea View",
+    "thong_so": "25 m² · 1 giường đôi hoặc 2 giường đơn · 1 ban công · view biển và pháo hoa · tối đa 2 người lớn + 1 trẻ em hoặc 3 người lớn (có giường phụ)"
+   },
+   {
+    "ten": "Premium Sea View",
+    "thong_so": "28 m² · 2 ban công · view biển và pháo hoa · tối đa 2 người lớn + 1 trẻ em"
+   }
+  ],
+  "an_sang": "Đã gồm buffet sáng hằng ngày",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Hồ bơi khách sạn",
+   "2 chai nước suối, trà và cà phê gói mỗi phòng mỗi ngày",
+   "Wifi"
+  ],
+  "tre_em": [
+   "Trẻ dưới 12 tuổi ngủ chung giường bố mẹ miễn phí, tối đa 1 bé mỗi phòng",
+   "Giường phụ chỉ kê được ở hạng Panoramic Sea View và Panoramic City View, tùy tình trạng phòng"
+  ],
+  "ma": "Times Corner Amalfi"
+ },
+ {
+  "ten": "Casepia Sorrento",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "302-304 Sorrento, Sunset Town",
+  "phong": [
+   {
+    "ten": "Standard Queen City View",
+    "thong_so": "25 m² · hướng thành phố · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Superior Partial Corner Sea View",
+    "thong_so": "25 m² · hướng xéo biển · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Family Triple City View",
+    "thong_so": "41 m² · hướng thành phố · 1 giường Queen 1,6 m + 1 giường đơn 1 m"
+   },
+   {
+    "ten": "Deluxe Queen Sea View",
+    "thong_so": "30 m² · hướng biển và pháo hoa · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Deluxe Twin Sea View",
+    "thong_so": "35 m² · hướng biển và pháo hoa · 2 giường đơn 1 m"
+   },
+   {
+    "ten": "Premium King Sea View With Balcony",
+    "thong_so": "36 m² · hướng biển và pháo hoa · 1 giường King 1,8 m · có ban công"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng hằng ngày (1 món chính Âu hoặc Việt + 1 tráng miệng trái cây + 1 thức uống cà phê hoặc nước ép)",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Trà, cà phê, nước đóng chai trong phòng",
+   "Nước chào mừng",
+   "Wifi",
+   "Smart TV",
+   "Máy sấy tóc",
+   "Minibar"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí, ngủ chung giường bố mẹ",
+   "Nôi cho bé dưới 3 tuổi miễn phí, tùy tình trạng, không thay giường sẵn có hoặc giường phụ"
+  ],
+  "ma": "Casepia Sorrento"
+ },
+ {
+  "ten": "Casepia Tòa 2 (Duo)",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "235-237 Sorrento, Sunset Town",
+  "phong": [
+   {
+    "ten": "Duo Standard Queen City View",
+    "thong_so": "25 m² · hướng thành phố · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Duo Deluxe Twin City View",
+    "thong_so": "35 m² · hướng thành phố · 2 giường đơn 1 m"
+   },
+   {
+    "ten": "Duo Deluxe Queen Fireworks View",
+    "thong_so": "25 m² · hướng pháo hoa · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Duo Deluxe Queen Sea View",
+    "thong_so": "30 m² · hướng biển và pháo hoa · 1 giường Queen 1,6 m"
+   },
+   {
+    "ten": "Duo Premium King City View",
+    "thong_so": "40 m² · hướng thành phố · 1 giường King 1,8 m"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng hằng ngày (1 món chính Âu hoặc Việt + 1 tráng miệng trái cây + 1 thức uống cà phê hoặc nước ép)",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Trà, cà phê, nước đóng chai trong phòng",
+   "Nước chào mừng",
+   "Wifi",
+   "Smart TV",
+   "Máy sấy tóc",
+   "Minibar"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí, ngủ chung giường bố mẹ",
+   "Nôi cho bé dưới 3 tuổi miễn phí, tùy tình trạng, không thay giường sẵn có hoặc giường phụ"
+  ],
+  "ma": "Casepia Tòa 2 Duo"
+ },
+ {
+  "ten": "Venice Hotel",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Aura Amoris, Standard City View, Queen Bed With Window",
+    "thong_so": "Hướng thành phố · cửa sổ · 1 giường Queen 1,6 m × 2 m"
+   },
+   {
+    "ten": "Duo Lusso, Standard City View, 2 Twin Beds With Window",
+    "thong_so": "Hướng thành phố · cửa sổ · 2 giường đơn 1 m × 2 m"
+   },
+   {
+    "ten": "Stella Amoris, Standard City View, Super King Bed With Window",
+    "thong_so": "Hướng thành phố · cửa sổ · 1 giường Super King 2 m × 2 m"
+   },
+   {
+    "ten": "Caeli Amoris, City View, 1 Queen Bed With Window",
+    "thong_so": "Hướng thành phố · cửa sổ · 1 giường Queen 1,6 m × 2 m"
+   },
+   {
+    "ten": "Lumen Amoris, City View, 1 Queen Bed With Balcony",
+    "thong_so": "Hướng thành phố · ban công · 1 giường Queen 1,6 m × 2 m"
+   },
+   {
+    "ten": "Mare Amoris, Ocean View, 1 King Bed With Window",
+    "thong_so": "Hướng biển · cửa sổ · 1 giường King 1,8 m × 2 m"
+   },
+   {
+    "ten": "Amoris Infinitus, Ocean View, 1 King Bed With Balcony",
+    "thong_so": "Hướng biển · ban công · 1 giường King 1,8 m × 2 m"
+   },
+   {
+    "ten": "Aeternus Amoris, Panorama Ocean View, 1 King Bed With Balcony",
+    "thong_so": "Hướng toàn cảnh biển · ban công · 1 giường King 1,8 m × 2 m"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [
+   "Các hạng phòng view biển đều nhìn được pháo hoa từ cửa sổ hoặc ban công",
+   "Xe đưa đón sân bay miễn phí theo lịch của khách sạn (đặt trước tối thiểu 24 giờ)"
+  ],
+  "tre_em": [
+   "Miễn phí 01 trẻ dưới 6 tuổi ngủ chung giường với bố mẹ",
+   "Trẻ 6–12 tuổi ngủ chung giường bố mẹ không tính tiền phòng"
+  ],
+  "ma": "Venice Hotel"
+ },
+ {
+  "ten": "Sunset Bay Retreat",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior",
+    "thong_so": "1 giường 1,8 m · hướng phố"
+   },
+   {
+    "ten": "Deluxe Double (Beach)",
+    "thong_so": "1 giường 1,8 m · hướng biển"
+   },
+   {
+    "ten": "Executive Double (City View)",
+    "thong_so": "1 giường 1,8 m · hướng phố"
+   },
+   {
+    "ten": "Junior Suite",
+    "thong_so": "1 phòng · 2 giường"
+   },
+   {
+    "ten": "Sunset Suite",
+    "thong_so": "Căn hộ 2 phòng ngủ · hướng biển, xem pháo hoa"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi miễn phí"
+  ],
+  "ma": "Sunset Bay Retreat"
+ },
+ {
+  "ten": "Juliets Hotel",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "07 đường Venice và 71 đường Amalfi, Sunset Town",
+  "phong": [
+   {
+    "ten": "Standard (Căn Venice 07)",
+    "thong_so": "18 m² · 2 khách · 1 giường King 1,8 m · cửa sổ · hướng thị trấn"
+   },
+   {
+    "ten": "Family Twin Cửa Sổ (Căn Venice 07)",
+    "thong_so": "40 m² · 4 khách · 2 giường Queen 1,6 m · cửa sổ · hướng thị trấn"
+   },
+   {
+    "ten": "Family Twin Ban Công (Căn Venice 07)",
+    "thong_so": "40 m² · 4 khách · 2 giường Queen 1,6 m · ban công · hướng thị trấn"
+   },
+   {
+    "ten": "Deluxe 18 m² View Biển (Căn Venice 07)",
+    "thong_so": "18 m² · 2 khách · 1 giường King 1,8 m · ban công · view biển, pháo hoa, Symphony"
+   },
+   {
+    "ten": "Deluxe 35 m² Hướng Biển (Căn Venice 07)",
+    "thong_so": "35 m² · 2 khách · 1 giường King 2 m · ban công · hướng biển, pháo hoa, Symphony"
+   },
+   {
+    "ten": "Deluxe 35 m² View Biển Và Cầu Hôn (Căn Venice 07)",
+    "thong_so": "35 m² · 2 khách · 1 giường King 2 m · ban công · view biển, Cầu Hôn, pháo hoa, Symphony"
+   },
+   {
+    "ten": "Family Căn Hộ 2 Phòng Ngủ (Căn Venice 07)",
+    "thong_so": "65 m² · 4 khách · 1 phòng khách + 2 phòng ngủ · 2 giường King 1,8 m · ban công · view biển, Cầu Hôn, pháo hoa, Symphony"
+   },
+   {
+    "ten": "Standard (Căn Amalfi 71)",
+    "thong_so": "20 m² · 2 khách · 1 giường King 1,8 m · cửa sổ · hướng thị trấn"
+   },
+   {
+    "ten": "Deluxe Cửa Sổ (Căn Amalfi 71)",
+    "thong_so": "35 m² · 2 khách · 1 giường King 1,8 m · cửa sổ · hướng thị trấn"
+   },
+   {
+    "ten": "Family Twin Không View (Căn Amalfi 71)",
+    "thong_so": "30 m² · 4 khách · 2 giường King 1,8 m · không view"
+   },
+   {
+    "ten": "Family Twin Ban Công (Căn Amalfi 71)",
+    "thong_so": "40 m² · 4 khách · 2 giường King 1,8 m · ban công · hướng thị trấn"
+   },
+   {
+    "ten": "Deluxe Ban Công Hướng Biển (Căn Amalfi 71)",
+    "thong_so": "30 m² · 2 khách · 1 giường King 1,8 m · ban công · hướng biển, pháo hoa"
+   },
+   {
+    "ten": "Suite 1 Phòng Khách 1 Phòng Ngủ, Hướng Thị Trấn (Căn Amalfi 71)",
+    "thong_so": "40 m² · 2 khách · 1 giường King 1,8 m · ban công · hướng thị trấn"
+   },
+   {
+    "ten": "Suite 1 Phòng Khách 1 Phòng Ngủ, View Biển (Căn Amalfi 71)",
+    "thong_so": "40 m² · 2 khách · 1 giường King 1,8 m · ban công · view biển, Cầu Hôn, pháo hoa, Symphony"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí tiền phòng; ăn sáng chung suất bố mẹ hoặc đặt suất riêng",
+   "Giường phụ chỉ kê được ở hai phòng Deluxe 35 m² của căn Venice 07"
+  ],
+  "ma": "Juliets Hotel"
+ },
+ {
+  "ten": "Seasons Hotel 1",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "35 Amalfi, Sunset Town",
+  "phong": [
+   {
+    "ten": "Deluxe City",
+    "thong_so": "20 m² · 2 khách"
+   },
+   {
+    "ten": "Deluxe Ocean View",
+    "thong_so": "25 m² · 2 khách · view biển"
+   },
+   {
+    "ten": "Family Room",
+    "thong_so": "40 m² · 4 khách"
+   },
+   {
+    "ten": "Master Room Có Bếp",
+    "thong_so": "35 m² · 2 khách · có bếp"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng tại khách sạn",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nước suối, trà, cà phê mỗi ngày",
+   "Internet tốc độ cao",
+   "Xe điện đưa đi vài điểm trong nội khu (không gồm tour tham quan chụp hình)",
+   "Bếp và vườn BBQ tầng 1 miễn phí"
+  ],
+  "tre_em": [
+   "Miễn phí 01 bé dưới 9 tuổi ngủ chung bố mẹ, không gồm ăn sáng"
+  ],
+  "ma": "Season Hotel"
+ },
+ {
+  "ten": "Seasons Hotel 2",
+  "sao": 0,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "20 Sorrento, Địa Trung Hải",
+  "phong": [
+   {
+    "ten": "Deluxe Twin Sea View",
+    "thong_so": "25 m² · 2 giường · view biển"
+   },
+   {
+    "ten": "Deluxe Sea View 1 Giường",
+    "thong_so": "25 m² · 1 giường · view biển"
+   },
+   {
+    "ten": "Family Room",
+    "thong_so": "45 m² · 4 khách"
+   },
+   {
+    "ten": "Deluxe Không View",
+    "thong_so": "20 m² · không view"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng tại khách sạn",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nước suối, trà, cà phê mỗi ngày",
+   "Internet tốc độ cao",
+   "Xe điện đưa đi vài điểm trong nội khu (không gồm tour tham quan chụp hình)",
+   "Bếp và vườn BBQ tầng 1 miễn phí"
+  ],
+  "tre_em": [
+   "Miễn phí 01 bé dưới 9 tuổi ngủ chung bố mẹ, không gồm ăn sáng"
+  ],
+  "ma": "Seasons Hotel 2"
+ },
+ {
+  "ten": "Mimosa Premier",
+  "sao": 0,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "S206-208, Khu Đô Thị Gateway, Đặc khu Phú Quốc, An Giang",
+  "phong": [
+   {
+    "ten": "Standard Double With Window",
+    "thong_so": "22 m² · 1 giường đôi 1,8 m · cửa sổ · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Standard Twin With Window",
+    "thong_so": "22 m² · 2 giường đơn 1,2 m · cửa sổ · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Superior Double With Balcony",
+    "thong_so": "22 m² · 1 giường đôi 1,8 m · ban công · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Superior Twin With Balcony",
+    "thong_so": "22 m² · 2 giường đơn 1,2 m · ban công · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Deluxe Family With Balcony",
+    "thong_so": "30 m² · 2 giường đôi 1,8 m · ban công · 4 người lớn + 2 trẻ em"
+   },
+   {
+    "ten": "Deluxe Family No Balcony",
+    "thong_so": "30 m² · 2 giường đôi 1,8 m · không ban công · 4 người lớn + 2 trẻ em"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng theo số người lớn của hạng phòng",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí"
+  ],
+  "ma": "Mimosa Premier"
+ },
+ {
+  "ten": "Mimosa Hotel",
+  "sao": 0,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "S202-204, Khu Đô Thị Gateway, Đặc khu Phú Quốc, An Giang",
+  "phong": [
+   {
+    "ten": "Standard Double With Window",
+    "thong_so": "20 m² · 1 giường đôi 1,8 m · cửa sổ · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Standard Twin With Window",
+    "thong_so": "20 m² · 2 giường đơn 1,2 m · cửa sổ · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Superior Double City View With Balcony",
+    "thong_so": "20 m² · 1 giường đôi 1,8 m · ban công · hướng thành phố · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Superior Twin City View With Balcony",
+    "thong_so": "20 m² · 2 giường đơn 1,2 m · ban công · hướng thành phố · 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Deluxe Family City View With Balcony",
+    "thong_so": "32 m² · 2 giường đôi 1,8 m · ban công rộng · hướng thành phố · 4 người lớn + 2 trẻ em"
+   },
+   {
+    "ten": "Deluxe King City View With Balcony",
+    "thong_so": "32 m² · 1 giường King 2,2 m · ban công rộng · hướng thành phố · 3 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Superior Triple With Window",
+    "thong_so": "28 m² · 1 giường 1,4 m + 1 giường đôi 1,8 m · cửa sổ · 3 người lớn + 1 trẻ em"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng theo số người lớn của hạng phòng",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí"
+  ],
+  "ma": "Mimosa Hotel"
+ },
+ {
+  "ten": "Devesun Boutique",
+  "sao": 3,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "S18 đường Sorrento, KĐT The Center, An Thới, Phú Quốc",
+  "phong": [
+   {
+    "ten": "Deluxe Double",
+    "thong_so": "33 m² · 2 khách · 1 giường King 1,8 m"
+   },
+   {
+    "ten": "Premium Suite",
+    "thong_so": "35 m² · 2 khách · 1 giường King 1,8 m"
+   },
+   {
+    "ten": "Family Suite",
+    "thong_so": "45 m² · 4 khách · 2 giường 1,6 m"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng 1 phần mỗi khách mỗi đêm (4 món để chọn), phục vụ 07:30–10:00",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "2 chai nước mỗi ngày",
+   "Trà, cà phê trong phòng",
+   "Wifi",
+   "Bãi đỗ xe",
+   "Gửi hành lý",
+   "Sân thượng"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi ngủ chung giường và ăn sáng cùng bố mẹ miễn phí, tối đa 1 trẻ mỗi giường"
+  ],
+  "ma": "Devesun Hotel"
+ },
+ {
+  "ten": "Praha Hotel",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior Room",
+    "thong_so": "Giường đôi hoặc 2 giường đơn · giường 1,8 m × 2 m"
+   },
+   {
+    "ten": "Premium Room",
+    "thong_so": "Giường đôi hoặc 2 giường đơn"
+   },
+   {
+    "ten": "Deluxe Room",
+    "thong_so": "Giường đôi hoặc 2 giường đơn"
+   },
+   {
+    "ten": "Deluxe Triple Room",
+    "thong_so": "1 giường đôi + 1 giường đơn"
+   },
+   {
+    "ten": "Family Two Bed Room",
+    "thong_so": "2 giường đôi 1,8 m + 1,8 m hoặc 1 giường đôi + 2 giường đơn"
+   },
+   {
+    "ten": "Vip Suite",
+    "thong_so": "Giường đôi"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [],
+  "ma": "Praha Hotel"
+ },
+ {
+  "ten": "Homestead",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "Tổ 2, ấp Cửa Lấp, Dương Tơ, Phú Quốc",
+  "phong": [
+   {
+    "ten": "Standard / Superior",
+    "thong_so": "2 khách"
+   },
+   {
+    "ten": "Superior Triple Mountain View",
+    "thong_so": "3 khách · view núi"
+   },
+   {
+    "ten": "Deluxe Double Seaview",
+    "thong_so": "2 khách · view biển"
+   },
+   {
+    "ten": "Family Seaview",
+    "thong_so": "4 khách · view biển"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Miễn phí ăn sáng mỗi ngày",
+   "Wifi miễn phí trong toàn bộ khuôn viên",
+   "Miễn phí sử dụng hồ bơi",
+   "Miễn phí trà, nước suối, cà phê trong phòng mỗi ngày"
+  ],
+  "tre_em": [
+   "Trẻ 0–5 tuổi miễn phí, không giường phụ, miễn phí ăn sáng, tối đa 2 bé",
+   "Trẻ 6–11 tuổi ở không giường phụ, đã gồm ăn sáng (có phụ thu)",
+   "Từ 12 tuổi trở lên dùng giường phụ, đã gồm ăn sáng (có phụ thu)"
+  ],
+  "ma": "Homestead"
+ },
+ {
+  "ten": "Tahiti Beach",
+  "sao": 4,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Garden View",
+    "thong_so": "2 khách · view vườn"
+   },
+   {
+    "ten": "Deluxe Partial Sea View",
+    "thong_so": "2 khách · view biển một phần"
+   },
+   {
+    "ten": "Premier Garden View",
+    "thong_so": "2 khách · view vườn"
+   },
+   {
+    "ten": "Premier Sea View",
+    "thong_so": "2 khách · view biển"
+   },
+   {
+    "ten": "Executive Ocean View",
+    "thong_so": "2 khách · view biển"
+   },
+   {
+    "ten": "Suite Ocean View (2BR)",
+    "thong_so": "4 khách · 2 phòng ngủ · view biển"
+   },
+   {
+    "ten": "Deluxe Triple Garden View",
+    "thong_so": "3 khách · view vườn"
+   },
+   {
+    "ten": "Deluxe Triple Sea View",
+    "thong_so": "3 khách · view biển"
+   },
+   {
+    "ten": "Deluxe Garden View (Tahiti Resort)",
+    "thong_so": "2 khách · view vườn"
+   },
+   {
+    "ten": "Deluxe Pool View",
+    "thong_so": "2 khách · view hồ bơi"
+   },
+   {
+    "ten": "Deluxe Family (2 King)",
+    "thong_so": "4 khách · 2 giường King"
+   },
+   {
+    "ten": "Suite Family (2BR)",
+    "thong_so": "5–6 khách · 2 phòng ngủ"
+   },
+   {
+    "ten": "1-Bedroom Villa",
+    "thong_so": "2 khách · 1 phòng ngủ · villa riêng tư"
+   },
+   {
+    "ten": "1-TPL Bedroom Villa",
+    "thong_so": "3 khách · 1 phòng ngủ · villa riêng tư"
+   },
+   {
+    "ten": "1-Bedroom Villa With Bathtub",
+    "thong_so": "2 khách · 1 phòng ngủ · villa riêng tư"
+   },
+   {
+    "ten": "1-Bedroom Villa With Living Room & Kitchen",
+    "thong_so": "2 khách · 1 phòng ngủ · phòng khách và bếp · villa riêng tư"
+   },
+   {
+    "ten": "3-Bedroom Villa With Living Room & Kitchen",
+    "thong_so": "6 khách · 3 phòng ngủ · phòng khách và bếp · villa riêng tư"
+   },
+   {
+    "ten": "4-Bedroom Villa With Living Room & Kitchen",
+    "thong_so": "8 khách · 4 phòng ngủ · phòng khách và bếp · villa riêng tư"
+   },
+   {
+    "ten": "Grand Poolside Bungalow",
+    "thong_so": "2 khách · bungalow"
+   },
+   {
+    "ten": "Grand Family Poolside Bungalow",
+    "thong_so": "4 khách · bungalow"
+   }
+  ],
+  "an_sang": "Đã gồm buffet sáng",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Hồ bơi rooftop (Tahiti Beach Hotel)",
+   "Hồ bơi lớn (Tahiti Resort)"
+  ],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí",
+   "Tối đa 1 trẻ ngủ chung giường bố mẹ (tùy hạng phòng)",
+   "Trẻ 6 – dưới 12 tuổi có phụ thu",
+   "Từ 12 tuổi bắt buộc kê giường phụ"
+  ],
+  "ma": "Tahiti Beach"
+ },
+ {
+  "ten": "Thiên Thanh",
+  "sao": 5,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe City View Twin Only",
+    "thong_so": "2 giường đơn · view thành phố"
+   },
+   {
+    "ten": "Deluxe Garden View (Window)",
+    "thong_so": "View vườn · cửa sổ"
+   },
+   {
+    "ten": "Deluxe Sea View",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Deluxe Twin Family",
+    "thong_so": ""
+   },
+   {
+    "ten": "Suite City View",
+    "thong_so": "Suite · view thành phố"
+   },
+   {
+    "ten": "Suite Sea View",
+    "thong_so": "Suite · view biển"
+   },
+   {
+    "ten": "Bungalow Garden View",
+    "thong_so": "Bungalow · view vườn"
+   },
+   {
+    "ten": "Bungalow Sea View",
+    "thong_so": "Bungalow · view biển"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ 6–11 tuổi có phụ thu",
+   "Có giường phụ (extra bed) có phụ thu"
+  ],
+  "ma": "Thiên Thanh"
+ },
+ {
+  "ten": "Home Park Hotel",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "Hẻm 124 Trần Hưng Đạo, Dương Đông",
+  "phong": [
+   {
+    "ten": "Double With Balcony",
+    "thong_so": "38 m² · 1 giường 2 m × 2,2 m · tối đa 2 người lớn · ban công"
+   },
+   {
+    "ten": "Double With Seaview",
+    "thong_so": "38 m² · 1 giường 2 m × 2,2 m · tối đa 2 người lớn · view biển"
+   },
+   {
+    "ten": "Twin With Balcony",
+    "thong_so": "38 m² · 2 giường 1,4 m × 2,2 m · tối đa 2 người lớn · ban công"
+   },
+   {
+    "ten": "Twin With Seaview",
+    "thong_so": "38 m² · 2 giường 1,4 m × 2,2 m · tối đa 2 người lớn · view biển"
+   },
+   {
+    "ten": "Family With Balcony",
+    "thong_so": "48 m² · 2 giường 1,8 m × 2,2 m · tối đa 4 người lớn · ban công"
+   },
+   {
+    "ten": "Family With Seaview",
+    "thong_so": "48 m² · 2 giường 1,8 m × 2,2 m · tối đa 4 người lớn · view biển"
+   },
+   {
+    "ten": "Tripple With Balcony",
+    "thong_so": "42 m² · giường 1,4 m × 2,2 m + 1,8 m × 2,2 m · ban công"
+   },
+   {
+    "ten": "Tripple With Seaview",
+    "thong_so": "42 m² · giường 1,4 m × 2,2 m + 1,8 m × 2,2 m · view biển"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [
+   "Trà, cà phê",
+   "Đồ vệ sinh cá nhân",
+   "Két sắt",
+   "TV",
+   "Wi-Fi",
+   "01 chai nước / khách / ngày"
+  ],
+  "tre_em": [
+   "Trẻ 0–5 tuổi miễn phí",
+   "Trẻ từ 6 tuổi và người lớn thêm có phụ thu theo độ tuổi"
+  ],
+  "ma": "Home Park"
+ },
+ {
+  "ten": "Maris Beach",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Standard Room",
+    "thong_so": "28 m² · không view"
+   },
+   {
+    "ten": "Superior",
+    "thong_so": "28 m² · view biển một phần"
+   },
+   {
+    "ten": "Deluxe Double",
+    "thong_so": "28 m² · không view"
+   },
+   {
+    "ten": "Deluxe",
+    "thong_so": "30 m² · view biển một phần"
+   },
+   {
+    "ten": "Deluxe Triple",
+    "thong_so": "30 m² · không view"
+   },
+   {
+    "ten": "Family",
+    "thong_so": "60 m² · view biển một phần"
+   },
+   {
+    "ten": "Executive Sea View Triple",
+    "thong_so": "35 m² · view biển"
+   },
+   {
+    "ten": "Luxury Oceanfront",
+    "thong_so": "40 m² · view biển trực diện"
+   },
+   {
+    "ten": "Suite Oceanfront",
+    "thong_so": "40 m² · view biển trực diện"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 6 tuổi miễn phí, ngủ chung giường với gia đình, tối đa 1 bé",
+   "Trẻ thứ 2 dưới 6 tuổi hoặc trẻ 6–11 tuổi: ngủ chung giường với gia đình, gồm bữa sáng (có phụ thu)",
+   "Người lớn hoặc trẻ từ 12 tuổi trở lên: kê giường phụ, gồm bữa sáng (có phụ thu)"
+  ],
+  "ma": "Maris Beach"
+ },
+ {
+  "ten": "Santa Resort",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "Tổ 1, Ấp Cửa Lấp, Xã Dương Tơ",
+  "phong": [
+   {
+    "ten": "Twin Garden",
+    "thong_so": "30 m²"
+   },
+   {
+    "ten": "Pool Retreat Double",
+    "thong_so": "30 m²"
+   },
+   {
+    "ten": "Garden Retreat Triple",
+    "thong_so": "35 m²"
+   },
+   {
+    "ten": "Premium Pool Retreat Double",
+    "thong_so": "40 m²"
+   },
+   {
+    "ten": "Studio",
+    "thong_so": "40 m²"
+   },
+   {
+    "ten": "Family Garden Retreat",
+    "thong_so": "40 m²"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [
+   "Nôi em bé miễn phí"
+  ],
+  "tre_em": [
+   "Tối đa 1 trẻ dưới 12 tuổi (có thể thêm 1 trẻ sơ sinh dưới 2 tuổi) ở chung phòng, không kê giường phụ, miễn phí tiền phòng",
+   "Trẻ sơ sinh 0–1,99 tuổi miễn phí, có nôi, gồm ăn sáng",
+   "Trẻ 2–5,99 tuổi (tối đa 1 trẻ/phòng) miễn phí, dùng giường sẵn có, gồm ăn sáng",
+   "Trẻ 6–11,99 tuổi và trẻ thứ 2 từ 2–5,99 tuổi: dùng giường sẵn có, gồm ăn sáng (có phụ thu)",
+   "Người lớn từ 12 tuổi bắt buộc đặt giường phụ (có phụ thu)",
+   "Độ tuổi trẻ em tính theo ngày đến"
+  ],
+  "ma": "Santa Resort"
+ },
+ {
+  "ten": "Mai Son Hotel",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Double City View",
+    "thong_so": "View thành phố"
+   },
+   {
+    "ten": "Double Ocean View",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Double Twin Ocean View",
+    "thong_so": "View biển · 2 giường đơn"
+   },
+   {
+    "ten": "Triple Ocean View",
+    "thong_so": "View biển"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Bé dưới 6 tuổi miễn phí",
+   "Giá phòng áp dụng cho 2 người lớn và 1 trẻ dưới 6 tuổi (phòng Family: 4 người lớn và 1 trẻ dưới 6 tuổi)",
+   "Mỗi phòng không quá 2 trẻ em",
+   "Trẻ 6–11 tuổi ngủ chung có phụ thu, gồm ăn sáng",
+   "Khách sạn không có giường phụ"
+  ],
+  "ma": "Mai Son Hotel"
+ },
+ {
+  "ten": "Sunset Beach",
+  "sao": 4,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Room",
+    "thong_so": "32 m² · giường Double hoặc Twin"
+   },
+   {
+    "ten": "Deluxe Ocean Partial View",
+    "thong_so": "32 m² · view biển một phần · giường Double hoặc Twin"
+   },
+   {
+    "ten": "Deluxe Ocean Panorama",
+    "thong_so": "40 m² · view biển toàn cảnh · giường Double hoặc Twin"
+   },
+   {
+    "ten": "Sunset Premium",
+    "thong_so": "50 m² · giường Double"
+   },
+   {
+    "ten": "Deluxe Family",
+    "thong_so": "54 m² · 2 phòng Double thông nhau"
+   },
+   {
+    "ten": "Grand Suite",
+    "thong_so": "66 m² · giường Double"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [
+   "Đưa đón sân bay miễn phí theo lịch xe của khách sạn (báo giờ đến trước 24 giờ)"
+  ],
+  "tre_em": [],
+  "ma": "Sunset Beach"
+ },
+ {
+  "ten": "Seashells",
+  "sao": 4,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Classic City View Room",
+    "thong_so": "View thành phố"
+   },
+   {
+    "ten": "Premium City View Room",
+    "thong_so": "View thành phố"
+   },
+   {
+    "ten": "Classic Ocean View Room",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Premium Ocean View Room",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Junior Suite Ocean View Room",
+    "thong_so": "Suite · view biển"
+   },
+   {
+    "ten": "Family Ocean View Two-Bedroom",
+    "thong_so": "2 phòng ngủ · view biển"
+   },
+   {
+    "ten": "Executive Suite Ocean View Room",
+    "thong_so": "Suite · view biển"
+   },
+   {
+    "ten": "Phu Quoc Suite Ocean View Two Bedroom",
+    "thong_so": "Suite · 2 phòng ngủ · view biển"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [
+   "Đưa đón sân bay (khách sạn có lịch xe cố định)"
+  ],
+  "tre_em": [
+   "Tối đa 1 giường phụ mỗi phòng (giường phụ gồm ăn sáng, có phụ thu)",
+   "Trẻ 6 – dưới 12 tuổi có phụ thu"
+  ],
+  "ma": "Seashells"
+ },
+ {
+  "ten": "Amarin",
+  "sao": 4,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Standard Hill View - No Balcony",
+    "thong_so": "View đồi · không ban công"
+   },
+   {
+    "ten": "Deluxe Hill View",
+    "thong_so": "View đồi"
+   },
+   {
+    "ten": "Deluxe Ocean View",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Sky Ocean View",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Sky Suite Ocean View - No Balcony",
+    "thong_so": "Suite · view biển · không ban công"
+   },
+   {
+    "ten": "Amarin Suite",
+    "thong_so": "Suite"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "14:30",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Giá đã gồm thuế VAT và phí dịch vụ",
+   "Miễn phí đón tiễn sân bay bằng xe của resort (booking dưới 6 phòng, khung 06:00–21:00)"
+  ],
+  "tre_em": [
+   "Trẻ dưới 5 tuổi ở chung với bố mẹ, miễn phí ăn sáng",
+   "Trẻ 5 đến dưới 11 tuổi ở chung phòng bố mẹ, bắt buộc phụ thu ăn sáng",
+   "Trẻ từ 11 tuổi và người lớn bắt buộc dùng giường phụ (gồm ăn sáng cho 1 người, có phụ thu)"
+  ],
+  "ma": "Amarin"
+ },
+ {
+  "ten": "AVS Hotel",
+  "sao": 4,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Room",
+    "thong_so": "33 m² · giường Twin 1,2 m hoặc Double 1,8 m"
+   },
+   {
+    "ten": "Premier Room",
+    "thong_so": "38 m² · view biển một phần · giường Double 1,8 m"
+   },
+   {
+    "ten": "Triple City View Room",
+    "thong_so": "View thành phố · giường 1,6 m + 1,2 m"
+   },
+   {
+    "ten": "Triple Sea View Room",
+    "thong_so": "46 m² · view biển · giường 1,6 m + 1,2 m"
+   },
+   {
+    "ten": "Junior Suite Room",
+    "thong_so": "54 m²"
+   },
+   {
+    "ten": "Executive Suite",
+    "thong_so": "80 m²"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Ăn sáng buffet 06:30–10:00",
+   "Cà phê và 02 chai nước / ngày",
+   "Wi-Fi",
+   "Nước chào mừng khi nhận phòng",
+   "Hồ bơi tầng thượng",
+   "Nhà hàng Ren",
+   "Lia's Rooftop Bar & Grill",
+   "Y Spa",
+   "Phòng họp",
+   "Miễn phí đón tiễn sân bay bằng xe khách sạn 07:30–18:30 (khách lẻ dưới 4 phòng / 8 khách)"
+  ],
+  "tre_em": [
+   "Tối đa 2 người lớn + 2 trẻ dưới 6 tuổi mỗi phòng",
+   "Trẻ 0–5,99 tuổi miễn phí, gồm ăn sáng (tối đa 2 trẻ)",
+   "Trẻ 6–11,99 tuổi ngủ chung bố mẹ, gồm ăn sáng (có phụ thu)",
+   "Từ 12 tuổi tính như người lớn, dùng giường phụ (có phụ thu)"
+  ],
+  "ma": "AVS Hotel"
+ },
+ {
+  "ten": "The Shells Resort & Spa",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Luxury Villa Garden",
+    "thong_so": "Villa · view vườn"
+   },
+   {
+    "ten": "Luxury Villa Poolside",
+    "thong_so": "Villa · cạnh hồ bơi"
+   },
+   {
+    "ten": "Premium Deluxe Ocean",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Luxury Suite Ocean",
+    "thong_so": "Suite · view biển"
+   },
+   {
+    "ten": "Family Suite Ocean",
+    "thong_so": "Family suite · view biển"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Ăn sáng tại nhà hàng",
+   "Nước chào mừng",
+   "Wi-Fi",
+   "Trà, cà phê, 2 chai nước / ngày",
+   "Bánh kem sinh nhật theo tiêu chuẩn resort",
+   "Đưa đón sân bay 2 chiều miễn phí theo lịch cố định của resort (đặt trước ít nhất 48 giờ, booking dưới 11 khách)"
+  ],
+  "tre_em": [
+   "Tối đa 2 bé dưới 6 tuổi ngủ chung bố mẹ miễn phí",
+   "Bé thứ 3 dưới 6 tuổi và trẻ 6 – dưới 12 tuổi: ngủ chung hoặc dùng sofa/giường phụ, gồm ăn sáng (có phụ thu)",
+   "Từ 12 tuổi hoặc người lớn thêm: dùng sofa/giường phụ, gồm ăn sáng (có phụ thu)",
+   "Giường phụ chỉ cho các hạng Villa, hạng khác dùng sofa; tối đa 1 giường phụ hoặc 1 sofa mỗi phòng"
+  ],
+  "ma": "The Shells"
+ },
+ {
+  "ten": "LongBeach Resort",
+  "sao": 5,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Garden View",
+    "thong_so": "View vườn · mặc định 2 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Deluxe Private Garden View",
+    "thong_so": "View vườn riêng · mặc định 2 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Deluxe Partial Sea View With Balcony",
+    "thong_so": "View biển một phần · ban công · mặc định 2 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Deluxe Triple Garden View",
+    "thong_so": "View vườn · mặc định 3 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Deluxe Triple Mountain With Balcony",
+    "thong_so": "View núi · ban công · mặc định 3 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Premium Sea View",
+    "thong_so": "View biển · mặc định 2 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Premium Triple Sea View With Balcony",
+    "thong_so": "View biển · ban công · mặc định 3 người lớn + 1 trẻ"
+   },
+   {
+    "ten": "Family Garden View",
+    "thong_so": "View vườn · mặc định 4 người lớn + 2 trẻ"
+   },
+   {
+    "ten": "Family Partial Sea View With Balcony",
+    "thong_so": "View biển một phần · ban công · mặc định 4 người lớn + 2 trẻ"
+   },
+   {
+    "ten": "Family Sea View",
+    "thong_so": "View biển · mặc định 4 người lớn + 2 trẻ"
+   },
+   {
+    "ten": "Executive Suite 2 Bedroom Sea View",
+    "thong_so": "2 phòng ngủ · view biển · mặc định 4 người lớn + 2 trẻ"
+   },
+   {
+    "ten": "Executive Suite 2 Bedroom Ocean View",
+    "thong_so": "2 phòng ngủ · view biển · mặc định 4 người lớn + 2 trẻ"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ dưới 3 tuổi ngủ chung giường miễn phí",
+   "Trẻ 3 – dưới 12 tuổi: có thể chọn giường phụ, giường sofa hoặc không giường phụ (có phụ thu)",
+   "Người lớn thứ ba từ 12 tuổi: giường phụ hoặc giường sofa (có phụ thu)"
+  ],
+  "ma": "Long Beach Resort"
+ },
+ {
+  "ten": "Orange Resort",
+  "sao": 3,
+  "khu": "Dương Đông",
+  "dia_chi": "88/5 Trần Hưng Đạo, KP7, Dương Đông",
+  "phong": [
+   {
+    "ten": "Standard Garden View Bungalow",
+    "thong_so": "26 m² · 1 giường 1,8 m · view vườn"
+   },
+   {
+    "ten": "Building Garden View",
+    "thong_so": "26 m² · 1 giường 1,8 m hoặc 1 giường 1,4 m + 1 giường 1,6 m · view vườn"
+   },
+   {
+    "ten": "Superior Garden View Bungalow",
+    "thong_so": "30 m² · 1 giường 1,8 m hoặc 2 giường 1,6 m · view vườn"
+   },
+   {
+    "ten": "Deluxe Garden View Bungalow",
+    "thong_so": "38 m² · 1 giường 1,8 m hoặc 2 giường 1,6 m · view vườn"
+   },
+   {
+    "ten": "Deluxe Pool View Bungalow",
+    "thong_so": "38 m² · 1 giường 1,8 m hoặc 2 giường 1,6 m · view hồ bơi"
+   },
+   {
+    "ten": "Superior Sea View Bungalow",
+    "thong_so": "38 m² · 1 giường 1,8 m · view biển"
+   },
+   {
+    "ten": "Deluxe Sea View",
+    "thong_so": "42 m² · 2 giường 1,6 m · view biển"
+   },
+   {
+    "ten": "Luxury Sea View Bungalow",
+    "thong_so": "45 m² · 1 giường 1,8 m · view biển"
+   },
+   {
+    "ten": "Panorama Ocean Suite",
+    "thong_so": "42 m² · 1 giường 2 m · view biển"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng",
+  "nhan_phong": "14:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Nước chào mừng",
+   "Wi-Fi",
+   "Hồ bơi",
+   "Bãi biển riêng",
+   "Phòng gym",
+   "Trà, cà phê + 02 chai nước / ngày",
+   "Babycot (tùy tình trạng)",
+   "Setup phòng Honeymoon",
+   "Nhận phòng sớm nếu còn phòng",
+   "Miễn phí đón tiễn sân bay cho booking tối đa 10 khách, ở từ 2 đêm"
+  ],
+  "tre_em": [
+   "Trẻ 0–5 tuổi miễn phí ăn sáng, ngủ chung bố mẹ, tối đa 1 bé mỗi gia đình (bé thứ 2 có phụ thu)",
+   "Trẻ 6–11 tuổi ngủ chung bố mẹ, gồm ăn sáng (có phụ thu)",
+   "Từ 12 tuổi tính như người lớn",
+   "Có giường phụ (có phụ thu)"
+  ],
+  "ma": "Orange Resort"
+ },
+ {
+  "ten": "Levan Hotel",
+  "sao": 0,
+  "khu": "Dương Đông",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Superior",
+    "thong_so": ""
+   },
+   {
+    "ten": "Deluxe City",
+    "thong_so": "View thành phố"
+   },
+   {
+    "ten": "Deluxe Ocean",
+    "thong_so": "View biển"
+   },
+   {
+    "ten": "Deluxe Quad",
+    "thong_so": ""
+   },
+   {
+    "ten": "Superior Quad",
+    "thong_so": ""
+   },
+   {
+    "ten": "Suite Ocean",
+    "thong_so": "Suite · view biển"
+   },
+   {
+    "ten": "VIP Studio Suite Ocean",
+    "thong_so": "Studio suite · view biển"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ 6–11 tuổi có phụ thu",
+   "Có giường phụ (extra bed), gồm phụ thu ăn sáng (có phụ thu)"
+  ],
+  "ma": "Levan Hotel"
+ },
+ {
+  "ten": "PITO Hòn Thơm",
+  "sao": 0,
+  "khu": "An Thới / Địa Trung Hải",
+  "dia_chi": "Căn M6-32 Santo Port, Khu phố Hòn Thơm, Đặc khu Phú Quốc, tỉnh An Giang",
+  "phong": [
+   {
+    "ten": "Superior",
+    "thong_so": "19–22 m² · không bồn tắm · view nội khu · tối đa 2 người lớn + 1 trẻ dưới 6 tuổi"
+   },
+   {
+    "ten": "Deluxe Bathtub",
+    "thong_so": "27 m² · bồn tắm · city view · tối đa 2 người lớn + 1 trẻ dưới 6 tuổi"
+   },
+   {
+    "ten": "Premier Bathtub",
+    "thong_so": "26 m² · bồn tắm · một số phòng có tầm nhìn xéo ra biển · tối đa 2 người lớn + 1 trẻ dưới 6 tuổi"
+   },
+   {
+    "ten": "Cozy Panorama",
+    "thong_so": "20 m² · tầng 6 · không bồn tắm · city view · ban công riêng · tối đa 2 người lớn + 1 trẻ dưới 6 tuổi"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng cho 2 khách/phòng/đêm (mì hoặc bún hải sản, 07:00–09:30, tầng 6)",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Vé cáp treo Hòn Thơm khứ hồi, không giới hạn số lượt trong thời gian lưu trú",
+   "Vé vui chơi Sun World Hòn Thơm theo chính sách khách lưu trú, không giới hạn số lần",
+   "Wifi tốc độ cao toàn khách sạn",
+   "Giặt ủi theo định mức lưu trú",
+   "Xe điện 2 chiều giữa ga cáp treo và khách sạn"
+  ],
+  "tre_em": [
+   "Trẻ dưới 4 tuổi (dưới 1 m) miễn phí, ngủ chung giường với bố mẹ (tối đa 02 trẻ/phòng)",
+   "Trẻ từ 4 tuổi (1 m–1,4 m) miễn phí tiền phòng, ngủ chung giường với bố mẹ (tối đa 01 trẻ/phòng)",
+   "Trẻ từ 12 tuổi (trên 1,4 m) tính như người lớn, phải đặt phòng riêng",
+   "Sức chứa tối đa 02 người lớn + 01 trẻ dưới 6 tuổi, không kê được giường phụ"
+  ],
+  "ma": "PITO Hòn Thơm"
+ },
+ {
+  "ten": "Lalu Hotel",
+  "sao": 0,
+  "khu": "Bãi Trường",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Deluxe Double (Garden View / Pool View)",
+    "thong_so": "Hướng vườn hoặc hướng hồ bơi"
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [
+   "Trẻ từ 12 tuổi trở lên tính như người lớn",
+   "Trẻ 6 đến dưới 12 tuổi ở chung với bố mẹ không tính phí (tối đa 1 bé)"
+  ],
+  "ma": "Lalu Hotel"
+ },
+ {
+  "ten": "Sol by Meliá",
+  "sao": 5,
+  "khu": "Bãi Trường",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Standard Room",
+    "thong_so": ""
+   },
+   {
+    "ten": "Standard Ocean View",
+    "thong_so": "Hướng biển"
+   },
+   {
+    "ten": "Superior Room",
+    "thong_so": ""
+   },
+   {
+    "ten": "Superior Ocean View",
+    "thong_so": "Hướng biển"
+   },
+   {
+    "ten": "Superior Room With Pool Access",
+    "thong_so": "Có lối ra hồ bơi"
+   },
+   {
+    "ten": "Xtra Sol Junior Suite",
+    "thong_so": ""
+   },
+   {
+    "ten": "Xtra Sol Suite",
+    "thong_so": ""
+   }
+  ],
+  "an_sang": "",
+  "nhan_phong": "",
+  "tra_phong": "",
+  "tien_ich": [],
+  "tre_em": [],
+  "ma": "Sol by Meliá"
+ },
+ {
+  "ten": "Sailing Club Signature Resort",
+  "sao": 5,
+  "khu": "Bãi Trường",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "One Bedroom Pool Villa",
+    "thong_so": "Tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Two Bedroom Deluxe Pool Villa",
+    "thong_so": "Từ 269 m² · tối đa 4 người lớn + 2 trẻ em"
+   },
+   {
+    "ten": "Three Bedroom Pool Villa",
+    "thong_so": "271 m² · tối đa 6 người lớn + 3 trẻ em"
+   },
+   {
+    "ten": "Signature One Bedroom Pool Villa",
+    "thong_so": "Tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Signature Two Bedroom Deluxe Pool Villa",
+    "thong_so": "Từ 269 m² · tối đa 4 người lớn + 2 trẻ em"
+   },
+   {
+    "ten": "Signature Three Bedroom Pool Villa",
+    "thong_so": "285 m² · tối đa 6 người lớn + 3 trẻ em"
+   }
+  ],
+  "an_sang": "Đã gồm buffet sáng cho 2 người mỗi phòng ngủ",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Buffet sáng 2 người mỗi phòng ngủ",
+   "Nước chào mừng",
+   "Nước tinh khiết, trà, cà phê, máy pha cà phê",
+   "Bếp, máy rửa chén, máy giặt",
+   "Internet",
+   "Phòng gym",
+   "Kid Club",
+   "Hồ bơi chung",
+   "Hoạt động theo mùa",
+   "Hạng Signature thêm: tiện nghi chào đón, minibar bổ sung hằng ngày, trà chiều 15:00–17:00, 1 ly cocktail mỗi khách mỗi ngày 18:00–20:00 tại Sandals"
+  ],
+  "tre_em": [
+   "Không kê giường phụ",
+   "Trẻ dưới 6 tuổi ngủ giường có sẵn miễn phí",
+   "Cũi theo yêu cầu"
+  ],
+  "ma": "Sailing Club"
+ },
+ {
+  "ten": "Soul Boutique Hotel",
+  "sao": 0,
+  "khu": "Bãi Trường",
+  "dia_chi": "",
+  "phong": [
+   {
+    "ten": "Soul Deluxe Balcony Twin",
+    "thong_so": "2 giường đơn · hướng phố · tầng 1–2 · từ 22 m² + ban công 2 m² · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Soul Deluxe Balcony King",
+    "thong_so": "Giường King · hướng phố · tầng 1–2 · từ 22 m² + ban công 4 m² · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Soul Terrace King",
+    "thong_so": "Giường King · nhìn biển một phần · tầng 3 · từ 23 m² + sân hiên 12 m² · tối đa 2 người lớn + 1 trẻ em"
+   },
+   {
+    "ten": "Soul Ocean Suite",
+    "thong_so": "Giường King · nhìn biển một phần · tầng 1–2 · từ 40 m² + ban công 4 m² · tối đa 2 người lớn + 1 trẻ em hoặc 3 người lớn"
+   }
+  ],
+  "an_sang": "Đã gồm ăn sáng cho 2 người mỗi phòng",
+  "nhan_phong": "15:00",
+  "tra_phong": "12:00",
+  "tien_ich": [
+   "Ăn sáng 2 người mỗi phòng",
+   "Nước tinh khiết",
+   "Trà, cà phê",
+   "Internet",
+   "Hoạt động theo mùa"
+  ],
+  "tre_em": [
+   "Không kê giường phụ",
+   "Trẻ dưới 6 tuổi ngủ giường có sẵn miễn phí",
+   "Cũi theo yêu cầu"
+  ],
+  "ma": "Soul Boutique Hotel"
+ }
+]
