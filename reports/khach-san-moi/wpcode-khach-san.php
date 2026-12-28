@@ -411,9 +411,9 @@ function rooty_ks_trang( $id ) {
 	$h .= ( $phong ? '' : '<section id="chinh-sach" class="rt-section"><h2 class="rt-section-title">Chính sách</h2><ul class="rt-policy">' . implode( '', array_map( function ( $x ) {
 		return '<li>' . esc_html( $x ) . '</li>';
 	}, $cs ) ) . '</ul></section>' ) . '</div>';
-	// khung yêu cầu báo giá
+	// khung gửi yêu cầu đặt phòng (chị Hân 28/12/2026; vẫn chờ Rooty xác nhận)
 	$h .= '<aside class="rt-sidebar"><div class="rt-booking-card" id="rtBookingFormBox"><div class="rt-booking-banner">🏨 Đặt phòng qua Rooty Trip</div>'
-		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Yêu cầu tư vấn & báo giá</h3>'
+		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Gửi yêu cầu đặt phòng</h3>'
 		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nhan">Nhận phòng</label><input type="date" class="rt-input" id="rtks-nhan" required></div><div><label for="rtks-tra">Trả phòng</label><input type="date" class="rt-input" id="rtks-tra" required></div></div>'
 		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nl">Người lớn</label><input type="number" class="rt-input" id="rtks-nl" min="1" max="50" value="2"></div><div><label for="rtks-te">Trẻ em</label><input type="number" class="rt-input" id="rtks-te" min="0" max="30" value="0"></div></div>'
 		. '<div class="rt-form-group"><label>Phòng muốn đặt</label><div id="rtks-chon" class="rt-chon"><p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p></div></div>'
@@ -421,7 +421,7 @@ function rooty_ks_trang( $id ) {
 		. '<div class="rt-form-group"><label for="rtks-sdt">Số điện thoại / Zalo</label><input type="tel" class="rt-input" id="rtks-sdt" autocomplete="tel" placeholder="09xxxxxxxx" required></div>'
 		. ( $giamin ? '<div class="rt-price-box"><div class="rt-price-label">Giá phòng từ</div><div class="rt-price-main">' . number_format( $giamin, 0, ',', '.' ) . 'đ<small>/đêm</small></div><div class="rt-price-sub">Đã gồm thuế phí · giá theo ngày ở, Rooty xác nhận phòng trống rồi báo giá chốt</div></div>'
 			: '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>' )
-		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Báo Giá</button>'
+		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Đặt Phòng</button>'
 		. '<div class="rt-trust-list"><div><span class="rt-check">✓</span> Tư vấn miễn phí qua điện thoại / Zalo</div><div><span class="rt-check">✓</span> Phòng chỉ giữ khi Rooty đã xác nhận</div><div><span class="rt-check">✓</span> Đặt kèm vé VinWonders, tour, xe đưa đón</div></div>'
 		. '</form></div></aside></div></main></div>';
 	$ds = array();
