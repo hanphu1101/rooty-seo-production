@@ -1957,20 +1957,48 @@ const isExt = f => (f['Loại bài']||'') === (CFG.kinds||[])[1];
 function extMissing(f){ const m=[], geo=f['Chấm GEO']||'';
   if(!geo) m.push('chưa chấm GEO'); else if(/CHƯA qua cửa chặn/.test(geo)) m.push(`GEO ${f['Điểm GEO']}/100 chưa qua cửa chặn 🔒`);
   (CFG.extGates||[]).forEach(g=>{ if(f[g]!=='PASS') m.push(`${g} chưa PASS`); }); return m; }
-/* Tiêu chí cổng ↔ mục máy chấm GEO (chỉ những tiêu chí máy đo đúng nội dung; «thông tin chỉ Rooty có», «kinh nghiệm thật» máy chỉ đếm dấu hiệu nên để người) */
-const GATE_AUTO = {'Cổng 1-7':'h2q','Cổng 1-8':'empty','Cổng 1-10':'len','Cổng 1-11':'open','Cổng 1-12':'ans','Cổng 1-13':'table',
-  'Cổng 2-1':'open','Cổng 2-3':'ans','Cổng 2-4':'stand','Cổng 2-6':'table','Cổng 2-8':'facts','Cổng 2-19':'ilink','Cổng 2-20':'rank','Cổng 2-24':'srcend','Cổng 2-25':'clean25','Cổng 3-3':'pending'};
-function geoChecks(txt){ const out={}, K=[[/Mở đầu = câu trả lời/,'open'],[/bảng tóm tắt dữ kiện/,'table'],[/H2 là câu hỏi thật/,'h2q'],[/tiêu đề mục rỗng/,'empty'],
-    [/Độ dài 500/,'len'],[/Câu\/đoạn đầu sau mỗi H2/,'ans'],[/cắt rời vẫn hiểu/,'stand'],[/Dữ kiện dày/,'facts'],[/AggregateRating/,'rank'],[/CẦN KIỂM CHỨNG/,'pending'],[/nguồn tham khảo cụ thể ở cuối bài/,'srcend'],[/Văn phong không mùi AI/,'style'],[/Bản đăng sạch/,'clean'],[/^.{0,12}Link nội bộ: 3–8 link/,'ilink']];
-  String(txt||'').split('\n').forEach(l=>{ const m=/^(✅|❌) #\d+/.exec(l.trim()); if(!m) return; const k=K.find(([re])=>re.test(l)); if(k) out[k[1]] = m[1]==='✅'; });
-  if('clean' in out && 'style' in out) out.clean25 = out.clean && out.style;  // Cổng 2-25 = bản sạch + văn phong
-  return out; }
-function gateDetail(){ try{ return JSON.parse(CUR.fields['Chi tiết cổng']||'{}'); }catch{ return {}; } }
+/* Chấm cổng QC theo từng tiêu chí: cách kiểm (máy / AI / kết hợp / người), trạng thái, lý do, bằng chứng, gợi ý sửa.
+   Máy chủ tính trạng thái thực (dựa trên lần chấm GEO gần nhất); người chỉ đặt «Người đã duyệt», «Không đạt», «N/A» (có lý do). */
+const ST_CLS = {'Máy kiểm tra đạt':'c-ok','AI đánh giá đạt':'c-ok','Người đã duyệt':'c-ok','Không đạt':'c-bad','Chờ người duyệt':'c-warn','N/A':'','Chưa kiểm tra':''};
+const ST_PASS = ['Máy kiểm tra đạt','AI đánh giá đạt','Người đã duyệt'];
+async function drawGateBox(){
+  const box=$('#gateBox'); if(!box||!CUR) return; const gate=GATE_TAB, rid=CUR.record_id;
+  box.innerHTML='<p class="meta">Đang tải tiêu chí…</p>';
+  let all; try{ all=await api('GET',`/api/bai/${rid}/gates`); }catch(e){ box.innerHTML=`<p class="meta">${esc(e.message)}</p>`; return; }
+  if(GATE_TAB!==gate || !CUR || CUR.record_id!==rid) return;
+  const G=all[gate]; if(!G) return;
+  const eff = (r, sel) => sel==='Người đã duyệt' && r.machine===false ? 'Không đạt' : (sel || r.auto);
+  box.innerHTML = (G.stale?`<p class="hint" style="margin:0 0 6px">⚠ Bài đã được chấm GEO lại sau lần lưu cổng này — đọc lại các tiêu chí người đã duyệt rồi lưu lại.</p>`:'')
+    + `<p class="hint note" style="margin:0 0 6px"><b>MÁY</b> = máy chấm GEO đo, đạt là tính đạt · <b>AI</b> = AI đánh giá (chưa bật thì người chấm) · <b>KẾT HỢP</b> = máy đưa bằng chứng, người duyệt mới tính đạt · <b>NGƯỜI</b> = chỉ người. Máy báo chưa đạt thì không duyệt đạt được; N/A phải ghi lý do.</p>`
+    + G.rows.map(r=>`<div class="crit" data-id="${r.id}" style="display:block;padding:8px 0;border-bottom:1px solid var(--line,#e5e7eb)">
+        <div>${r.required?'<span class="b">B</span>':''}<span class="chip" style="font-size:11px;padding:1px 6px">${esc(r.method)}</span> ${esc(r.text.replace(/\*\*|\x60/g,''))}</div>
+        <div class="row" style="margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap">
+          <span class="chip gst ${ST_CLS[r.st]||''}" style="font-size:12px">${esc(r.st)}</span>
+          <select class="field gsel" style="width:auto;margin:0;padding:3px 6px">${[['','Tự động ('+r.auto+')'],['Người đã duyệt','Người đã duyệt'],['Không đạt','Không đạt'],['N/A','N/A (ghi lý do)']].map(([v,t])=>`<option value="${esc(v)}" ${v===r.set?'selected':''}>${esc(t)}</option>`).join('')}</select>
+          <input class="field gwhy" style="flex:1 1 200px;margin:0;padding:3px 6px" placeholder="Lý do (bắt buộc khi N/A)" value="${esc(r.set?r.why:'')}">
+        </div>
+        ${r.why && !r.set?`<div class="meta" style="margin-top:4px">${esc(r.why)}</div>`:''}
+        ${r.ev?`<details style="margin-top:4px"><summary class="meta">Bằng chứng máy</summary><pre class="cmd" style="white-space:pre-wrap;display:block;margin-top:4px">${esc(r.ev)}</pre></details>`:''}
+        ${r.fix?`<div class="meta" style="margin-top:4px;color:var(--bad)">Gợi ý sửa: ${esc(r.fix)}</div>`:''}
+      </div>`).join('')
+    + `<div class="verdict"><span id="vText"></span><button class="btn primary" id="gSave">Lưu kết quả ${gate}</button></div>
+       <label>Ghi chú khi chấm<textarea class="field" id="gNote">${esc(G.note||'')}</textarea></label>`;
+  const upd = ()=>{ const rows=G.rows.map(r=>{ const el=box.querySelector(`[data-id="${r.id}"]`), st=eff(r, el.querySelector('.gsel').value);
+      const chip=el.querySelector('.gst'); chip.textContent=st; chip.className=`chip gst ${ST_CLS[st]||''}`; return {...r, st}; });
+    const req=rows.filter(r=>r.required), opt=rows.filter(r=>!r.required && r.st!=='N/A');
+    const reqOk=req.filter(r=>ST_PASS.includes(r.st)||r.st==='N/A').length, optPct=opt.length?opt.filter(r=>ST_PASS.includes(r.st)).length/opt.length:1;
+    const pass = reqOk===req.length && optPct>=0.8;
+    $('#vText').innerHTML = `<b style="color:var(${pass?'--ok':'--bad'})">${pass?'PASS':'FAIL'}</b> · đạt ${rows.filter(r=>ST_PASS.includes(r.st)).length}/${rows.length} · bắt buộc ${reqOk}/${req.length}${opt.length?` · còn lại ${Math.round(optPct*100)}% (cần ≥80%)`:''} · N/A ${rows.filter(r=>r.st==='N/A').length}`; };
+  box.querySelectorAll('.gsel').forEach(x=>x.onchange=upd); upd();
+  $('#gSave').onclick = ()=>{ const items={};
+    box.querySelectorAll('[data-id]').forEach(el=>{ const st=el.querySelector('.gsel').value; if(st) items[el.dataset.id]={st, why:el.querySelector('.gwhy').value.trim()}; });
+    saveBai({gate, items, note:$('#gNote').value}, `Đã lưu ${gate}`); };
+}
 function drawBai(){
   const f = CUR.fields, ext = isExt(f), stages = ext ? CFG.extStages : CFG.stages, i = Math.max(0, stages.indexOf(f['Trạm']||'Hàng đợi'));
   $('#dTitle').textContent = f['Từ khoá'];
   const miss = ext && stages[i]==='Kiểm chuẩn' ? extMissing(f) : [];
-  const next = stages[i+1], prev = stages[i-1], needGate = ext ? null : CFG.gateToLeave[stages[i]], blocked = (needGate && f[needGate]!=='PASS') || miss.length>0, det = gateDetail();
+  const next = stages[i+1], prev = stages[i-1], needGate = ext ? null : CFG.gateToLeave[stages[i]], blocked = (needGate && f[needGate]!=='PASS') || miss.length>0;
   $('#dBody').innerHTML = `
     <div class="row" style="margin-top:0"><span class="chip ${cls(f['Trạng thái'])}">${esc(f['Trạng thái'])}</span><span class="meta">${esc(f['Slug'])}</span><span class="meta">· cập nhật ${fmtTime(f['Cập nhật lúc'])}</span></div>
     <div class="stepper" style="margin-top:12px">${stages.map((s,k)=>`<span class="${k<i?'done':k===i?'cur':''}" title="${esc(s)}">${esc(s.replace(/^\d · /,''))}</span>`).join('')}</div>
@@ -2044,23 +2072,7 @@ function drawBai(){
   $('#fKind').onchange = e=>saveBai({'Loại bài': e.target.value}, 'Đã đổi loại bài');
   document.querySelectorAll('#dBody .tab').forEach(el=>el.onclick=()=>{ GATE_TAB = el.dataset.g; drawBai(); });
   $('#mPrev').onclick = ()=>moveBai(prev); $('#mNext').onclick = ()=>moveBai(next);
-  // Bài viết sẵn: tiêu chí trùng với mục máy chấm GEO → tick sẵn theo lần chấm gần nhất (cổng chưa lưu lần nào),
-  // gắn nhãn «máy ✓ / máy ✗». Dữ kiện thật, kinh nghiệm thật, giọng văn, Cổng 4 vẫn để người tick.
-  const geo = ext ? geoChecks(f['Chấm GEO']) : {};
-  const machine = id => GATE_AUTO[id] in geo ? geo[GATE_AUTO[id]] : null;
-  const items = CFG.gates[GATE_TAB] || [], savedList = (det[GATE_TAB]||{}).checked||[];
-  const auto = ext && !savedList.length && Object.keys(geo).length;
-  const saved = new Set(auto ? items.filter(c=>machine(c.id)===true).map(c=>c.id) : savedList);
-  $('#gateBox').innerHTML = (ext && Object.keys(geo).length ? `<p class="hint note" style="margin:0 0 6px">Ô gắn <b>máy ✓</b> trùng với mục đã đạt ở lần chấm GEO gần nhất${auto?' và đã được tick sẵn':''}; <b>máy ✗</b> là máy thấy chưa đạt. Chị đọc lại, tick nốt các ô máy không kiểm được rồi bấm Lưu.</p>` : '')
-    + items.map(c=>{ const m=machine(c.id); return `<label class="crit"><input type="checkbox" value="${c.id}" ${saved.has(c.id)?'checked':''}><span>${c.required?'<span class="b">B</span>':''}${esc(c.text)}${m===null?'':` <span class="chip ${m?'c-ok':'c-bad'}" style="font-size:11px;padding:1px 6px">máy ${m?'✓':'✗'}</span>`}</span></label>`; }).join('')
-    + `<div class="verdict"><span id="vText"></span><button class="btn primary" id="gSave">Lưu kết quả ${GATE_TAB}</button></div>
-       <label>Ghi chú khi chấm<textarea class="field" id="gNote">${esc((det[GATE_TAB]||{}).note||'')}</textarea></label>`;
-  const upd = ()=>{ const ck=[...document.querySelectorAll('#gateBox input:checked')].map(x=>x.value);
-    const req=items.filter(c=>c.required), opt=items.filter(c=>!c.required), reqOk=req.every(c=>ck.includes(c.id));
-    const optPct = opt.length ? opt.filter(c=>ck.includes(c.id)).length/opt.length : 1, pass = reqOk && optPct>=0.8;
-    $('#vText').innerHTML = `<b style="color:var(${pass?'--ok':'--bad'})">${pass?'PASS':'FAIL'}</b> · ${ck.length}/${items.length} tiêu chí · bắt buộc ${req.filter(c=>ck.includes(c.id)).length}/${req.length}${opt.length?` · còn lại ${Math.round(optPct*100)}% (cần ≥80%)`:''}`; };
-  document.querySelectorAll('#gateBox input').forEach(x=>x.onchange=upd); upd();
-  $('#gSave').onclick = ()=>saveBai({gate: GATE_TAB, checked: [...document.querySelectorAll('#gateBox input:checked')].map(x=>x.value), note: $('#gNote').value}, `Đã lưu ${GATE_TAB}`);
+  drawGateBox();
   const INTENT_TIP = {'Thông tin':'Người đọc muốn học/tìm câu trả lời → bài blog, hướng dẫn, checklist. Trả lời ngay đầu bài, H2 là câu hỏi, có bảng dữ kiện.',
     'Điều hướng':'Người đọc tìm chính Rooty Trip → trang chủ, giới thiệu, liên hệ. Có hotline, địa chỉ, nút liên hệ rõ.',
     'Cân nhắc':'Người đọc đang so sánh trước khi mua → bài so sánh, review, top list. Có bảng so sánh, ưu/nhược, kết luận rõ, dẫn sang trang tour.',

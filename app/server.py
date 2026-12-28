@@ -198,8 +198,15 @@ def load_env() -> dict:
     return env
 
 
+def _gate_item(gid, text, required):
+    """Tách nhãn cách kiểm cuối dòng: [MÁY · h2q] / [AI] / [KẾT HỢP · srcend] / [NGƯỜI]."""
+    m = re.search(r"\s*\[(MÁY|AI|NGƯỜI|KẾT HỢP)(?:\s*·\s*([a-z0-9_]+))?\]\s*$", text)
+    method, key = (m.group(1), m.group(2) or "") if m else ("NGƯỜI", "")
+    return {"id": gid, "text": text[:m.start()].strip() if m else text.strip(), "required": required, "method": method, "key": key}
+
+
 def parse_gates() -> dict:
-    """Đọc tiêu chí từng cổng từ gates/*.md → {Cổng N: [{id, text, required}]}"""
+    """Đọc tiêu chí từng cổng từ gates/*.md → {Cổng N: [{id, text, required, method, key}]}"""
     out = {}
     for gate, fname in GATE_FILES.items():
         items = []
@@ -208,11 +215,11 @@ def parse_gates() -> dict:
             for line in p.read_text(encoding="utf-8").splitlines():
                 m = re.match(r"^\s*(\d+)\.\s+(\(B\)\s*)?(.+)$", line)
                 if m:
-                    items.append({"id": f"{gate}-{m.group(1)}", "text": m.group(3).strip(), "required": bool(m.group(2))})
+                    items.append(_gate_item(f"{gate}-{m.group(1)}", m.group(3), bool(m.group(2))))
                     continue
                 m = re.match(r"^\s*\[ \]\s+(.+)$", line)
                 if m:  # cổng 4 (người duyệt): mọi dòng đều bắt buộc
-                    items.append({"id": f"{gate}-{len(items)+1}", "text": m.group(1).strip(), "required": True})
+                    items.append(_gate_item(f"{gate}-{len(items)+1}", m.group(1), True))
         out[gate] = items
     return out
 
@@ -1003,16 +1010,149 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:80]
 
 
-def gate_verdict(gate, checked: list[str]):
-    items = GATES.get(gate, [])
-    if not items:
-        return "Chưa chấm", 0, 0
-    req = [i for i in items if i["required"]]
-    opt = [i for i in items if not i["required"]]
-    req_ok = all(i["id"] in checked for i in req)
-    opt_ok = (sum(i["id"] in checked for i in opt) / len(opt) >= 0.8) if opt else True
-    passed = sum(i["id"] in checked for i in items)
-    return ("PASS" if req_ok and opt_ok else "FAIL"), passed, len(items)
+# Trạng thái từng tiêu chí cổng QC. Người chỉ đặt được 3 trạng thái cuối; còn lại suy từ máy/AI.
+ST_NONE, ST_MAY, ST_AI, ST_WAIT = "Chưa kiểm tra", "Máy kiểm tra đạt", "AI đánh giá đạt", "Chờ người duyệt"
+ST_OK, ST_BAD, ST_NA = "Người đã duyệt", "Không đạt", "N/A"
+ST_PASS = (ST_MAY, ST_AI, ST_OK)
+# mục máy chấm GEO ↔ khoá trong nhãn [MÁY · khoá] ở gates/*.md (theo tên dòng trong GEO.render)
+GEO_KEYS = [(r"Mở đầu = câu trả lời", "open"), (r"bảng tóm tắt dữ kiện", "table"), (r"H2 là câu hỏi thật", "h2q"),
+            (r"tiêu đề mục rỗng", "empty"), (r"Độ dài 500", "len"), (r"Câu/đoạn đầu sau mỗi H2", "ans"),
+            (r"cắt rời vẫn hiểu", "stand"), (r"Dữ kiện dày", "facts"), (r"AggregateRating", "rank"),
+            (r"CẦN KIỂM CHỨNG", "pending"), (r"nguồn tham khảo cụ thể ở cuối bài", "srcend"),
+            (r"Văn phong không mùi AI", "style"), (r"Bản đăng sạch", "clean"), (r"^.{0,12}Link nội bộ: 3–8 link", "ilink")]
+
+
+def geo_machine(geo_text: str) -> dict:
+    """Kết quả máy từ lần chấm GEO gần nhất → {khoá: (đạt?, dòng bằng chứng)}."""
+    out, lines = {}, str(geo_text or "").split("\n")
+    for i, line in enumerate(lines):
+        m = re.match(r"^(✅|❌) #\d+", line.strip())
+        if not m:
+            continue
+        k = next((k for rx, k in GEO_KEYS if re.search(rx, line)), None)
+        if not k:
+            continue
+        ev = [line.strip()]
+        for x in lines[i + 1:i + 6]:  # các dòng thụt lề ngay sau = chi tiết của mục này
+            if not x.startswith("   ") or not x.strip():
+                break
+            ev.append(x.strip())
+        out[k] = (m.group(1) == "✅", "\n".join(ev))
+    if "clean" in out and "style" in out:  # Cổng 2-25 = bản sạch + văn phong
+        out["clean25"] = (out["clean"][0] and out["style"][0], out["clean"][1] + "\n" + out["style"][1])
+    return out
+
+
+def geo_version(f) -> str:
+    """Dấu phiên bản bài theo lần chấm GEO gần nhất (đổi nội dung → chấm lại → dấu đổi)."""
+    import hashlib
+    return hashlib.sha1(str(f.get("Chấm GEO") or "").encode("utf-8")).hexdigest()[:10]
+
+
+def gate_state(f, gate) -> dict:
+    """Trạng thái người đã lưu của 1 cổng; dữ liệu cũ (danh sách tick) đọc thành «Người đã duyệt»."""
+    try:
+        d = (json.loads(f.get("Chi tiết cổng") or "{}") or {}).get(gate) or {}
+    except json.JSONDecodeError:
+        d = {}
+    items = dict(d.get("items") or {})
+    if "items" not in d and d.get("checked"):
+        items = {cid: {"st": ST_OK, "why": "", "by": "người (dữ liệu cũ)", "at": d.get("at")} for cid in d["checked"]}
+    elif not d and f.get(gate) == "PASS":  # PASS chấm ngoài app (file _gate.md của dây chuyền) → giữ, coi như người đã duyệt
+        items = {c["id"]: {"st": ST_OK, "why": "PASS chấm trong _gate.md (trước khi có chấm từng tiêu chí)", "by": "dữ liệu cũ"}
+                 for c in GATES.get(gate, [])}
+    return {"items": items, "note": d.get("note", ""), "at": d.get("at"), "ver": d.get("ver", "")}
+
+
+def gate_eval(gate, f, items_state=None, machine=None) -> dict:
+    """Chấm 1 cổng: trạng thái thực của từng tiêu chí + kết luận.
+    PASS = 100% tiêu chí bắt buộc đạt (hoặc N/A có lý do) + ≥ 80% tiêu chí còn lại (trừ N/A).
+    Máy báo chưa đạt ở bản đang chấm → «Không đạt» dù người đã duyệt (GEO không thể FAIL mà QC PASS)."""
+    crits = GATES.get(gate, [])
+    machine = geo_machine(f.get("Chấm GEO")) if machine is None else machine
+    saved = gate_state(f, gate)["items"] if items_state is None else items_state
+    rows = []
+    for c in crits:
+        s = saved.get(c["id"]) or {}
+        m = machine.get(c["key"]) if c["key"] else None
+        ev, fix = (m[1] if m else ""), ""
+        st, why = s.get("st") or "", s.get("why", "")
+        auto = ((ST_MAY if c["method"] == "MÁY" else ST_WAIT) if m[0] else ST_BAD) if m else             (ST_WAIT if c["method"] in ("NGƯỜI", "KẾT HỢP") else ST_NONE)
+        if m and not m[0]:
+            fix = "Sửa theo dòng máy chấm ở bằng chứng rồi chấm GEO lại."
+        if st == ST_OK and m and not m[0]:
+            st, why = ST_BAD, "Máy báo chưa đạt ở bản đang chấm — người đã duyệt trước đó không còn hiệu lực."
+        elif st in (ST_OK, ST_BAD, ST_NA):
+            pass
+        elif m:
+            st = (ST_MAY if c["method"] == "MÁY" else ST_WAIT) if m[0] else ST_BAD
+            why = "Máy đo đạt" + ("" if c["method"] == "MÁY" else ", chờ người xác nhận") if m[0] else "Máy đo chưa đạt"
+        else:
+            st = ST_WAIT if c["method"] in ("NGƯỜI", "KẾT HỢP") else ST_NONE
+        rows.append({**c, "st": st, "why": why, "ev": ev, "fix": fix, "machine": None if m is None else m[0], "set": s.get("st") or "", "auto": auto,
+                     "by": s.get("by", ""), "at": s.get("at")})
+    app = [r for r in rows if r["st"] != ST_NA]
+    req = [r for r in rows if r["required"]]
+    opt = [r for r in app if not r["required"]]
+    req_ok = all(r["st"] in ST_PASS or r["st"] == ST_NA for r in req)
+    opt_pct = (sum(r["st"] in ST_PASS for r in opt) / len(opt)) if opt else 1.0
+    passed = sum(r["st"] in ST_PASS for r in rows)
+    verdict = "PASS" if rows and req_ok and opt_pct >= 0.8 else ("FAIL" if rows else "Chưa chấm")
+    return {"gate": gate, "verdict": verdict, "rows": rows, "passed": passed, "total": len(rows),
+            "applicable": len(app), "req_ok": sum(r["st"] in ST_PASS or r["st"] == ST_NA for r in req), "req": len(req),
+            "opt_pct": round(opt_pct * 100), "ver": geo_version(f)}
+
+
+def gate_items_from_body(gate, f, body) -> dict:
+    """Kiểm dữ liệu người gửi lên khi lưu cổng; trả về items đã hợp lệ (báo lỗi thay vì lưu sai)."""
+    crits = {c["id"]: c for c in GATES.get(gate, [])}
+    machine = geo_machine(f.get("Chấm GEO"))
+    old = gate_state(f, gate)["items"]
+    if "items" in body:
+        raw = body.get("items") or {}
+    else:  # kiểu cũ: danh sách tick → «Người đã duyệt»
+        raw = {cid: {"st": ST_OK} for cid in body.get("checked", [])}
+    out, errs = {}, []
+    for cid, v in raw.items():
+        c = crits.get(cid)
+        st, why = str((v or {}).get("st") or ""), str((v or {}).get("why") or "").strip()
+        if not c or not st:
+            continue
+        if st not in (ST_OK, ST_BAD, ST_NA):
+            errs.append(f"{cid}: trạng thái «{st}» chỉ máy/AI đặt được")
+            continue
+        m = machine.get(c["key"]) if c["key"] else None
+        no = cid.split("-")[-1]
+        if st == ST_OK and m and not m[0]:
+            errs.append(f"#{no}: máy chấm GEO báo chưa đạt ở bản đang chấm — sửa bài, chấm lại rồi mới duyệt")
+        elif st == ST_NA and len(why) < 5:
+            errs.append(f"#{no}: N/A phải ghi lý do")
+        elif st == ST_NA and m is not None:
+            errs.append(f"#{no}: máy đo được tiêu chí này nên không để N/A")
+        elif st == ST_NA and gate == "Cổng 4":
+            errs.append(f"#{no}: cổng 4 do người duyệt, không để N/A")
+        else:
+            prev = old.get(cid) or {}
+            same = prev.get("st") == st and prev.get("why", "") == why
+            out[cid] = prev if same else {"st": st, "why": why, "by": "người", "at": now_ms()}
+    if errs:
+        raise StoreError("Chưa lưu được: " + "; ".join(errs))
+    return out
+
+
+def regate(f) -> dict:
+    """Sau mỗi lần chấm GEO: tính lại kết luận các cổng đã chấm để QC luôn khớp kết quả máy."""
+    ch = {}
+    try:
+        det = json.loads(f.get("Chi tiết cổng") or "{}") or {}
+    except json.JSONDecodeError:
+        det = {}
+    for g in det:
+        if g in GATE_FILES:
+            v = gate_eval(g, f)["verdict"]
+            if f.get(g) != v:
+                ch[g] = v
+    return ch
 
 
 def api_create(body):
@@ -1119,14 +1259,17 @@ def api_update(record_id, body):
         gate = body["gate"]
         if gate not in GATE_FILES:
             raise StoreError("Cổng không hợp lệ")
-        checked = body.get("checked", [])
-        verdict, passed, total = gate_verdict(gate, checked)
+        items = gate_items_from_body(gate, f, body)
+        ev = gate_eval(gate, f, items)
+        verdict, passed, total = ev["verdict"], ev["passed"], ev["total"]
         detail = {}
         try:
             detail = json.loads(f.get("Chi tiết cổng") or "{}")
         except json.JSONDecodeError:
             pass
-        detail[gate] = {"checked": checked, "note": body.get("note", ""), "at": now_ms()}
+        # «checked» giữ cho chỗ đọc cũ = các tiêu chí đang tính đạt
+        detail[gate] = {"items": items, "checked": [r["id"] for r in ev["rows"] if r["st"] in ST_PASS],
+                        "note": body.get("note", ""), "at": now_ms(), "ver": ev["ver"]}
         changes[gate] = verdict
         changes["Chi tiết cổng"] = json.dumps(detail, ensure_ascii=False)
         if verdict == "FAIL":
@@ -2047,6 +2190,18 @@ def bai_versions(rid):
     return sorted(rows, key=lambda r: -(r["fields"].get("Lúc") or 0))
 
 
+def bai_gates(rid):
+    """Chấm từng tiêu chí của cả 4 cổng cho bài (trạng thái, cách kiểm, bằng chứng, gợi ý sửa)."""
+    f = find_bai(rid)["fields"]
+    out = {}
+    for g in GATE_FILES:
+        st = gate_state(f, g)
+        ev = gate_eval(g, f)
+        ev.update(note=st["note"], saved_at=st["at"], stale=bool(st["ver"]) and st["ver"] != ev["ver"])
+        out[g] = ev
+    return out
+
+
 def draft_check(body):
     """Chấm GEO bản nháp: link Google Docs (url) hoặc bài dán thẳng (html). Có record_id thì lưu điểm vào bài;
     save=true thì lưu thêm 1 phiên bản (nội dung + kết quả chấm) vào bảng «Phiên bản bài» để đối chiếu sau."""
@@ -2073,6 +2228,7 @@ def draft_check(body):
               "Cập nhật lúc": now_ms()}
         if url:
             ch["Link bản nháp"] = url
+        ch.update(regate({**f, **ch}))
         STORE.update(T_BAI, rid, ch)
         log(f"Chấm bản nháp GEO {res['score']}/100 · G3 {res['g3']}", f.get("Slug", ""), f.get("Trạm", ""))
         if body.get("save"):
@@ -2198,7 +2354,8 @@ def bai_geo(rid):
     res = GEO.check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")), brand=site_brand())
     if res.get("error"):
         raise StoreError(res["error"])
-    STORE.update(T_BAI, rid, {**_geo_fields(res), "Cập nhật lúc": now_ms()})
+    ch = _geo_fields(res)
+    STORE.update(T_BAI, rid, {**ch, **regate({**f, **ch}), "Cập nhật lúc": now_ms()})
     log(f"Chấm GEO {res['score']}/100 · G3 {res['g3']}", f.get("Slug", ""), f.get("Trạm", ""))
     return {"ok": True, "message": f"Điểm GEO {res['score']}/100 · G3 đạt {res['g3']} · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn")}
 
@@ -4537,6 +4694,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/bai/([\w-]+)/versions$", path)
         if m:
             return self._guard(lambda: bai_versions(m.group(1)))
+        m = re.match(r"^/api/bai/([\w-]+)/gates$", path)
+        if m:
+            return self._guard(lambda: bai_gates(m.group(1)))
         if path == "/api/log":
             return self._guard(lambda: sorted(STORE.list(T_LOG), key=lambda r: -(r["fields"].get("Thời gian") or 0))[:60])
         # file tĩnh

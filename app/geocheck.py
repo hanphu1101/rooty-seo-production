@@ -515,7 +515,7 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
         bw = brand.split()[0].lower()
         exp += [bw] * len(re.findall(r"" + re.escape(bw) + r"", body_txt.lower()))
     exp_kinds = sorted(set(exp))
-    C.append(_c(20, f"Có thông tin chỉ {brand} mới có (kinh nghiệm HDV/lễ tân, mẹo, giờ đẹp, ảnh tự chụp, giá khách thực đi) — máy đếm dấu hiệu, người xác nhận",
+    C.append(_c(20, f"Có thông tin chỉ {brand} mới có (kinh nghiệm HDV/lễ tân, mẹo, giờ đẹp, ảnh tự chụp, giá khách thực đi) — máy đếm dấu hiệu, người xác nhận; không dùng để chấm Information Gain (cổng 2 #22)",
                 len(exp) >= 3, f"{len(exp)} dấu hiệu: " + (", ".join(exp_kinds[:8]) or "không thấy")))
     if not own:
         leak = [m.group(0) for m in BRAND_RE.finditer(nfc(" ".join(bp.raw_after_h1)))]
