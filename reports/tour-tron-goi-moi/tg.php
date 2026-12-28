@@ -135,6 +135,16 @@ function rooty_tg_o_ct() {
 				),
 			),
 		),
+		array( 'key' => 'field_rttg_tab_gnd', 'label' => 'Giá theo ngày đi', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_gnd', 'name' => 'rt_tg_gia_ngay', 'label' => 'Giá người lớn theo ngày đi', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
+			'instructions' => 'Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá sản phẩm. Theo tháng: vd 01/01/2027 – 31/01/2027. «Đến ngày» trống = từ «Từ ngày» trở đi. Dòng trên được ưu tiên. Trẻ em tự tính theo % ở tab «4 ô đầu trang & giá». Ngày không khớp dòng nào = giá sản phẩm WooCommerce.',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_gnd_tu', 'name' => 'tu', 'label' => 'Từ ngày đi', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_den', 'name' => 'den', 'label' => 'Đến ngày đi (trống = trở đi)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
+				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_ghi', 'name' => 'ghi', 'label' => 'Ghi chú (hiện cho khách)', 'type' => 'text', 'placeholder' => 'vd Giá Tết Nguyên Đán' ),
+			),
+		),
 	);
 }
 
@@ -172,6 +182,11 @@ function rooty_tg_ct( $id ) {
 		$v = get_field( $o['name'], $id );
 		if ( null !== $v && '' !== trim( (string) $v ) ) {
 			$out[ substr( $o['name'], 6 ) ] = 'number' === $o['type'] ? (float) $v : trim( (string) $v );
+		}
+	}
+	foreach ( (array) get_field( 'rt_tg_gia_ngay', $id ) as $r ) {
+		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
+			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
 	}
 	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
@@ -224,14 +239,41 @@ add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
 		return;
 	}
+	// Khung riêng không hiện ở đâu (location không khớp): các ô được gắn vào khung «Single Product» bên dưới
 	acf_add_local_field_group( array(
 		'key'      => 'group_rttg_lt',
-		'title'    => 'Rooty · Bổ sung cho chi tiết tour trọn gói (giao diện mới) — nội dung chính sửa ở khung Single Product',
-		'menu_order' => 99,
+		'title'    => 'Rooty · Chi tiết tour trọn gói (giao diện mới)',
 		'position' => 'normal',
-		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'rooty_khong_hien' ) ) ),
 		'fields'   => rooty_tg_o_ct(),
 	) );
+} );
+
+/* Chị Hân 28/12/2026 «cho vào chung còn 1 khung»: ở 9 tour trọn gói, khung «Single Product» của theme có thêm các tab
+ * «4 ô đầu trang & giá», «Lịch trình (giao diện mới)», «Giá theo ngày đi»; nội dung Single Product nằm ở tab đầu «Nội dung tour». */
+function rooty_tg_dang_sua_tour() {
+	if ( ! is_admin() ) {
+		return false;
+	}
+	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0 );
+	return $id && rooty_tg_la_tour( $id );
+}
+add_filter( 'acf/load_fields', function ( $fields, $parent ) {
+	if ( empty( $parent['key'] ) || 'group_62f0caa71b6a2' !== $parent['key'] || ! rooty_tg_dang_sua_tour() ) {
+		return $fields;
+	}
+	array_unshift( $fields, array( 'key' => 'field_rttg_tab_nd', 'label' => 'Nội dung tour (trang cũ + mới)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
+	foreach ( rooty_tg_o_ct() as $o ) {
+		$fields[] = acf_get_field( $o['key'] ) ?: $o;
+	}
+	return $fields;
+}, 10, 2 );
+/* Khung Single Product luôn hiện và mở ở 9 tour trọn gói (dù đã tắt trong Screen Options) */
+add_action( 'admin_head-post.php', function () {
+	if ( rooty_tg_dang_sua_tour() ) {
+		echo '<style>#acf-group_62f0caa71b6a2{display:block!important}</style>';
+		echo "<script>document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('acf-group_62f0caa71b6a2');if(b){b.classList.remove('closed','hide-if-js');}});</script>";
+	}
 } );
 /* Các ô chỉ hiện ở 9 tour trọn gói */
 add_action( 'acf/init', function () {

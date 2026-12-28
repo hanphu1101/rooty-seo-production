@@ -134,6 +134,16 @@ function rooty_tg_o_ct() {
 				),
 			),
 		),
+		array( 'key' => 'field_rttg_tab_gnd', 'label' => 'Giá theo ngày đi', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_gnd', 'name' => 'rt_tg_gia_ngay', 'label' => 'Giá người lớn theo ngày đi', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
+			'instructions' => 'Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá sản phẩm. Theo tháng: vd 01/01/2027 – 31/01/2027. «Đến ngày» trống = từ «Từ ngày» trở đi. Dòng trên được ưu tiên. Trẻ em tự tính theo % ở tab «4 ô đầu trang & giá». Ngày không khớp dòng nào = giá sản phẩm WooCommerce.',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_gnd_tu', 'name' => 'tu', 'label' => 'Từ ngày đi', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_den', 'name' => 'den', 'label' => 'Đến ngày đi (trống = trở đi)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
+				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_ghi', 'name' => 'ghi', 'label' => 'Ghi chú (hiện cho khách)', 'type' => 'text', 'placeholder' => 'vd Giá Tết Nguyên Đán' ),
+			),
+		),
 	);
 }
 
@@ -171,6 +181,11 @@ function rooty_tg_ct( $id ) {
 		$v = get_field( $o['name'], $id );
 		if ( null !== $v && '' !== trim( (string) $v ) ) {
 			$out[ substr( $o['name'], 6 ) ] = 'number' === $o['type'] ? (float) $v : trim( (string) $v );
+		}
+	}
+	foreach ( (array) get_field( 'rt_tg_gia_ngay', $id ) as $r ) {
+		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
+			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
 	}
 	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
@@ -223,14 +238,41 @@ add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
 		return;
 	}
+	// Khung riêng không hiện ở đâu (location không khớp): các ô được gắn vào khung «Single Product» bên dưới
 	acf_add_local_field_group( array(
 		'key'      => 'group_rttg_lt',
-		'title'    => 'Rooty · Bổ sung cho chi tiết tour trọn gói (giao diện mới) — nội dung chính sửa ở khung Single Product',
-		'menu_order' => 99,
+		'title'    => 'Rooty · Chi tiết tour trọn gói (giao diện mới)',
 		'position' => 'normal',
-		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'rooty_khong_hien' ) ) ),
 		'fields'   => rooty_tg_o_ct(),
 	) );
+} );
+
+/* Chị Hân 28/12/2026 «cho vào chung còn 1 khung»: ở 9 tour trọn gói, khung «Single Product» của theme có thêm các tab
+ * «4 ô đầu trang & giá», «Lịch trình (giao diện mới)», «Giá theo ngày đi»; nội dung Single Product nằm ở tab đầu «Nội dung tour». */
+function rooty_tg_dang_sua_tour() {
+	if ( ! is_admin() ) {
+		return false;
+	}
+	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0 );
+	return $id && rooty_tg_la_tour( $id );
+}
+add_filter( 'acf/load_fields', function ( $fields, $parent ) {
+	if ( empty( $parent['key'] ) || 'group_62f0caa71b6a2' !== $parent['key'] || ! rooty_tg_dang_sua_tour() ) {
+		return $fields;
+	}
+	array_unshift( $fields, array( 'key' => 'field_rttg_tab_nd', 'label' => 'Nội dung tour (trang cũ + mới)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
+	foreach ( rooty_tg_o_ct() as $o ) {
+		$fields[] = acf_get_field( $o['key'] ) ?: $o;
+	}
+	return $fields;
+}, 10, 2 );
+/* Khung Single Product luôn hiện và mở ở 9 tour trọn gói (dù đã tắt trong Screen Options) */
+add_action( 'admin_head-post.php', function () {
+	if ( rooty_tg_dang_sua_tour() ) {
+		echo '<style>#acf-group_62f0caa71b6a2{display:block!important}</style>';
+		echo "<script>document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('acf-group_62f0caa71b6a2');if(b){b.classList.remove('closed','hide-if-js');}});</script>";
+	}
 } );
 /* Các ô chỉ hiện ở 9 tour trọn gói */
 add_action( 'acf/init', function () {
@@ -5277,7 +5319,8 @@ window.__tailwindConfig = {
   /* ---- Tính giá tour: giá theo số khách (CT7–CT10) + trẻ em 75%; khách sạn / vé: báo giá ---- */
   // Chị Hân 10/12/2026: bỏ lịch khởi hành & bảng giá theo ngày/số khách — chỉ một giá (giá tour trên web)
   function giaTheoKhach() {
-    activeTour.price = activeTour.basePrice;
+    var r = typeof rtGiaNgay === 'function' ? rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso) : null;
+    activeTour.price = r ? r.gia : activeTour.basePrice;
   }
   var lichSec = document.getElementById('td-calendar-grid');
   if (lichSec) {
@@ -5308,15 +5351,16 @@ window.__tailwindConfig = {
     var tatCa = [].concat.apply([], Object.keys(TOUR_CALENDAR).sort().map(function (m) { return TOUR_CALENDAR[m]; }));
     oNgay.style.display = 'none';
     oNgay.insertAdjacentHTML('afterend', '<input type="date" id="td-date-input" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-brand" min="' +
-      tatCa[0].iso + '" max="' + tatCa[tatCa.length - 1].iso + '" value="' + tourDateObj.iso + '" aria-label="Ngày khởi hành">');
+      rtNgayIso(1) + '" max="' + rtNgayIso(365) + '" value="' + tourDateObj.iso + '" aria-label="Ngày khởi hành">');
     document.getElementById('td-date-input').addEventListener('change', function () {
       var v = this.value, d = tatCa.filter(function (x) { return x.iso === v; })[0];
+      if (!d && v >= rtNgayIso(1) && v <= rtNgayIso(365)) d = { iso: v, label: v.slice(8, 10) + '/' + v.slice(5, 7), weekday: '', surcharge: 0, seats: 'Rooty xác nhận', hot: false, consultOnly: false };
       if (!d) { this.value = tourDateObj.iso; return; }
       tourMonth = v.slice(0, 7); tourDateObj = d;
       renderTourFlights(); updateTourStickyBox();
     });
   }
-  var lichCu = renderTourCalendar;
+  var lichGoc = renderTourCalendar, lichCu = function () { if (TOUR_CALENDAR[tourMonth]) lichGoc(); };
   window.renderTourCalendar = function () { giaTheoKhach(); lichCu(); };
   /* 4 ô điểm nổi bật đầu trang chi tiết Tour trọn gói / Combo (chị Hân 11/12/2026): Lịch trình & lưu trú · Trải nghiệm nổi bật ·
    * Đặc quyền Rooty Trip · Đưa đón & hỗ trợ. Nội dung lấy từ dữ liệu từng tour trên web (tên, điểm nổi bật, lịch trình);
@@ -5480,6 +5524,28 @@ window.__tailwindConfig = {
   if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();
 })();
 
+
+/* Ngày (giờ máy khách) cách hôm nay n ngày, dạng YYYY-MM-DD */
+function rtNgayIso(n) {
+  var d = new Date(); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+/* Dòng «Giá theo ngày đi» khớp ngày (dòng trên ưu tiên); null = giá sản phẩm */
+function rtGiaNgay(t, iso) {
+  var ds = (t && t.ct && t.ct.gnd) || [];
+  for (var i = 0; i < ds.length; i++) if (iso && iso >= ds[i].tu && iso <= ds[i].den) return ds[i];
+  return null;
+}
+/* Ghi «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá khi ngày đi có giá riêng */
+(function () {
+  var cu = window.updateTourStickyBox;
+  if (typeof cu !== 'function') return;
+  window.updateTourStickyBox = function () {
+    cu.apply(this, arguments);
+    var r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini');
+    if (r && e) e.textContent = 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.ghi ? ' · ' + r.ghi : '') + ' · ' + e.textContent;
+  };
+})();
 
 /* % giá trẻ em: ô «Giá trẻ em (%)» của sản phẩm; trống = tour có giá theo số khách (CT7–CT10) 75%, tour khác Rooty báo giá */
 function rtPT(t) {

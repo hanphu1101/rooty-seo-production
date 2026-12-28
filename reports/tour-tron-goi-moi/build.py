@@ -165,6 +165,43 @@ js = thay(js, "g('td-sb-infant-sub', 'Dưới 1m: miễn phí tour')", "g('td-sb
 js = thay(js, "g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT 8%'", "g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT 8%'")
 js = thay(js, "document.getElementById('td-itinerary-list').innerHTML = activeTour.itinerary.map(d => `",
           "document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `")
+# Lịch ẩn của mẫu chỉ có dữ liệu vài tháng: ngày đi ngoài các tháng đó thì không vẽ lịch (tránh lỗi)
+js = thay(js, "  var lichCu = renderTourCalendar;", "  var lichGoc = renderTourCalendar, lichCu = function () { if (TOUR_CALENDAR[tourMonth]) lichGoc(); };")
+# Giá theo ngày đi (chị Hân 28/12/2026): giá người lớn theo dòng «Giá theo ngày đi» khớp ngày khách chọn; ô ngày mở 12 tháng tới
+js = thay(js, """  function giaTheoKhach() {
+    activeTour.price = activeTour.basePrice;
+  }""", """  function giaTheoKhach() {
+    var r = typeof rtGiaNgay === 'function' ? rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso) : null;
+    activeTour.price = r ? r.gia : activeTour.basePrice;
+  }""")
+js = thay(js, """min="' +
+      tatCa[0].iso + '" max="' + tatCa[tatCa.length - 1].iso + '" value""", """min="' +
+      rtNgayIso(1) + '" max="' + rtNgayIso(365) + '" value""")
+js = thay(js, "      if (!d) { this.value = tourDateObj.iso; return; }",
+          "      if (!d && v >= rtNgayIso(1) && v <= rtNgayIso(365)) d = { iso: v, label: v.slice(8, 10) + '/' + v.slice(5, 7), weekday: '', surcharge: 0, seats: 'Rooty xác nhận', hot: false, consultOnly: false };\n      if (!d) { this.value = tourDateObj.iso; return; }")
+js += r"""
+/* Ngày (giờ máy khách) cách hôm nay n ngày, dạng YYYY-MM-DD */
+function rtNgayIso(n) {
+  var d = new Date(); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+/* Dòng «Giá theo ngày đi» khớp ngày (dòng trên ưu tiên); null = giá sản phẩm */
+function rtGiaNgay(t, iso) {
+  var ds = (t && t.ct && t.ct.gnd) || [];
+  for (var i = 0; i < ds.length; i++) if (iso && iso >= ds[i].tu && iso <= ds[i].den) return ds[i];
+  return null;
+}
+/* Ghi «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá khi ngày đi có giá riêng */
+(function () {
+  var cu = window.updateTourStickyBox;
+  if (typeof cu !== 'function') return;
+  window.updateTourStickyBox = function () {
+    cu.apply(this, arguments);
+    var r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini');
+    if (r && e) e.textContent = 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.ghi ? ' · ' + r.ghi : '') + ' · ' + e.textContent;
+  };
+})();
+"""
 js += r"""
 /* % giá trẻ em: ô «Giá trẻ em (%)» của sản phẩm; trống = tour có giá theo số khách (CT7–CT10) 75%, tour khác Rooty báo giá */
 function rtPT(t) {
