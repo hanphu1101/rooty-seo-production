@@ -53,12 +53,14 @@ add_action( 'acf/init', function () {
 			$f( 'anh_goc', 'Thư mục ảnh gốc của khách sạn (Drive, chỉ để đội tải ảnh — không hiện ngoài trang; tránh thư mục «Do Not Use»)', 'url', array() ),
 			$f( 'mo_ta', 'Giới thiệu (trống = câu tự ghép từ thông tin bên dưới)', 'textarea', array( 'rows' => 6, 'new_lines' => 'wpautop' ) ),
 			array( 'key' => 'field_rtks_tab_2', 'label' => '② Hạng phòng', 'name' => '', 'type' => 'tab', 'placement' => 'top' ),
-			$f( 'phong', 'Hạng phòng (giá hiện «Liên hệ báo giá»)', 'repeater', array(
+			$f( 'phong', 'Hạng phòng (ô «Giá từ» trống = hiện «Liên hệ báo giá»)', 'repeater', array(
 				'layout' => 'block', 'button_label' => 'Thêm hạng phòng', 'collapsed' => 'field_rtks_phong__ten',
 				'sub_fields' => array(
 					array( 'key' => 'field_rtks_phong__ten', 'name' => 'ten', 'label' => 'Tên hạng phòng', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
 					array( 'key' => 'field_rtks_phong__anh', 'name' => 'anh', 'label' => 'Ảnh phòng (khoảng 5 ảnh; ảnh đầu hiện trên thẻ)', 'type' => 'gallery', 'return_format' => 'array', 'preview_size' => 'thumbnail', 'insert' => 'append', 'max' => 8, 'wrapper' => array( 'width' => '20' ) ),
 					array( 'key' => 'field_rtks_phong__thong_so', 'name' => 'thong_so', 'label' => 'Thông số (diện tích · sức chứa · giường…)', 'type' => 'text', 'wrapper' => array( 'width' => '40' ) ),
+					array( 'key' => 'field_rtks_phong__gia', 'name' => 'gia', 'label' => 'Giá từ (VNĐ/đêm, đã gồm thuế phí — giá bán công khai; trống = «Liên hệ báo giá»)', 'type' => 'number', 'min' => 0, 'wrapper' => array( 'width' => '30' ) ),
+					array( 'key' => 'field_rtks_phong__mo_ta', 'name' => 'mo_ta', 'label' => 'Mô tả ngắn (hiện trong hộp «Thông tin phòng»)', 'type' => 'text', 'wrapper' => array( 'width' => '70' ) ),
 					array( 'key' => 'field_rtks_phong__uu_dai', 'name' => 'uu_dai', 'label' => 'Bao gồm (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '' ),
 				),
 			) ),
@@ -219,7 +221,10 @@ add_action( 'admin_init', function () {
 				$t = sanitize_text_field( $r['ten'] );
 				$o = $cu[ strtolower( $t ) ] ?? array();
 				return array( 'field_rtks_phong__ten' => $t, 'field_rtks_phong__thong_so' => sanitize_text_field( $r['thong_so'] ?? '' ) ?: ( $o['field_rtks_phong__thong_so'] ?? '' ),
-					'field_rtks_phong__anh' => $o['field_rtks_phong__anh'] ?? array(), 'field_rtks_phong__uu_dai' => $o['field_rtks_phong__uu_dai'] ?? '' );
+					'field_rtks_phong__anh' => $o['field_rtks_phong__anh'] ?? array(),
+					'field_rtks_phong__uu_dai' => ! empty( $r['uu_dai'] ) ? sanitize_textarea_field( implode( "\n", (array) $r['uu_dai'] ) ) : ( $o['field_rtks_phong__uu_dai'] ?? '' ),
+					'field_rtks_phong__gia' => ! empty( $r['gia'] ) ? (int) $r['gia'] : ( $o['field_rtks_phong__gia'] ?? '' ),
+					'field_rtks_phong__mo_ta' => ! empty( $r['mo_ta'] ) ? sanitize_text_field( $r['mo_ta'] ) : ( $o['field_rtks_phong__mo_ta'] ?? '' ) );
 			}, $ph ), $id );
 		}
 	}
@@ -276,6 +281,10 @@ function rooty_ks_trang( $id ) {
 	$phong = array_values( array_filter( (array) $g( 'phong' ), function ( $r ) {
 		return is_array( $r ) && '' !== trim( (string) ( $r['ten'] ?? '' ) );
 	} ) );
+	$giamin = min( array_merge( array( PHP_INT_MAX ), array_filter( array_map( function ( $r ) {
+		return (int) ( $r['gia'] ?? 0 );
+	}, $phong ) ) ) );
+	$giamin = PHP_INT_MAX === $giamin ? 0 : $giamin;
 	$map  = (string) $g( 'ban_do' );
 	$gan  = '';
 	if ( $dc ) {
@@ -337,6 +346,8 @@ function rooty_ks_trang( $id ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
 		foreach ( $phong as $pi => $r ) {
 			$uu = rooty_ks_dong( $r['uu_dai'] ?? '' );
+			$gia = (int) ( $r['gia'] ?? 0 );
+			$giah = $gia ? '<div class="rt-contact-price co-gia"><small>Giá từ</small><b>' . number_format( $gia, 0, ',', '.' ) . 'đ</b><small>/đêm · đã gồm thuế phí</small></div>' : '<div class="rt-contact-price">Liên hệ báo giá</div>';
 			$pa = array_values( array_filter( (array) ( $r['anh'] ?? array() ), 'is_array' ) );
 			$xem[ 'p' . $pi ] = $pa;
 			$tags = array_values( array_filter( array_map( 'trim', explode( '·', (string) ( $r['thong_so'] ?? '' ) ) ), 'strlen' ) );
@@ -347,10 +358,10 @@ function rooty_ks_trang( $id ) {
 			};
 			$h .= '<article class="rt-room-card' . ( $pa ? '' : ' khong-anh' ) . ( $pi > 3 ? ' rt-room-an' : '' ) . '" data-phong-i="' . $pi . '">' . ( $pa ? '<div class="rt-room-thumb" data-phong-i="' . $pi . '"><img src="' . esc_url( $pa[0]['sizes']['medium_large'] ?? $pa[0]['url'] ) . '" alt="' . esc_attr( $pa[0]['alt'] ?: $r['ten'] ) . '" loading="lazy">'
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
-				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( $uu, ' phu' )
+				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( array_slice( $uu, 0, 6 ), ' phu' ) . ( count( $uu ) > 6 ? '<p class="rt-room-them-ud">+' . ( count( $uu ) - 6 ) . ' quyền lợi khác · xem «Thông tin phòng»</p>' : '' )
 				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
-				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . '<div class="rt-contact-price">Liên hệ báo giá</div></template></div>'
-				. '<div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['mo_ta'] ) ? '<p class="rt-room-mota">' . $e( $r['mo_ta'] ) . '</p>' : '' ) . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . $giah . '</template></div>'
+				. '<div class="rt-room-action">' . $giah
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
 				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Chọn Phòng</button></div></article>';
 		}
@@ -379,7 +390,8 @@ function rooty_ks_trang( $id ) {
 		. '<div class="rt-form-group"><label>Phòng muốn đặt</label><div id="rtks-chon" class="rt-chon"><p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p></div></div>'
 		. '<div class="rt-form-group"><label for="rtks-ten">Họ tên</label><input type="text" class="rt-input" id="rtks-ten" autocomplete="name" required></div>'
 		. '<div class="rt-form-group"><label for="rtks-sdt">Số điện thoại / Zalo</label><input type="tel" class="rt-input" id="rtks-sdt" autocomplete="tel" placeholder="09xxxxxxxx" required></div>'
-		. '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>'
+		. ( $giamin ? '<div class="rt-price-box"><div class="rt-price-label">Giá phòng từ</div><div class="rt-price-main">' . number_format( $giamin, 0, ',', '.' ) . 'đ<small>/đêm</small></div><div class="rt-price-sub">Đã gồm thuế phí · giá theo ngày ở, Rooty xác nhận phòng trống rồi báo giá chốt</div></div>'
+			: '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>' )
 		. '<p class="rt-loi" id="rtks-loi" hidden></p><button type="submit" class="rt-btn-coral rt-btn-full">✉️ Gửi Yêu Cầu Báo Giá</button>'
 		. '<div class="rt-trust-list"><div><span class="rt-check">✓</span> Tư vấn miễn phí qua điện thoại / Zalo</div><div><span class="rt-check">✓</span> Phòng chỉ giữ khi Rooty đã xác nhận</div><div><span class="rt-check">✓</span> Đặt kèm vé VinWonders, tour, xe đưa đón</div></div>'
 		. '</form></div></aside></div></main></div>';
@@ -581,6 +593,17 @@ add_action( 'template_redirect', function () {
   .rt-hop-ben { border-left: 0; border-top: 1px solid var(--rt-border); padding: 16px; }
   .rt-ks .rt-subnav-nut { display: none; }
 }
+/* Giá từ (chị Hân 28/12/2026 — giống trang Routine: «Giá từ … /đêm») */
+.rt-ks .rt-contact-price.co-gia { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--rt-text-dark); font-weight: 500; }
+.rt-ks .rt-contact-price.co-gia small { font-size: 11.5px; color: var(--rt-text-muted); font-weight: 500; }
+.rt-ks .rt-contact-price.co-gia b { font-size: 19px; font-weight: 800; color: var(--rt-coral-dark); line-height: 1.2; }
+.rt-hop-nd .rt-contact-price.co-gia { align-items: flex-start; margin-top: 14px; }
+.rt-hop-nd .rt-room-mota { margin: 6px 0 12px; font-size: 14px; line-height: 1.55; color: var(--rt-text-dark); }
+.rt-ks .rt-price-main small { font-size: 13px; font-weight: 600; margin-left: 2px; }
+.rt-ks .rt-room-tags.phu li::before { content: "✓"; color: var(--rt-teal); font-weight: 700; }
+.rt-ks .rt-room-tags.phu li svg { display: none; }
+.rt-ks .rt-room-them-ud { margin: 6px 0 0; font-size: 12.5px; color: var(--rt-teal); font-weight: 600; }
+.rt-hop-nd .rt-room-tags.cot { grid-template-columns: 1fr; }
 RTKS;
 ?>
 </style>

@@ -168,3 +168,14 @@
   .rt-hop-ben { border-left: 0; border-top: 1px solid var(--rt-border); padding: 16px; }
   .rt-ks .rt-subnav-nut { display: none; }
 }
+/* Giá từ (chị Hân 28/12/2026 — giống trang Routine: «Giá từ … /đêm») */
+.rt-ks .rt-contact-price.co-gia { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--rt-text-dark); font-weight: 500; }
+.rt-ks .rt-contact-price.co-gia small { font-size: 11.5px; color: var(--rt-text-muted); font-weight: 500; }
+.rt-ks .rt-contact-price.co-gia b { font-size: 19px; font-weight: 800; color: var(--rt-coral-dark); line-height: 1.2; }
+.rt-hop-nd .rt-contact-price.co-gia { align-items: flex-start; margin-top: 14px; }
+.rt-hop-nd .rt-room-mota { margin: 6px 0 12px; font-size: 14px; line-height: 1.55; color: var(--rt-text-dark); }
+.rt-ks .rt-price-main small { font-size: 13px; font-weight: 600; margin-left: 2px; }
+.rt-ks .rt-room-tags.phu li::before { content: "✓"; color: var(--rt-teal); font-weight: 700; }
+.rt-ks .rt-room-tags.phu li svg { display: none; }
+.rt-ks .rt-room-them-ud { margin: 6px 0 0; font-size: 12.5px; color: var(--rt-teal); font-weight: 600; }
+.rt-hop-nd .rt-room-tags.cot { grid-template-columns: 1fr; }
