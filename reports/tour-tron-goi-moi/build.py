@@ -157,15 +157,6 @@ js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalo
 # Chị Hân 28/12/2026: chi tiết tour trọn gói hiện lại mục «Phân bổ khách sạn theo từng đêm» (combo vẫn ẩn)
 js = thay(js, "  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];",
           "  ['#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];")
-# Lịch trình kiểu tour trong ngày (chị Hân 28/12/2026 «làm kiểu này»): mốc «giờ/buổi · tiêu đề» chữ xanh đậm + chấm,
-# các dòng không giờ nằm dưới mốc trước đó (đoạn văn; dòng có danh sách = tiêu đề phụ đậm + gạch đầu dòng). Không tự đặt giờ.
-js = thay(js, """              ${d.slots.map(s => `
-                <div class="relative">
-                  <span class="w-2.5 h-2.5 rounded-full bg-brand-accent ring-4 ring-white absolute -left-[21px] top-1"></span>
-                  <div class="text-xs font-extrabold text-brand">${s.time}</div>
-                  <div class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${s.desc}</div>
-                </div>
-              `).join('')}""", """              ${d.html || (typeof rtMoc === 'function' ? rtMoc(d.slots) : '')}""")
 # Lịch trình nhập tay trong CMS (ô «Lịch trình (giao diện mới)» của sản phẩm) thay cho lịch trình tự đọc
 js = thay(js, "te = t.tiers && t.tiers.length ? Math.round(t.price * 0.75) : 0;",
           "pt = rtPT(t), te = pt ? Math.round(t.price * pt / 100) : 0;")
@@ -192,12 +183,54 @@ function rtCT(t) {
   var h2 = [].filter.call(document.querySelectorAll('#page-tour-detail section h2'), function (h) { return /Bao gồm/i.test(h.textContent); })[0];
   var sec = h2 && h2.closest('section');
   if (sec && c.bao_gom) {
-    var luoi = sec.querySelector('.grid');
-    if (luoi) { var bg = document.createElement('div'); bg.className = 'rt-bg'; bg.innerHTML = c.bao_gom; luoi.replaceWith(bg); }
+    // tách nội dung «Tour bao gồm» của Single Product theo tiêu đề: bao gồm · không/chưa bao gồm · quà tặng · lưu ý
+    var tam = document.createElement('div'); tam.innerHTML = c.bao_gom;
+    // bảng (vd so sánh gói) giữ nguyên dạng bảng, đặt dưới 2 cột; câu dẫn ngay trước bảng làm tiêu đề bảng
+    var bang = [].map.call(tam.querySelectorAll('table'), function (tb) {
+      var truoc = tb.previousElementSibling, tieu = '';
+      if (truoc && truoc.tagName === 'P' && truoc.textContent.trim().length <= 120) { tieu = truoc.textContent.trim(); truoc.remove(); }
+      tb.remove();
+      return '<div class="rt-bang">' + (tieu ? '<strong class="text-slate-900 block mb-2">' + tieu.replace(/</g, '&lt;') + '</strong>' : '') + '<div class="rt-bang-cuon">' + tb.outerHTML + '</div></div>';
+    });
+    var phan = { bao: [], chua: [], qua: [], luu: [] }, cur = 'bao';
+    [].forEach.call(tam.querySelectorAll('li, p, h1, h2, h3, h4, h5'), function (n) {
+      if (n.tagName !== 'LI' && n.closest('li')) return;
+      var t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var tieu = /^H/.test(n.tagName) || (n.tagName === 'P' && t.length <= 70 && (/:$/.test(t) || (n.querySelector('strong,b') && n.querySelector('strong,b').textContent.trim() === t)));
+      if (tieu) {
+        if (/không bao gồm|chưa bao gồm/i.test(t)) { cur = 'chua'; return; }
+        if (/quà tặng/i.test(t)) { cur = 'qua'; return; }
+        if (/^lưu ý/i.test(t)) { cur = 'luu'; return; }
+        if (/bao gồm/i.test(t)) { cur = 'bao'; return; }
+        phan[cur].push({ nhom: t.replace(/:$/, '') }); return;
+      }
+      if (n.tagName === 'P' && !phan[cur].length && /bao gồm|dưới đây|các khoản/i.test(t)) return; // câu dẫn đầu mục
+      phan[cur].push({ html: n.innerHTML.trim() });
+    });
+    var ve = function (ds) {
+      return ds.map(function (x) {
+        return x.nhom ? '<li class="font-extrabold text-slate-900 pt-1">' + x.nhom.replace(/</g, '&lt;') + '</li>' : '<li>• ' + x.html + '</li>';
+      }).join('');
+    };
+    var cot = sec.querySelectorAll('.grid ul');
+    if (cot[0]) cot[0].innerHTML = ve(phan.bao) + (phan.qua.length ? '<li class="font-extrabold text-amber-700 pt-1">🎁 Quà tặng</li>' + ve(phan.qua) : '');
+    if (cot[1]) cot[1].innerHTML = phan.chua.length ? ve(phan.chua) : '<li>• Rooty tư vấn cụ thể khi báo giá.</li>';
+    if (bang.length && cot[0]) cot[0].closest('.grid').insertAdjacentHTML('afterend', bang.join(''));
+    if (phan.luu.length) {
+      var hop = sec.querySelector('.bg-slate-50');
+      if (hop) hop.insertAdjacentHTML('beforeend', '<div class="pt-2 border-t border-slate-200"><strong class="text-slate-900 block mb-1">📌 Lưu ý:</strong>' +
+        phan.luu.map(function (x) { return x.nhom ? '<strong>' + x.nhom.replace(/</g, '&lt;') + '</strong><br>' : '• ' + x.html + '<br>'; }).join('') + '</div>');
+    }
   }
   if (sec && c.tre_em) {
     var qd = sec.querySelector('.bg-slate-50 > div');
-    if (qd) qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong><div class="rt-bg">' + c.tre_em + '</div>';
+    if (qd) {
+      var te = document.createElement('div'); te.innerHTML = c.tre_em;
+      var dong = [].map.call(te.querySelectorAll('li'), function (li) { return '• ' + li.innerHTML.trim(); });
+      if (!dong.length) dong = [te.innerHTML];
+      qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong>' + dong.join('<br>');
+    }
   }
   // ô chọn ngày được tạo sau khi trang dựng xong → chờ rồi dời lên đầu khối số khách
   var lan = 0;
@@ -211,65 +244,15 @@ function rtCT(t) {
 }
 function rtLT(t) {
   var x = ((window.RT_TG_SP || {})[t && t.slug] || {}).lt;
-  if (!x || !/^\s*##(?!#)/m.test(x)) return null;
+  if (!x || !x.length) return null;
   var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var ngay = [], d = null, m = null, ds = null;
-  var moc = function (t, ti) { m = { t: t, ti: ti, h: '' }; d.moc.push(m); ds = null; };
-  x.split(/\r?\n/).forEach(function (l) {
-    l = l.trim();
-    if (!l) return;
-    var k;
-    if ((k = l.match(/^##(?!#)\s*(.*)$/))) {
-      var p = k[1].split('|').map(function (s) { return s.trim(); });
-      d = { day: e((p[0] || 'Ngày ' + (ngay.length + 1)).toUpperCase()), title: e(p[1] || ''), meals: e(p[2] || 'Theo chương trình'), moc: [] };
-      ngay.push(d); m = null; ds = null; return;
-    }
-    if (!d) return;
-    if ((k = l.match(/^@\s*(.*)$/))) {
-      var q = k[1].split(/\s+·\s+/);
-      moc(e(q[0] || ''), e(q.slice(1).join(' · '))); return;
-    }
-    if (!m) moc('', '');
-    if ((k = l.match(/^###\s*(.*)$/))) { m.h += '<div class="rt-moc-phu">' + e(k[1]) + '</div>'; ds = null; return; }
-    if ((k = l.match(/^[-•]\s*(.*)$/))) {
-      if (!ds) { m.h += '<ul class="rt-it-sub"></ul>'; ds = true; }
-      m.h = m.h.replace(/<\/ul>$/, '<li>' + e(k[1]) + '</li></ul>'); return;
-    }
-    m.h += '<p>' + e(l) + '</p>'; ds = null;
+  var gio = /^(\d|Buổi|Sáng|Trưa|Chiều|Tối|Đêm)/i;
+  return x.map(function (d, i) {
+    return { day: 'NGÀY ' + (i + 1), title: e(d.ten || ''), meals: e(d.an || 'Theo chương trình'), slots: (d.moc || []).map(function (m) {
+      var laGio = gio.test(m.gio), dau = laGio ? m.ten : [m.gio, m.ten].filter(Boolean).join(' – ');
+      return { time: laGio ? e(m.gio) : '', desc: (dau ? '<div class="text-slate-800">' + e(dau) + '</div>' : '') + (m.nd ? '<div class="rt-lt-nd">' + m.nd + '</div>' : '') };
+    }) };
   });
-  if (!ngay.length) return null;
-  return ngay.map(function (d) {
-    return { day: d.day, title: d.title, meals: d.meals, slots: [], html: d.moc.map(function (m) {
-      var tieu = [m.t, m.ti].filter(Boolean).join(' · ');
-      return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') + (m.h ? '<div class="rt-moc-noi">' + m.h + '</div>' : '') + '</div>';
-    }).join('') };
-  });
-}
-"""
-js += r"""
-function rtMoc(slots) {
-  var out = [], cur = null;
-  (slots || []).forEach(function (s) {
-    if (s.time) { cur = { t: s.time, d: s.desc, body: [] }; out.push(cur); }
-    else if (cur) cur.body.push(s.desc);
-    else out.push({ t: '', d: s.desc, body: [] });
-  });
-  var tron = function (h) { return String(h || '').replace(/<[^>]+>/g, ''); };
-  var muc = function (h) {
-    var i = String(h).indexOf('<ul');
-    if (i > 0) return '<div class="rt-moc-phu">' + h.slice(0, i).replace(/:\s*$/, '') + '</div>' + h.slice(i);
-    return '<p>' + h + '</p>';
-  };
-  return out.map(function (m) {
-    var body = m.body.slice(), tieu = '';
-    if (m.t) {
-      var ngan = tron(m.d).length <= 70 && String(m.d).indexOf('<ul') < 0;
-      tieu = m.t + (ngan ? ' · ' + tron(m.d).replace(/\.\s*$/, '') : '');
-      if (!ngan) body.unshift(m.d);
-    } else body.unshift(m.d);
-    return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') +
-      (body.length ? '<div class="rt-moc-noi">' + body.map(muc).join('') + '</div>' : '') + '</div>';
-  }).join('');
 }
 """
 # Bỏ «Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên» (xe máy / ô tô) ở chi tiết tour

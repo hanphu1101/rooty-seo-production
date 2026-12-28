@@ -69,7 +69,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
-			'lt'    => function_exists( 'get_field' ) ? (string) get_field( 'rt_tg_lich_trinh', $p->ID ) : '',
+			'lt'    => rooty_tg_lt( $p->ID ),
 			'ct'    => rooty_tg_ct( $p->ID ),
 		);
 	}
@@ -119,15 +119,44 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),
 		array( 'key' => 'field_rttg_te_pt', 'name' => 'rt_tg_te_pt', 'label' => 'Giá trẻ em (% giá người lớn)', 'type' => 'number', 'min' => 0, 'max' => 100, 'wrapper' => array( 'width' => 33 ),
 			'instructions' => 'vd 75. Trống = tour CT7–CT10 tính 75%, tour khác Rooty báo giá. 0 = Rooty báo giá.' ),
-		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình hiển thị (giao diện mới)', 'type' => 'tab' ),
-		array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình trình bày theo mốc (trống = lấy lịch trình trong Single Product)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
-			'instructions' => "Mỗi dòng một phần:
-## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
-@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
-### Tiêu đề phụ (vd tên đảo)
-- Gạch đầu dòng
-Dòng thường = đoạn mô tả." ),
+		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình (giao diện mới)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_ltn', 'name' => 'rt_tg_lt_ngay', 'label' => 'Lịch trình từng ngày', 'type' => 'repeater', 'layout' => 'block',
+			'button_label' => '+ Thêm ngày', 'collapsed' => 'field_rttg_ltn_ten',
+			'instructions' => 'Trống = lấy lịch trình trong khung Single Product. Mỗi ngày thêm các mốc theo thứ tự; giờ không rõ thì ghi Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối hoặc để trống.',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_ltn_ten', 'name' => 'tieu_de', 'label' => 'Tiêu đề ngày', 'type' => 'text', 'wrapper' => array( 'width' => 65 ), 'placeholder' => 'vd Đón khách – Khám phá Nam Đảo' ),
+				array( 'key' => 'field_rttg_ltn_an', 'name' => 'bua_an', 'label' => 'Bữa ăn', 'type' => 'text', 'wrapper' => array( 'width' => 35 ), 'placeholder' => 'vd Ăn trưa · Ăn tối' ),
+				array( 'key' => 'field_rttg_ltn_moc', 'name' => 'moc', 'label' => 'Các mốc trong ngày', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm mốc',
+					'sub_fields' => array(
+						array( 'key' => 'field_rttg_ltm_gio', 'name' => 'gio', 'label' => 'Giờ / buổi', 'type' => 'text', 'wrapper' => array( 'width' => 25 ), 'placeholder' => '08:30 hoặc Buổi sáng' ),
+						array( 'key' => 'field_rttg_ltm_ten', 'name' => 'tieu_de', 'label' => 'Việc làm', 'type' => 'text', 'wrapper' => array( 'width' => 75 ), 'placeholder' => 'vd Đi cáp treo Hòn Thơm' ),
+						array( 'key' => 'field_rttg_ltm_nd', 'name' => 'noi_dung', 'label' => 'Mô tả thêm (không bắt buộc)', 'type' => 'wysiwyg', 'toolbar' => 'basic', 'media_upload' => 0, 'tabs' => 'visual' ),
+					),
+				),
+			),
+		),
 	);
+}
+
+/** Lịch trình nhập theo ngày / mốc (ô «Lịch trình (giao diện mới)»); rỗng = trang lấy lịch trình Single Product. */
+function rooty_tg_lt( $id ) {
+	$out = array();
+	if ( ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( (array) get_field( 'rt_tg_lt_ngay', $id ) as $n ) {
+		if ( ! is_array( $n ) ) {
+			continue;
+		}
+		$moc = array();
+		foreach ( (array) ( $n['moc'] ?? array() ) as $m ) {
+			if ( is_array( $m ) && ( '' !== trim( (string) $m['gio'] ) || '' !== trim( (string) $m['tieu_de'] ) || '' !== trim( wp_strip_all_tags( (string) $m['noi_dung'] ) ) ) ) {
+				$moc[] = array( 'gio' => trim( (string) $m['gio'] ), 'ten' => trim( (string) $m['tieu_de'] ), 'nd' => wp_kses_post( (string) $m['noi_dung'] ) );
+			}
+		}
+		$out[] = array( 'ten' => trim( (string) $n['tieu_de'] ), 'an' => trim( (string) $n['bua_an'] ), 'moc' => $moc );
+	}
+	return $out;
 }
 
 /** Nội dung chi tiết tour: khung Single Product có sẵn + các ô bổ sung (chỉ ô có nhập). */
@@ -137,7 +166,7 @@ function rooty_tg_ct( $id ) {
 		return (object) $out;
 	}
 	foreach ( rooty_tg_o_ct() as $o ) {
-		if ( empty( $o['name'] ) || 'rt_tg_lich_trinh' === $o['name'] ) {
+		if ( empty( $o['name'] ) || 'repeater' === $o['type'] ) {
 			continue;
 		}
 		$v = get_field( $o['name'], $id );
@@ -212,6 +241,25 @@ add_action( 'acf/init', function () {
 			return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
 		} );
 	}
+} );
+
+/* Ô «Mô tả thêm» của mốc lịch trình: font có dấu tiếng Việt rõ (Georgia mặc định của khung soạn thảo hiện dấu lệch). */
+add_action( 'acf/input/admin_footer', function () {
+	?>
+<script>
+(function () {
+	var font = function (ed) {
+		var ta = document.getElementById(ed.id), b = ed.getBody && ed.getBody();
+		if (b && ta && ta.closest('[data-key="field_rttg_ltm_nd"]')) { b.style.fontFamily = 'Arial, Helvetica, sans-serif'; b.style.fontSize = '14px'; b.style.lineHeight = '1.6'; }
+	};
+	if (window.acf) acf.addAction('wysiwyg_tinymce_init', function (ed) { font(ed); });
+	var lan = 0, t = setInterval(function () { // khung mở sau (tab, dòng mới) → quét lại vài giây
+		(window.tinymce && tinymce.editors || []).forEach(function (ed) { if (ed.initialized) font(ed); });
+		if (++lan > 20) clearInterval(t);
+	}, 500);
+})();
+</script>
+	<?php
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */

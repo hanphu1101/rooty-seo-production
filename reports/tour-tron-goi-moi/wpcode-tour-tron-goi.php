@@ -68,7 +68,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
-			'lt'    => function_exists( 'get_field' ) ? (string) get_field( 'rt_tg_lich_trinh', $p->ID ) : '',
+			'lt'    => rooty_tg_lt( $p->ID ),
 			'ct'    => rooty_tg_ct( $p->ID ),
 		);
 	}
@@ -118,15 +118,44 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),
 		array( 'key' => 'field_rttg_te_pt', 'name' => 'rt_tg_te_pt', 'label' => 'Giá trẻ em (% giá người lớn)', 'type' => 'number', 'min' => 0, 'max' => 100, 'wrapper' => array( 'width' => 33 ),
 			'instructions' => 'vd 75. Trống = tour CT7–CT10 tính 75%, tour khác Rooty báo giá. 0 = Rooty báo giá.' ),
-		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình hiển thị (giao diện mới)', 'type' => 'tab' ),
-		array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình trình bày theo mốc (trống = lấy lịch trình trong Single Product)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
-			'instructions' => "Mỗi dòng một phần:
-## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
-@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
-### Tiêu đề phụ (vd tên đảo)
-- Gạch đầu dòng
-Dòng thường = đoạn mô tả." ),
+		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình (giao diện mới)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_ltn', 'name' => 'rt_tg_lt_ngay', 'label' => 'Lịch trình từng ngày', 'type' => 'repeater', 'layout' => 'block',
+			'button_label' => '+ Thêm ngày', 'collapsed' => 'field_rttg_ltn_ten',
+			'instructions' => 'Trống = lấy lịch trình trong khung Single Product. Mỗi ngày thêm các mốc theo thứ tự; giờ không rõ thì ghi Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối hoặc để trống.',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_ltn_ten', 'name' => 'tieu_de', 'label' => 'Tiêu đề ngày', 'type' => 'text', 'wrapper' => array( 'width' => 65 ), 'placeholder' => 'vd Đón khách – Khám phá Nam Đảo' ),
+				array( 'key' => 'field_rttg_ltn_an', 'name' => 'bua_an', 'label' => 'Bữa ăn', 'type' => 'text', 'wrapper' => array( 'width' => 35 ), 'placeholder' => 'vd Ăn trưa · Ăn tối' ),
+				array( 'key' => 'field_rttg_ltn_moc', 'name' => 'moc', 'label' => 'Các mốc trong ngày', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm mốc',
+					'sub_fields' => array(
+						array( 'key' => 'field_rttg_ltm_gio', 'name' => 'gio', 'label' => 'Giờ / buổi', 'type' => 'text', 'wrapper' => array( 'width' => 25 ), 'placeholder' => '08:30 hoặc Buổi sáng' ),
+						array( 'key' => 'field_rttg_ltm_ten', 'name' => 'tieu_de', 'label' => 'Việc làm', 'type' => 'text', 'wrapper' => array( 'width' => 75 ), 'placeholder' => 'vd Đi cáp treo Hòn Thơm' ),
+						array( 'key' => 'field_rttg_ltm_nd', 'name' => 'noi_dung', 'label' => 'Mô tả thêm (không bắt buộc)', 'type' => 'wysiwyg', 'toolbar' => 'basic', 'media_upload' => 0, 'tabs' => 'visual' ),
+					),
+				),
+			),
+		),
 	);
+}
+
+/** Lịch trình nhập theo ngày / mốc (ô «Lịch trình (giao diện mới)»); rỗng = trang lấy lịch trình Single Product. */
+function rooty_tg_lt( $id ) {
+	$out = array();
+	if ( ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( (array) get_field( 'rt_tg_lt_ngay', $id ) as $n ) {
+		if ( ! is_array( $n ) ) {
+			continue;
+		}
+		$moc = array();
+		foreach ( (array) ( $n['moc'] ?? array() ) as $m ) {
+			if ( is_array( $m ) && ( '' !== trim( (string) $m['gio'] ) || '' !== trim( (string) $m['tieu_de'] ) || '' !== trim( wp_strip_all_tags( (string) $m['noi_dung'] ) ) ) ) {
+				$moc[] = array( 'gio' => trim( (string) $m['gio'] ), 'ten' => trim( (string) $m['tieu_de'] ), 'nd' => wp_kses_post( (string) $m['noi_dung'] ) );
+			}
+		}
+		$out[] = array( 'ten' => trim( (string) $n['tieu_de'] ), 'an' => trim( (string) $n['bua_an'] ), 'moc' => $moc );
+	}
+	return $out;
 }
 
 /** Nội dung chi tiết tour: khung Single Product có sẵn + các ô bổ sung (chỉ ô có nhập). */
@@ -136,7 +165,7 @@ function rooty_tg_ct( $id ) {
 		return (object) $out;
 	}
 	foreach ( rooty_tg_o_ct() as $o ) {
-		if ( empty( $o['name'] ) || 'rt_tg_lich_trinh' === $o['name'] ) {
+		if ( empty( $o['name'] ) || 'repeater' === $o['type'] ) {
 			continue;
 		}
 		$v = get_field( $o['name'], $id );
@@ -211,6 +240,25 @@ add_action( 'acf/init', function () {
 			return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
 		} );
 	}
+} );
+
+/* Ô «Mô tả thêm» của mốc lịch trình: font có dấu tiếng Việt rõ (Georgia mặc định của khung soạn thảo hiện dấu lệch). */
+add_action( 'acf/input/admin_footer', function () {
+	?>
+<script>
+(function () {
+	var font = function (ed) {
+		var ta = document.getElementById(ed.id), b = ed.getBody && ed.getBody();
+		if (b && ta && ta.closest('[data-key="field_rttg_ltm_nd"]')) { b.style.fontFamily = 'Arial, Helvetica, sans-serif'; b.style.fontSize = '14px'; b.style.lineHeight = '1.6'; }
+	};
+	if (window.acf) acf.addAction('wysiwyg_tinymce_init', function (ed) { font(ed); });
+	var lan = 0, t = setInterval(function () { // khung mở sau (tab, dòng mới) → quét lại vài giây
+		(window.tinymce && tinymce.editors || []).forEach(function (ed) { if (ed.initialized) font(ed); });
+		if (++lan > 20) clearInterval(t);
+	}, 500);
+})();
+</script>
+	<?php
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
@@ -563,31 +611,22 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-route-sel { width: 100%; max-width: 460px; padding: 10px 36px 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: 700 14px 'Be Vietnam Pro', sans-serif; color: #164e49; margin-bottom: 14px; cursor: pointer; }
 .rt-v2 .rt-route-sel:focus { outline: none; border-color: #31827b; box-shadow: 0 0 0 3px rgba(49, 130, 123, .15); }
 .rt-v2 .rt-preset-sel { max-width: 360px; margin: 2px 0 6px; }
-/* Lịch trình kiểu tour trong ngày: mốc «giờ · tiêu đề» + nội dung */
-.rt-v2 .rt-moc { position: relative; padding-bottom: 10px; }
-.rt-v2 .rt-moc-cham { position: absolute; left: -23px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #31827b; box-shadow: 0 0 0 4px #e8f3f1; }
-.rt-v2 .rt-moc-tieu { font-size: 14.5px; font-weight: 800; color: #31827b; line-height: 1.4; }
-.rt-v2 .rt-moc-noi { margin-top: 4px; font-size: 14px; color: #334155; line-height: 1.6; }
-.rt-v2 .rt-moc-noi p { margin: 0 0 6px; }
-.rt-v2 .rt-moc-phu { font-weight: 800; color: #0f172a; margin: 8px 0 4px; }
-.rt-v2 .rt-moc-noi .rt-it-sub { margin: 2px 0 8px; padding-left: 20px; }
-.rt-v2 #td-itinerary-list .rt-moc-cham { background: #31827b !important; box-shadow: 0 0 0 4px #e8f3f1 !important; }
-.rt-v2 #td-itinerary-list .rt-moc-tieu { font-size: 15px !important; font-weight: 800 !important; color: #31827b !important; }
-.rt-v2 #td-itinerary-list .rt-moc-noi, .rt-v2 #td-itinerary-list .rt-moc-noi p { font-size: 14px !important; color: #334155 !important; }
-.rt-v2 #td-itinerary-list .rt-moc-phu { font-size: 14.5px !important; color: #0f172a !important; }
-.rt-v2 #td-itinerary-list .rt-it-sub { list-style: disc !important; padding-left: 22px !important; }
-.rt-v2 #td-itinerary-list .rt-it-sub li { display: list-item !important; font-size: 14px !important; color: #334155 !important; }
-.rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > span.rt-moc-cham { background: #31827b !important; box-shadow: 0 0 0 4px #e8f3f1 !important; width: 12px !important; height: 12px !important; left: -27px !important; top: 5px !important; }
-.rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > div.rt-moc-tieu { font-size: 15px !important; font-weight: 800 !important; color: #31827b !important; }
-.rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > div.rt-moc-noi { font-size: 14px !important; color: #334155 !important; line-height: 1.6 !important; }
-/* Mục «Bao gồm» + «Chính sách trẻ em» từ khung Single Product; ngày khởi hành đầu hộp đặt */
-.rt-v2 .rt-bg { font-size: 14px; line-height: 1.6; color: #334155; }
-.rt-v2 .rt-bg h2, .rt-v2 .rt-bg h3, .rt-v2 .rt-bg h4 { font-size: 15px; font-weight: 800; color: #1f6f68; margin: 14px 0 6px; }
-.rt-v2 .rt-bg p { margin: 0 0 8px; }
-.rt-v2 .rt-bg ul { list-style: disc !important; padding-left: 20px !important; margin: 0 0 10px; }
-.rt-v2 .rt-bg li { display: list-item !important; list-style: inherit !important; margin: 3px 0; }
 .rt-v2 .rt-ngay-dau { align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; font-weight: 800; color: #0f172a; }
 .rt-v2 .rt-ngay-dau > span { color: #0f172a !important; }
+
+/* Mô tả mốc lịch trình (soạn trong CMS): đoạn + gạch đầu dòng, cỡ chữ như khung mẫu */
+.rt-v2 .rt-lt-nd p { margin: 2px 0 0; }
+.rt-v2 .rt-lt-nd ul { list-style: none; padding-left: 10px; margin: 2px 0 0; }
+.rt-v2 .rt-lt-nd li::before { content: '• '; }
+.rt-v2 .rt-lt-nd strong { color: #0f172a; }
+/* Bảng trong mục «Tour bao gồm» (vd so sánh gói) */
+.rt-v2 .rt-bang { margin-top: 14px; font-size: 13px; }
+.rt-v2 .rt-bang-cuon { overflow-x: auto; }
+.rt-v2 .rt-bang table { width: 100%; border-collapse: collapse; min-width: 480px; }
+.rt-v2 .rt-bang th, .rt-v2 .rt-bang td { border: 1px solid #e2e8f0; padding: 8px 10px; vertical-align: top; text-align: left; color: #334155; }
+.rt-v2 .rt-bang tr:first-child td, .rt-v2 .rt-bang th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
+.rt-v2 .rt-bang ul { list-style: none; padding: 0; margin: 0; }
+.rt-v2 .rt-bang li::before { content: '• '; }
 RTTG;
 ?>
 </style>
@@ -2643,7 +2682,13 @@ window.__tailwindConfig = {
           </button>
           <div class="td-day-body p-4 bg-white border-t border-slate-100">
             <div class="border-l-2 border-slate-200 ml-2 pl-4 space-y-3">
-              ${d.html || (typeof rtMoc === 'function' ? rtMoc(d.slots) : '')}
+              ${d.slots.map(s => `
+                <div class="relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-brand-accent ring-4 ring-white absolute -left-[21px] top-1"></span>
+                  <div class="text-xs font-extrabold text-brand">${s.time}</div>
+                  <div class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${s.desc}</div>
+                </div>
+              `).join('')}
             </div>
           </div>
         </div>
@@ -5453,12 +5498,54 @@ function rtCT(t) {
   var h2 = [].filter.call(document.querySelectorAll('#page-tour-detail section h2'), function (h) { return /Bao gồm/i.test(h.textContent); })[0];
   var sec = h2 && h2.closest('section');
   if (sec && c.bao_gom) {
-    var luoi = sec.querySelector('.grid');
-    if (luoi) { var bg = document.createElement('div'); bg.className = 'rt-bg'; bg.innerHTML = c.bao_gom; luoi.replaceWith(bg); }
+    // tách nội dung «Tour bao gồm» của Single Product theo tiêu đề: bao gồm · không/chưa bao gồm · quà tặng · lưu ý
+    var tam = document.createElement('div'); tam.innerHTML = c.bao_gom;
+    // bảng (vd so sánh gói) giữ nguyên dạng bảng, đặt dưới 2 cột; câu dẫn ngay trước bảng làm tiêu đề bảng
+    var bang = [].map.call(tam.querySelectorAll('table'), function (tb) {
+      var truoc = tb.previousElementSibling, tieu = '';
+      if (truoc && truoc.tagName === 'P' && truoc.textContent.trim().length <= 120) { tieu = truoc.textContent.trim(); truoc.remove(); }
+      tb.remove();
+      return '<div class="rt-bang">' + (tieu ? '<strong class="text-slate-900 block mb-2">' + tieu.replace(/</g, '&lt;') + '</strong>' : '') + '<div class="rt-bang-cuon">' + tb.outerHTML + '</div></div>';
+    });
+    var phan = { bao: [], chua: [], qua: [], luu: [] }, cur = 'bao';
+    [].forEach.call(tam.querySelectorAll('li, p, h1, h2, h3, h4, h5'), function (n) {
+      if (n.tagName !== 'LI' && n.closest('li')) return;
+      var t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var tieu = /^H/.test(n.tagName) || (n.tagName === 'P' && t.length <= 70 && (/:$/.test(t) || (n.querySelector('strong,b') && n.querySelector('strong,b').textContent.trim() === t)));
+      if (tieu) {
+        if (/không bao gồm|chưa bao gồm/i.test(t)) { cur = 'chua'; return; }
+        if (/quà tặng/i.test(t)) { cur = 'qua'; return; }
+        if (/^lưu ý/i.test(t)) { cur = 'luu'; return; }
+        if (/bao gồm/i.test(t)) { cur = 'bao'; return; }
+        phan[cur].push({ nhom: t.replace(/:$/, '') }); return;
+      }
+      if (n.tagName === 'P' && !phan[cur].length && /bao gồm|dưới đây|các khoản/i.test(t)) return; // câu dẫn đầu mục
+      phan[cur].push({ html: n.innerHTML.trim() });
+    });
+    var ve = function (ds) {
+      return ds.map(function (x) {
+        return x.nhom ? '<li class="font-extrabold text-slate-900 pt-1">' + x.nhom.replace(/</g, '&lt;') + '</li>' : '<li>• ' + x.html + '</li>';
+      }).join('');
+    };
+    var cot = sec.querySelectorAll('.grid ul');
+    if (cot[0]) cot[0].innerHTML = ve(phan.bao) + (phan.qua.length ? '<li class="font-extrabold text-amber-700 pt-1">🎁 Quà tặng</li>' + ve(phan.qua) : '');
+    if (cot[1]) cot[1].innerHTML = phan.chua.length ? ve(phan.chua) : '<li>• Rooty tư vấn cụ thể khi báo giá.</li>';
+    if (bang.length && cot[0]) cot[0].closest('.grid').insertAdjacentHTML('afterend', bang.join(''));
+    if (phan.luu.length) {
+      var hop = sec.querySelector('.bg-slate-50');
+      if (hop) hop.insertAdjacentHTML('beforeend', '<div class="pt-2 border-t border-slate-200"><strong class="text-slate-900 block mb-1">📌 Lưu ý:</strong>' +
+        phan.luu.map(function (x) { return x.nhom ? '<strong>' + x.nhom.replace(/</g, '&lt;') + '</strong><br>' : '• ' + x.html + '<br>'; }).join('') + '</div>');
+    }
   }
   if (sec && c.tre_em) {
     var qd = sec.querySelector('.bg-slate-50 > div');
-    if (qd) qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong><div class="rt-bg">' + c.tre_em + '</div>';
+    if (qd) {
+      var te = document.createElement('div'); te.innerHTML = c.tre_em;
+      var dong = [].map.call(te.querySelectorAll('li'), function (li) { return '• ' + li.innerHTML.trim(); });
+      if (!dong.length) dong = [te.innerHTML];
+      qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong>' + dong.join('<br>');
+    }
   }
   // ô chọn ngày được tạo sau khi trang dựng xong → chờ rồi dời lên đầu khối số khách
   var lan = 0;
@@ -5472,64 +5559,15 @@ function rtCT(t) {
 }
 function rtLT(t) {
   var x = ((window.RT_TG_SP || {})[t && t.slug] || {}).lt;
-  if (!x || !/^\s*##(?!#)/m.test(x)) return null;
+  if (!x || !x.length) return null;
   var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var ngay = [], d = null, m = null, ds = null;
-  var moc = function (t, ti) { m = { t: t, ti: ti, h: '' }; d.moc.push(m); ds = null; };
-  x.split(/\r?\n/).forEach(function (l) {
-    l = l.trim();
-    if (!l) return;
-    var k;
-    if ((k = l.match(/^##(?!#)\s*(.*)$/))) {
-      var p = k[1].split('|').map(function (s) { return s.trim(); });
-      d = { day: e((p[0] || 'Ngày ' + (ngay.length + 1)).toUpperCase()), title: e(p[1] || ''), meals: e(p[2] || 'Theo chương trình'), moc: [] };
-      ngay.push(d); m = null; ds = null; return;
-    }
-    if (!d) return;
-    if ((k = l.match(/^@\s*(.*)$/))) {
-      var q = k[1].split(/\s+·\s+/);
-      moc(e(q[0] || ''), e(q.slice(1).join(' · '))); return;
-    }
-    if (!m) moc('', '');
-    if ((k = l.match(/^###\s*(.*)$/))) { m.h += '<div class="rt-moc-phu">' + e(k[1]) + '</div>'; ds = null; return; }
-    if ((k = l.match(/^[-•]\s*(.*)$/))) {
-      if (!ds) { m.h += '<ul class="rt-it-sub"></ul>'; ds = true; }
-      m.h = m.h.replace(/<\/ul>$/, '<li>' + e(k[1]) + '</li></ul>'); return;
-    }
-    m.h += '<p>' + e(l) + '</p>'; ds = null;
+  var gio = /^(\d|Buổi|Sáng|Trưa|Chiều|Tối|Đêm)/i;
+  return x.map(function (d, i) {
+    return { day: 'NGÀY ' + (i + 1), title: e(d.ten || ''), meals: e(d.an || 'Theo chương trình'), slots: (d.moc || []).map(function (m) {
+      var laGio = gio.test(m.gio), dau = laGio ? m.ten : [m.gio, m.ten].filter(Boolean).join(' – ');
+      return { time: laGio ? e(m.gio) : '', desc: (dau ? '<div class="text-slate-800">' + e(dau) + '</div>' : '') + (m.nd ? '<div class="rt-lt-nd">' + m.nd + '</div>' : '') };
+    }) };
   });
-  if (!ngay.length) return null;
-  return ngay.map(function (d) {
-    return { day: d.day, title: d.title, meals: d.meals, slots: [], html: d.moc.map(function (m) {
-      var tieu = [m.t, m.ti].filter(Boolean).join(' · ');
-      return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') + (m.h ? '<div class="rt-moc-noi">' + m.h + '</div>' : '') + '</div>';
-    }).join('') };
-  });
-}
-
-function rtMoc(slots) {
-  var out = [], cur = null;
-  (slots || []).forEach(function (s) {
-    if (s.time) { cur = { t: s.time, d: s.desc, body: [] }; out.push(cur); }
-    else if (cur) cur.body.push(s.desc);
-    else out.push({ t: '', d: s.desc, body: [] });
-  });
-  var tron = function (h) { return String(h || '').replace(/<[^>]+>/g, ''); };
-  var muc = function (h) {
-    var i = String(h).indexOf('<ul');
-    if (i > 0) return '<div class="rt-moc-phu">' + h.slice(0, i).replace(/:\s*$/, '') + '</div>' + h.slice(i);
-    return '<p>' + h + '</p>';
-  };
-  return out.map(function (m) {
-    var body = m.body.slice(), tieu = '';
-    if (m.t) {
-      var ngan = tron(m.d).length <= 70 && String(m.d).indexOf('<ul') < 0;
-      tieu = m.t + (ngan ? ' · ' + tron(m.d).replace(/\.\s*$/, '') : '');
-      if (!ngan) body.unshift(m.d);
-    } else body.unshift(m.d);
-    return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') +
-      (body.length ? '<div class="rt-moc-noi">' + body.map(muc).join('') + '</div>' : '') + '</div>';
-  }).join('');
 }
 
 document.addEventListener('DOMContentLoaded', function () {
