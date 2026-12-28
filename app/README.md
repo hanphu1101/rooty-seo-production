@@ -77,7 +77,7 @@ Số liệu GSC trễ khoảng 2–3 ngày nên app lấy đến 3 ngày trướ
 
 App là một module kiểu `local` của Marketing Hub (repo `vanhun1801-art/mkt-hub`): khi build, Render tải repo này về cạnh `lark-mkt-hub`, Hub tự chạy `python3 -X utf8 app/server.py` ở cổng riêng (chỉ nghe 127.0.0.1) và proxy vào `/m/seo/`, dùng chung đăng nhập Lark của Hub.
 
-Biến môi trường khai trên Render (service `mkt-hub` → Environment):
+Biến môi trường khai trên Render (service **`mkt-hub-tam`** → Environment — dịch vụ `mkt-hub` là app khác, repo `mkt-tracking`). Có `GEMINI_API_KEY` thì nút «AI chấm Cổng N» trong ô chấm cổng QC chạy được:
 
 | Biến | Giá trị |
 |---|---|
