@@ -48,8 +48,8 @@
 .rt-ks .rt-room-perks { font-size: 12.5px; color: var(--rt-teal-dark); font-weight: 500; line-height: 1.45; }
 .rt-ks .rt-room-action { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px dashed var(--rt-border); padding-left: 14px; }
 .rt-ks .rt-contact-price { font-size: 13px; font-weight: 700; color: var(--rt-coral-dark); margin-bottom: 4px; }
-.rt-ks .rt-btn-coral { background: var(--rt-coral); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; border: none; border-radius: var(--rt-radius-sm); padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s ease; white-space: nowrap; }
-.rt-ks .rt-btn-coral:hover { background: var(--rt-coral-dark); }
+.rt-ks .rt-btn-coral { background: var(--rt-teal); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; border: none; border-radius: var(--rt-radius-sm); padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s ease; white-space: nowrap; }
+.rt-ks .rt-btn-coral:hover { background: var(--rt-teal-dark); } /* nút màu xanh của web (chị Hân 28/12/2026) */
 .rt-ks .rt-btn-coral:disabled { opacity: .6; cursor: wait; }
 .rt-ks .rt-amenities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; background: #FFFFFF; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); padding: 18px; }
 .rt-ks .rt-amenity-item { font-size: 13.5px; color: var(--rt-text-dark); display: flex; align-items: center; gap: 8px; }
