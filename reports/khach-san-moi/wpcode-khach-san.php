@@ -335,13 +335,21 @@ function rooty_ks_trang( $id ) {
 		}
 	}
 	$h .= '</section><nav class="rt-subnav"><div class="rt-subnav-ds"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
-		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></div>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-nut">Chọn phòng</a>' : '' ) . '</nav>';
+		. ( $ti && ! $phong ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . ( $phong ? '' : '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a>' ) . '</div>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-nut">Chọn phòng</a>' : '' ) . '</nav>';
 	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div></section>';
 	// Nhận / trả phòng, ăn sáng, huỷ: nằm trong hộp «Thông tin phòng», không hiện ở Giới thiệu (chị Hân 28/12/2026)
-	$chung = array_filter( array( $g( 'nhan_phong' ) ? '🕒 Nhận phòng: ' . $g( 'nhan_phong' ) : '', $g( 'tra_phong' ) ? '🕒 Trả phòng: ' . $g( 'tra_phong' ) : '', $g( 'an_sang' ) ? '🍳 ' . $g( 'an_sang' ) : '', $g( 'huy' ) ? '🛡️ ' . $g( 'huy' ) : '' ) );
+	$chung = array_filter( array( $g( 'nhan_phong' ) ? '🕒 Nhận phòng: ' . $g( 'nhan_phong' ) : '', $g( 'tra_phong' ) ? '🕒 Trả phòng: ' . $g( 'tra_phong' ) : '', $g( 'an_sang' ) ? '🍳 ' . $g( 'an_sang' ) : '' ) );
 	$chung = $chung ? '<ul class="rt-room-chung">' . implode( '', array_map( function ( $x ) {
 		return '<li>' . esc_html( $x ) . '</li>';
 	}, $chung ) ) . '</ul>' : '';
+	// Tiện ích + Chính sách cũng nằm trong hộp «Thông tin phòng» (chị Hân 28/12/2026); KS chưa có hạng phòng thì vẫn hiện thành mục trên trang
+	$cs = array_filter( array_merge( array( $g( 'huy' ) ? 'Huỷ phòng: ' . $g( 'huy' ) : '' ), rooty_ks_dong( $g( 'chinh_sach' ) ), array( 'Đặt phòng qua Rooty Trip là gửi yêu cầu: Rooty kiểm tra phòng trống với khách sạn, báo giá theo ngày ở và hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.' ) ) );
+	$tich = $ti ? '<h4>Tiện ích khách sạn</h4><ul class="rt-room-tags cot">' . implode( '', array_map( function ( $x ) {
+		return '<li><span class="rt-check">✓</span> ' . esc_html( $x ) . '</li>';
+	}, $ti ) ) . '</ul>' : '';
+	$csh = '<h4>Chính sách</h4><ul class="rt-room-cs">' . implode( '', array_map( function ( $x ) {
+		return '<li>' . esc_html( $x ) . '</li>';
+	}, $cs ) ) . '</ul>';
 	if ( $phong ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
 		foreach ( $phong as $pi => $r ) {
@@ -360,14 +368,14 @@ function rooty_ks_trang( $id ) {
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( array_slice( $uu, 0, 6 ), ' phu' ) . ( count( $uu ) > 6 ? '<p class="rt-room-them-ud">+' . ( count( $uu ) - 6 ) . ' quyền lợi khác · xem «Thông tin phòng»</p>' : '' )
 				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
-				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['mo_ta'] ) ? '<p class="rt-room-mota">' . $e( $r['mo_ta'] ) . '</p>' : '' ) . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . $giah . '</template></div>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['mo_ta'] ) ? '<p class="rt-room-mota">' . $e( $r['mo_ta'] ) . '</p>' : '' ) . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . $tich . $csh . $giah . '</template></div>'
 				. '<div class="rt-room-action">' . $giah
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
 				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Chọn Phòng</button></div></article>';
 		}
 		$h .= '</div>' . ( count( $phong ) > 4 ? '<button type="button" class="rt-room-them">Xem ' . ( count( $phong ) - 4 ) . ' loại phòng còn lại ▾</button>' : '' ) . '</section>';
 	}
-	if ( $ti ) {
+	if ( $ti && ! $phong ) {
 		$h .= '<section id="tien-ich" class="rt-section"><h2 class="rt-section-title">Tiện ích nổi bật</h2><div class="rt-amenities-grid">' . implode( '', array_map( function ( $x ) {
 			return '<div class="rt-amenity-item"><span class="rt-check">✓</span> ' . esc_html( $x ) . '</div>';
 		}, $ti ) ) . '</div></section>';
@@ -378,10 +386,9 @@ function rooty_ks_trang( $id ) {
 		}, array_keys( $dc ), $dc ) ) . '</div>' : '' )
 			. ( $map ? '<div class="rt-map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' . rawurlencode( $ten . ' ' . $g( 'dia_chi' ) ) . '&output=embed" title="Bản đồ ' . esc_attr( $ten ) . '"></iframe></div>' : '' ) . '</section>';
 	}
-	$cs = array_filter( array_merge( array( $g( 'huy' ) ? 'Huỷ phòng: ' . $g( 'huy' ) : '' ), rooty_ks_dong( $g( 'chinh_sach' ) ), array( 'Đặt phòng qua Rooty Trip là gửi yêu cầu: Rooty kiểm tra phòng trống với khách sạn, báo giá theo ngày ở và hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.' ) ) );
-	$h .= '<section id="chinh-sach" class="rt-section"><h2 class="rt-section-title">Chính sách</h2><ul class="rt-policy">' . implode( '', array_map( function ( $x ) {
+	$h .= ( $phong ? '' : '<section id="chinh-sach" class="rt-section"><h2 class="rt-section-title">Chính sách</h2><ul class="rt-policy">' . implode( '', array_map( function ( $x ) {
 		return '<li>' . esc_html( $x ) . '</li>';
-	}, $cs ) ) . '</ul></section></div>';
+	}, $cs ) ) . '</ul></section>' ) . '</div>';
 	// khung yêu cầu báo giá
 	$h .= '<aside class="rt-sidebar"><div class="rt-booking-card" id="rtBookingFormBox"><div class="rt-booking-banner">🏨 Đặt phòng qua Rooty Trip</div>'
 		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Yêu cầu tư vấn & báo giá</h3>'
@@ -604,6 +611,9 @@ add_action( 'template_redirect', function () {
 .rt-ks .rt-room-tags.phu li svg { display: none; }
 .rt-ks .rt-room-them-ud { margin: 6px 0 0; font-size: 12.5px; color: var(--rt-teal); font-weight: 600; }
 .rt-hop-nd .rt-room-tags.cot { grid-template-columns: 1fr; }
+.rt-hop-nd h4 { margin: 16px 0 8px; }
+.rt-hop-nd .rt-room-cs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--rt-text-dark); }
+.rt-hop-nd .rt-room-tags .rt-check { color: var(--rt-teal); font-weight: 700; }
 RTKS;
 ?>
 </style>
