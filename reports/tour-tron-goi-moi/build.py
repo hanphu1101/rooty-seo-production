@@ -149,6 +149,41 @@ js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalo
 # Chị Hân 28/12/2026: chi tiết tour trọn gói hiện lại mục «Phân bổ khách sạn theo từng đêm» (combo vẫn ẩn)
 js = thay(js, "  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];",
           "  ['#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];")
+# Lịch trình kiểu tour trong ngày (chị Hân 28/12/2026 «làm kiểu này»): mốc «giờ/buổi · tiêu đề» chữ xanh đậm + chấm,
+# các dòng không giờ nằm dưới mốc trước đó (đoạn văn; dòng có danh sách = tiêu đề phụ đậm + gạch đầu dòng). Không tự đặt giờ.
+js = thay(js, """              ${d.slots.map(s => `
+                <div class="relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-brand-accent ring-4 ring-white absolute -left-[21px] top-1"></span>
+                  <div class="text-xs font-extrabold text-brand">${s.time}</div>
+                  <div class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">${s.desc}</div>
+                </div>
+              `).join('')}""", """              ${typeof rtMoc === 'function' ? rtMoc(d.slots) : ''}""")
+js += r"""
+function rtMoc(slots) {
+  var out = [], cur = null;
+  (slots || []).forEach(function (s) {
+    if (s.time) { cur = { t: s.time, d: s.desc, body: [] }; out.push(cur); }
+    else if (cur) cur.body.push(s.desc);
+    else out.push({ t: '', d: s.desc, body: [] });
+  });
+  var tron = function (h) { return String(h || '').replace(/<[^>]+>/g, ''); };
+  var muc = function (h) {
+    var i = String(h).indexOf('<ul');
+    if (i > 0) return '<div class="rt-moc-phu">' + h.slice(0, i).replace(/:\s*$/, '') + '</div>' + h.slice(i);
+    return '<p>' + h + '</p>';
+  };
+  return out.map(function (m) {
+    var body = m.body.slice(), tieu = '';
+    if (m.t) {
+      var ngan = tron(m.d).length <= 70 && String(m.d).indexOf('<ul') < 0;
+      tieu = m.t + (ngan ? ' · ' + tron(m.d).replace(/\.\s*$/, '') : '');
+      if (!ngan) body.unshift(m.d);
+    } else body.unshift(m.d);
+    return '<div class="rt-moc">' + (tieu ? '<span class="rt-moc-cham"></span><div class="rt-moc-tieu">' + tieu + '</div>' : '') +
+      (body.length ? '<div class="rt-moc-noi">' + body.map(muc).join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+"""
 # Bỏ «Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên» (xe máy / ô tô) ở chi tiết tour
 js = thay(js, "      const hatienVehicleHtml = tourRouteKey === 'hatien' ? `", "      const hatienVehicleHtml = false ? `")
 js = thay(js, "(2h30p · Hỗ trợ chở xe máy & ô tô)", "(khoảng 2h30p)")
@@ -168,6 +203,27 @@ document.addEventListener('DOMContentLoaded', function () {
   s.addEventListener('change', function () { setTourRoute(s.value); });
   var nhan = document.createElement('label'); nhan.className = 'rt-route-nhan'; nhan.htmlFor = 'td-route-sel'; nhan.textContent = 'Cách đến Phú Quốc';
   w.style.display = 'none'; w.after(nhan); nhan.after(s);
+});
+// «Chọn nhanh phân bổ» khách sạn: các nút → 1 ô chọn sổ xuống (chị Hân 28/12/2026); khung này vẽ lại mỗi lần đổi 3N2Đ/4N3Đ nên theo dõi và dựng lại
+document.addEventListener('DOMContentLoaded', function () {
+  var p = document.getElementById('td-hotel-presets');
+  if (!p) return;
+  var dung = function () {
+    var nut = [].slice.call(p.querySelectorAll('button[onclick*="applyTourHotelPreset"]'));
+    if (!nut.length || p.querySelector('select')) return;
+    var s = document.createElement('select');
+    s.className = 'rt-route-sel rt-preset-sel'; s.setAttribute('aria-label', 'Chọn nhanh phân bổ khách sạn');
+    s.innerHTML = '<option value="">Chọn nhanh phân bổ Bắc / Nam Đảo…</option>' + nut.map(function (b) {
+      var k = (b.getAttribute('onclick').match(/'([^']+)'/) || [])[1] || '';
+      return '<option value="' + k + '">' + b.textContent.trim().replace(/\s+/g, ' ').replace(/</g, '&lt;') + '</option>';
+    }).join('');
+    s.addEventListener('change', function () { if (s.value) applyTourHotelPreset(s.value); });
+    nut.forEach(function (b) { b.style.display = 'none'; });
+    [].forEach.call(p.querySelectorAll('span'), function (x) { if (/Chọn nhanh/i.test(x.textContent)) x.style.display = 'none'; });
+    p.appendChild(s);
+  };
+  dung();
+  new MutationObserver(dung).observe(p, { childList: true });
 });
 """
 
