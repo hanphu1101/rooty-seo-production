@@ -1,0 +1,166 @@
+"""Dựng snippet WPCode «Rooty · Tour Phú Quốc trọn gói giao diện mới» (riêng) từ bản local đã duyệt
+(reports/trang-moi-local/tour-phu-quoc-tron-goi/index.html, theo mẫu rootyphuquoc.netlify.app/tour-phu-quoc-tron-goi/).
+
+Chạy: python -X utf8 reports/tour-tron-goi-moi/build.py
+Ra:   reports/tour-tron-goi-moi/wpcode-tour-tron-goi.php (WPCode · PHP Snippet · Run Everywhere)
+
+Lấy từ bản local:
+- CSS «rt-v2» + phần CSS trang mới trong <style id="rt-hdr-css"> (từ thanh tìm kiếm dùng chung trở đi; bỏ CSS header của bản local).
+- Script trang mới trong <body> trước «rt-v2»: dời khung tìm ra ngoài banner, thanh tìm kiếm dùng chung, breadcrumb, nút viên thuốc
+  3N2Đ/4N3Đ, bộ màu chữ, bảng xổ ô chọn, lịch chọn ngày (bỏ: menu ngăn kéo header local, phần riêng Dịch vụ / Vé tham quan, chọn tiền tệ trên menu).
+- Thân trang: danh sách = section#page-tour-catalog; chi tiết = section#page-tour-detail + thanh đặt dưới đáy điện thoại + hộp đặt + khung xem ảnh.
+  Bỏ hẳn: header riêng + thanh 4 tab của mẫu, danh mục combo, chi tiết combo, footer riêng (dùng get_header / get_footer của theme).
+- JS «rt-v2-js» (có khối dữ liệu thật D), sửa: ghi đè tên/giá/link/ảnh theo sản phẩm WooCommerce (window.RT_TG_SP) trước khi dựng TOURS;
+  thẻ tour mở trang sản phẩm thật; trang chi tiết mở đúng tour (window.RT_TG_CHI_TIET), không đổi hash; gửi đặt tour qua CF7 (gui.js).
+"""
+import json
+import re
+from pathlib import Path
+
+D = Path(__file__).resolve().parent
+L = D.parent / 'trang-moi-local'
+h = (L / 'tour-phu-quoc-tron-goi' / 'index.html').read_text(encoding='utf-8')
+
+
+def thay(s, a, b, n=1):
+    assert s.count(a) == n, (s.count(a), a[:80])
+    return s.replace(a, b)
+
+
+def khoi(s, mo, dong_the='div'):
+    """Cắt một phần tử từ vị trí chuỗi mở đến thẻ đóng cùng cấp."""
+    i = s.index(mo)
+    d = 0
+    for m in re.finditer(r'<(/?)' + dong_the + r'\b[^>]*>', s[i:]):
+        d += -1 if m.group(1) else 1
+        if not d:
+            return s[i:i + m.end()]
+    raise AssertionError(mo)
+
+
+# ---------- CSS ----------
+css = re.search(r'<style id="rt-v2-css">\n?(.*?)</style>', h, re.S).group(1)
+hdr = re.search(r'<style id="rt-hdr-css">\n?(.*?)</style>', h, re.S).group(1)
+moc = (L / '_nguon' / 'unified-search.css').read_text(encoding='utf-8').strip()[:200]
+assert hdr.count(moc) == 1
+css_trang = hdr[hdr.index(moc):]  # thanh tìm dùng chung, banner, breadcrumb, thẻ tour, lịch trình, 4 ô nổi bật, bảng xổ, lịch…
+
+# ---------- Script phụ (trước rt-v2 trong bản local) ----------
+b0 = h.index('<body')
+phu_goc = re.search(r'<script>(function rtHdrDrawer.*?)</script>', h[b0:], re.S).group(1)
+
+
+def doan(a, b=None):
+    i = phu_goc.index(a)
+    j = phu_goc.index(b, i) if b else len(phu_goc)
+    return phu_goc[i:j]
+
+
+p_ngoai = doan("document.addEventListener('DOMContentLoaded', function () {\n  var chinh", '/* Rooty · Thanh tìm kiếm dùng chung')
+p_tim = doan('/* Rooty · Thanh tìm kiếm dùng chung', '/* Trang Dịch vụ: khung tìm')
+p_bc = doan('/* Breadcrumb «Trang chủ › …»', '/* Vé tham quan: nút viên thuốc')
+p_mau = doan('/* Bộ màu 11/12/2026', '/* Chọn ngôn ngữ + tiền tệ')
+p_chon = doan('/* Bảng xổ của mọi ô chọn')  # gồm cả lịch chọn ngày (đoạn cuối)
+assert '/* Lịch chọn ngày của mọi ô ngày' in p_chon
+# Trang chi tiết sản phẩm (/san-pham/…/): breadcrumb «Trang chủ › Tour trọn gói › <tour>» như mục chi tiết của bản local
+p_bc = thay(p_bc, "} else if (/^\\/(combo-du-lich-phu-quoc|tour-phu-quoc-tron-goi)\\//.test(p) && v2) {",
+            "} else if ((/^\\/(combo-du-lich-phu-quoc|tour-phu-quoc-tron-goi)\\//.test(p) || window.RT_TG_CHI_TIET) && v2) {")
+p_bc = thay(p_bc, "var m = (location.hash.slice(1).split('/')[0]) ||",
+            "var m = window.RT_TG_CHI_TIET ? 'tour-detail' : (location.hash.slice(1).split('/')[0]) ||")
+# Nút viên thuốc: trang không còn danh mục combo → bỏ qua mục combo (tránh lỗi)
+p_bc = thay(p_bc, "      var hang = document.getElementById(d.dem).parentElement.parentElement;",
+            "      if (!document.getElementById(d.dem)) return;\n      var hang = document.getElementById(d.dem).parentElement.parentElement;")
+phu = '\n'.join(x.rstrip() for x in (p_ngoai, p_tim, p_bc, p_mau, p_chon))
+
+# ---------- Thân trang ----------
+v2 = khoi(h, '<div class="rt-v2">')
+ds = khoi(v2, '<section id="page-tour-catalog"', 'section')
+ct = khoi(v2, '<section id="page-tour-detail"', 'section')
+mob = khoi(v2, '<div id="mobileStickyBar"')
+hop = khoi(v2, '<div id="bookingModalOverlay"')
+xem = khoi(v2, '<div id="lightboxModal"')
+toast = khoi(v2, '<div id="toastBox"')
+ct = thay(ct, '<section id="page-tour-detail" class="page-view hidden">', '<section id="page-tour-detail" class="page-view">')
+ct = thay(ct, """<button type="button" onclick="switchPage('tour-catalog')" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</button>""",
+          """<a href="/tour-phu-quoc-tron-goi/" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</a>""")
+# Mã tiếp nhận giả «RT-HOLD-2026» → bỏ
+hop = re.sub(r'\s*<span id="successCodeBadge"[^>]*>.*?</span>', '', hop, count=1, flags=re.S)
+assert 'successCodeBadge' not in hop and 'RT-HOLD' not in hop
+body_ds = '<div class="rt-v2">\n  ' + ds + '\n  ' + toast + '\n</div>'
+body_ct = '<div class="rt-v2">\n  ' + ct + '\n  ' + mob + '\n  ' + hop + '\n  ' + xem + '\n  ' + toast + '\n</div>'
+for b in (body_ds, body_ct):
+    assert 'nav-pill' not in b and 'page-combo' not in b and 'rt-site-footer' not in b and '<header' not in b
+
+# ---------- JS ----------
+js = re.search(r'<script id="rt-v2-js">\n?(.*?)</script>', h, re.S).group(1)
+# 1) dữ liệu sản phẩm WooCommerce ghi đè bản local (theo slug) trước khi dựng TOURS
+js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
+  /* Tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_TG_SP, theo slug); giá CT7–CT10 theo số khách giữ như bản local (wiki 03.2) */
+  (function () {
+    var S = window.RT_TG_SP || {};
+    TG.tours.forEach(function (p) {
+      var s = S[p.slug];
+      if (!s) return;
+      if (s.name) p.name = s.name;
+      if (s.price > 0) p.price = s.price;
+      if (s.url) p.url = s.url;
+      if (s.imgs && s.imgs.length) p.imgs = s.imgs;
+    });
+  })();
+''')
+js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, code:")
+# 2) thẻ tour → trang sản phẩm thật (giữ kiểu nút / khung ảnh của bản local; tên tour là link thật)
+js = thay(js, """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" onclick="openTourDetail('${t.id}')">""",
+          """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" data-href="${t.url}" onclick="location.href=this.dataset.href">""")
+js = thay(js, """<h3 onclick="openTourDetail('${t.id}')" class=""", """<h3 class=""")
+js = thay(js, """              ${t.title}\n            </h3>""", """              <a href="${t.url}">${t.title}</a>\n            </h3>""")
+js = thay(js, """<button type="button" onclick="openTourDetail('${t.id}')" class=""",
+          """<button type="button" data-href="${t.url}" onclick="location.href=this.dataset.href" class=""")
+# 3) gửi đặt tour: bỏ bản demo (mã tiếp nhận giả) — gui.js thay bằng gửi Contact Form 7
+a = js.index('    function submitBookingDemo() {')
+b = js.index('    function showLinkedPage() {')
+assert 'RT-HOLD-2026' in js[a:b]
+js = js[:a] + js[b:]
+a = js.index('  /* ---- Gửi yêu cầu: không hứa «15 phút», không mã tiếp nhận ---- */')
+b = js.index('  /* Số đếm trong nút lọc: theo dữ liệu thật */')
+assert 'successCodeBadge' in js[a:b]
+js = js[:a] + js[b:]
+assert 'RT-HOLD' not in js and 'RT-TV-2026' not in js and 'successCodeBadge' not in js and 'submitBookingDemo' not in js
+# 4) khởi động: danh sách vẽ thẻ tour; trang sản phẩm mở chi tiết đúng tour, không đổi hash (bỏ điều hướng #… giữa 4 trang của mẫu)
+js = thay(js, """    window.addEventListener('hashchange', showLinkedPage);
+
+    // INIT ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTourCatalog();
+      renderComboCatalog();
+      renderTourDetail();
+      renderComboDetail();
+      showLinkedPage();
+    });""", """    // INIT ON LOAD — trang danh sách: thẻ tour; trang sản phẩm: chi tiết tour đó (window.RT_TG_CHI_TIET = slug)
+    window.addEventListener('DOMContentLoaded', () => {
+      if (document.getElementById('tourCatalogGrid')) renderTourCatalog();
+      const ct = window.RT_TG_CHI_TIET && TOURS.find(t => t.slug === window.RT_TG_CHI_TIET);
+      if (ct && document.getElementById('page-tour-detail')) openTourDetail(ct.id, false);
+    });""")
+js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalog();
+  if (typeof renderComboCatalog === 'function') renderComboCatalog();""",
+          """  if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();""")
+
+# ---------- Slug ----------
+dl = re.search(r'var D = (\{.*?\}), KS = \[', js, re.S).group(1)
+slugs = [t['slug'] for t in json.loads(dl)['tron_goi']['tours']]
+assert len(slugs) == 9 and all(re.fullmatch(r'[a-z0-9-]+', s) for s in slugs)
+
+# ---------- Ghép ----------
+s = (D / 'tg.php').read_text(encoding='utf-8')
+for k, v in {'/*SLUGS*/': ', '.join("'" + x + "'" for x in slugs),
+             '/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + (D / 'tg.css').read_text(encoding='utf-8').rstrip(),
+             '/*PHU*/': phu, '/*BODY_DS*/': body_ds, '/*BODY_CT*/': body_ct, '/*JS*/': js.strip(),
+             '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip()}.items():
+    assert s.count(k) == 1 and 'RTTG' not in v, k
+    s = s.replace(k, v)
+assert '\r' not in s
+s = s.replace('<?php\n', '', 1)
+out = D / 'wpcode-tour-tron-goi.php'
+out.write_text(s, encoding='utf-8', newline='\n')
+print(out.name, len(s.encode('utf-8')), 'byte · body ds', len(body_ds), '· body ct', len(body_ct), '· js', len(js), '· slug', slugs)
