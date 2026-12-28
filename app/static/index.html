@@ -2007,6 +2007,7 @@ async function drawGateBox(){
       <span class="meta">${G.ai_at?`AI chấm lúc ${fmtTime(G.ai_at)}`:'AI chưa chấm cổng này'} · AI đọc đúng bản đã chấm GEO gần nhất, chỉ chấm tiêu chí AI / KẾT HỢP, không duyệt đăng</span></div>`:'')
     + (G.ai_stale?`<p class="hint" style="margin:0 0 6px">⚠ Kết quả AI là của bản cũ (bài đã chấm GEO lại) — bấm «AI chấm ${gate}» để chấm bản mới.</p>`:'')
     + (gate==='Cổng 3'?'<div id="factBox" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px"><p class="meta">Đang tải sổ dữ kiện…</p></div>':'')
+    + (G.reopen?`<p class="hint" style="margin:0 0 6px">⚠ Bài đã đổi sau lần duyệt: ${G.reopen} tiêu chí người đã duyệt bị huỷ, cần duyệt lại (ghi «Cần duyệt lại» ở từng dòng).</p>`:'')
     + (G.stale?`<p class="hint" style="margin:0 0 6px">⚠ Bài đã được chấm GEO lại sau lần lưu cổng này — đọc lại các tiêu chí người đã duyệt rồi lưu lại.</p>`:'')
     + `<p class="hint note" style="margin:0 0 6px"><b>MÁY</b> = máy chấm GEO đo, đạt là tính đạt · <b>AI</b> = AI đánh giá (AI chưa chấm thì người chấm) · <b>KẾT HỢP</b> = máy đưa bằng chứng, người duyệt mới tính đạt · <b>NGƯỜI</b> = chỉ người. Máy báo chưa đạt thì không duyệt đạt được; N/A phải ghi lý do.</p>`
     + G.rows.map(r=>`<div class="crit" data-id="${r.id}" style="display:block;padding:8px 0;border-bottom:1px solid var(--line,#e5e7eb)">
@@ -2021,7 +2022,8 @@ async function drawGateBox(){
         ${r.fix?`<div class="meta" style="margin-top:4px;color:var(--bad)">Gợi ý sửa: ${esc(r.fix)}</div>`:''}
       </div>`).join('')
     + `<div class="verdict"><span id="vText"></span><button class="btn primary" id="gSave">Lưu kết quả ${gate}</button></div>
-       <label>Ghi chú khi chấm<textarea class="field" id="gNote">${esc(G.note||'')}</textarea></label>`;
+       <label>Ghi chú khi chấm<textarea class="field" id="gNote">${esc(G.note||'')}</textarea></label>
+       ${(G.history||[]).length?`<details style="margin-top:8px"><summary class="meta">Lịch sử ${gate} (${G.history.length} lần đổi gần nhất)</summary><div class="tscroll"><table class="g"><tbody>${G.history.map(h=>`<tr><td class="num" style="white-space:nowrap">${fmtTime(h.at)}</td><td>#${esc(String(h.id||'').split('-').pop())}</td><td>${h.kind==='huỷ duyệt'?`<b style="color:var(--bad)">Huỷ duyệt</b> (trước: ${esc((h.prev||{}).st||'')})`:`${esc(h.from||'')} → <b>${esc(h.to||'')}</b>`}</td><td>${esc(h.why||'')}</td></tr>`).join('')}</tbody></table></div></details>`:''}`;
   const upd = ()=>{ const rows=G.rows.map(r=>{ const el=box.querySelector(`[data-id="${r.id}"]`), st=eff(r, el.querySelector('.gsel').value);
       const chip=el.querySelector('.gst'); chip.textContent=st; chip.className=`chip gst ${ST_CLS[st]||''}`; return {...r, st}; });
     const req=rows.filter(r=>r.required), opt=rows.filter(r=>!r.required && r.st!=='N/A');

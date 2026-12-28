@@ -1069,9 +1069,10 @@ def gate_machine(f, gate) -> dict:
 
 
 def geo_version(f) -> str:
-    """Dấu phiên bản bài theo lần chấm GEO gần nhất (đổi nội dung → chấm lại → dấu đổi)."""
+    """Dấu phiên bản bài theo kết quả chấm GEO gần nhất (bỏ ngày chấm ở đầu: chấm lại cùng nội dung hôm khác vẫn cùng dấu)."""
     import hashlib
-    return hashlib.sha1(str(f.get("Chấm GEO") or "").encode("utf-8")).hexdigest()[:10]
+    geo = re.sub(r"^\d{1,2}/\d{1,2}/\d{4} · (?:(?:Bài dán vào|Bản nháp Google Docs) · )?", "", str(f.get("Chấm GEO") or ""))
+    return hashlib.sha1(geo.encode("utf-8")).hexdigest()[:10]
 
 
 def gate_state(f, gate) -> dict:
@@ -1086,7 +1087,8 @@ def gate_state(f, gate) -> dict:
     elif "items" not in d and not d.get("checked") and f.get(gate) == "PASS":  # PASS chấm ngoài app (file _gate.md của dây chuyền) → giữ, coi như người đã duyệt
         items = {c["id"]: {"st": ST_OK, "why": "PASS chấm trong _gate.md (trước khi có chấm từng tiêu chí)", "by": "dữ liệu cũ"}
                  for c in GATES.get(gate, [])}
-    return {"items": items, "note": d.get("note", ""), "at": d.get("at"), "ver": d.get("ver", ""), "ai": d.get("ai") or {}}
+    return {"items": items, "note": d.get("note", ""), "at": d.get("at"), "ver": d.get("ver", ""), "ai": d.get("ai") or {},
+            "reopen": d.get("reopen") or {}, "history": d.get("history") or []}
 
 
 def gate_eval(gate, f, items_state=None, machine=None) -> dict:
@@ -1126,6 +1128,8 @@ def gate_eval(gate, f, items_state=None, machine=None) -> dict:
             why = s.get("why", "")
         else:
             st = auto
+            if c["id"] in gs["reopen"]:  # người đã duyệt bản cũ, bài đổi → phải duyệt lại
+                why = "Cần duyệt lại — " + gs["reopen"][c["id"]] + (" · " + why if why else "")
         rows.append({**c, "st": st, "why": why, "ev": ev, "fix": fix, "machine": None if m is None else m[0],
                      "ai": None if a is None else a.get("ok"), "set": s.get("st") or "", "auto": auto,
                      "by": s.get("by", ""), "at": s.get("at")})
@@ -1306,10 +1310,19 @@ def api_update(record_id, body):
             detail = json.loads(f.get("Chi tiết cổng") or "{}")
         except json.JSONDecodeError:
             pass
-        # «checked» giữ cho chỗ đọc cũ = các tiêu chí đang tính đạt
-        detail[gate] = {"items": items, "checked": [r["id"] for r in ev["rows"] if r["st"] in ST_PASS],
-                        "note": body.get("note", ""), "at": now_ms(), "ver": ev["ver"],
-                        **({"ai": detail[gate]["ai"]} if isinstance(detail.get(gate), dict) and detail[gate].get("ai") else {})}
+        # giữ kết quả AI, sổ dữ kiện, lịch sử của cổng; «checked» (chỗ đọc cũ) = các tiêu chí đang tính đạt
+        d = detail[gate] if isinstance(detail.get(gate), dict) else {}
+        old_items = gate_state(f, gate)["items"]
+        hist = list(d.get("history") or [])
+        for cid in sorted(set(old_items) | set(items)):
+            a, b = (old_items.get(cid) or {}).get("st", ""), (items.get(cid) or {}).get("st", "")
+            if a != b:
+                hist.append({"at": now_ms(), "kind": "người chấm", "id": cid, "from": a or "tự động", "to": b or "tự động",
+                             "why": (items.get(cid) or {}).get("why", "")})
+        d.update({"items": items, "checked": [r["id"] for r in ev["rows"] if r["st"] in ST_PASS],
+                  "note": body.get("note", ""), "at": now_ms(), "ver": ev["ver"], "history": hist[-60:],
+                  "reopen": {k: v for k, v in (d.get("reopen") or {}).items() if k not in items}})
+        detail[gate] = d
         changes[gate] = verdict
         changes["Chi tiết cổng"] = json.dumps(detail, ensure_ascii=False)
         if verdict == "FAIL":
@@ -2496,12 +2509,14 @@ def _save_summary(rid, f, rows):
     return detail["Cổng 3"]["ledger"]
 
 
-def fact_run(rid):
-    """Tách dữ kiện từ đúng bản đã chấm GEO, giữ dòng người đã xác nhận, AI đối chiếu các dòng còn lại với nguồn của bài."""
+def fact_run(rid, html_doc=None, src=None, use_ai=True):
+    """Tách dữ kiện từ đúng bản đã chấm GEO, giữ dòng người đã xác nhận, AI đối chiếu các dòng còn lại với nguồn của bài.
+    use_ai=False (tự chạy sau mỗi lần chấm lại): chỉ khớp câu với sổ cũ, câu mới để «Chưa kiểm»."""
     f = find_bai(rid)["fields"]
     if hasattr(STORE, "ensure_table"):
         STORE.ensure_table(T_FACT, SCHEMA[T_FACT])
-    src, html_doc = _ai_html(rid, f)
+    if html_doc is None:
+        src, html_doc = _ai_html(rid, f)
     facts = fact_extract(_html_text(html_doc) if "<" in html_doc else html_doc)
     ver, today = geo_version(f), time.strftime("%d/%m/%Y")
     old = {_norm_fact(r["fields"].get("Câu trong bài", "")): r for r in _fact_rows(rid)}
@@ -2521,7 +2536,7 @@ def fact_run(rid):
             STORE.update(T_FACT, r["record_id"], {"Còn trong bài": "Không"})
     ai_note = ""
     results = {}
-    if todo:
+    if todo and use_ai:
         srcs = _fact_sources(html_doc, f)
         if not srcs:
             ai_note = " · bài chưa có link nguồn ngoài / file 02-raw, 03-research — dữ kiện để «Chưa kiểm», người điền nguồn"
@@ -2596,6 +2611,108 @@ def fact_update(fid, body):
     return {"ok": True, "message": f"Đã lưu dữ kiện · sổ còn {s['n_wrong']} sai/lỗi thời · {s['n_nosrc']} không nguồn · {s['n_unchecked']} chưa kiểm"}
 
 
+# ------------------------------------------------------------------ bài đổi → huỷ duyệt tiêu chí bị ảnh hưởng
+
+POLICY_RE = re.compile(r"\b(huỷ|hủy|hoàn tiền|hoàn \d|hoàn lại|miễn phí|đón|tiễn|đưa đón|bao gồm|không gồm|không bao gồm|cam kết|đảm bảo|bảo đảm|"
+                       r"đổi lịch|phụ thu|chính sách|điều kiện|bảo hiểm|đặt cọc|thanh toán|xác nhận)\b", re.I)
+# loại thay đổi → tiêu chí người đã duyệt phải duyệt lại
+REOPEN = {
+    "dữ kiện": ["Cổng 3-1", "Cổng 3-2", "Cổng 3-3", "Cổng 3-4", "Cổng 3-5", "Cổng 3-6", "Cổng 2-7", "Cổng 2-8", "Cổng 2-10", "Cổng 4-2"],
+    "giá / chính sách / cam kết": ["Cổng 4-2", "Cổng 4-4", "Cổng 3-4"],
+    "mở đầu": ["Cổng 1-11", "Cổng 2-1", "Cổng 4-1"],
+    "link / CTA": ["Cổng 1-15", "Cổng 1-18", "Cổng 2-18", "Cổng 2-19", "Cổng 4-6"],
+    "nội dung": ["Cổng 4-7"],  # duyệt đăng gắn với đúng bản đã đọc — đổi gì cũng phải bấm «Đồng ý đăng» lại
+}
+
+
+def _h8(s):
+    import hashlib
+    return hashlib.sha1(s.encode("utf-8")).hexdigest()[:8]
+
+
+def content_snapshot(html_doc) -> dict:
+    """Dấu nội dung để so bản mới với bản cũ: từng câu dữ kiện, từng câu chính sách/cam kết, mở đầu 150 từ, link, toàn văn."""
+    text = _html_text(html_doc)
+    facts = sorted({_h8(_norm_fact(x["Câu trong bài"])) for x in fact_extract(text)})
+    pol = sorted({_h8(_norm_fact(s)) for ln in text.split("\n") for s in GEO.sentences(ln) if POLICY_RE.search(s)})
+    i = text.find("# ")
+    opening = " ".join(GEO.words(re.sub(r"^#[^\n]*\n", "", text[i:] if i >= 0 else text, count=1))[:150])
+    links = sorted(set(re.findall(r"""href=["']([^"'#]+)""", html_doc or "")))
+    return {"f": facts, "p": pol, "o": _h8(_norm_fact(opening)), "l": _h8("|".join(links)), "t": _h8(_norm_fact(text))}
+
+
+def on_content_change(f, html_doc, label) -> dict:
+    """So dấu nội dung bản mới với bản đã lưu; đổi dữ kiện / giá-chính sách / mở đầu / link → huỷ «Người đã duyệt»
+    của các tiêu chí liên quan (ghi lịch sử, đánh dấu «cần duyệt lại»). Trả về {«Chi tiết cổng»: …} (chưa regate)."""
+    try:
+        detail = json.loads(f.get("Chi tiết cổng") or "{}") or {}
+    except json.JSONDecodeError:
+        detail = {}
+    new, old = content_snapshot(html_doc), detail.get("_snap")
+    detail["_snap"] = new
+    if not old or old.get("t") == new["t"]:
+        return {"Chi tiết cổng": json.dumps(detail, ensure_ascii=False)}, ""
+    kinds = []
+    df = (len(set(new["f"]) - set(old.get("f", []))), len(set(old.get("f", [])) - set(new["f"])))
+    dp = (len(set(new["p"]) - set(old.get("p", []))), len(set(old.get("p", [])) - set(new["p"])))
+    if any(df):
+        kinds.append(("dữ kiện", f"dữ kiện +{df[0]}/−{df[1]} câu"))
+    if any(dp):
+        kinds.append(("giá / chính sách / cam kết", f"câu giá/chính sách/cam kết +{dp[0]}/−{dp[1]}"))
+    if old.get("o") != new["o"]:
+        kinds.append(("mở đầu", "đoạn mở đầu đổi"))
+    if old.get("l") != new["l"]:
+        kinds.append(("link / CTA", "link trong bài đổi"))
+    kinds.append(("nội dung", "nội dung đổi"))
+    reason = f"{label}: " + " · ".join(t for _, t in kinds)
+    reopened = []
+    for k, _ in kinds:
+        for cid in REOPEN[k]:
+            g = cid.rsplit("-", 1)[0]
+            d = detail.get(g)
+            if not isinstance(d, dict):
+                continue
+            items = d.get("items")
+            if items is None and d.get("checked"):  # dữ liệu cũ dạng tick
+                items = {c: {"st": ST_OK, "by": "người (dữ liệu cũ)"} for c in d["checked"]}
+                d["items"] = items
+            if items and (items.get(cid) or {}).get("st") == ST_OK:
+                prev = items.pop(cid)
+                d.setdefault("reopen", {})[cid] = reason
+                d.setdefault("history", []).append({"at": now_ms(), "kind": "huỷ duyệt", "id": cid, "prev": prev, "why": reason})
+                d["history"] = d["history"][-60:]
+                reopened.append(cid)
+    for g in GATE_FILES:  # «checked» (chỗ đọc cũ) khớp lại với items còn lại
+        d = detail.get(g)
+        if isinstance(d, dict) and "items" in d:
+            d["checked"] = [c for c, v in d["items"].items() if v.get("st") == ST_OK]
+    msg = ""
+    if reopened:
+        by_gate = {}
+        for cid in reopened:
+            g, n = cid.rsplit("-", 1)
+            by_gate.setdefault(g, []).append("#" + n)
+        msg = reason + " → cần duyệt lại " + "; ".join(f"{g} {', '.join(v)}" for g, v in by_gate.items())
+    return {"Chi tiết cổng": json.dumps(detail, ensure_ascii=False)}, msg
+
+
+def after_rescore(rid, html_doc, label):
+    """Sau mỗi lần chấm GEO có nội dung bài: sổ dữ kiện tự khớp bản mới (không gọi AI), huỷ duyệt nếu bài đổi, tính lại cổng."""
+    note = ""
+    try:
+        if _fact_rows(rid):
+            fact_run(rid, html_doc=html_doc, src=label, use_ai=False)
+    except StoreError as e:
+        note = f" · sổ dữ kiện chưa cập nhật: {e}"
+    f = find_bai(rid)["fields"]
+    ch, msg = on_content_change(f, html_doc, label)
+    ch.update(regate({**f, **ch}))
+    STORE.update(T_BAI, rid, ch)
+    if msg:
+        log("Bài đổi — " + msg, f.get("Slug", ""), f.get("Trạm", ""))
+    return (" · " + msg if msg else "") + note
+
+
 def bai_gates(rid):
     """Chấm từng tiêu chí của cả 4 cổng cho bài (trạng thái, cách kiểm, bằng chứng, gợi ý sửa)."""
     f = find_bai(rid)["fields"]
@@ -2603,7 +2720,8 @@ def bai_gates(rid):
     for g in GATE_FILES:
         st = gate_state(f, g)
         ev = gate_eval(g, f)
-        ev.update(note=st["note"], saved_at=st["at"], stale=bool(st["ver"]) and st["ver"] != ev["ver"])
+        ev.update(note=st["note"], saved_at=st["at"], stale=bool(st["ver"]) and st["ver"] != ev["ver"],
+                  history=st["history"][-30:][::-1], reopen=len(st["reopen"]))
         out[g] = ev
     return out
 
@@ -2637,6 +2755,7 @@ def draft_check(body):
         ch.update(regate({**f, **ch}))
         STORE.update(T_BAI, rid, ch)
         log(f"Chấm bản nháp GEO {res['score']}/100 · G3 {res['g3']}", f.get("Slug", ""), f.get("Trạm", ""))
+        changed = after_rescore(rid, raw, src)
         if body.get("save"):
             if hasattr(STORE, "ensure_table"):
                 STORE.ensure_table(T_VER, SCHEMA[T_VER])
@@ -2650,7 +2769,8 @@ def draft_check(body):
                 "Nội dung": content[:90000]}.items() if v not in ("", None)})
             saved = " · đã lưu phiên bản" + (" (nội dung dài, cắt ở 90.000 ký tự)" if len(content) > 90000 else "")
     return {"ok": True, "score": res["score"], "gate_ok": res["gate_ok"], "text": text,
-            "message": f"Điểm GEO {res['score']}/100 · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn") + saved}
+            "message": f"Điểm GEO {res['score']}/100 · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn") + saved
+                       + (changed if rid else "")}
 
 
 def kw_create_posts():
@@ -2763,7 +2883,15 @@ def bai_geo(rid):
     ch = _geo_fields(res)
     STORE.update(T_BAI, rid, {**ch, **regate({**f, **ch}), "Cập nhật lúc": now_ms()})
     log(f"Chấm GEO {res['score']}/100 · G3 {res['g3']}", f.get("Slug", ""), f.get("Trạm", ""))
-    return {"ok": True, "message": f"Điểm GEO {res['score']}/100 · G3 đạt {res['g3']} · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn")}
+    changed = ""
+    try:
+        st, body, hd, _ = GEO.fetch(url)
+        h = GEO.decode(body, hd) if st == 200 else ""
+        i = h.lower().find("<h1")
+        changed = after_rescore(rid, h[i:] if i >= 0 else h, "trang đã đăng") if h else ""
+    except Exception as e:
+        changed = f" · chưa so được nội dung với bản cũ: {e}"
+    return {"ok": True, "message": f"Điểm GEO {res['score']}/100 · G3 đạt {res['g3']} · " + ("qua cửa chặn" if res["gate_ok"] else "CHƯA qua cửa chặn") + changed}
 
 
 def trang_geo(rid, kw_rows=None):
