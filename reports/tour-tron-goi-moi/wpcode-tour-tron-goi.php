@@ -445,6 +445,10 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-ts { margin: 2px 0; min-height: 66px; }
 .rt-v2 #modalSubmitBtn:disabled { opacity: .6; cursor: wait; }
 .rt-v2 #tourCatalogGrid h3 a { color: inherit; text-decoration: none; }
+/* Chặng vé máy bay / tàu / phà dạng ô chọn sổ xuống (chị Hân 28/12/2026) */
+.rt-v2 .rt-route-nhan { display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 4px 0 6px; }
+.rt-v2 .rt-route-sel { width: 100%; max-width: 460px; padding: 10px 36px 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: 700 14px 'Be Vietnam Pro', sans-serif; color: #164e49; margin-bottom: 14px; cursor: pointer; }
+.rt-v2 .rt-route-sel:focus { outline: none; border-color: #31827b; box-shadow: 0 0 0 3px rgba(49, 130, 123, .15); }
 RTTG;
 ?>
 </style>
@@ -1977,7 +1981,7 @@ window.__tailwindConfig = {
       },
       hatien: {
         label: 'Phà Hà Tiên ⇄ Phú Quốc (Thạnh Thới)',
-        portNote: 'Cảng Thạnh Thới (Hà Tiên) ⇄ Cảng Đá Chồng / Bãi Thơm Phú Quốc (2h30p · Hỗ trợ chở xe máy & ô tô)',
+        portNote: 'Cảng Thạnh Thới (Hà Tiên) ⇄ Cảng Đá Chồng / Bãi Thơm Phú Quốc (khoảng 2h30p)',
         outbound: [
           { id: 'tt-out-1', airline: 'Phà Thạnh Thới (Chuyến sáng)', code: 'HT-PQ 07:30', dep: '07:30', arr: '10:00', bag: 'Ghế ngồi điều hòa · Cập cảng Đá Chồng PQ', price: 185000, checkFare: false },
           { id: 'tt-out-2', airline: 'Phà Thạnh Thới (Chuyến trưa)', code: 'HT-PQ 10:15', dep: '10:15', arr: '12:45', bag: 'Ghế ngồi điều hòa · Cập cảng Đá Chồng PQ', price: 185000, checkFare: false },
@@ -2628,7 +2632,7 @@ window.__tailwindConfig = {
         </div>
       ` : '';
 
-      const hatienVehicleHtml = tourRouteKey === 'hatien' ? `
+      const hatienVehicleHtml = false ? `
         <div class="mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
           <div class="text-xs font-extrabold text-amber-950 mb-2">🛵 Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên ⇄ Phú Quốc (Tính theo xe khứ hồi):</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -5099,7 +5103,7 @@ window.__tailwindConfig = {
     });
   }
   // Chị Hân 11/12/2026: trang chi tiết Tour trọn gói & Combo bỏ mục «Phân bổ khách sạn lưu trú theo từng đêm»; đánh lại số các mục sau
-  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {
+  ['#page-combo-detail'].forEach(function (trang) {
     var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];
     if (!bo) return;
     var muc = bo.closest('section');
@@ -5289,6 +5293,23 @@ window.__tailwindConfig = {
 
   if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();
 })();
+
+
+document.addEventListener('DOMContentLoaded', function () {
+  var a = document.getElementById('td-route-land');
+  if (!a || document.getElementById('td-route-sel')) return;
+  var w = a.parentNode, s = document.createElement('select');
+  s.id = 'td-route-sel'; s.className = 'rt-route-sel'; s.setAttribute('aria-label', 'Chọn cách đến Phú Quốc');
+  [].forEach.call(w.querySelectorAll('button[id^="td-route-"]'), function (b) {
+    var o = document.createElement('option');
+    o.value = b.id.replace('td-route-', ''); o.textContent = b.textContent.trim().replace(/\s+/g, ' ');
+    s.appendChild(o);
+  });
+  try { if (typeof tourRouteKey !== 'undefined') s.value = tourRouteKey; } catch (e) {}
+  s.addEventListener('change', function () { setTourRoute(s.value); });
+  var nhan = document.createElement('label'); nhan.className = 'rt-route-nhan'; nhan.htmlFor = 'td-route-sel'; nhan.textContent = 'Cách đến Phú Quốc';
+  w.style.display = 'none'; w.after(nhan); nhan.after(s);
+});
 RTTG;
 ?>
 </script>

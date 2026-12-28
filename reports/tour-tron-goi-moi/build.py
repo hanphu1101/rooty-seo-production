@@ -146,6 +146,31 @@ js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalo
   if (typeof renderComboCatalog === 'function') renderComboCatalog();""",
           """  if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();""")
 
+# Chị Hân 28/12/2026: chi tiết tour trọn gói hiện lại mục «Phân bổ khách sạn theo từng đêm» (combo vẫn ẩn)
+js = thay(js, "  ['#page-tour-detail', '#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];",
+          "  ['#page-combo-detail'].forEach(function (trang) {\n    var bo = [].filter.call(document.querySelectorAll(trang + ' section h2'), function (h) { return /Phân Bổ Khách Sạn/i.test(h.textContent); })[0];")
+# Bỏ «Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên» (xe máy / ô tô) ở chi tiết tour
+js = thay(js, "      const hatienVehicleHtml = tourRouteKey === 'hatien' ? `", "      const hatienVehicleHtml = false ? `")
+js = thay(js, "(2h30p · Hỗ trợ chở xe máy & ô tô)", "(khoảng 2h30p)")
+# Chặng vé máy bay / tàu / phà: 5 nút → 1 ô chọn sổ xuống (chị Hân 28/12/2026: «để ra hết nhìn rối mắt»)
+js += r"""
+document.addEventListener('DOMContentLoaded', function () {
+  var a = document.getElementById('td-route-land');
+  if (!a || document.getElementById('td-route-sel')) return;
+  var w = a.parentNode, s = document.createElement('select');
+  s.id = 'td-route-sel'; s.className = 'rt-route-sel'; s.setAttribute('aria-label', 'Chọn cách đến Phú Quốc');
+  [].forEach.call(w.querySelectorAll('button[id^="td-route-"]'), function (b) {
+    var o = document.createElement('option');
+    o.value = b.id.replace('td-route-', ''); o.textContent = b.textContent.trim().replace(/\s+/g, ' ');
+    s.appendChild(o);
+  });
+  try { if (typeof tourRouteKey !== 'undefined') s.value = tourRouteKey; } catch (e) {}
+  s.addEventListener('change', function () { setTourRoute(s.value); });
+  var nhan = document.createElement('label'); nhan.className = 'rt-route-nhan'; nhan.htmlFor = 'td-route-sel'; nhan.textContent = 'Cách đến Phú Quốc';
+  w.style.display = 'none'; w.after(nhan); nhan.after(s);
+});
+"""
+
 # ---------- Slug ----------
 dl = re.search(r'var D = (\{.*?\}), KS = \[', js, re.S).group(1)
 slugs = [t['slug'] for t in json.loads(dl)['tron_goi']['tours']]
