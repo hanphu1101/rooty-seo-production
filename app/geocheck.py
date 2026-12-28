@@ -169,6 +169,67 @@ QUOTE_RE = re.compile(r"[“\"][^”\"]{20,300}[”\"]\s*[,.]?\s*(?:[-—–]\s*
 EXPERIENCE = re.compile(r"\b(chúng tôi|chúng mình|team rooty|rooty trip|rooty|hdv của|hướng dẫn viên (của )?rooty|khi dẫn đoàn|dẫn khách|"
                         r"kinh nghiệm thực tế|thực tế (cho thấy|khách)|mẹo|tự chụp|ảnh: rooty|khách của rooty|khách hay hỏi|đã đi|lần gần nhất|"
                         r"giờ đẹp|né đông|tránh đông)\b", re.I)
+# SOP 13 · mục 8 — link nội bộ
+GENERIC_ANCHOR = re.compile(r"^(tại đây|ở đây|xem thêm|xem tại đây|click|bấm vào đây|nhấn vào đây|link|đọc thêm|chi tiết|here|click here|read more)$", re.I)
+PRODUCT_PATH = re.compile(r"/(san-pham|product|hotel|tour-du-thuyen|thue-du-thuyen|thue-cano[a-z-]*)/[^/?#]+|^/(tour|combo|ve|cano)-[a-z0-9-]+", re.I)
+
+
+def _link_status(u):
+    """Mã HTTP không đi theo chuyển hướng (301/302 = link nội bộ đi vòng)."""
+    import urllib.error
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    try:
+        return urllib.request.build_opener(NoRedirect).open(
+            urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Mozilla/5.0"}), timeout=12).status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+def internal_links_check(html: str, site: str) -> dict:
+    """Bản nháp: 3–8 link nội bộ, anchor mô tả rõ, link còn sống không qua redirect, sạch tham số, ≥ 1 link tới sản phẩm."""
+    import urllib.parse
+    host = urllib.parse.urlsplit(site).netloc.replace("www.", "")
+    body = html.split("</h1>", 1)[-1] if "</h1>" in html else html
+    links = []
+    for href, inner in re.findall(r'<a\s[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', body, re.S | re.I):
+        href = href.replace("&amp;", "&")
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(href).query)
+        if "google.com/url" in href and q.get("q"):  # Google Docs bọc link: google.com/url?q=<link thật>
+            href = q["q"][0]
+        u = urllib.parse.urljoin(site.rstrip("/") + "/", href)
+        sp = urllib.parse.urlsplit(u)
+        if sp.netloc.replace("www.", "") != host or href.startswith("#"):
+            continue
+        links.append((u, nfc(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner))).strip()))
+    n = len(links)
+    generic = [a for _, a in links if GENERIC_ANCHOR.match(a.strip(" .:!»«\"'"))]
+    dirty = [u for u, _ in links if re.search(r"[?&](utm_|fbclid|gclid|srsltid)", u)]
+    prod = [u for u, _ in links if PRODUCT_PATH.search(urllib.parse.urlsplit(u).path)]
+    bad = []
+    for u in list(dict.fromkeys(u.split("#")[0] for u, _ in links))[:12]:
+        st = _link_status(u)
+        if st != 200:
+            bad.append(f"{urllib.parse.urlsplit(u).path} ({'không mở được' if st == 0 else st})")
+    ok = 3 <= n <= 8 and not generic and not dirty and not bad and bool(prod)
+    parts = [f"{n} link nội bộ" + (" (cần 3–8)" if not 3 <= n <= 8 else "")]
+    if not prod:
+        parts.append("chưa có link tới tour / vé / combo / sản phẩm")
+    if generic:
+        parts.append("anchor chung chung: " + ", ".join(f"«{a}»" for a in generic[:3]))
+    if bad:
+        parts.append("link lỗi / đi vòng redirect: " + ", ".join(bad[:4]))
+    if dirty:
+        parts.append(f"{len(dirty)} link có tham số utm/fbclid — dùng URL sạch")
+    return {"no": 19, "name": "Link nội bộ: 3–8 link, anchor mô tả rõ (không «tại đây»), link sống không qua redirect, URL sạch, có link tới sản phẩm (SOP 13 · mục 8)",
+            "ok": ok, "detail": " · ".join(parts), "gate": False, "auto": True}
+
+
 # SOP 13 · mục 9 — cụm sáo rỗng, lời chatbot; mục 11 — lời nhắn biên tập sót trong bản đăng
 CLICHES = ["không thể phủ nhận", "đóng vai trò then chốt", "thiên đường tuyệt đẹp", "vẻ đẹp mê hoặc", "trải nghiệm khó quên", "sự kết hợp hoàn hảo"]
 CHATBOT = re.compile(r"xin chào (các )?bạn|chào bạn đọc|hy vọng (bài viết|những thông tin) (này|trên)|chúc (bạn|quý khách) có (một )?(chuyến|kỳ nghỉ)|"
@@ -316,18 +377,18 @@ def check(url: str, kw: str = "", intent: str = "", today: dt.date | None = None
     return check_html(decode(body, hd), kw, intent, today, url=url, size=len(body), brand=brand)
 
 
-def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip") -> dict:
+def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip", site: str = "") -> dict:
     """Chấm bản nháp (HTML xuất từ Google Docs): bỏ tiêu chí chỉ có trên trang đã đăng (dung lượng, schema, ngày sửa, tác giả trong schema).
     Docs để tiêu đề ở kiểu «Title» thì coi đó là H1; không có cả hai thì lấy từ khoá làm H1."""
     if not re.search(r"<h1[\s>]", html, re.I):
         html, n = re.subn(r'<p([^>]*class="[^"]*\btitle\b[^"]*"[^>]*)>(.*?)</p>', r"<h1\1>\2</h1>", html, count=1, flags=re.S)
         if not n:
             html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + f"<h1>{kw}</h1>", html, count=1)
-    return check_html(html, kw, intent, today, url=None, size=len(html.encode()), brand=brand)
+    return check_html(html, kw, intent, today, url=None, size=len(html.encode()), brand=brand, site=site)
 
 
 def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, url: str | None = None, size: int = 0,
-               brand: str = "Rooty Trip") -> dict:
+               brand: str = "Rooty Trip", site: str = "") -> dict:
     """url=None: bản nháp — tiêu chí cần trang thật chuyển sang «kiểm tay».
     brand: tên thương hiệu của web đang chấm (web khác Rooty: chữ «Rooty» không tính là dấu hiệu riêng, nhắc tới là lỗi)."""
     today = today or dt.date.today()
@@ -537,6 +598,10 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
                 "; ".join(x for x in ((f"{len(md)} chỗ sót Markdown (VD «{md[0].strip()[:30]}»)") if md else "",
                                       f"{len(utm)} link utm_source=chatgpt.com — xoá tham số" if utm else "",
                                       ("lời nhắn biên tập: «" + notes[0] + "»") if notes else "") if x) or "sạch"))
+
+    # SOP 13 · mục 8 + Cổng 2 #19 — link nội bộ trong bản nháp (bài đã đăng: bộ quét blog lo link tự thân / CTA dày)
+    if draft and site:
+        C.append(internal_links_check(html, site))
 
     # Kiểm tay
     C.append(_c(21, "Mỗi dữ kiện quan trọng nằm trong một đoạn mà chính đoạn đó chứng minh được (AI xác minh từng đoạn trước khi gắn link)", None,

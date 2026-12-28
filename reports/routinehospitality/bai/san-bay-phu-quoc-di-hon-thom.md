@@ -62,7 +62,7 @@ Ba mốc cần nhớ khi đặt vé máy bay đi Hòn Thơm là giờ nghỉ tr�
 
 Nên tự đi nếu bạn ngủ lại trên đảo Hòn Thơm, vì vé cáp trong gói phòng đi không giới hạn lượt suốt kỳ lưu trú. Nên đi tour trong ngày nếu bạn chỉ ghé Hòn Thơm một ngày rồi về khách sạn ở khu khác, vì tour có xe đón, vé cáp và hướng dẫn viên.
 
-Routine có 2 tour trong ngày đi Hòn Thơm. **Tour Cáp Treo 2 Chiều Phú Quốc – Khám Phá Hòn Thơm** giá 1.320.000 VNĐ/người lớn (12/2026), gồm xe đưa đón, hướng dẫn viên, vé cáp treo 2 chiều kèm buffet trưa và bảo hiểm. Huỷ trước 16:30 ngày hôm trước thì không mất phí. **Tour Cano 3 Đảo & Cáp Treo Hòn Thơm Phú Quốc** đi cano ra Hòn Mây Rút lặn ngắm san hô, ăn buffet trưa trên Hòn Thơm, rồi đi cáp treo 1 chiều về Sunset Town. Tour gồm vé Cầu Hôn. [CẦN KIỂM CHỨNG: giá tour cano 3 đảo & cáp treo — chị báo «tour 3 đảo 700k», nhưng trang tour này trên web đang 1.450.000đ; 700k có phải tour cano 3 đảo không kèm cáp treo?] Cả hai tour đón khách tại khách sạn. Nếu bay tới trong ngày, bạn nên nhận phòng trước rồi đi tour hôm sau.
+Routine có 2 tour trong ngày đi Hòn Thơm. **Tour Cáp Treo 2 Chiều Phú Quốc – Khám Phá Hòn Thơm** giá 1.320.000 VNĐ/người lớn (12/2026), gồm xe đưa đón, hướng dẫn viên, vé cáp treo 2 chiều kèm buffet trưa và bảo hiểm. Huỷ trước 16:30 ngày hôm trước thì không mất phí. **Tour Cano Đảo & Cáp Treo Hòn Thơm Phú Quốc** đi cano ra Hòn Mây Rút lặn ngắm san hô, ăn buffet trưa trên Hòn Thơm, rồi đi cáp treo 1 chiều về Sunset Town. Tour gồm vé Cầu Hôn. [CẦN KIỂM CHỨNG: giá tour cano 3 đảo & cáp treo — chị báo «tour 3 đảo 700k», nhưng trang tour này trên web đang 1.450.000đ; 700k có phải tour cano 3 đảo không kèm cáp treo?] Cả hai tour đón khách tại khách sạn. Nếu bay tới trong ngày, bạn nên nhận phòng trước rồi đi tour hôm sau.
 
 ## Ở lại trên đảo Hòn Thơm có lợi gì khi đi từ sân bay?
 
@@ -87,6 +87,6 @@ Routine Hotel Hòn Thơm đón tiễn sân bay miễn phí với mọi gói phò
 ## Nguồn tham khảo
 
 - Routine Hospitality, trang [PITO Hòn Thơm](https://routinehospitality.vn/hotel/pito-hon-thom) và [Routine Hotel Hòn Thơm](https://routinehospitality.vn/hotel/routine-hon-thom), mục Hỏi đáp và tab Đi lại: lịch xe sân bay, giờ cáp nghỉ trưa, lịch cáp đêm từ 30/11/2026 (xem 14/12/2026).
-- Routine Hospitality, trang [Tour Cáp Treo 2 Chiều Phú Quốc – Khám Phá Hòn Thơm](https://routinehospitality.vn/tour-cap-treo-hon-thom-phu-quoc-trong-ngay) và [Tour Cano 3 Đảo & Cáp Treo Hòn Thơm](https://routinehospitality.vn/cano-3-dao-cap-treo-hon-thom-phu-quoc): dịch vụ gồm trong tour, quy định trẻ em, huỷ tour (xem 14/12/2026).
+- Routine Hospitality, trang [Tour Cáp Treo 2 Chiều Phú Quốc – Khám Phá Hòn Thơm](https://routinehospitality.vn/tour-cap-treo-hon-thom-phu-quoc-trong-ngay) và [Tour Cano Đảo & Cáp Treo Hòn Thơm](https://routinehospitality.vn/cano-dao-cap-treo-hon-thom-phu-quoc): dịch vụ gồm trong tour, quy định trẻ em, huỷ tour (xem 14/12/2026).
 - Sun World Hòn Thơm: độ dài tuyến cáp treo 7.899,9 m.
 - Đội vận hành Routine Hospitality: giá vé cáp người lớn, chuyến cáp ban ngày cuối 17:30, thời gian và giá taxi từ sân bay, tình trạng xe buýt (tháng 12/2026).

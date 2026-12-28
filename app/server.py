@@ -2063,7 +2063,7 @@ def draft_check(body):
         if not url:
             raise StoreError("Dán bài vào ô hoặc điền link Google Docs trước khi chấm")
         src, raw = "Google Docs", _google_export(url, "doc")
-    res = GEO.check_draft(raw, kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand())
+    res = GEO.check_draft(raw, kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand(), site=site_url())
     if res.get("error"):
         raise StoreError(res["error"])
     text = GEO.render(res, kw)

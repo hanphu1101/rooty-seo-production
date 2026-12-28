@@ -84,6 +84,7 @@ Không kéo dài bài bằng cách diễn giải lại cùng một thông tin d�
 - Kiểm tra URL đích trước khi chèn. Chỉ sử dụng URL sạch.
 - Không chèn tham số `utm_source=chatgpt.com`. **[máy]**
 - Không chèn liên kết tự thân trong nội dung. **[máy — quét blog «Link tự thân»]**
+- Bản nháp: 3–8 link nội bộ, anchor mô tả rõ, link sống không qua redirect, URL sạch, có ≥ 1 link tới tour / vé / combo. **[máy — mục ④ chấm bản nháp, tick sẵn Cổng 2 #19]**
 - Không gắn liên kết không liên quan để tăng số lượng internal link.
 - Anchor text tự nhiên, mô tả đúng nội dung trang đích.
 - Ưu tiên liên kết đến đúng tour, combo, vé tham quan hoặc bài cẩm nang liên quan; kiểm tra sản phẩm thực sự có điểm tham quan/dịch vụ được giới thiệu.
