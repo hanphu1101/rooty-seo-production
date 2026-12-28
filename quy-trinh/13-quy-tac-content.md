@@ -58,6 +58,10 @@ App SEO tự chấm được các mục có dấu **[máy]** (mục ④ Chấm G
 - Có nguồn tham khảo cụ thể ở cuối bài. **[máy — có mục «Nguồn tham khảo»]**
 - Không tạo số liệu, trích dẫn hoặc nguồn giả.
 - Không cam kết bài viết sẽ được AI Overview hoặc các công cụ AI lựa chọn.
+- **H3 = câu hỏi nối tiếp (query fan-out)** (bổ sung 28/12/2026): dưới mỗi H2, thêm H3 là những câu khách và AI hay hỏi tiếp theo câu chính — lấy từ «Mọi người cũng hỏi», gợi ý tìm kiếm, GSC, câu khách hỏi sale. VD dưới «Vé cáp treo Hòn Thơm bao nhiêu tiền?» có «Trẻ em cao bao nhiêu thì phải mua vé?», «Mua vé cáp treo ở đâu?». Mỗi H3 trả lời ngay 40–60 từ, có số liệu, rồi mới giải thích. Số H3 theo câu hỏi thật, **không ép khung cố định** (kiểu «mọi bài đúng 5 H2 × 2 H3») — nhiều bài cùng một khung là dấu vết nội dung làm theo mẫu.
+- **Khung 3 lớp cho phần hướng dẫn** (bổ sung 28/12/2026) — áp cho mục «cách đi», «cách đặt vé», «kinh nghiệm đi tour», «chuẩn bị gì»: (1) **Chuẩn bị** — giấy tờ, đồ mang theo, đặt trước gì, giờ nên có mặt; (2) **Các bước** — danh sách có số (`<ol>`), mỗi bước một hành động cụ thể, có mốc thời gian hoặc điều kiện; (3) **Lưu ý và xử lý khi gặp vấn đề** — trễ giờ, thời tiết, hết vé, trẻ em, hoàn huỷ. Chỉ ghi bước đã kiểm thực tế hoặc có nguồn.
+
+**Không lấy theo** (đã cân nhắc 28/12/2026, trái luật đã chốt): đăng dồn hàng trăm bài một lúc (mỗi đợt ≤ 20 URL, nhịp ~2 URL/ngày — SOP 05) · tự chèn bộ schema BlogPosting/Person/LocalBusiness/FAQPage vào đầu bài (mỗi bài chỉ một bộ schema Rank Math, không FAQPage — `CLAUDE.md` luật 21/11 và 25/11) · nhúng thẻ `<style>` CSS vào thân bài (mục 11).
 
 ## 6. Quy chuẩn E-E-A-T và trải nghiệm Rooty Trip
 
