@@ -370,27 +370,29 @@ def _c(no, name, ok, detail, gate=False, auto=True):
     return {"no": no, "name": name, "ok": ok, "detail": detail, "gate": gate, "auto": auto}
 
 
-def check(url: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip") -> dict:
+def check(url: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip", forbid=None) -> dict:
     st, body, hd, _ = fetch(url)
     if st != 200:
         return {"error": f"Trang trả mã {st} — không chấm được", "checks": [], "score": 0}
-    return check_html(decode(body, hd), kw, intent, today, url=url, size=len(body), brand=brand)
+    return check_html(decode(body, hd), kw, intent, today, url=url, size=len(body), brand=brand, forbid=forbid)
 
 
-def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip", site: str = "") -> dict:
+def check_draft(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, brand: str = "Rooty Trip", site: str = "",
+                forbid=None) -> dict:
     """Chấm bản nháp (HTML xuất từ Google Docs): bỏ tiêu chí chỉ có trên trang đã đăng (dung lượng, schema, ngày sửa, tác giả trong schema).
     Docs để tiêu đề ở kiểu «Title» thì coi đó là H1; không có cả hai thì lấy từ khoá làm H1."""
     if not re.search(r"<h1[\s>]", html, re.I):
         html, n = re.subn(r'<p([^>]*class="[^"]*\btitle\b[^"]*"[^>]*)>(.*?)</p>', r"<h1\1>\2</h1>", html, count=1, flags=re.S)
         if not n:
             html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + f"<h1>{kw}</h1>", html, count=1)
-    return check_html(html, kw, intent, today, url=None, size=len(html.encode()), brand=brand, site=site)
+    return check_html(html, kw, intent, today, url=None, size=len(html.encode()), brand=brand, site=site, forbid=forbid)
 
 
 def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None = None, url: str | None = None, size: int = 0,
-               brand: str = "Rooty Trip", site: str = "") -> dict:
+               brand: str = "Rooty Trip", site: str = "", forbid=None) -> dict:
     """url=None: bản nháp — tiêu chí cần trang thật chuyển sang «kiểm tay».
-    brand: tên thương hiệu của web đang chấm (web khác Rooty: chữ «Rooty» không tính là dấu hiệu riêng, nhắc tới là lỗi)."""
+    brand: tên thương hiệu của web đang chấm (web khác Rooty: chữ «Rooty» không tính là dấu hiệu riêng, nhắc tới là lỗi).
+    forbid: thương hiệu / tên miền bài trên web này không được nhắc (cấu hình từng web); None = mặc định theo brand."""
     today = today or dt.date.today()
     draft = url is None
     bp = BlockParser()
@@ -517,9 +519,11 @@ def check_html(html: str, kw: str = "", intent: str = "", today: dt.date | None 
     exp_kinds = sorted(set(exp))
     C.append(_c(20, f"Có thông tin chỉ {brand} mới có (kinh nghiệm HDV/lễ tân, mẹo, giờ đẹp, ảnh tự chụp, giá khách thực đi) — máy đếm dấu hiệu, người xác nhận; không dùng để chấm Information Gain (cổng 2 #22)",
                 len(exp) >= 3, f"{len(exp)} dấu hiệu: " + (", ".join(exp_kinds[:8]) or "không thấy")))
-    if not own:
-        leak = [m.group(0) for m in BRAND_RE.finditer(nfc(" ".join(bp.raw_after_h1)))]
-        C.append(_c(20, f"Không nhắc thương hiệu/web khác (Rooty Trip, rootytrip.com) — bài trên web {brand} chỉ đứng tên {brand}", not leak,
+    names = [x.strip() for x in (forbid if forbid is not None else ([] if own else ["Rooty Trip", "rootytrip.com"])) if x.strip()]
+    if names:
+        brx = BRAND_RE if forbid is None else re.compile("|".join(r"(?<!\w)" + re.escape(x).replace("\\ ", " ").replace(" ", r"\s*") + r"(?!\w)" for x in names), re.I)
+        leak = [m.group(0) for m in brx.finditer(nfc(" ".join(bp.raw_after_h1)))]
+        C.append(_c(20, f"Không nhắc thương hiệu/web khác ({', '.join(names)}) — bài trên web {brand} chỉ đứng tên {brand}", not leak,
                     (f"{len(leak)} chỗ nhắc «{leak[0]}» — thay bằng {brand} / link trong web này, hoặc bỏ") if leak else "không có", gate=True))
 
     # G2 #13 — tác giả thật + kinh nghiệm trong nội dung

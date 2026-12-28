@@ -73,6 +73,10 @@ Thay cho việc xuất CSV tay ở B10: bấm **Lấy số từ Google (GSC + GA
 
 Số liệu GSC trễ khoảng 2–3 ngày nên app lấy đến 3 ngày trước. Nên bấm 1 lần/tuần (cùng lúc review tuần).
 
+## Cấu hình nội dung từng web
+
+Nút **⚙ Cấu hình web** (cạnh ô chọn web) lưu vào bảng «Danh sách website» của Base chính các cột: Loại sản phẩm, Mẫu URL sản phẩm, Nguồn dữ liệu, Link chính sách, CTA chính, Luật thương hiệu, Thương hiệu cấm nhắc. Ô trống = mặc định theo tên miền (`SITE_CFG_DEFAULT` trong `server.py`). Dùng ở: chấm GEO (thương hiệu cấm nhắc), AI chấm cổng + sổ dữ kiện (sản phẩm, CTA, chính sách, luật; nguồn dữ liệu và link chính sách luôn được đưa vào đối chiếu), kiểm AXO X01–X03 (mẫu URL sản phẩm). Không ghi giá Net / wiki nội bộ vào «Nguồn dữ liệu».
+
 ## Chạy trong Marketing Hub (Render)
 
 App là một module kiểu `local` của Marketing Hub (repo `vanhun1801-art/mkt-hub`): khi build, Render tải repo này về cạnh `lark-mkt-hub`, Hub tự chạy `python3 -X utf8 app/server.py` ở cổng riêng (chỉ nghe 127.0.0.1) và proxy vào `/m/seo/`, dùng chung đăng nhập Lark của Hub.

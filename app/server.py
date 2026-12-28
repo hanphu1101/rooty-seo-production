@@ -570,7 +570,11 @@ SITE_FIELDS = [("Tên", 1, None), ("Website", 1, None), ("Mã Base", 1, None), (
                ("Loại web", 3, {"options": [{"name": "Tour"}, {"name": "Khách sạn"}]}),  # chọn bộ luật gom nhóm từ khoá
                ("Tên thương hiệu", 1, None),  # tên riêng của web, cách nhau dấu phẩy: «Routine, PITO, Calista…»
                ("Sheet kế hoạch", 1, None),  # link Google Sheet kế hoạch: tab Kế hoạch tự đọc mỗi lần mở
-               ("Tài liệu kế hoạch", 1, None)]  # link Google Docs kế hoạch riêng của web (nút ở tab Kế hoạch)
+               ("Tài liệu kế hoạch", 1, None),  # link Google Docs kế hoạch riêng của web (nút ở tab Kế hoạch)
+               # cấu hình nội dung từng web (SITE_CFG): trống = mặc định theo tên miền
+               ("Loại sản phẩm", 1, None), ("Mẫu URL sản phẩm", 1, None), ("Nguồn dữ liệu", 1, None), ("Link chính sách", 1, None),
+               ("CTA chính", 1, None), ("Luật thương hiệu", 1, None), ("Thương hiệu cấm nhắc", 1, None)]
+_CFG_COLS = ("Loại sản phẩm", "Mẫu URL sản phẩm", "Nguồn dữ liệu", "Link chính sách", "CTA chính", "Luật thương hiệu", "Thương hiệu cấm nhắc")
 MAIN_STORE = make_store()
 _SITE = threading.local()
 _SITES_CACHE = {"at": 0, "list": []}
@@ -617,6 +621,7 @@ def other_sites(fresh=False):
         if url and _host(url) == MAIN_SITE["name"]:  # web chính chỉ dùng dòng này để lưu link sheet kế hoạch
             MAIN_SITE["plan_sheet"], MAIN_SITE["row_id"] = str(f.get("Sheet kế hoạch") or "").strip(), r["record_id"]
             MAIN_SITE["plan_doc"] = str(f.get("Tài liệu kế hoạch") or "").strip()
+            MAIN_SITE["cfg"] = {c: f.get(c) for c in _CFG_COLS}
         if not url or not base or f.get("Bật") == "Không" or _host(url) == MAIN_SITE["name"]:
             continue
         sid = _host(url)
@@ -628,7 +633,7 @@ def other_sites(fresh=False):
                     "start": str(f.get("Bắt đầu dự án") or "").strip(), "kind": str(f.get("Loại web") or "Tour"),
                     "brands": [b.strip() for b in str(f.get("Tên thương hiệu") or "").split(",") if b.strip()],
                     "plan_sheet": str(f.get("Sheet kế hoạch") or "").strip(), "row_id": r["record_id"],
-                    "plan_doc": str(f.get("Tài liệu kế hoạch") or "").strip()})
+                    "plan_doc": str(f.get("Tài liệu kế hoạch") or "").strip(), "cfg": {c: f.get(c) for c in _CFG_COLS}})
     _SITES_CACHE.update(at=time.time(), list=out)
     return out
 
@@ -1968,6 +1973,93 @@ def site_brand():
     return "Rooty Trip" if s["main"] else (s.get("name") or "")
 
 
+# Cấu hình nội dung từng web (cột trong «Danh sách website»; ô trống → mặc định theo tên miền bên dưới).
+SITE_CFG = [  # (cột, khoá, gợi ý)
+    ("Loại sản phẩm", "products", "Các loại sản phẩm đang bán, cách nhau dấu phẩy"),
+    ("Mẫu URL sản phẩm", "patterns", "Mỗi dòng 1 mẫu: «/hotel/» = trang con là sản phẩm; «/tour-» = trang cấp 1 bắt đầu bằng mẫu, chỉ tính khi có schema sản phẩm"),
+    ("Nguồn dữ liệu", "sources", "Trang công khai để đối chiếu dữ kiện (bảng giá, lịch, trang chính thức) — mỗi dòng «Tên | URL»; giá Net / wiki nội bộ không ghi ở đây"),
+    ("Link chính sách", "policies", "Trang chính sách huỷ / hoàn / thanh toán — mỗi dòng 1 URL"),
+    ("CTA chính", "cta", "Lời kêu gọi chính của bài + nơi dẫn tới"),
+    ("Luật thương hiệu", "rules", "Mỗi dòng 1 luật AI phải giữ khi chấm (không hứa gì, không ghi gì…)"),
+    ("Thương hiệu cấm nhắc", "forbid", "Tên / tên miền bài trên web này không được nhắc, cách nhau dấu phẩy"),
+]
+_ROOTY_RULES = ("Không xếp Rooty Trip #1 khi không có cách chấm công khai\n"
+                "Không ghi «số 1 / rẻ nhất / cam kết 100% / 24/7 / Best Price» khi không có nguồn\n"
+                "HDV tiếng Hàn / tiếng Nga thuê ngoài theo yêu cầu, không ghi là có sẵn\n"
+                "Không đưa giá Net lên bài\n"
+                "Đặt xe / khách sạn / vé máy bay là gửi yêu cầu, chờ Rooty xác nhận")
+SITE_CFG_DEFAULT = {
+    "rootytrip.com": {"products": "Tour trong ngày, tour trọn gói, combo nghỉ dưỡng, vé tham quan, thuê xe, khách sạn",
+                      "patterns": "/san-pham/\n/product/\n/tour-\n/combo-\n/ve-\n/cano-",
+                      "cta": "Đặt tour / combo / vé trên rootytrip.com — hotline, Zalo, WhatsApp 088.606.8886",
+                      "rules": _ROOTY_RULES, "forbid": ""},
+    "rootytrip.vn": {"products": "Tour trong ngày, tour trọn gói, combo nghỉ dưỡng, vé tham quan",
+                     "patterns": "/san-pham/\n/product/\n/tour-\n/combo-\n/ve-",
+                     "cta": "Đặt tour / combo / vé trên rootytrip.vn", "rules": _ROOTY_RULES, "forbid": ""},
+    "routinehospitality.vn": {"products": "Khách sạn (PITO, Routine Hotel…), hạng phòng, gói phòng, tour trong ngày",
+                              "patterns": "/hotel/\n/tour-\n/cano-",
+                              "cta": "Đặt phòng / đặt tour trên routinehospitality.vn",
+                              "rules": "Bài chỉ đứng tên Routine Hospitality, không nhắc Rooty Trip / rootytrip.com\nKhông đưa giá Net / giá hợp đồng",
+                              "forbid": "Rooty Trip, rootytrip.com"},
+    "rootyyacht.com": {"products": "Tour du thuyền, thuê du thuyền riêng, thuê cano",
+                       "patterns": "/tour-du-thuyen/\n/thue-du-thuyen/\n/thue-cano",
+                       "cta": "Đặt tour / thuê du thuyền trên rootyyacht.com", "rules": "Không đưa giá Net", "forbid": ""},
+}
+
+
+def site_cfg(s=None) -> dict:
+    """Cấu hình nội dung của web (ô trong bảng, trống thì mặc định theo tên miền)."""
+    s = s or cur_site()
+    raw, dflt = s.get("cfg") or {}, SITE_CFG_DEFAULT.get(_host(s["url"]), {})
+    return {k: (str(raw.get(col) or "").strip() or dflt.get(k, "")) for col, k, _ in SITE_CFG}
+
+
+def site_forbid() -> list:
+    return [x.strip() for x in site_cfg()["forbid"].split(",") if x.strip()]
+
+
+def site_cfg_prompt() -> str:
+    """Khối ngữ cảnh web cho AI (chấm cổng, sổ dữ kiện)."""
+    c = site_cfg()
+    rows = [f"- Thương hiệu: {site_brand()} ({site_url()}) — trong tiêu chí, chữ «Rooty» nghĩa là thương hiệu của web này"]
+    rows += [f"- {lab}: {c[k]}" for lab, k in (("Sản phẩm đang bán", "products"), ("CTA chính", "cta"), ("Link chính sách", "policies")) if c[k]]
+    if c["forbid"]:
+        rows.append(f"- Bài không được nhắc: {c['forbid']}")
+    if c["rules"]:
+        rows.append("- Luật thương hiệu:\n" + "\n".join("  · " + x.strip() for x in c["rules"].split("\n") if x.strip()))
+    return "CẤU HÌNH WEB:\n" + "\n".join(rows)
+
+
+def site_cfg_get():
+    s, c = cur_site(), site_cfg()
+    raw, dflt = s.get("cfg") or {}, SITE_CFG_DEFAULT.get(_host(s["url"]), {})
+    return {"site": s["name"], "url": s["url"], "editable": MAIN_STORE.mode == "lark",
+            "fields": [{"label": col, "key": k, "hint": hint, "value": c[k], "default": dflt.get(k, ""),
+                        "isDefault": not str(raw.get(col) or "").strip()} for col, k, hint in SITE_CFG]}
+
+
+def site_cfg_save(body):
+    """Lưu cấu hình web đang chọn vào bảng «Danh sách website» (web chính chưa có dòng thì tạo dòng Bật = Không)."""
+    if MAIN_STORE.mode != "lark":
+        raise StoreError("Cần chạy với Lark Base để lưu cấu hình web")
+    s = cur_site()
+    tid = MAIN_STORE._table_id(T_SITES)
+    have = {x["field_name"] for x in MAIN_STORE._req("GET", f"/open-apis/bitable/v1/apps/{MAIN_STORE.base}/tables/{tid}/fields?page_size=100")["items"]}
+    for fd in SITE_FIELDS:
+        if fd[0] not in have:
+            MAIN_STORE._req("POST", f"/open-apis/bitable/v1/apps/{MAIN_STORE.base}/tables/{tid}/fields", MAIN_STORE._field_def(fd))
+    ch = {col: str((body or {}).get(col) or "").strip()[:3000] for col, _, _ in SITE_CFG if col in (body or {})}
+    if s.get("row_id"):
+        MAIN_STORE.update(T_SITES, s["row_id"], ch)
+    else:
+        r = MAIN_STORE.create(T_SITES, {"Tên": s["name"], "Website": s["url"], "Bật": "Không", **ch})
+        s["row_id"] = r["record_id"]
+    s["cfg"] = {**(s.get("cfg") or {}), **ch}
+    _SITES_CACHE["at"] = 0
+    log(f"Cấu hình web {s['name']}: lưu " + ", ".join(k for k, v in ch.items()))
+    return {"ok": True, "message": f"Đã lưu cấu hình {s['name']} (ô để trống = dùng mặc định)"}
+
+
 def sync_checklist():
     """Đưa bảng Checklist audit về đúng danh sách mới nhất (thêm mục mới, cập nhật tên/hạng mục), giữ nguyên kết quả đã chấm."""
     tname = _tname("kythuat")
@@ -2017,7 +2109,7 @@ def tech_check():
         rows = []
     results.update(techcheck.check_crawl(rows, site_dir()))
     results.update(techcheck.check_extra(site_url(), rows, key))
-    results.update(_safe_dict(lambda: techcheck.check_agent(site_url(), rows), ("X01", "X02", "X03")))
+    results.update(_safe_dict(lambda: techcheck.check_agent(site_url(), rows, site_cfg()["patterns"]), ("X01", "X02", "X03")))
     results.update(techcheck.check_tables({k: [r["fields"] for r in STORE.list(_tname(k))] for k in ("trang", "tukhoa", "hoso", "lienket")}))
     ok, bad, n = _apply_tech(results)
     msg = f"Kiểm tự động {n} mục (5 hạng mục): {ok} đạt · {bad} chưa đạt · {n - ok - bad} chưa kiểm được"
@@ -2311,7 +2403,7 @@ def ai_gate(rid, gate):
               f"Chấm bài dưới đây theo từng tiêu chí của {gate}.\n"
               f"Từ khoá chính: {f.get('Từ khoá', '')} · Ý định tìm kiếm: {f.get('Ý định') or KW.guess_intent(f.get('Từ khoá', ''))} · Loại bài: {kind}"
               + (" (bài đã viết sẵn, không có file dàn ý — tiêu chí nói về dàn ý thì chấm trên chính bài này)" if kind == EXT else "") + "\n\n"
-              + AI_GATE_RULES + "\n\nTiêu chí:\n"
+              + site_cfg_prompt() + "\n\n" + AI_GATE_RULES + "\n\nTiêu chí:\n"
               + "\n".join(f"- {c['id']}{' (bắt buộc)' if c['required'] else ''}: {c['text'].replace('**', '')}" for c in crits)
               + "\n\nBÀI:\n" + text[:60000])
     raw = _gemini(prompt, json_mode=True)
@@ -2424,7 +2516,12 @@ def _fact_sources(html_doc, f):
         host = urllib.parse.urlparse(u).netloc.replace("www.", "")
         if host and not re.search(r"facebook|zalo|google\.|youtube|instagram|tiktok|wa\.me", host) and u not in links:
             links.append(u)
-    for u in links[:6]:
+    c = site_cfg()  # nguồn dữ liệu + link chính sách khai ở cấu hình web: luôn đưa vào đối chiếu
+    for ln in (c["sources"] + "\n" + c["policies"]).split("\n"):
+        m = re.search(r"https?://\S+", ln)
+        if m and m.group(0) not in links:
+            links.append(m.group(0))
+    for u in links[:8]:
         try:
             st, body, hd, _ = GEO.fetch(u)
             if st != 200:
@@ -2541,7 +2638,7 @@ def fact_run(rid, html_doc=None, src=None, use_ai=True):
         if not srcs:
             ai_note = " · bài chưa có link nguồn ngoài / file 02-raw, 03-research — dữ kiện để «Chưa kiểm», người điền nguồn"
         else:
-            prompt = (FACT_RULES + f"\n\nBài trên web {site_brand()} ({site_url()}). DỮ KIỆN CẦN ĐỐI CHIẾU:\n"
+            prompt = (FACT_RULES + "\n\n" + site_cfg_prompt() + "\n\nDỮ KIỆN CẦN ĐỐI CHIẾU:\n"
                       + "\n".join(f"{i}. {x['Câu trong bài']}" for i, (x, _) in enumerate(todo))
                       + "\n\nNGUỒN:\n" + "\n\n".join(f"[{s['name']}] {s['url']}\n{s['excerpt']}" for s in srcs))
             raw = _gemini(prompt, json_mode=True)
@@ -2742,7 +2839,7 @@ def draft_check(body):
         if not url:
             raise StoreError("Dán bài vào ô hoặc điền link Google Docs trước khi chấm")
         src, raw = "Google Docs", _google_export(url, "doc")
-    res = GEO.check_draft(raw, kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand(), site=site_url())
+    res = GEO.check_draft(raw, kw, f.get("Ý định") or KW.guess_intent(kw), brand=site_brand(), site=site_url(), forbid=site_forbid())
     if res.get("error"):
         raise StoreError(res["error"])
     text = GEO.render(res, kw)
@@ -2877,7 +2974,7 @@ def bai_geo(rid):
     url = (f.get("Link bài") or "").strip()
     if not url.startswith("http"):
         raise StoreError("Cần điền «Link bài» (URL bài đã đăng) trước khi chấm GEO")
-    res = GEO.check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")), brand=site_brand())
+    res = GEO.check(url, f.get("Từ khoá", ""), f.get("Ý định") or KW.guess_intent(f.get("Từ khoá", "")), brand=site_brand(), forbid=site_forbid())
     if res.get("error"):
         raise StoreError(res["error"])
     ch = _geo_fields(res)
@@ -2901,7 +2998,7 @@ def trang_geo(rid, kw_rows=None):
     f = rec["fields"]
     kw, _ = page_keyword(f, kw_rows)
     intent = KW.guess_intent(kw) if kw else ""
-    res = GEO.check(f["URL"], kw or "", intent, brand=site_brand())
+    res = GEO.check(f["URL"], kw or "", intent, brand=site_brand(), forbid=site_forbid())
     if res.get("error"):
         raise StoreError(res["error"])
     STORE.update(_tname("trang"), rid, {**_geo_fields(res), "Qua cửa chặn GEO": "Đạt" if res["gate_ok"] else "Chưa đạt",
@@ -3790,7 +3887,7 @@ def _check_one(target):
                            for c, v in sorted(R.items()))
         return {"Loại kiểm": "Toàn site", "Điểm %": score, "Đạt": len(ok), "Chưa đạt": len(bad), "Chưa kiểm": len(skip),
                 "Lỗi cần sửa": fix or "Không có lỗi trong các mục kiểm tự động", "Chi tiết": detail}
-    res = GEO.check(target, "", "", brand=site_brand())
+    res = GEO.check(target, "", "", brand=site_brand(), forbid=site_forbid())
     if res.get("error"):
         raise StoreError(res["error"])
     op = OP.deep(target, None)
@@ -5149,6 +5246,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         use_site(self.headers.get("X-Seo-Site"))
         path = urllib.parse.urlparse(self.path).path
+        if path == "/api/site-config":
+            return self._guard(site_cfg_get)
         if path == "/api/sites":
             def sites():
                 fresh = "fresh=1" in (urllib.parse.urlparse(self.path).query or "")
@@ -5283,6 +5382,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/sheet/csv":
             body = self._body()
             return self._guard(lambda: sheet_csv(body))
+        if path == "/api/site-config":
+            body = self._body()
+            return self._guard(lambda: site_cfg_save(body))
         if path == "/api/draft/check":
             body = self._body()
             return self._guard(lambda: draft_check(body))

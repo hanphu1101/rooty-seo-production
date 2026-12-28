@@ -336,6 +336,7 @@ svg.chart text{fill:var(--muted);font-size:11px}
 <header><div class="hin">
   <div class="brand"><i>R</i>Rooty SEO Production</div>
   <select id="siteSel" class="sitesel" title="Chọn website đang làm SEO" aria-label="Chọn website" hidden></select>
+  <button class="btn sm" id="btnSiteCfg" title="Thương hiệu, sản phẩm, mẫu URL sản phẩm, nguồn dữ liệu, chính sách, CTA, luật thương hiệu của web đang chọn — dùng khi chấm GEO, AI chấm cổng, sổ dữ kiện, kiểm AXO">⚙ Cấu hình web</button>
   <span id="mode" class="mode"></span>
   <span class="sp"></span>
   <button class="btn ghost" id="btnSetup" hidden>Khởi tạo bảng Lark</button>
@@ -355,6 +356,14 @@ svg.chart text{fill:var(--muted);font-size:11px}
   <div class="df" id="dFoot"></div>
 </aside>
 
+<dialog id="cfgDlg" style="max-width:760px;width:94vw">
+  <form method="dialog" id="cfgForm">
+    <h2 id="cfgTitle">Cấu hình web</h2>
+    <p class="hint note" style="margin:0 0 8px">Dùng khi chấm GEO (thương hiệu cấm nhắc), AI chấm cổng và sổ dữ kiện (sản phẩm, CTA, chính sách, luật, nguồn dữ liệu), kiểm AXO (mẫu URL sản phẩm). Ô để trống = dùng mặc định (chữ mờ). Lưu vào bảng «Danh sách website» của Base chính.</p>
+    <div id="cfgBody"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" value="cancel">Đóng</button><button class="btn primary" id="cfgSave" type="button">Lưu cấu hình</button></div>
+  </form>
+</dialog>
 <dialog id="newDlg">
   <form method="dialog" id="newForm">
     <h2>Thêm bài mới vào hàng đợi</h2>
@@ -2356,6 +2365,18 @@ $('#btnMigrate').onclick = async ()=>{ if(!confirm('Chép toàn bộ dữ liệu
     const poll=async()=>{ const s=await api('GET','/api/job/migrate'); if(s.running){ toast(s.lines.slice(-1)[0]||'Đang chuyển…'); setTimeout(poll,3000);} else { toast(s.result); $('#btnMigrate').disabled=false; Object.keys(DATA).forEach(k=>delete DATA[k]); renderNav(); render(); } }; setTimeout(poll,2000);
   }catch(e){ toast(e.message,true); $('#btnMigrate').disabled=false; } };
 $('#btnSetup').onclick = async ()=>{ $('#btnSetup').disabled=true; try{ const r=await api('POST','/api/setup'); toast(r.message); }catch(e){ toast(e.message,true);} finally{ $('#btnSetup').disabled=false; } };
+/* Cấu hình nội dung của web đang chọn (bảng «Danh sách website»): ô trống = mặc định theo tên miền */
+async function openSiteCfg(){
+  let C; try{ C=await api('GET','/api/site-config'); }catch(e){ return toast(e.message,true); }
+  $('#cfgTitle').textContent = `Cấu hình web · ${C.site}`;
+  $('#cfgBody').innerHTML = C.fields.map(x=>`<label style="margin-top:8px">${esc(x.label)} <span class="meta">— ${esc(x.hint)}</span>
+    <textarea class="field" data-col="${esc(x.label)}" style="min-height:${x.key==='rules'||x.key==='patterns'||x.key==='sources'?84:44}px" placeholder="${esc(x.default||'(chưa có mặc định)')}">${x.isDefault?'':esc(x.value)}</textarea></label>`).join('');
+  $('#cfgSave').disabled = !C.editable; $('#cfgSave').title = C.editable ? '' : 'Cần chạy với Lark Base';
+  $('#cfgSave').onclick = async ()=>{ const body={}; $('#cfgBody').querySelectorAll('textarea').forEach(a=>body[a.dataset.col]=a.value.trim());
+    try{ const r=await api('POST','/api/site-config',body); toast(r.message); $('#cfgDlg').close(); }catch(e){ toast(e.message,true); } };
+  $('#cfgDlg').showModal();
+}
+$('#btnSiteCfg').onclick = openSiteCfg;
 async function loadSites(){
   let S; try{ S = await api('GET','/api/sites'); }catch(e){ return; }
   if(!S.sites.some(x=>x.id===SITE)){ SITE='chinh'; store.set('seo-site','chinh'); }

@@ -499,20 +499,24 @@ def _crawl_tech(rows) -> dict:
         "T16": (OK, "Không có") if not canon else (BAD, f"{len(canon)} trang canonical trỏ sang URL khác:\n" + fmt(canon)),
     }
 
-def check_agent(site: str, rows) -> dict:
-    """AXO (SOP 15): X01–X03 trên tối đa 8 trang sản phẩm lấy từ crawl."""
+def check_agent(site: str, rows, patterns: str = "") -> dict:
+    """AXO (SOP 15): X01–X03 trên tối đa 8 trang sản phẩm lấy từ crawl.
+    patterns (cấu hình «Mẫu URL sản phẩm» của web, mỗi dòng 1 mẫu): «/hotel/» → trang con /hotel/x là sản phẩm;
+    «/tour-» → trang cấp 1 bắt đầu bằng mẫu, có thể là danh mục nên chỉ tính khi có schema sản phẩm (xét trong vòng lặp)."""
     base = site.rstrip("/")
     ok = [r for r in (rows or []) if r.get("status") == "200" and "?" not in r["url"]
           and not re.search(r"https?://[^/]+/(en|ja|ko|zh|ru|zh-hans|zh-hant)/", r["url"])]
-    # Trang con của mục sản phẩm (/san-pham/x, /hotel/x, /tour-du-thuyen/x, /thue-cano-phu-quoc/x…) = sản phẩm theo URL;
-    # trang cấp 1 (/tour-…, /combo-…) có thể là danh mục → chỉ tính khi có schema sản phẩm (xét trong vòng lặp).
-    by_url = [r["url"] for r in ok if re.search(r"/(san-pham|product|hotel)/[^/]+/?$", r["url"])
-              or (re.search(r"/(tour-du-thuyen|thue-du-thuyen|thue-cano[a-z-]*)/[^/]+/?$", r["url"]) and int(r.get("words") or 0) >= 500)]
-    top = [r["url"] for r in ok if re.fullmatch(r"https?://[^/]+/(tour|combo|ve|cano)-[a-z0-9-]+/?", r["url"])]
+    pats = [x.strip() for x in (patterns or "/san-pham/\n/product/\n/hotel/\n/tour-\n/combo-\n/ve-\n/cano-").split("\n") if x.strip().startswith("/")]
+    child = [re.escape(x.rstrip("/")) for x in pats if x.endswith("/")]
+    first = [re.escape(x.lstrip("/")) for x in pats if not x.endswith("/")]
+    # trang con mỏng (< 300 chữ) thường là trang danh mục con → bỏ
+    by_url = [r["url"] for r in ok if child and re.search(r"(?:" + "|".join(child) + r")/[^/]+/?$", r["url"])
+              and int(r.get("words") or 300) >= 300]
+    top = [r["url"] for r in ok if first and re.fullmatch(r"https?://[^/]+/(?:" + "|".join(first) + r")[a-z0-9-]+/?", r["url"])]
     prods = (by_url[:8] + top[:8])[:12]
     by_url = set(by_url)
     if not prods:
-        msg = (SKIP, "Chưa nhận ra trang sản phẩm trong crawl (/san-pham/, /hotel/, /tour-…)")
+        msg = (SKIP, "Chưa nhận ra trang sản phẩm trong crawl theo «Mẫu URL sản phẩm» của web (" + ", ".join(pats) + ")")
         return {"X01": msg, "X02": msg, "X03": msg}
     miss, lech, nopol, checked = [], [], [], 0
     for u in prods:
