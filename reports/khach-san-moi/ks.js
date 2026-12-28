@@ -6,14 +6,14 @@
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   $('rtks-nhan').min = iso(0); $('rtks-tra').min = iso(1);
   $('rtks-nhan').addEventListener('change', function () { if ($('rtks-tra').value <= this.value) { var d = new Date(this.value); d.setDate(d.getDate() + 1); $('rtks-tra').value = d.toISOString().slice(0, 10); } });
-  // Chọn phòng: mỗi hạng có ô số phòng; «Kiểm Tra Phòng Trống» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
+  // Chọn phòng: mỗi hạng có ô số phòng; «Chọn Phòng» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
   var chon = {}, hop = $('rtks-chon');
   var veChon = function () {
     var ten = Object.keys(chon);
     hop.innerHTML = ten.length ? ten.map(function (t) {
       return '<div class="rt-chon-dong"><span><b>' + chon[t] + ' ×</b> ' + t.replace(/</g, '&lt;') + '</span><button type="button" data-bo="' + t.replace(/"/g, '&quot;') + '" aria-label="Bỏ">×</button></div>';
     }).join('') + '<p class="rt-chon-tong">Tổng: ' + ten.reduce(function (n, t) { return n + chon[t]; }, 0) + ' phòng</p>'
-      : '<p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
+      : '<p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
     hop.querySelectorAll('[data-bo]').forEach(function (x) { x.onclick = function () { delete chon[x.getAttribute('data-bo')]; veChon(); }; });
   };
   document.querySelectorAll('[data-sl]').forEach(function (w) {

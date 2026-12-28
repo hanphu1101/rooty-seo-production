@@ -327,9 +327,12 @@ function rooty_ks_trang( $id ) {
 	}
 	$h .= '</section><nav class="rt-subnav"><div class="rt-subnav-ds"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
 		. ( $ti ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a></div>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-nut">Chọn phòng</a>' : '' ) . '</nav>';
-	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div><div class="rt-quick-info-row">'
-		. ( $g( 'nhan_phong' ) ? '<span class="rt-info-chip">🕒 Nhận phòng: ' . $e( $g( 'nhan_phong' ) ) . '</span>' : '' ) . ( $g( 'tra_phong' ) ? '<span class="rt-info-chip">🕒 Trả phòng: ' . $e( $g( 'tra_phong' ) ) . '</span>' : '' )
-		. ( $g( 'an_sang' ) ? '<span class="rt-info-chip">🍳 ' . $e( $g( 'an_sang' ) ) . '</span>' : '' ) . ( $g( 'huy' ) ? '<span class="rt-info-chip">🛡️ ' . $e( $g( 'huy' ) ) . '</span>' : '' ) . '</div></section>';
+	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div></section>';
+	// Nhận / trả phòng, ăn sáng, huỷ: nằm trong hộp «Thông tin phòng», không hiện ở Giới thiệu (chị Hân 28/12/2026)
+	$chung = array_filter( array( $g( 'nhan_phong' ) ? '🕒 Nhận phòng: ' . $g( 'nhan_phong' ) : '', $g( 'tra_phong' ) ? '🕒 Trả phòng: ' . $g( 'tra_phong' ) : '', $g( 'an_sang' ) ? '🍳 ' . $g( 'an_sang' ) : '', $g( 'huy' ) ? '🛡️ ' . $g( 'huy' ) : '' ) );
+	$chung = $chung ? '<ul class="rt-room-chung">' . implode( '', array_map( function ( $x ) {
+		return '<li>' . esc_html( $x ) . '</li>';
+	}, $chung ) ) . '</ul>' : '';
 	if ( $phong ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
 		foreach ( $phong as $pi => $r ) {
@@ -346,10 +349,10 @@ function rooty_ks_trang( $id ) {
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . $the( $uu, ' phu' )
 				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
-				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . '<div class="rt-contact-price">Liên hệ báo giá</div></template></div>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . '<div class="rt-contact-price">Liên hệ báo giá</div></template></div>'
 				. '<div class="rt-room-action"><div class="rt-contact-price">Liên hệ báo giá</div>'
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
-				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Kiểm Tra Phòng Trống</button></div></article>';
+				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Chọn Phòng</button></div></article>';
 		}
 		$h .= '</div>' . ( count( $phong ) > 4 ? '<button type="button" class="rt-room-them">Xem ' . ( count( $phong ) - 4 ) . ' loại phòng còn lại ▾</button>' : '' ) . '</section>';
 	}
@@ -373,7 +376,7 @@ function rooty_ks_trang( $id ) {
 		. '<form class="rt-booking-body" id="rt-ks-form" novalidate><h3 class="rt-booking-title">Yêu cầu tư vấn & báo giá</h3>'
 		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nhan">Nhận phòng</label><input type="date" class="rt-input" id="rtks-nhan" required></div><div><label for="rtks-tra">Trả phòng</label><input type="date" class="rt-input" id="rtks-tra" required></div></div>'
 		. '<div class="rt-form-group rt-form-row"><div><label for="rtks-nl">Người lớn</label><input type="number" class="rt-input" id="rtks-nl" min="1" max="50" value="2"></div><div><label for="rtks-te">Trẻ em</label><input type="number" class="rt-input" id="rtks-te" min="0" max="30" value="0"></div></div>'
-		. '<div class="rt-form-group"><label>Phòng muốn đặt</label><div id="rtks-chon" class="rt-chon"><p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p></div></div>'
+		. '<div class="rt-form-group"><label>Phòng muốn đặt</label><div id="rtks-chon" class="rt-chon"><p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p></div></div>'
 		. '<div class="rt-form-group"><label for="rtks-ten">Họ tên</label><input type="text" class="rt-input" id="rtks-ten" autocomplete="name" required></div>'
 		. '<div class="rt-form-group"><label for="rtks-sdt">Số điện thoại / Zalo</label><input type="tel" class="rt-input" id="rtks-sdt" autocomplete="tel" placeholder="09xxxxxxxx" required></div>'
 		. '<div class="rt-price-box"><div class="rt-price-label">Giá theo ngày ở & hạng phòng</div><div class="rt-price-main">LIÊN HỆ BÁO GIÁ</div><div class="rt-price-sub">Rooty kiểm tra phòng trống rồi báo giá</div></div>'
@@ -562,6 +565,7 @@ add_action( 'template_redirect', function () {
 .rt-hop-nd h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--rt-text-muted); }
 .rt-hop-nd .rt-room-tags { flex-direction: column; gap: 9px; }
 .rt-hop-nd .rt-room-tags.cot { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.rt-hop-nd .rt-room-chung { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rt-border); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--rt-text-dark); }
 .rt-hop-chon { width: 100%; padding: 12px; font-size: 15px; }
 .rt-ks .rt-room-an { display: none; }
 .rt-ks .rt-room-them { display: block; width: 100%; margin-top: 14px; padding: 12px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); font: inherit; font-size: 14px; font-weight: 600; color: var(--rt-text-dark); cursor: pointer; }
@@ -591,14 +595,14 @@ RTKS;
   var iso = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   $('rtks-nhan').min = iso(0); $('rtks-tra').min = iso(1);
   $('rtks-nhan').addEventListener('change', function () { if ($('rtks-tra').value <= this.value) { var d = new Date(this.value); d.setDate(d.getDate() + 1); $('rtks-tra').value = d.toISOString().slice(0, 10); } });
-  // Chọn phòng: mỗi hạng có ô số phòng; «Kiểm Tra Phòng Trống» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
+  // Chọn phòng: mỗi hạng có ô số phòng; «Chọn Phòng» đưa hạng đó (kèm số phòng) vào khung yêu cầu — chọn được nhiều hạng.
   var chon = {}, hop = $('rtks-chon');
   var veChon = function () {
     var ten = Object.keys(chon);
     hop.innerHTML = ten.length ? ten.map(function (t) {
       return '<div class="rt-chon-dong"><span><b>' + chon[t] + ' ×</b> ' + t.replace(/</g, '&lt;') + '</span><button type="button" data-bo="' + t.replace(/"/g, '&quot;') + '" aria-label="Bỏ">×</button></div>';
     }).join('') + '<p class="rt-chon-tong">Tổng: ' + ten.reduce(function (n, t) { return n + chon[t]; }, 0) + ' phòng</p>'
-      : '<p class="rt-chon-trong">Chưa chọn — bấm «Kiểm Tra Phòng Trống» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
+      : '<p class="rt-chon-trong">Chưa chọn — bấm «Chọn Phòng» ở hạng phòng muốn đặt (chọn được nhiều hạng), hoặc để Rooty tư vấn.</p>';
     hop.querySelectorAll('[data-bo]').forEach(function (x) { x.onclick = function () { delete chon[x.getAttribute('data-bo')]; veChon(); }; });
   };
   document.querySelectorAll('[data-sl]').forEach(function (w) {

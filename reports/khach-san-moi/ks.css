@@ -152,6 +152,7 @@
 .rt-hop-nd h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--rt-text-muted); }
 .rt-hop-nd .rt-room-tags { flex-direction: column; gap: 9px; }
 .rt-hop-nd .rt-room-tags.cot { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.rt-hop-nd .rt-room-chung { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rt-border); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--rt-text-dark); }
 .rt-hop-chon { width: 100%; padding: 12px; font-size: 15px; }
 .rt-ks .rt-room-an { display: none; }
 .rt-ks .rt-room-them { display: block; width: 100%; margin-top: 14px; padding: 12px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); font: inherit; font-size: 14px; font-weight: 600; color: var(--rt-text-dark); cursor: pointer; }
