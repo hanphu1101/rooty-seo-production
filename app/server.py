@@ -582,6 +582,12 @@ def other_sites(fresh=False):
         url, base = str(f.get("Website") or "").strip(), str(f.get("Mã Base") or "").strip()
         m = re.search(r"/base/([A-Za-z0-9]+)", base)
         base = m.group(1) if m else base
+        if base and not re.fullmatch(r"[A-Za-z0-9]{15,40}", base):
+            # 28/12/2026: ô bị ghi tên Base («SEO · routinehospitality.vn») thay mã → mọi bảng của web đó lỗi ngầm.
+            # Ô sai thì giữ mã cũ đang chạy (nếu có) và in cảnh báo; dán link Base hoặc mã base (chữ + số) mới đúng.
+            print(f"Danh sách website: «Mã Base» của {url} không phải mã Base ({base[:40]}) — dán link Base hoặc mã chữ+số")
+            o = old.get(_host(url)) if url else None
+            base = o["store"].base if o else ""
         if url and _host(url) == MAIN_SITE["name"]:  # web chính chỉ dùng dòng này để lưu link sheet kế hoạch
             MAIN_SITE["plan_sheet"], MAIN_SITE["row_id"] = str(f.get("Sheet kế hoạch") or "").strip(), r["record_id"]
             MAIN_SITE["plan_doc"] = str(f.get("Tài liệu kế hoạch") or "").strip()
@@ -1799,6 +1805,13 @@ def _apply_tech(results: dict):
     return ok, bad, len(results)
 
 
+def _safe_dict(fn, codes):
+    try:
+        return fn()
+    except Exception as e:
+        return {c: ("Chưa kiểm", f"Lỗi khi kiểm: {str(e)[:150]}") for c in codes}
+
+
 def tech_check():
     key = ENV.get("PAGESPEED_API_KEY")
     results = techcheck.check_site(site_url(), key)
@@ -1808,6 +1821,7 @@ def tech_check():
         rows = []
     results.update(techcheck.check_crawl(rows, site_dir()))
     results.update(techcheck.check_extra(site_url(), rows, key))
+    results.update(_safe_dict(lambda: techcheck.check_agent(site_url(), rows), ("X01", "X02", "X03")))
     results.update(techcheck.check_tables({k: [r["fields"] for r in STORE.list(_tname(k))] for k in ("trang", "tukhoa", "hoso", "lienket")}))
     ok, bad, n = _apply_tech(results)
     msg = f"Kiểm tự động {n} mục (5 hạng mục): {ok} đạt · {bad} chưa đạt · {n - ok - bad} chưa kiểm được"

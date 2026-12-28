@@ -131,6 +131,16 @@ TECH_CHECKLIST = [
     ("E06", "Phủ sóng mạng xã hội: ≥ 5 hồ sơ chính đã có", "Entity", "Social & citation", "🟡 Vừa", True, "Từ bảng Hồ sơ thương hiệu (tab B8)."),
     ("E07", "Có báo chí / citation uy tín nhắc tới Rooty (≥ 5)", "Entity", "Social & citation", "🟡 Vừa", True, "Từ bảng Liên kết (tab B9, loại Báo chí / Hồ sơ/citation)."),
     ("E08", "Google 'Rooty Trip' hiện bảng tri thức (Knowledge Panel) / hồ sơ GBP", "Entity", "Social & citation", "🟢 Thấp", False, "Tìm 'Rooty Trip' và 'Rooty Trip Phú Quốc' ở chế độ ẩn danh, chụp lại kết quả."),
+    # ===== AIO · AXO · SXO (SOP 15, chị Hân 24/12/2026) — xếp vào 5 hạng mục sẵn có
+    ("X01", "Trang sản phẩm có schema Product/TouristTrip/Hotel kèm Offer đủ price, priceCurrency, availability (AXO)", "Technical SEO", "AI agent (AXO)", "🔴 Cao", True, "Kiểm tối đa 8 trang sản phẩm từ crawl. Thiếu → bổ sung Offer trong schema sản phẩm (không aggregateRating tự chấm; giá 0 → TouristTrip)."),
+    ("X02", "Giá trong schema Offer khớp giá hiện trên trang (AXO)", "Technical SEO", "AI agent (AXO)", "🔴 Cao", True, "So số price trong Offer với giá in trên trang. Lệch → sửa theo bảng giá wiki, rồi kiểm cả giỏ hàng."),
+    ("X03", "Trang sản phẩm ghi chính sách huỷ / hoàn bằng chữ + có link trang chính sách (AXO)", "Technical SEO", "AI agent (AXO)", "🟡 Vừa", True, "Tìm chữ huỷ/hoàn/cancel/refund và link tới trang chính sách trên từng trang sản phẩm mẫu."),
+    ("X04", "Giá ở giỏ hàng / thanh toán = giá trên trang, mọi ngôn ngữ (máy thử đặt, không thanh toán) (AXO)", "Technical SEO", "AI agent (AXO)", "🔴 Cao", False, "Chọn số khách, xem tổng ở giỏ và trang thanh toán; so với bảng giá. Ghi kết quả từng ngôn ngữ."),
+    ("A01", "AI trả lời đúng thông tin thương hiệu — bộ ≥ 20 câu hỏi × 4 công cụ, đo hằng tháng, câu sai đã truy nguồn và sửa (AIO)", "Entity", "AI mô tả thương hiệu (AIO)", "🔴 Cao", False, "Theo SOP 15 · AIO. Ghi kết quả vào bảng hiện diện AI; chỉ số: số câu Sai/Lỗi thời giảm sau mỗi lần đo."),
+    ("A02", "Hồ sơ ngoài (GBP, Facebook, TripAdvisor, OTA, LinkedIn) khớp bản chuẩn thương hiệu (AIO)", "Entity", "AI mô tả thương hiệu (AIO)", "🟡 Vừa", False, "So từng hồ sơ với 00-context/brand.md / trang hồ sơ: tên pháp nhân, hotline, email, địa chỉ, giấy phép, chính sách."),
+    ("G01", "GA4 có key events cho phễu: mở trang sản phẩm, bấm đặt / Zalo / gọi, thanh toán xong (SXO)", "UX/UI", "Chuyển đổi (SXO)", "🔴 Cao", False, "GA4 → Quản trị → Sự kiện chính. Tách được nguồn organic và giới thiệu từ AI (chatgpt.com, perplexity.ai, gemini…)."),
+    ("G02", "Bài cẩm nang nhiều traffic có 1 CTA chính dẫn đúng sản phẩm liên quan (SXO)", "UX/UI", "Chuyển đổi (SXO)", "🟡 Vừa", False, "Lấy 10 bài nhiều nhấp nhất (GSC): mỗi bài 1 nút/hộp sản phẩm chính, sản phẩm có đúng điểm đến trong bài."),
+    ("G03", "Trang sản phẩm có giá + nút đặt / liên hệ trong màn hình đầu trên điện thoại (SXO)", "UX/UI", "Chuyển đổi (SXO)", "🟡 Vừa", False, "Mở trang sản phẩm ở khổ 375px: chưa cuộn đã thấy giá và nút đặt (hoặc thanh nút dính đáy)."),
 ]
 
 TABLES = {

@@ -8,6 +8,7 @@ import json
 import os
 import random
 import re
+import html as _html
 import statistics
 import sys
 import time
@@ -497,3 +498,63 @@ def _crawl_tech(rows) -> dict:
         "T15": (OK, "Mọi trang ≤ 3 click") if not deep else (BAD, f"{len(deep)} trang sâu > 3 click:\n" + fmt(deep)),
         "T16": (OK, "Không có") if not canon else (BAD, f"{len(canon)} trang canonical trỏ sang URL khác:\n" + fmt(canon)),
     }
+
+def check_agent(site: str, rows) -> dict:
+    """AXO (SOP 15): X01–X03 trên tối đa 8 trang sản phẩm lấy từ crawl."""
+    base = site.rstrip("/")
+    ok = [r for r in (rows or []) if r.get("status") == "200" and "?" not in r["url"]
+          and not re.search(r"https?://[^/]+/(en|ja|ko|zh|ru|zh-hans|zh-hant)/", r["url"])]
+    # Trang con của mục sản phẩm (/san-pham/x, /hotel/x, /tour-du-thuyen/x, /thue-cano-phu-quoc/x…) = sản phẩm theo URL;
+    # trang cấp 1 (/tour-…, /combo-…) có thể là danh mục → chỉ tính khi có schema sản phẩm (xét trong vòng lặp).
+    by_url = [r["url"] for r in ok if re.search(r"/(san-pham|product|hotel)/[^/]+/?$", r["url"])
+              or (re.search(r"/(tour-du-thuyen|thue-du-thuyen|thue-cano[a-z-]*)/[^/]+/?$", r["url"]) and int(r.get("words") or 0) >= 500)]
+    top = [r["url"] for r in ok if re.fullmatch(r"https?://[^/]+/(tour|combo|ve|cano)-[a-z0-9-]+/?", r["url"])]
+    prods = (by_url[:8] + top[:8])[:12]
+    by_url = set(by_url)
+    if not prods:
+        msg = (SKIP, "Chưa nhận ra trang sản phẩm trong crawl (/san-pham/, /hotel/, /tour-…)")
+        return {"X01": msg, "X02": msg, "X03": msg}
+    miss, lech, nopol, checked = [], [], [], 0
+    for u in prods:
+        try:
+            st, html, p = _get(u)
+        except Exception:
+            continue
+        if st != 200:
+            continue
+        nodes = _jsonld_nodes(re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html, re.S | re.I))
+        offers, is_prod = [], u in by_url
+        for n in nodes:
+            if set(_types(n)) & {"Product", "TouristTrip", "Hotel", "LodgingBusiness", "Trip", "Event"}:
+                is_prod = True
+                o = n.get("offers")
+                offers += o if isinstance(o, list) else ([o] if isinstance(o, dict) else [])
+        if not is_prod or checked >= 8:
+            continue  # trang danh mục cấp 1 không có schema sản phẩm → bỏ
+        checked += 1
+        flat = [x for o in offers for x in ([o] + (o.get("offers") if isinstance(o.get("offers"), list) else []))]
+        full = [o for o in flat if (o.get("price") not in (None, "") or o.get("lowPrice") not in (None, "")) and o.get("priceCurrency") and o.get("availability")]
+        if not full:
+            miss.append(u)
+        text = _html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S | re.I)))
+        # giá in trên trang: «1.450.000đ», «1.450.000 VND» hoặc «VND 1.450.000» (web Routine viết tiền tệ trước số)
+        shown = {int(re.sub(r"\D", "", a or b)) for a, b in re.findall(r"(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|₫|VND|vnđ)|(?:VND|₫|đ)\s*(\d{1,3}(?:[.,]\d{3})+)", text, re.I)}
+        prices = {int(float(str(o.get("price") or o.get("lowPrice")).replace(",", ""))) for o in flat
+                  if re.fullmatch(r"[\d.,]+", str(o.get("price") or o.get("lowPrice") or ""))}
+        if prices and shown and not (prices & shown):
+            lech.append(f"{u} · schema {min(prices):,} / trang {sorted(shown)[:3]}".replace(",", "."))
+        pol = re.search(r"huỷ|hủy|hoàn tiền|hoàn huỷ|cancel|refund", text, re.I) and \
+            re.search(r"href=[\"'][^\"']*(chinh-sach|policy|huy|cancel|refund|dieu-khoan)[^\"']*[\"']", html, re.I)
+        if not pol:
+            nopol.append(u)
+    if not checked:
+        msg = (SKIP, "Không mở được trang sản phẩm mẫu")
+        return {"X01": msg, "X02": msg, "X03": msg}
+    R = {}
+    R["X01"] = (OK, f"{checked} trang sản phẩm mẫu đều có Offer đủ price, priceCurrency, availability") if not miss else \
+        (BAD, f"{len(miss)}/{checked} trang thiếu Offer đủ trường:\n" + "\n".join(miss[:6]))
+    R["X02"] = (OK, f"{checked} trang: giá schema có trong giá hiện trên trang (trang không in giá bằng chữ thì bỏ qua)") if not lech else \
+        (BAD, f"{len(lech)} trang lệch giá schema / trang:\n" + "\n".join(lech[:6]))
+    R["X03"] = (OK, f"{checked} trang có chữ huỷ/hoàn + link chính sách") if not nopol else \
+        (BAD, f"{len(nopol)}/{checked} trang thiếu chữ huỷ/hoàn hoặc link trang chính sách:\n" + "\n".join(nopol[:6]))
+    return R
