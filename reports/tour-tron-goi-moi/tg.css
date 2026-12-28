@@ -27,3 +27,11 @@
 .rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > span.rt-moc-cham { background: #31827b !important; box-shadow: 0 0 0 4px #e8f3f1 !important; width: 12px !important; height: 12px !important; left: -27px !important; top: 5px !important; }
 .rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > div.rt-moc-tieu { font-size: 15px !important; font-weight: 800 !important; color: #31827b !important; }
 .rt-v2 #td-itinerary-list .td-day-body > div > div.rt-moc > div.rt-moc-noi { font-size: 14px !important; color: #334155 !important; line-height: 1.6 !important; }
+/* Mục «Bao gồm» + «Chính sách trẻ em» từ khung Single Product; ngày khởi hành đầu hộp đặt */
+.rt-v2 .rt-bg { font-size: 14px; line-height: 1.6; color: #334155; }
+.rt-v2 .rt-bg h2, .rt-v2 .rt-bg h3, .rt-v2 .rt-bg h4 { font-size: 15px; font-weight: 800; color: #1f6f68; margin: 14px 0 6px; }
+.rt-v2 .rt-bg p { margin: 0 0 8px; }
+.rt-v2 .rt-bg ul { list-style: disc !important; padding-left: 20px !important; margin: 0 0 10px; }
+.rt-v2 .rt-bg li { display: list-item !important; list-style: inherit !important; margin: 3px 0; }
+.rt-v2 .rt-ngay-dau { align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; font-weight: 800; color: #0f172a; }
+.rt-v2 .rt-ngay-dau > span { color: #0f172a !important; }

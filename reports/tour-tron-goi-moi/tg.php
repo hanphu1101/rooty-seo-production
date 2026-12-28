@@ -70,6 +70,7 @@ function rooty_tg_sp() {
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'lt'    => function_exists( 'get_field' ) ? (string) get_field( 'rt_tg_lich_trinh', $p->ID ) : '',
+			'ct'    => rooty_tg_ct( $p->ID ),
 		);
 	}
 	return $out;
@@ -102,30 +103,115 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
-/* Ô «Lịch trình (giao diện mới)» từng tour trọn gói (chị Hân 28/12/2026): trống = lịch trình tự đọc từ trang sản phẩm. */
+/* Chi tiết tour trọn gói (chị Hân 28/12/2026): nội dung lấy từ khung «Single Product» có sẵn của sản phẩm
+ * (mã tour, thông tin tour, «Tour bao gồm», lịch trình, «Chính sách trẻ em») — sửa ở đó là trang cũ lẫn trang mới cùng đổi.
+ * Khung dưới đây chỉ có các ô Single Product chưa có. Ô trống = trang tự lấy như cũ. Giá người lớn = giá sản phẩm WooCommerce. */
+function rooty_tg_o_ct() {
+	return array(
+		array( 'key' => 'field_rttg_tab_chung', 'label' => '4 ô đầu trang & giá', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_q1', 'name' => 'rt_tg_q_luu_tru', 'label' => '⏱️ Ô «Lịch trình & lưu trú»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = tự ghép (vd 3N2Đ · Chưa gồm khách sạn · Rooty báo giá phòng).' ),
+		array( 'key' => 'field_rttg_q2', 'name' => 'rt_tg_q_trai_nghiem', 'label' => '✨ Ô «Trải nghiệm nổi bật»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = 2 điểm nổi bật đầu.' ),
+		array( 'key' => 'field_rttg_q3', 'name' => 'rt_tg_q_dac_quyen', 'label' => '🎁 Ô «Đặc quyền Rooty Trip»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Chỉ ghi quà / quyền lợi có thật trong tour.' ),
+		array( 'key' => 'field_rttg_q4', 'name' => 'rt_tg_q_dua_don', 'label' => '🚐 Ô «Đưa đón & hỗ trợ»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ) ),
+		array( 'key' => 'field_rttg_gia_ghi', 'name' => 'rt_tg_gia_ghi_chu', 'label' => 'Dòng ghi chú dưới đơn giá', 'type' => 'text', 'instructions' => 'Trống = «Giá tour đã gồm VAT 8% (, chưa gồm khách sạn) · Phòng, vé bay/tàu/phà: Rooty báo giá».' ),
+		array( 'key' => 'field_rttg_nl', 'name' => 'rt_tg_nhan_nl', 'label' => 'Nhãn người lớn (hộp đặt tour)', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Người lớn (≥ 1.4m). Ghi theo «Chính sách trẻ em».' ),
+		array( 'key' => 'field_rttg_te', 'name' => 'rt_tg_nhan_te', 'label' => 'Nhãn trẻ em', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Trẻ em (1m – < 1.4m)' ),
+		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),
+		array( 'key' => 'field_rttg_te_pt', 'name' => 'rt_tg_te_pt', 'label' => 'Giá trẻ em (% giá người lớn)', 'type' => 'number', 'min' => 0, 'max' => 100, 'wrapper' => array( 'width' => 33 ),
+			'instructions' => 'vd 75. Trống = tour CT7–CT10 tính 75%, tour khác Rooty báo giá. 0 = Rooty báo giá.' ),
+		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình hiển thị (giao diện mới)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình trình bày theo mốc (trống = lấy lịch trình trong Single Product)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
+			'instructions' => "Mỗi dòng một phần:
+## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
+@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
+### Tiêu đề phụ (vd tên đảo)
+- Gạch đầu dòng
+Dòng thường = đoạn mô tả." ),
+	);
+}
+
+/** Nội dung chi tiết tour: khung Single Product có sẵn + các ô bổ sung (chỉ ô có nhập). */
+function rooty_tg_ct( $id ) {
+	$out = array();
+	if ( ! function_exists( 'get_field' ) ) {
+		return (object) $out;
+	}
+	foreach ( rooty_tg_o_ct() as $o ) {
+		if ( empty( $o['name'] ) || 'rt_tg_lich_trinh' === $o['name'] ) {
+			continue;
+		}
+		$v = get_field( $o['name'], $id );
+		if ( null !== $v && '' !== trim( (string) $v ) ) {
+			$out[ substr( $o['name'], 6 ) ] = 'number' === $o['type'] ? (float) $v : trim( (string) $v );
+		}
+	}
+	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['time_single_product'] ?? '' ) ) ) {
+			$out['nhan'] = trim( wp_strip_all_tags( $r['time_single_product'] ) );
+			break;
+		}
+	}
+	foreach ( (array) get_field( 'info_single_product', $id ) as $r ) {
+		if ( is_array( $r ) && ! empty( $r['title_info_single_product'] ) ) {
+			$out['info'][] = array( trim( wp_strip_all_tags( $r['title_info_single_product'] ) ), trim( wp_strip_all_tags( (string) $r['desc_info_single_product'] ) ) );
+		}
+	}
+	foreach ( (array) get_field( 'list_desc_single_product', $id ) as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$ten = (string) ( $r['title_list_desc_single_product'] ?? '' );
+		$nd = trim( (string) ( $r['normal_list_desc_single_product'] ?? '' ) );
+		if ( empty( $out['bao_gom'] ) && preg_match( '/bao gồm/iu', $ten ) && '' !== $nd ) {
+			$out['bao_gom'] = wp_kses_post( $nd );
+		}
+		if ( empty( $out['tre_em'] ) && preg_match( '/trẻ em/iu', $ten ) && '' !== $nd ) {
+			$out['tre_em'] = wp_kses_post( $nd );
+		}
+		foreach ( (array) ( $r['faqs_list_desc_single_product'] ?? array() ) as $f ) {
+			if ( empty( $out['tre_em'] ) && is_array( $f ) && preg_match( '/trẻ em/iu', (string) ( $f['title_faqs_list_desc_single_product'] ?? '' ) ) ) {
+				$out['tre_em'] = wp_kses_post( (string) $f['desc_faqs_list_desc_single_product'] );
+			}
+		}
+	}
+	// Điểm nổi bật: danh sách ngay sau chữ «Điểm nổi bật» trong mô tả sản phẩm
+	if ( preg_match( '/Điểm nổi bật.{0,300}?<ul[^>]*>(.*?)<\/ul>/isu', (string) get_post_field( 'post_content', $id ), $m )
+		&& preg_match_all( '/<li[^>]*>(.*?)<\/li>/isu', $m[1], $li ) ) {
+		$out['noi_bat'] = array_values( array_filter( array_map( function ( $x ) {
+			return trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
+		}, $li[1] ) ) );
+	}
+	if ( empty( $out['noi_bat'] ) ) { // không có → các dòng «Ưu đãi / điểm nhấn» (endow) của Single Product
+		foreach ( (array) get_field( 'endow_single_product', $id ) as $r ) {
+			if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
+				$out['noi_bat'][] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
+			}
+		}
+	}
+	return (object) $out;
+}
+
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
 		return;
 	}
 	acf_add_local_field_group( array(
 		'key'      => 'group_rttg_lt',
-		'title'    => 'Rooty · Lịch trình tour trọn gói (giao diện mới)',
+		'title'    => 'Rooty · Bổ sung cho chi tiết tour trọn gói (giao diện mới) — nội dung chính sửa ở khung Single Product',
+		'menu_order' => 99,
 		'position' => 'normal',
 		'location' => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
-		'fields'   => array(
-			array( 'key' => 'field_rttg_lt', 'name' => 'rt_tg_lich_trinh', 'label' => 'Lịch trình (trống = tự lấy từ mô tả sản phẩm)', 'type' => 'textarea', 'rows' => 18, 'new_lines' => '',
-				'instructions' => "Mỗi dòng một phần:
-## Ngày 1 | Tiêu đề ngày | Bữa ăn (vd Ăn trưa · Ăn tối)
-@ 08:30 – 11:30 · Tiêu đề mốc (giờ hoặc Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối)
-### Tiêu đề phụ (vd tên đảo)
-- Gạch đầu dòng
-Dòng thường = đoạn mô tả." ),
-		),
+		'fields'   => rooty_tg_o_ct(),
 	) );
 } );
-add_filter( 'acf/prepare_field/key=field_rttg_lt', function ( $field ) {
-	global $post;
-	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
+/* Các ô chỉ hiện ở 9 tour trọn gói */
+add_action( 'acf/init', function () {
+	foreach ( rooty_tg_o_ct() as $o ) {
+		add_filter( 'acf/prepare_field/key=' . $o['key'], function ( $field ) {
+			global $post;
+			return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
+		} );
+	}
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */

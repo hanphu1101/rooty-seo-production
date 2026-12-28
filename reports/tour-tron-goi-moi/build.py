@@ -105,10 +105,18 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
       if (s.price > 0) p.price = s.price;
       if (s.url) p.url = s.url;
       if (s.imgs && s.imgs.length) p.imgs = s.imgs;
+      /* Chi tiết tour từ khung Single Product + ô bổ sung (s.ct, chị Hân 28/12/2026) */
+      var c = s.ct || {};
+      p.ct = c;
+      if (c.nhan) { p.tag = c.nhan; if (/^CT\d+$/i.test(c.nhan)) p.code = c.nhan; }
+      if (c.noi_bat && c.noi_bat.length) p.items = c.noi_bat;
+      var q = {};
+      [['q_luu_tru', 'luu_tru'], ['q_trai_nghiem', 'trai_nghiem'], ['q_dac_quyen', 'dac_quyen'], ['q_dua_don', 'dua_don']].forEach(function (k) { if (c[k[0]]) q[k[1]] = c[k[0]]; });
+      p.quick = q;
     });
   })();
 ''')
-js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, code:")
+js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, code:")
 # 2) thẻ tour → trang sản phẩm thật (giữ kiểu nút / khung ảnh của bản local; tên tour là link thật)
 js = thay(js, """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" onclick="openTourDetail('${t.id}')">""",
           """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" data-href="${t.url}" onclick="location.href=this.dataset.href">""")
@@ -140,7 +148,7 @@ js = thay(js, """    window.addEventListener('hashchange', showLinkedPage);
     window.addEventListener('DOMContentLoaded', () => {
       if (document.getElementById('tourCatalogGrid')) renderTourCatalog();
       const ct = window.RT_TG_CHI_TIET && TOURS.find(t => t.slug === window.RT_TG_CHI_TIET);
-      if (ct && document.getElementById('page-tour-detail')) openTourDetail(ct.id, false);
+      if (ct && document.getElementById('page-tour-detail')) { openTourDetail(ct.id, false); if (typeof rtCT === 'function') rtCT(ct); }
     });""")
 js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalog();
   if (typeof renderComboCatalog === 'function') renderComboCatalog();""",
@@ -159,9 +167,48 @@ js = thay(js, """              ${d.slots.map(s => `
                 </div>
               `).join('')}""", """              ${d.html || (typeof rtMoc === 'function' ? rtMoc(d.slots) : '')}""")
 # Lịch trình nhập tay trong CMS (ô «Lịch trình (giao diện mới)» của sản phẩm) thay cho lịch trình tự đọc
+js = thay(js, "te = t.tiers && t.tiers.length ? Math.round(t.price * 0.75) : 0;",
+          "pt = rtPT(t), te = pt ? Math.round(t.price * pt / 100) : 0;")
+js = thay(js, "te ? fmtVND(te) + ' / bé (75%)'", "te ? fmtVND(te) + ' / bé (' + pt + '%)'")
+js = thay(js, "g('td-sb-infant-sub', 'Dưới 1m: miễn phí tour')", "g('td-sb-infant-sub', 'Miễn phí tour')")
+js = thay(js, "g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT 8%'", "g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT 8%'")
 js = thay(js, "document.getElementById('td-itinerary-list').innerHTML = activeTour.itinerary.map(d => `",
           "document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `")
 js += r"""
+/* % giá trẻ em: ô «Giá trẻ em (%)» của sản phẩm; trống = tour có giá theo số khách (CT7–CT10) 75%, tour khác Rooty báo giá */
+function rtPT(t) {
+  var c = (t && t.ct) || {};
+  if (typeof c.te_pt === 'number') return c.te_pt;
+  return t && t.tiers && t.tiers.length ? 75 : 0;
+}
+/* Trang chi tiết: nhãn số khách, mục «Bao gồm» + «Chính sách trẻ em» lấy từ khung Single Product, ngày khởi hành lên đầu hộp đặt */
+function rtCT(t) {
+  var c = t.ct || {};
+  var nhan = function (id, v) {
+    var e = document.getElementById(id), o = e && e.parentElement && e.parentElement.firstElementChild;
+    if (o && v) o.textContent = v;
+  };
+  nhan('td-sb-adult-sub', c.nhan_nl); nhan('td-sb-child-sub', c.nhan_te); nhan('td-sb-infant-sub', c.nhan_eb);
+  var h2 = [].filter.call(document.querySelectorAll('#page-tour-detail section h2'), function (h) { return /Bao gồm/i.test(h.textContent); })[0];
+  var sec = h2 && h2.closest('section');
+  if (sec && c.bao_gom) {
+    var luoi = sec.querySelector('.grid');
+    if (luoi) { var bg = document.createElement('div'); bg.className = 'rt-bg'; bg.innerHTML = c.bao_gom; luoi.replaceWith(bg); }
+  }
+  if (sec && c.tre_em) {
+    var qd = sec.querySelector('.bg-slate-50 > div');
+    if (qd) qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong><div class="rt-bg">' + c.tre_em + '</div>';
+  }
+  // ô chọn ngày được tạo sau khi trang dựng xong → chờ rồi dời lên đầu khối số khách
+  var lan = 0;
+  (function doi() {
+    var ngay = document.getElementById('td-date-input'), hang = ngay && ngay.closest('.flex');
+    var dem = document.getElementById('td-pax-adult'), khoi = dem && dem.closest('[class~="space-y-2.5"]');
+    if (hang && khoi) {
+      if (!hang.classList.contains('rt-ngay-dau')) { hang.classList.add('rt-ngay-dau'); khoi.insertBefore(hang, khoi.firstChild); }
+    } else if (lan++ < 40) setTimeout(doi, 250);
+  })();
+}
 function rtLT(t) {
   var x = ((window.RT_TG_SP || {})[t && t.slug] || {}).lt;
   if (!x || !/^\s*##(?!#)/m.test(x)) return null;
