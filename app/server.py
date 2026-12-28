@@ -68,6 +68,7 @@ GATE_FILES = {
 T_BAI = "Bài viết"
 T_LOG = "Nhật ký"
 T_VIEC = "Việc SEO"
+T_FACT = "Sổ dữ kiện"     # cổng 3: mỗi dữ kiện (câu có số) của bài → 1 dòng: nguồn, ngày lấy, hiệu lực, độ tin cậy, kết quả
 T_VER = "Phiên bản bài"   # mỗi lần chấm bản nháp chị chọn lưu → 1 dòng (lịch sử để đối chiếu)
 
 QT_DIR = ROOT / "quy-trinh"
@@ -163,6 +164,24 @@ SCHEMA = {
         ("Ghi chú", 1, None),
         ("Chấm GEO", 1, None),
         ("Nội dung", 1, None),          # HTML gọn (chỉ thẻ tiêu đề, đoạn, danh sách, bảng, link) — chấm lại / dán lại được
+    ],
+    T_FACT: [
+        ("Câu trong bài", 1, None),     # trường chính
+        ("Mã bài", 1, None),
+        ("Slug", 1, None),
+        ("Loại", 3, _sel(["Giá", "Giờ / lịch", "Khoảng cách / thời gian", "Số liệu"])),
+        ("Kết quả", 3, _sel(["Chưa kiểm", "Đúng", "Sai", "Lỗi thời", "Không tìm được nguồn"])),
+        ("Bản đúng", 1, None),
+        ("Nguồn", 1, None),
+        ("Link nguồn", 1, None),
+        ("Ngày lấy", 1, None),          # dd/mm/yyyy
+        ("Ngày hiệu lực", 1, None),
+        ("Độ tin cậy", 3, _sel(["cao", "vừa", "thấp"])),
+        ("Còn trong bài", 3, _sel(["Có", "Không"])),
+        ("Người xác nhận", 1, None),
+        ("Phiên bản", 1, None),         # dấu bản bài (theo lần chấm GEO) lúc tách
+        ("Ghi chú", 1, None),
+        ("Cập nhật lúc", 5, {"date_formatter": "yyyy/MM/dd HH:mm"}),
     ],
     T_LOG: [
         ("Nội dung", 1, None),
@@ -1043,6 +1062,12 @@ def geo_machine(geo_text: str) -> dict:
     return out
 
 
+def gate_machine(f, gate) -> dict:
+    """Kết quả máy cho 1 cổng: máy chấm GEO, cổng 3 thêm sổ dữ kiện."""
+    m = geo_machine(f.get("Chấm GEO"))
+    return {**m, **ledger_machine(f)} if gate == "Cổng 3" else m
+
+
 def geo_version(f) -> str:
     """Dấu phiên bản bài theo lần chấm GEO gần nhất (đổi nội dung → chấm lại → dấu đổi)."""
     import hashlib
@@ -1069,7 +1094,7 @@ def gate_eval(gate, f, items_state=None, machine=None) -> dict:
     PASS = 100% tiêu chí bắt buộc đạt (hoặc N/A có lý do) + ≥ 80% tiêu chí còn lại (trừ N/A).
     Máy báo chưa đạt ở bản đang chấm → «Không đạt» dù người đã duyệt (GEO không thể FAIL mà QC PASS)."""
     crits = GATES.get(gate, [])
-    machine = geo_machine(f.get("Chấm GEO")) if machine is None else machine
+    machine = gate_machine(f, gate) if machine is None else machine
     gs = gate_state(f, gate)
     saved = gs["items"] if items_state is None else items_state
     ver = geo_version(f)
@@ -1120,7 +1145,7 @@ def gate_eval(gate, f, items_state=None, machine=None) -> dict:
 def gate_items_from_body(gate, f, body) -> dict:
     """Kiểm dữ liệu người gửi lên khi lưu cổng; trả về items đã hợp lệ (báo lỗi thay vì lưu sai)."""
     crits = {c["id"]: c for c in GATES.get(gate, [])}
-    machine = geo_machine(f.get("Chấm GEO"))
+    machine = gate_machine(f, gate)
     old = gate_state(f, gate)["items"]
     if "items" in body:
         raw = body.get("items") or {}
@@ -2208,6 +2233,9 @@ def bai_versions(rid):
 def _html_text(h: str) -> str:
     """HTML bài → chữ có đánh dấu tiêu đề (# / ## / ###), gạch đầu dòng và bảng (|) để AI đọc."""
     h = re.sub(r"(?is)<(script|style|nav|header|footer|aside|form|noscript)\b.*?</\1>", " ", h or "")
+    # mỗi dòng bảng thành 1 dòng «ô | ô | ô» (giữ nhãn cột đầu đi cùng số liệu)
+    h = re.sub(r"(?is)<tr\b[^>]*>(.*?)</tr>", lambda m: "<p>" + " | ".join(
+        re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>", m.group(1))) + "</p>", h)
     for n in (1, 2, 3):
         h = re.sub(rf"(?is)<h{n}\b[^>]*>(.*?)</h{n}>",
                    lambda m, n=n: "\n\n" + "#" * n + " " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", h)
@@ -2219,26 +2247,31 @@ def _html_text(h: str) -> str:
     return re.sub(r"\n\s*\n+", "\n\n", t).strip()
 
 
-def ai_source(rid, f):
-    """Đúng bản đã chấm GEO gần nhất: phiên bản đã lưu khớp lần chấm → Google Docs → trang đã đăng."""
+def _ai_html(rid, f):
+    """HTML đúng bản đã chấm GEO gần nhất: phiên bản đã lưu khớp lần chấm → Google Docs → trang đã đăng (từ H1)."""
     geo = str(f.get("Chấm GEO") or "")
     if not geo:
-        raise StoreError("Chấm GEO bài trước (mục ④) rồi mới cho AI chấm — AI đọc đúng bản máy đã chấm")
+        raise StoreError("Chấm GEO bài trước (mục ④) — AI và sổ dữ kiện đọc đúng bản máy đã chấm")
     for v in bai_versions(rid):  # mới nhất trước
         vg = str(v["fields"].get("Chấm GEO") or "")
         if vg and vg[:3000] in geo and v["fields"].get("Nội dung"):
-            return "phiên bản " + str(v["fields"].get("Phiên bản") or ""), _html_text(v["fields"]["Nội dung"])
+            return "phiên bản " + str(v["fields"].get("Phiên bản") or ""), v["fields"]["Nội dung"]
     head = geo[:60]
     if "Bản nháp Google Docs" in head and f.get("Link bản nháp"):
-        return "Google Docs", _html_text(_google_export(f["Link bản nháp"], "doc"))
+        return "Google Docs", _google_export(f["Link bản nháp"], "doc")
     if "Bài dán vào" not in head and "Bản nháp" not in head and str(f.get("Link bài") or "").startswith("http"):
         st, body, hd, _ = GEO.fetch(f["Link bài"])
         if st != 200:
-            raise StoreError(f"Trang bài trả mã {st} — AI không đọc được")
-        t = _html_text(GEO.decode(body, hd))
-        i = t.find("\n# ")
-        return "trang đã đăng", t[i + 1:] if i >= 0 else t
+            raise StoreError(f"Trang bài trả mã {st} — không đọc được")
+        h = GEO.decode(body, hd)
+        i = h.lower().find("<h1")
+        return "trang đã đăng", h[i:] if i >= 0 else h
     raise StoreError("Không tìm thấy nội dung của lần chấm GEO gần nhất — chấm lại bài với ô «Lưu thành phiên bản» đang bật")
+
+
+def ai_source(rid, f):
+    src, h = _ai_html(rid, f)
+    return src, _html_text(h)
 
 
 AI_GATE_RULES = """Luật chấm:
@@ -2296,6 +2329,271 @@ def ai_gate(rid, gate):
     msg = f"AI chấm {len(items)}/{len(crits)} tiêu chí {gate} ({src}): {n_ok} đạt · {n_bad} chưa đạt · {len(items) - n_ok - n_bad} cần người kiểm"
     log(msg, f.get("Slug", ""), f.get("Trạm", ""))
     return {"ok": True, "message": msg}
+
+
+# ------------------------------------------------------------------ sổ dữ kiện (cổng 3)
+
+FACT_RESULTS = ["Chưa kiểm", "Đúng", "Sai", "Lỗi thời", "Không tìm được nguồn"]
+FACT_TRUST = ["cao", "vừa", "thấp"]
+FACT_KINDS = ["Giá", "Giờ / lịch", "Khoảng cách / thời gian", "Số liệu"]
+FACT_EDIT = ("Kết quả", "Nguồn", "Link nguồn", "Ngày lấy", "Ngày hiệu lực", "Độ tin cậy", "Bản đúng", "Ghi chú")
+
+
+def _fact_kind(s):
+    if re.search(r"\d\s*(?:đ\b|₫|vnđ|vnd|đồng|nghìn|ngàn|triệu|tỷ|k\b)|\b\d{2,3}\.000\b(?![.,]\d|\s*(?:m\b|km|mét|người|khách|lượt))", s, re.I):
+        return "Giá"
+    if re.search(r"\b\d{1,2}[:h]\d{2}\b|giờ mở|giờ đóng|chuyến|lịch|thứ \d|ngày \d{1,2}/\d{1,2}", s, re.I):
+        return "Giờ / lịch"
+    if re.search(r"\d\s*(?:km|m\b|mét|phút|tiếng|giờ)", s, re.I):
+        return "Khoảng cách / thời gian"
+    return "Số liệu"
+
+
+def _norm_fact(s):
+    return re.sub(r"\s+", " ", GEO.nfc(s)).strip().lower()
+
+
+def fact_extract(text):
+    """Câu/dòng bảng có số liệu kiểm được (giá, giờ, khoảng cách, năm…) — bỏ phần «Nguồn tham khảo» cuối bài."""
+    m = re.search(r"\n#{2,3} [^\n]*(nguồn tham khảo|tài liệu tham khảo|nguồn)\b[^\n]*\n", text, re.I)
+    body = text[:m.start()] if m else text
+    out, seen = [], set()
+    for line in body.split("\n"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [line] if "|" in line else GEO.sentences(line)
+        for s in parts:
+            s = s.strip(" |-")
+            if len(s) < 12 or not GEO.NUM_FACT.search(s):
+                continue
+            # chỉ có mốc ngày ghi nguồn «(12/2026)», «từ 30/11/2026» → không phải dữ kiện cần đối chiếu
+            if not GEO.NUM_FACT.search(re.sub(r"\(?\b(?:tháng\s*)?(?:\d{1,2}/)?\d{1,2}/20\d{2}\)?|\b20\d{2}\b", " ", s)):
+                continue
+            k = _norm_fact(s)
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append({"Câu trong bài": s[:600], "Loại": _fact_kind(s)})
+    return out[:80]
+
+
+def _script_strings(h):
+    """Chữ nằm trong script (trang Next.js: payload self.__next_f, JSON-LD Hỏi đáp) — trang dựng bằng JS thì số liệu ở đây."""
+    blobs = re.findall(r"(?is)<script\b[^>]*>(.*?)</script>", h or "")
+    out, seen = [], set()
+    for b in blobs:
+        for s in re.findall(r'self\.__next_f\.push\(\[\d+,"((?:[^"\\]|\\.)*)"\]\)', b) or [b]:
+            try:
+                s = json.loads('"' + s + '"') if b.lstrip().startswith("self.__next_f") else s
+            except json.JSONDecodeError:
+                continue
+            for q in re.findall(r'"((?:[^"\\]|\\.){20,3000})"', s):
+                try:
+                    q = json.loads('"' + q + '"')
+                except json.JSONDecodeError:
+                    continue
+                q = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip()
+                if q not in seen and GEO.NUM_FACT.search(q) and re.search(r"[à-ỹ]", q) and not re.search(r"[{}]|/_next/|\.js\b", q):
+                    seen.add(q)
+                    out.append(q)
+    return "\n".join(out)
+
+
+def _fact_sources(html_doc, f):
+    """Nguồn để đối chiếu: link ngoài trong mục nguồn của bài (hoặc cả bài) + file 02-raw / 03-research của slug."""
+    srcs = []
+    m = re.search(r"(?is)<h[23][^>]*>[^<]*(?:nguồn tham khảo|tài liệu tham khảo|nguồn)[^<]*</h[23]>(.*)$", html_doc or "")
+    zone = m.group(1) if m else (html_doc or "")
+    # link trang của chính web (trang khách sạn / tour / chính sách) cũng là nguồn chính thức của đơn vị vận hành
+    links = []
+    for u in re.findall(r"""href=["'](https?://[^"'#]+)""", zone):
+        host = urllib.parse.urlparse(u).netloc.replace("www.", "")
+        if host and not re.search(r"facebook|zalo|google\.|youtube|instagram|tiktok|wa\.me", host) and u not in links:
+            links.append(u)
+    for u in links[:6]:
+        try:
+            st, body, hd, _ = GEO.fetch(u)
+            if st != 200:
+                srcs.append({"name": u, "url": u, "excerpt": f"(trang trả mã {st}, không đọc được)"})
+                continue
+            h = GEO.decode(body, hd)
+            t = _html_text(h) + "\n" + _script_strings(h)
+            keep = list(dict.fromkeys(ln.strip() for ln in t.split("\n") if GEO.NUM_FACT.search(ln)))
+            srcs.append({"name": urllib.parse.urlparse(u).netloc + urllib.parse.urlparse(u).path, "url": u, "excerpt": "\n".join(keep)[:8000]})
+        except Exception as e:
+            srcs.append({"name": u, "url": u, "excerpt": f"(lỗi tải: {e})"})
+    slug = f.get("Slug") or ""
+    for folder in ("02-raw", "03-research"):
+        d = ROOT / folder / slug
+        if slug and d.is_dir():
+            for p in sorted(d.glob("*.md"))[:6]:
+                srcs.append({"name": f"{folder}/{slug}/{p.name}", "url": "", "excerpt": p.read_text(encoding="utf-8")[:5000]})
+    return srcs
+
+
+FACT_RULES = """Luật đối chiếu (cổng 3 · kiểm chứng dữ kiện):
+- Chỉ so với NGUỒN được đưa bên dưới. Không dùng trí nhớ của bạn. Nguồn không nhắc tới dữ kiện → "Không tìm được nguồn".
+- "Đúng": nguồn ghi đúng con số. "Sai": nguồn ghi số khác (ghi bản đúng vào "ban_dung"). "Lỗi thời": nguồn mới hơn ghi số khác hoặc nguồn ghi đã đổi (ghi bản mới).
+- "tin_cay": cao = trang chính thức của đơn vị vận hành / cơ quan nhà nước / bảng giá nội bộ; vừa = báo lớn, OTA lớn; thấp = blog, mạng xã hội.
+- "nguon": tên nguồn đã dùng (đúng tên trong danh sách), "link": URL của nguồn đó (trống nếu là file nội bộ), "hieu_luc": ngày/kỳ áp dụng nguồn ghi (VD "từ 30/11/2026", "12/2026"), trống nếu nguồn không ghi.
+- "why": 1 câu tiếng Việt.
+Trả về JSON: {"items":[{"i":0,"ket_qua":"Đúng","nguon":"…","link":"…","hieu_luc":"…","tin_cay":"cao","ban_dung":"","why":"…"}]}"""
+
+
+def _fact_rows(rid):
+    try:
+        return [r for r in STORE.list(T_FACT) if r["fields"].get("Mã bài") == rid]
+    except StoreError:
+        return []
+
+
+def fact_summary(rows, ver):
+    """Tóm tắt sổ của bài (chỉ dòng còn trong bài) → lưu vào «Chi tiết cổng» để cổng 3 đọc mà không phải tải bảng."""
+    live = [r["fields"] for r in rows if r["fields"].get("Còn trong bài") != "Không"]
+    res = lambda x: x.get("Kết quả") or "Chưa kiểm"
+    checked = [x for x in live if res(x) != "Chưa kiểm"]
+    price_bad = [x for x in live if x.get("Loại") == "Giá" and not (res(x) == "Đúng" and x.get("Nguồn") and x.get("Ngày lấy") and x.get("Độ tin cậy") == "cao")]
+    checked = [x for x in checked if res(x) != "Không tìm được nguồn"]  # tỉ lệ nguồn thấp tính trên dòng đã có nguồn
+    low = [x for x in checked if x.get("Độ tin cậy") == "thấp"]
+    pick = lambda xs: [x.get("Câu trong bài", "")[:120] for x in xs[:3]]
+    return {"ver": ver, "at": now_ms(), "n": len(live),
+            "unchecked": pick([x for x in live if res(x) == "Chưa kiểm"]), "n_unchecked": sum(res(x) == "Chưa kiểm" for x in live),
+            "nosrc": pick([x for x in live if res(x) == "Không tìm được nguồn"]), "n_nosrc": sum(res(x) == "Không tìm được nguồn" for x in live),
+            "wrong": pick([x for x in live if res(x) in ("Sai", "Lỗi thời")]), "n_wrong": sum(res(x) in ("Sai", "Lỗi thời") for x in live),
+            "price_bad": pick(price_bad), "n_price": sum(x.get("Loại") == "Giá" for x in live), "n_price_bad": len(price_bad),
+            "low_pct": round(100 * len(low) / len(checked)) if checked else 0}
+
+
+def ledger_machine(f) -> dict:
+    """Kết quả máy cho cổng 3 từ sổ dữ kiện (chỉ khi sổ làm trên đúng bản đang chấm GEO)."""
+    try:
+        s = ((json.loads(f.get("Chi tiết cổng") or "{}") or {}).get("Cổng 3") or {}).get("ledger") or {}
+    except json.JSONDecodeError:
+        return {}
+    if not s or s.get("ver") != geo_version(f):
+        return {}
+    ex = lambda xs: ("\n   " + "\n   ".join("«" + x + "»" for x in xs)) if xs else ""
+    n = s["n"]
+    return {
+        "fcover": (s["n_unchecked"] == 0 and s["n_nosrc"] == 0,
+                   f"Sổ dữ kiện: {n} dữ kiện · {s['n_unchecked']} chưa kiểm · {s['n_nosrc']} không tìm được nguồn" + ex(s["unchecked"] + s["nosrc"])),
+        "fwrong": (s["n_wrong"] == 0, f"Sổ dữ kiện: {s['n_wrong']} dữ kiện SAI / LỖI THỜI chưa sửa" + ex(s["wrong"])),
+        "fprice": (s["n_price_bad"] == 0, f"Sổ dữ kiện: {s['n_price']} giá · {s['n_price_bad']} giá chưa Đúng + nguồn tin cậy cao + ngày lấy" + ex(s["price_bad"])),
+        "flow": (s["low_pct"] <= 10, f"Sổ dữ kiện: {s['low_pct']}% dữ kiện chỉ có nguồn tin cậy thấp (cần ≤ 10%)"),
+    }
+
+
+def _save_summary(rid, f, rows):
+    try:
+        detail = json.loads(f.get("Chi tiết cổng") or "{}") or {}
+    except json.JSONDecodeError:
+        detail = {}
+    detail.setdefault("Cổng 3", {})["ledger"] = fact_summary(rows, geo_version(f))
+    ch = {"Chi tiết cổng": json.dumps(detail, ensure_ascii=False)}
+    ch.update(regate({**f, **ch}))
+    STORE.update(T_BAI, rid, {**ch, "Cập nhật lúc": now_ms()})
+    return detail["Cổng 3"]["ledger"]
+
+
+def fact_run(rid):
+    """Tách dữ kiện từ đúng bản đã chấm GEO, giữ dòng người đã xác nhận, AI đối chiếu các dòng còn lại với nguồn của bài."""
+    f = find_bai(rid)["fields"]
+    if hasattr(STORE, "ensure_table"):
+        STORE.ensure_table(T_FACT, SCHEMA[T_FACT])
+    src, html_doc = _ai_html(rid, f)
+    facts = fact_extract(_html_text(html_doc) if "<" in html_doc else html_doc)
+    ver, today = geo_version(f), time.strftime("%d/%m/%Y")
+    old = {_norm_fact(r["fields"].get("Câu trong bài", "")): r for r in _fact_rows(rid)}
+    keep_ids, todo = set(), []
+    for x in facts:
+        r = old.get(_norm_fact(x["Câu trong bài"]))
+        if r:
+            keep_ids.add(r["record_id"])
+            STORE.update(T_FACT, r["record_id"], {"Còn trong bài": "Có", "Phiên bản": ver})
+            if r["fields"].get("Người xác nhận") or (r["fields"].get("Kết quả") or "Chưa kiểm") not in ("Chưa kiểm", "Không tìm được nguồn"):
+                continue
+            todo.append((x, r["record_id"]))
+        else:
+            todo.append((x, None))
+    for k, r in old.items():  # câu không còn trong bài: giữ lịch sử, đánh dấu
+        if r["record_id"] not in keep_ids and r["fields"].get("Còn trong bài") != "Không":
+            STORE.update(T_FACT, r["record_id"], {"Còn trong bài": "Không"})
+    ai_note = ""
+    results = {}
+    if todo:
+        srcs = _fact_sources(html_doc, f)
+        if not srcs:
+            ai_note = " · bài chưa có link nguồn ngoài / file 02-raw, 03-research — dữ kiện để «Chưa kiểm», người điền nguồn"
+        else:
+            prompt = (FACT_RULES + f"\n\nBài trên web {site_brand()} ({site_url()}). DỮ KIỆN CẦN ĐỐI CHIẾU:\n"
+                      + "\n".join(f"{i}. {x['Câu trong bài']}" for i, (x, _) in enumerate(todo))
+                      + "\n\nNGUỒN:\n" + "\n\n".join(f"[{s['name']}] {s['url']}\n{s['excerpt']}" for s in srcs))
+            raw = _gemini(prompt, json_mode=True)
+            if not raw:
+                ai_note = " · chưa có khoá Gemini hoặc Gemini lỗi (thử lại sau) — dòng mới để «Chưa kiểm», dòng cũ giữ nguyên"
+            else:
+                try:
+                    data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
+                    for it in (data.get("items") if isinstance(data, dict) else data) or []:
+                        if isinstance(it, dict) and isinstance(it.get("i"), int):
+                            results[it["i"]] = it
+                except json.JSONDecodeError:
+                    ai_note = " · AI trả về sai dạng — dữ kiện để «Chưa kiểm»"
+    for i, (x, rec_id) in enumerate(todo):
+        it = results.get(i) or {}
+        if rec_id and not it:  # AI lỗi / bỏ sót: giữ nguyên kết quả cũ của dòng
+            continue
+        kq = it.get("ket_qua") if it.get("ket_qua") in FACT_RESULTS else "Chưa kiểm"
+        row = {"Mã bài": rid, "Slug": f.get("Slug", ""), "Câu trong bài": x["Câu trong bài"], "Loại": x["Loại"],
+               "Kết quả": kq, "Còn trong bài": "Có", "Phiên bản": ver, "Cập nhật lúc": now_ms()}
+        if it:
+            row.update({"Nguồn": re.sub(r"^\[([^\]]+)\]\s*(?:https?://\S+)?", r"\1", str(it.get("nguon") or "")).strip()[:300],
+                        "Link nguồn": str(it.get("link") or "")[:500],
+                        "Ngày hiệu lực": str(it.get("hieu_luc") or "")[:60], "Bản đúng": str(it.get("ban_dung") or "")[:300],
+                        "Ghi chú": "AI: " + str(it.get("why") or "")[:300], "Ngày lấy": today if kq in ("Đúng", "Sai", "Lỗi thời") else ""})
+            if it.get("tin_cay") in FACT_TRUST and kq in ("Đúng", "Sai", "Lỗi thời"):
+                row["Độ tin cậy"] = it["tin_cay"]
+        row = {k: v for k, v in row.items() if v not in ("", None)}
+        if rec_id:
+            STORE.update(T_FACT, rec_id, row)
+        else:
+            STORE.create(T_FACT, row)
+    s = _save_summary(rid, find_bai(rid)["fields"], _fact_rows(rid))
+    msg = (f"Sổ dữ kiện ({src}): {s['n']} dữ kiện · {s['n_wrong']} sai/lỗi thời · {s['n_nosrc']} không tìm được nguồn · "
+           f"{s['n_unchecked']} chưa kiểm · AI đối chiếu {len(results)}/{len(todo)} dòng mới" + ai_note)
+    log(msg, f.get("Slug", ""), f.get("Trạm", ""))
+    return {"ok": True, "message": msg}
+
+
+def fact_list(rid):
+    """Dòng sổ của bài: sai / lỗi thời lên đầu, rồi không nguồn, chưa kiểm, đúng; dòng đã bỏ khỏi bài xuống cuối."""
+    pri = {"Sai": 0, "Lỗi thời": 0, "Không tìm được nguồn": 1, "Chưa kiểm": 2, "Đúng": 3}
+    return sorted(_fact_rows(rid), key=lambda r: (r["fields"].get("Còn trong bài") == "Không",
+                                                  pri.get(r["fields"].get("Kết quả") or "Chưa kiểm", 2)))
+
+
+def fact_update(fid, body):
+    """Người sửa một dòng sổ: đổi kết quả / nguồn / ngày… — ghi «Người xác nhận», tính lại cổng 3 của bài."""
+    rec = next((r for r in STORE.list(T_FACT) if r["record_id"] == fid), None)
+    if not rec:
+        raise StoreError("Không tìm thấy dòng dữ kiện")
+    ch = {k: str(body[k]).strip() for k in FACT_EDIT if k in body}
+    if ch.get("Kết quả") and ch["Kết quả"] not in FACT_RESULTS:
+        raise StoreError("Kết quả không hợp lệ")
+    if ch.get("Độ tin cậy") and ch["Độ tin cậy"] not in FACT_TRUST:
+        raise StoreError("Độ tin cậy chỉ: cao / vừa / thấp")
+    new = {**rec["fields"], **ch}
+    if new.get("Kết quả") in ("Đúng", "Sai", "Lỗi thời") and not (new.get("Nguồn") and new.get("Ngày lấy")):
+        raise StoreError("Kết quả Đúng / Sai / Lỗi thời phải ghi Nguồn và Ngày lấy (dd/mm/yyyy)")
+    if new.get("Kết quả") in ("Sai", "Lỗi thời") and not new.get("Bản đúng"):
+        raise StoreError("Sai / Lỗi thời phải ghi Bản đúng (con số theo nguồn)")
+    ch = {k: v for k, v in ch.items() if v or k not in ("Kết quả", "Độ tin cậy")}  # ô chọn để trống thì không ghi
+    ch.update({"Người xác nhận": "người", "Cập nhật lúc": now_ms()})
+    STORE.update(T_FACT, fid, ch)
+    rid = rec["fields"].get("Mã bài")
+    s = _save_summary(rid, find_bai(rid)["fields"], _fact_rows(rid))
+    return {"ok": True, "message": f"Đã lưu dữ kiện · sổ còn {s['n_wrong']} sai/lỗi thời · {s['n_nosrc']} không nguồn · {s['n_unchecked']} chưa kiểm"}
 
 
 def bai_gates(rid):
@@ -4802,6 +5100,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/bai/([\w-]+)/versions$", path)
         if m:
             return self._guard(lambda: bai_versions(m.group(1)))
+        m = re.match(r"^/api/bai/([\w-]+)/facts$", path)
+        if m:
+            return self._guard(lambda: fact_list(m.group(1)))
         m = re.match(r"^/api/bai/([\w-]+)/gates$", path)
         if m:
             return self._guard(lambda: bai_gates(m.group(1)))
@@ -4921,6 +5222,13 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/geo/page/([\w-]+)$", path)
         if m:
             return self._guard(lambda: trang_geo(m.group(1)))
+        m = re.match(r"^/api/bai/([\w-]+)/facts/run$", path)
+        if m:
+            return self._guard(lambda: fact_run(m.group(1)))
+        m = re.match(r"^/api/fact/([\w-]+)$", path)
+        if m:
+            body = self._body()
+            return self._guard(lambda: fact_update(m.group(1), body))
         m = re.match(r"^/api/bai/([\w-]+)/ai-gate$", path)
         if m:
             body = self._body()
@@ -5209,11 +5517,13 @@ def _gemini(prompt, json_mode=False):
         req_body["generationConfig"] = {"responseMimeType": "application/json", "temperature": 0.2}
     body = json.dumps(req_body).encode()
     # Gemini flash hay báo 503/429 lúc quá tải → đổi sang flash-lite, thử lại thêm một lần
-    for i, m in enumerate([model, "gemini-flash-lite-latest", "gemini-flash-lite-latest"]):
+    # chấm cổng / sổ dữ kiện (json_mode): bài dài → chờ lâu hơn, thử model chính thêm 1 lần trước khi xuống lite
+    tries = [model, model, "gemini-flash-lite-latest", "gemini-flash-lite-latest"] if json_mode else [model, "gemini-flash-lite-latest", "gemini-flash-lite-latest"]
+    for i, m in enumerate(tries):
         try:
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", data=body,
                                          headers={"Content-Type": "application/json", "x-goog-api-key": key})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=150 if json_mode else 60) as r:
                 res = json.loads(r.read())
             return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()
         except Exception as e:
