@@ -236,6 +236,18 @@ add_action( 'admin_init', function () {
 /* ---------- Dựng trang ---------- */
 function rooty_ks_icon( $t ) { // biểu tượng theo chữ trong thông số phòng
 	$d = array(
+		'/^không |không có/iu'              => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+		'/trẻ|sức chứa/iu'                  => '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+		'/nhận phòng|trả phòng|giờ/iu'      => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		'/ăn sáng|bữa|buffet/iu'            => '<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+		'/wi-?fi/iu'                        => '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+		'/nước uống|nước suối|trà|cà phê/iu' => '<path d="M7 3h10l-1.5 17a1.5 1.5 0 0 1-1.5 1.4h-4a1.5 1.5 0 0 1-1.5-1.4zM7.5 8h9"/>',
+		'/giặt/iu'                          => '<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+		'/vat|phí phục vụ|thuế/iu'                  => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/>',
+		'/cáp treo|vé|aquatopia|sun world/iu' => '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3zM14 4v12"/>',
+		'/xe |đưa đón|sân bay/iu'           => '<path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7.5 17v2M16.5 17v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+		'/hồ bơi|bơi/iu'                    => '<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M7 14V5a2 2 0 0 1 4 0M13 14V5a2 2 0 0 1 4 0M7 9h6"/>',
+		'/huỷ|hủy|đặt phòng|thanh toán/iu'  => '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 		'/giường/iu'                        => '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M7 9V6h10v3"/>',
 		'/m²|m2/iu'                         => '<path d="M4 4h16v16H4zM4 9h5M15 4v5M20 15h-5M9 20v-5"/>',
 		'/hướng|view|cửa sổ|ban công/iu'    => '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
@@ -252,6 +264,15 @@ function rooty_ks_icon( $t ) { // biểu tượng theo chữ trong thông số p
 		}
 	}
 	return '<svg viewBox="0 0 24 24" aria-hidden="true">' . $p . '</svg>';
+}
+
+function rooty_ks_nhan( $t ) { // nhãn cho ô thông số phòng (hộp «Thông tin phòng»)
+	foreach ( array( '/m²|m2/iu' => 'Diện tích', '/hướng|view|nhìn/iu' => 'Hướng nhìn', '/người|khách|trẻ em/iu' => 'Sức chứa', '/giường/iu' => 'Giường', '/tầng/iu' => 'Tầng' ) as $re => $n ) {
+		if ( preg_match( $re, $t ) ) {
+			return $n;
+		}
+	}
+	return 'Đặc điểm';
 }
 
 function rooty_ks_dong( $s ) {
@@ -337,19 +358,16 @@ function rooty_ks_trang( $id ) {
 	$h .= '</section><nav class="rt-subnav"><div class="rt-subnav-ds"><a href="#gioi-thieu" class="rt-subnav-link active">Giới thiệu</a>' . ( $phong ? '<a href="#hang-phong" class="rt-subnav-link">Hạng phòng</a>' : '' )
 		. ( $ti && ! $phong ? '<a href="#tien-ich" class="rt-subnav-link">Tiện ích</a>' : '' ) . ( $dc || $map ? '<a href="#vi-tri" class="rt-subnav-link">Vị trí</a>' : '' ) . ( $phong ? '' : '<a href="#chinh-sach" class="rt-subnav-link">Chính sách</a>' ) . '</div>' . '</nav>';
 	$h .= '<div class="rt-main-layout"><div class="rt-content"><section id="gioi-thieu" class="rt-section"><h2 class="rt-section-title">Giới thiệu ' . $e( $ten ) . '</h2><div class="rt-desc">' . wp_kses_post( $mo ) . '</div></section>';
-	// Nhận / trả phòng, ăn sáng, huỷ: nằm trong hộp «Thông tin phòng», không hiện ở Giới thiệu (chị Hân 28/12/2026)
-	$chung = array_filter( array( $g( 'nhan_phong' ) ? '🕒 Nhận phòng: ' . $g( 'nhan_phong' ) : '', $g( 'tra_phong' ) ? '🕒 Trả phòng: ' . $g( 'tra_phong' ) : '', $g( 'an_sang' ) ? '🍳 ' . $g( 'an_sang' ) : '' ) );
-	$chung = $chung ? '<ul class="rt-room-chung">' . implode( '', array_map( function ( $x ) {
-		return '<li>' . esc_html( $x ) . '</li>';
-	}, $chung ) ) . '</ul>' : '';
-	// Tiện ích + Chính sách cũng nằm trong hộp «Thông tin phòng» (chị Hân 28/12/2026); KS chưa có hạng phòng thì vẫn hiện thành mục trên trang
-	$cs = array_filter( array_merge( array( $g( 'huy' ) ? 'Huỷ phòng: ' . $g( 'huy' ) : '' ), rooty_ks_dong( $g( 'chinh_sach' ) ), array( 'Đặt phòng qua Rooty Trip là gửi yêu cầu: Rooty kiểm tra phòng trống với khách sạn, báo giá theo ngày ở và hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.' ) ) );
-	$tich = $ti ? '<h4>Tiện ích khách sạn</h4><ul class="rt-room-tags cot">' . implode( '', array_map( function ( $x ) {
-		return '<li><span class="rt-check">✓</span> ' . esc_html( $x ) . '</li>';
-	}, $ti ) ) . '</ul>' : '';
-	$csh = '<h4>Chính sách</h4><ul class="rt-room-cs">' . implode( '', array_map( function ( $x ) {
-		return '<li>' . esc_html( $x ) . '</li>';
-	}, $cs ) ) . '</ul>';
+	// Hộp «Thông tin phòng» theo mẫu Routine (chị Hân 28/12/2026): thông số có nhãn; Quyền lợi / Tiện nghi / Chính sách xếp lưới 2 cột có biểu tượng.
+	// Nhận/trả phòng, ăn sáng, tiện ích, chính sách chỉ nằm trong hộp; KS chưa có hạng phòng thì Tiện ích / Chính sách vẫn hiện thành mục trên trang.
+	$cs = array_filter( array_merge( array( $g( 'nhan_phong' ) ? 'Nhận phòng: ' . $g( 'nhan_phong' ) : '', $g( 'tra_phong' ) ? 'Trả phòng: ' . $g( 'tra_phong' ) : '', $g( 'an_sang' ) ? (string) $g( 'an_sang' ) : '', $g( 'huy' ) ? 'Huỷ phòng: ' . $g( 'huy' ) : '' ), rooty_ks_dong( $g( 'chinh_sach' ) ), array( 'Đặt phòng qua Rooty Trip là gửi yêu cầu: Rooty kiểm tra phòng trống với khách sạn, báo giá theo ngày ở và hạng phòng; phòng chỉ được giữ khi Rooty đã xác nhận.' ) ) );
+	$luoi = function ( $tieu, $list, $cls = '' ) {
+		return $list ? '<h4>' . esc_html( $tieu ) . '</h4><ul class="rt-hop-luoi' . $cls . '">' . implode( '', array_map( function ( $x ) {
+			return '<li><i>' . rooty_ks_icon( $x ) . '</i><span>' . esc_html( $x ) . '</span></li>';
+		}, $list ) ) . '</ul>' : '';
+	};
+	$tich = $luoi( 'Tiện nghi khách sạn', $ti );
+	$csh  = $luoi( 'Chính sách', array_values( $cs ), ' cs' );
 	if ( $phong ) {
 		$h .= '<section id="hang-phong" class="rt-section"><h2 class="rt-section-title">🏷️ Hạng phòng ' . $e( $ten ) . '</h2><div class="rt-room-list">';
 		foreach ( $phong as $pi => $r ) {
@@ -368,7 +386,11 @@ function rooty_ks_trang( $id ) {
 				. '<span class="rt-room-sl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>' . count( $pa ) . '</span></div>' : '' )
 				. '<div class="rt-room-details"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . $the( $tags, '' )
 				. '<button type="button" class="rt-room-info" data-phong-i="' . $pi . '">Thông tin phòng</button>'
-				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['mo_ta'] ) ? '<p class="rt-room-mota">' . $e( $r['mo_ta'] ) . '</p>' : '' ) . $the( $tags, '' ) . ( $uu ? '<h4>Bao gồm</h4>' . $the( $uu, ' cot' ) : '' ) . $chung . $tich . $csh . $giah . '</template></div>'
+				. '<template class="rt-room-tpl"><h3 class="rt-room-name">' . $e( $r['ten'] ) . '</h3>' . ( ! empty( $r['mo_ta'] ) ? '<p class="rt-room-mota">' . $e( $r['mo_ta'] ) . '</p>' : '' )
+					. ( $tags ? '<div class="rt-hop-ts">' . implode( '', array_map( function ( $x ) {
+						return '<div><i>' . rooty_ks_icon( $x ) . '</i><span><small>' . esc_html( rooty_ks_nhan( $x ) ) . '</small>' . esc_html( $x ) . '</span></div>';
+					}, $tags ) ) . '</div>' : '' )
+					. $luoi( 'Quyền lợi phòng', $uu ) . $tich . $csh . '<div class="rt-hop-gia">' . $giah . '</div></template></div>'
 				. '<div class="rt-room-action">' . $giah
 				. '<div class="rt-sl" data-sl><span>Số phòng</span><button type="button" data-sl-tru aria-label="Bớt 1 phòng">−</button><b>1</b><button type="button" data-sl-cong aria-label="Thêm 1 phòng">+</button></div>'
 				. '<button type="button" class="rt-btn-coral" data-ks-phong="' . esc_attr( $r['ten'] ) . '">Chọn Phòng</button></div></article>';
@@ -572,20 +594,6 @@ add_action( 'template_redirect', function () {
 /* Hộp «Thông tin phòng» · «Xem thêm loại phòng» · thanh mục dính (kiểu Trip.com, chị Hân 26/12/2026) */
 .rt-hop { position: fixed; inset: 0; z-index: 99990; background: rgba(15, 23, 22, .55); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .rt-hop[hidden] { display: none; }
-.rt-hop-khung { position: relative; background: #fff; border-radius: 14px; width: min(1120px, 100%); height: min(640px, calc(100vh - 48px)); display: grid; grid-template-columns: 1fr 300px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
-.rt-hop-dong { position: absolute; top: 10px; right: 12px; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f5f4; font-size: 22px; line-height: 1; cursor: pointer; color: #1f2d2b; }
-.rt-hop-anh { overflow-y: auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
-.rt-hop-anh.mot { grid-template-columns: 1fr; }
-.rt-hop-anh img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
-.rt-hop-trong { color: var(--rt-text-muted); }
-.rt-hop-ben { border-left: 1px solid var(--rt-border); padding: 52px 20px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
-.rt-hop-nd { display: flex; flex-direction: column; gap: 12px; flex: 1; }
-.rt-hop-nd .rt-room-name { font-size: 17px; font-weight: 700; margin: 0; }
-.rt-hop-nd h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--rt-text-muted); }
-.rt-hop-nd .rt-room-tags { flex-direction: column; gap: 9px; }
-.rt-hop-nd .rt-room-tags.cot { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
-.rt-hop-nd .rt-room-chung { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rt-border); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--rt-text-dark); }
-.rt-hop-chon { width: 100%; padding: 12px; font-size: 15px; }
 .rt-ks .rt-room-an { display: none; }
 .rt-ks .rt-room-them { display: block; width: 100%; margin-top: 14px; padding: 12px; background: var(--rt-surface); border: 1px solid var(--rt-border); border-radius: var(--rt-radius-md); font: inherit; font-size: 14px; font-weight: 600; color: var(--rt-text-dark); cursor: pointer; }
 .rt-ks .rt-room-them:hover { border-color: var(--rt-teal); color: var(--rt-teal-dark); }
@@ -595,25 +603,69 @@ add_action( 'template_redirect', function () {
 .rt-ks .rt-subnav-nut:hover { background: var(--rt-coral-dark); color: #fff; }
 @media (max-width: 760px) {
   .rt-hop { padding: 0; }
-  .rt-hop-khung { grid-template-columns: 1fr; grid-template-rows: 46% 1fr; height: 100%; border-radius: 0; }
-  .rt-hop-anh { grid-template-columns: 1fr; padding: 12px; }
-  .rt-hop-ben { border-left: 0; border-top: 1px solid var(--rt-border); padding: 16px; }
   .rt-ks .rt-subnav-nut { display: none; }
 }
 /* Giá từ (chị Hân 28/12/2026 — giống trang Routine: «Giá từ … /đêm») */
 .rt-ks .rt-contact-price.co-gia { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--rt-text-dark); font-weight: 500; }
 .rt-ks .rt-contact-price.co-gia small { font-size: 11.5px; color: var(--rt-text-muted); font-weight: 500; }
 .rt-ks .rt-contact-price.co-gia b { font-size: 19px; font-weight: 800; color: var(--rt-coral-dark); line-height: 1.2; }
-.rt-hop-nd .rt-contact-price.co-gia { align-items: flex-start; margin-top: 14px; }
-.rt-hop-nd .rt-room-mota { margin: 6px 0 12px; font-size: 14px; line-height: 1.55; color: var(--rt-text-dark); }
 .rt-ks .rt-price-main small { font-size: 13px; font-weight: 600; margin-left: 2px; }
 .rt-ks .rt-room-tags.phu li::before { content: "✓"; color: var(--rt-teal); font-weight: 700; }
 .rt-ks .rt-room-tags.phu li svg { display: none; }
 .rt-ks .rt-room-them-ud { margin: 6px 0 0; font-size: 12.5px; color: var(--rt-teal); font-weight: 600; }
-.rt-hop-nd .rt-room-tags.cot { grid-template-columns: 1fr; }
-.rt-hop-nd h4 { margin: 16px 0 8px; }
-.rt-hop-nd .rt-room-cs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--rt-text-dark); }
-.rt-hop-nd .rt-room-tags .rt-check { color: var(--rt-teal); font-weight: 700; }
+
+/* Hộp «Thông tin phòng» theo mẫu Routine (chị Hân 28/12/2026) */
+.rt-hop-khung { position: relative; background: #fff; border-radius: 16px; width: min(1240px, 100%); height: min(780px, calc(100vh - 48px)); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.rt-hop-dau { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--rt-border); }
+.rt-hop-ks { display: block; font-size: 13px; color: var(--rt-text-muted); }
+.rt-hop-ten { margin: 2px 0 0; font-size: 20px; font-weight: 700; color: var(--rt-text-dark); }
+.rt-hop-dong { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f1f5f4; font-size: 24px; line-height: 1; cursor: pointer; color: #1f2d2b; flex: none; }
+.rt-hop-than { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.rt-hop-anh { padding: 24px 12px 24px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.rt-hop-lon { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #eef3f2; }
+.rt-hop-lon img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.rt-hop-lon button { position: absolute; border: 0; cursor: pointer; }
+.rt-hop-lui, .rt-hop-toi { top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .92); font-size: 22px; line-height: 1; color: #1f2d2b; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.rt-hop-lui { left: 12px; } .rt-hop-toi { right: 12px; }
+.rt-hop-xem { right: 12px; bottom: 12px; padding: 8px 14px; border-radius: 999px; background: rgba(20, 28, 27, .82); color: #fff; font: 600 13.5px 'Be Vietnam Pro', sans-serif; }
+.rt-hop-nho { display: flex; gap: 10px; overflow-x: auto; flex: none; scrollbar-width: thin; }
+.rt-hop-nho img { width: 130px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer; flex: none; opacity: .75; border: 2px solid transparent; }
+.rt-hop-nho img.dang { opacity: 1; border-color: var(--rt-teal-dark); }
+.rt-hop-trong { display: none; color: var(--rt-text-muted); }
+.rt-hop-anh.trong .rt-hop-lon, .rt-hop-anh.trong .rt-hop-nho { display: none; }
+.rt-hop-anh.trong .rt-hop-trong { display: block; }
+.rt-hop-anh.mot .rt-hop-lui, .rt-hop-anh.mot .rt-hop-toi, .rt-hop-anh.mot .rt-hop-nho { display: none; }
+.rt-hop-ben { display: flex; flex-direction: column; min-height: 0; }
+.rt-hop-nd { flex: 1; overflow-y: auto; padding: 24px 28px 16px 20px; font-size: 14.5px; color: var(--rt-text-dark); }
+.rt-hop-nd .rt-room-mota { margin: 0 0 18px; font-size: 15.5px; line-height: 1.55; }
+.rt-hop-ts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-bottom: 6px; }
+.rt-hop-ts > div { display: flex; gap: 10px; align-items: flex-start; }
+.rt-hop-ts i, .rt-hop-luoi i { flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--rt-teal-dark); }
+.rt-hop-ts i svg { width: 20px; height: 20px; }
+.rt-hop-ts small { display: block; font-size: 12px; color: var(--rt-text-muted); }
+.rt-hop-ts span { font-weight: 500; line-height: 1.35; }
+.rt-hop-nd h4 { margin: 22px 0 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--rt-text-muted); }
+.rt-hop-luoi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.rt-hop-luoi li { display: flex; align-items: center; gap: 12px; line-height: 1.4; }
+.rt-hop-luoi i { width: 36px; height: 36px; border-radius: 50%; background: var(--rt-teal-light); }
+.rt-hop-luoi i svg { width: 18px; height: 18px; }
+.rt-hop-luoi.cs li { align-items: flex-start; }
+.rt-hop-ts svg, .rt-hop-luoi svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rt-hop-chan { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px 16px 20px; border-top: 1px solid var(--rt-border); }
+.rt-hop-chan .rt-contact-price { margin: 0; }
+.rt-hop-chan .rt-contact-price.co-gia { align-items: flex-start; }
+.rt-hop-chon { padding: 12px 28px; font-size: 15px; }
+@media (max-width: 860px) {
+  .rt-hop { padding: 0; }
+  .rt-hop-khung { height: 100%; border-radius: 0; }
+  .rt-hop-than { grid-template-columns: 1fr; overflow-y: auto; }
+  .rt-hop-anh { padding: 12px; }
+  .rt-hop-lon { flex: none; aspect-ratio: 4 / 3; }
+  .rt-hop-ben { min-height: auto; }
+  .rt-hop-nd { overflow: visible; padding: 12px 16px; }
+  .rt-hop-ts, .rt-hop-luoi { grid-template-columns: 1fr; }
+  .rt-hop-chan { position: sticky; bottom: 0; background: #fff; padding: 12px 16px; }
+}
 RTKS;
 ?>
 </style>
@@ -728,37 +780,64 @@ RTKS;
   document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') { e.preventDefault(); dong(); } if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
 })();
 
-/* Hộp «Thông tin phòng» (kiểu Trip.com): trái lưới ảnh phòng, phải thông số + «Chọn phòng»; «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
+/* Hộp «Thông tin phòng» theo mẫu Routine (chị Hân 28/12/2026): đầu hộp tên KS + tên phòng; trái ảnh lớn ‹ › + hàng ảnh nhỏ + «Xem N ảnh»;
+ * phải mô tả, ô thông số, Quyền lợi / Tiện nghi / Chính sách; chân hộp giá + «Chọn phòng». «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
 (function () {
   var el = document.getElementById('rt-ks-anh');
   var ds = el ? JSON.parse(el.textContent || '{}') : {};
   var m = document.createElement('div');
   m.className = 'rt-ks rt-hop'; m.hidden = true;
-  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button><div class="rt-hop-anh"></div><div class="rt-hop-ben"><div class="rt-hop-nd"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div>';
+  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><div class="rt-hop-dau"><div><small class="rt-hop-ks"></small><h3 class="rt-hop-ten"></h3></div><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button></div>'
+    + '<div class="rt-hop-than"><div class="rt-hop-anh"><div class="rt-hop-lon"><img alt=""><button type="button" class="rt-hop-lui" aria-label="Ảnh trước">‹</button><button type="button" class="rt-hop-toi" aria-label="Ảnh sau">›</button><button type="button" class="rt-hop-xem"></button></div><div class="rt-hop-nho"></div><p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p></div>'
+    + '<div class="rt-hop-ben"><div class="rt-hop-nd"></div><div class="rt-hop-chan"><div class="rt-hop-gia-o"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div></div></div>';
   document.body.appendChild(m);
-  var the = null;
+  var h1 = document.querySelector('.rt-ks h1');
+  m.querySelector('.rt-hop-ks').textContent = h1 ? h1.textContent.trim() : '';
+  var the = null, list = [], k = 0, key = '';
+  var lon = m.querySelector('.rt-hop-lon img'), nho = m.querySelector('.rt-hop-nho');
+  var ve = function () {
+    if (!list.length) return;
+    lon.src = list[k].u; lon.alt = list[k].a;
+    nho.querySelectorAll('img').forEach(function (x, n) { x.classList.toggle('dang', n === k); });
+  };
+  var di = function (n) { k = (k + n + list.length) % list.length; ve(); };
   var dong = function () { m.hidden = true; document.body.style.overflow = ''; };
   document.querySelectorAll('.rt-room-thumb[data-phong-i], .rt-room-info[data-phong-i]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var i = b.getAttribute('data-phong-i'), list = ds['p' + i] || [];
+      key = 'p' + b.getAttribute('data-phong-i'); list = ds[key] || []; k = 0;
       the = b.closest('.rt-room-card');
-      m.querySelector('.rt-hop-anh').innerHTML = list.length ? list.map(function (a, k) {
-        return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + k + '" loading="lazy">';
-      }).join('') : '<p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p>';
-      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length === 1);
-      m.querySelector('.rt-hop-nd').innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
-      // bấm ảnh trong hộp → khung xem ảnh lớn (đúng tấm đó)
-      m.querySelectorAll('.rt-hop-anh img').forEach(function (im) {
-        im.onclick = function () {
-          if (window.rtXemAnh) window.rtXemAnh('p' + i, +im.getAttribute('data-k'));
-        };
-      });
+      var nd = m.querySelector('.rt-hop-nd');
+      nd.innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
+      var ten = nd.querySelector('.rt-room-name');
+      m.querySelector('.rt-hop-ten').textContent = ten ? ten.textContent : '';
+      if (ten) ten.remove();
+      var gia = nd.querySelector('.rt-hop-gia');
+      m.querySelector('.rt-hop-gia-o').innerHTML = gia ? gia.innerHTML : '';
+      if (gia) gia.remove();
+      m.querySelector('.rt-hop-anh').classList.toggle('trong', !list.length);
+      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length < 2);
+      m.querySelector('.rt-hop-xem').textContent = '⤢ Xem ' + list.length + ' ảnh';
+      nho.innerHTML = list.map(function (a, n) { return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + n + '" loading="lazy">'; }).join('');
+      nho.querySelectorAll('img').forEach(function (x) { x.onclick = function () { k = +x.getAttribute('data-k'); ve(); }; });
+      ve();
+      m.querySelector('.rt-hop-ben').scrollTop = 0;
       m.hidden = false; document.body.style.overflow = 'hidden';
     });
   });
+  m.querySelector('.rt-hop-lui').onclick = function () { di(-1); };
+  m.querySelector('.rt-hop-toi').onclick = function () { di(1); };
+  var xem = function () { if (window.rtXemAnh && list.length) window.rtXemAnh(key, k); };
+  m.querySelector('.rt-hop-xem').onclick = xem;
+  lon.onclick = xem;
   m.querySelector('.rt-hop-dong').onclick = dong;
   m.addEventListener('click', function (e) { if (e.target === m) dong(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden && !e.defaultPrevented) dong(); });
+  document.addEventListener('keydown', function (e) {
+    var xv = document.querySelector('.rt-xem');
+    if (m.hidden || e.defaultPrevented || (xv && !xv.hidden)) return;
+    if (e.key === 'Escape') dong();
+    if (e.key === 'ArrowLeft') di(-1);
+    if (e.key === 'ArrowRight') di(1);
+  });
   m.querySelector('.rt-hop-chon').onclick = function () { dong(); if (the) the.querySelector('[data-ks-phong]').click(); };
 
   var them = document.querySelector('.rt-room-them');

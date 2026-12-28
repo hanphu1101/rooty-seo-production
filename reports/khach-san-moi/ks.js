@@ -106,37 +106,64 @@
   document.addEventListener('keydown', function (e) { if (o.hidden) return; if (e.key === 'Escape') { e.preventDefault(); dong(); } if (e.key === 'ArrowLeft') di(-1); if (e.key === 'ArrowRight') di(1); });
 })();
 
-/* Hộp «Thông tin phòng» (kiểu Trip.com): trái lưới ảnh phòng, phải thông số + «Chọn phòng»; «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
+/* Hộp «Thông tin phòng» theo mẫu Routine (chị Hân 28/12/2026): đầu hộp tên KS + tên phòng; trái ảnh lớn ‹ › + hàng ảnh nhỏ + «Xem N ảnh»;
+ * phải mô tả, ô thông số, Quyền lợi / Tiện nghi / Chính sách; chân hộp giá + «Chọn phòng». «Xem thêm N loại phòng»; thanh mục dính đầu trang. */
 (function () {
   var el = document.getElementById('rt-ks-anh');
   var ds = el ? JSON.parse(el.textContent || '{}') : {};
   var m = document.createElement('div');
   m.className = 'rt-ks rt-hop'; m.hidden = true;
-  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button><div class="rt-hop-anh"></div><div class="rt-hop-ben"><div class="rt-hop-nd"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div>';
+  m.innerHTML = '<div class="rt-hop-khung" role="dialog" aria-modal="true"><div class="rt-hop-dau"><div><small class="rt-hop-ks"></small><h3 class="rt-hop-ten"></h3></div><button type="button" class="rt-hop-dong" aria-label="Đóng">×</button></div>'
+    + '<div class="rt-hop-than"><div class="rt-hop-anh"><div class="rt-hop-lon"><img alt=""><button type="button" class="rt-hop-lui" aria-label="Ảnh trước">‹</button><button type="button" class="rt-hop-toi" aria-label="Ảnh sau">›</button><button type="button" class="rt-hop-xem"></button></div><div class="rt-hop-nho"></div><p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p></div>'
+    + '<div class="rt-hop-ben"><div class="rt-hop-nd"></div><div class="rt-hop-chan"><div class="rt-hop-gia-o"></div><button type="button" class="rt-btn-coral rt-hop-chon">Chọn phòng</button></div></div></div></div>';
   document.body.appendChild(m);
-  var the = null;
+  var h1 = document.querySelector('.rt-ks h1');
+  m.querySelector('.rt-hop-ks').textContent = h1 ? h1.textContent.trim() : '';
+  var the = null, list = [], k = 0, key = '';
+  var lon = m.querySelector('.rt-hop-lon img'), nho = m.querySelector('.rt-hop-nho');
+  var ve = function () {
+    if (!list.length) return;
+    lon.src = list[k].u; lon.alt = list[k].a;
+    nho.querySelectorAll('img').forEach(function (x, n) { x.classList.toggle('dang', n === k); });
+  };
+  var di = function (n) { k = (k + n + list.length) % list.length; ve(); };
   var dong = function () { m.hidden = true; document.body.style.overflow = ''; };
   document.querySelectorAll('.rt-room-thumb[data-phong-i], .rt-room-info[data-phong-i]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var i = b.getAttribute('data-phong-i'), list = ds['p' + i] || [];
+      key = 'p' + b.getAttribute('data-phong-i'); list = ds[key] || []; k = 0;
       the = b.closest('.rt-room-card');
-      m.querySelector('.rt-hop-anh').innerHTML = list.length ? list.map(function (a, k) {
-        return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + k + '" loading="lazy">';
-      }).join('') : '<p class="rt-hop-trong">Ảnh phòng đang cập nhật.</p>';
-      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length === 1);
-      m.querySelector('.rt-hop-nd').innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
-      // bấm ảnh trong hộp → khung xem ảnh lớn (đúng tấm đó)
-      m.querySelectorAll('.rt-hop-anh img').forEach(function (im) {
-        im.onclick = function () {
-          if (window.rtXemAnh) window.rtXemAnh('p' + i, +im.getAttribute('data-k'));
-        };
-      });
+      var nd = m.querySelector('.rt-hop-nd');
+      nd.innerHTML = the.querySelector('.rt-room-tpl').innerHTML;
+      var ten = nd.querySelector('.rt-room-name');
+      m.querySelector('.rt-hop-ten').textContent = ten ? ten.textContent : '';
+      if (ten) ten.remove();
+      var gia = nd.querySelector('.rt-hop-gia');
+      m.querySelector('.rt-hop-gia-o').innerHTML = gia ? gia.innerHTML : '';
+      if (gia) gia.remove();
+      m.querySelector('.rt-hop-anh').classList.toggle('trong', !list.length);
+      m.querySelector('.rt-hop-anh').classList.toggle('mot', list.length < 2);
+      m.querySelector('.rt-hop-xem').textContent = '⤢ Xem ' + list.length + ' ảnh';
+      nho.innerHTML = list.map(function (a, n) { return '<img src="' + a.u + '" alt="' + a.a.replace(/"/g, '&quot;') + '" data-k="' + n + '" loading="lazy">'; }).join('');
+      nho.querySelectorAll('img').forEach(function (x) { x.onclick = function () { k = +x.getAttribute('data-k'); ve(); }; });
+      ve();
+      m.querySelector('.rt-hop-ben').scrollTop = 0;
       m.hidden = false; document.body.style.overflow = 'hidden';
     });
   });
+  m.querySelector('.rt-hop-lui').onclick = function () { di(-1); };
+  m.querySelector('.rt-hop-toi').onclick = function () { di(1); };
+  var xem = function () { if (window.rtXemAnh && list.length) window.rtXemAnh(key, k); };
+  m.querySelector('.rt-hop-xem').onclick = xem;
+  lon.onclick = xem;
   m.querySelector('.rt-hop-dong').onclick = dong;
   m.addEventListener('click', function (e) { if (e.target === m) dong(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden && !e.defaultPrevented) dong(); });
+  document.addEventListener('keydown', function (e) {
+    var xv = document.querySelector('.rt-xem');
+    if (m.hidden || e.defaultPrevented || (xv && !xv.hidden)) return;
+    if (e.key === 'Escape') dong();
+    if (e.key === 'ArrowLeft') di(-1);
+    if (e.key === 'ArrowRight') di(1);
+  });
   m.querySelector('.rt-hop-chon').onclick = function () { dong(); if (the) the.querySelector('[data-ks-phong]').click(); };
 
   var them = document.querySelector('.rt-room-them');
