@@ -60,6 +60,24 @@ b = "Ảnh khách sạn: đang cập nhật</div></div>' +"
 assert js.count(a) == 1 and js.count(b) == 1
 js = js.replace(a, "(h.img ? '<img src=\"' + esc(h.img) + '\" alt=\"' + esc(h.name) + '\" loading=\"lazy\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover\">' : " + a)
 js = js.replace(b, "Ảnh khách sạn: đang cập nhật</div></div>') +")
+# Nối trang chi tiết khách sạn (chị Hân 28/12/2026): «Giá từ» của trang chi tiết, tên + nút mở trang chi tiết (h.url); chưa có trang chi tiết thì giữ như cũ
+for a, b in (
+    (r"""'<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">' + esc(h.name) + '</h3>' +""",
+     r"""'<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">' + (h.url ? '<a href="' + esc(h.url) + '" class="hover:text-brand-green">' + esc(h.name) + '</a>' : esc(h.name)) + (h.nhap ? ' <span class="text-[10px] font-bold text-slate-400 align-middle">(trang nháp — chỉ quản trị thấy)</span>' : '') + '</h3>' +"""),
+    (r"""'<div><span class="text-xs text-slate-400">Giá phòng theo ngày & hạng phòng</span><div class="text-lg font-black text-brand-orange">Liên hệ báo giá</div></div>' +""",
+     r"""(h.gia ? '<div><span class="text-xs text-slate-400">Giá phòng từ</span><div class="text-lg font-black text-brand-orange">' + Number(h.gia).toLocaleString('vi-VN') + 'đ<span class="text-xs font-semibold text-slate-500">/đêm</span></div></div>' : '<div><span class="text-xs text-slate-400">Giá phòng theo ngày & hạng phòng</span><div class="text-lg font-black text-brand-orange">Liên hệ báo giá</div></div>') +"""),
+    (r"""'<button onclick="openHotelBookingModal(\'' + h.id + '\')" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">' +
+          '<i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu đặt phòng</button>' +""",
+     r"""(h.url ? '<a href="' + esc(h.url) + '" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2"><i data-lucide="bed-double" class="w-4 h-4"></i> Xem phòng & đặt</a>'
+          : '<button onclick="openHotelBookingModal(\'' + h.id + '\')" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">' +
+          '<i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu đặt phòng</button>') +"""),
+):
+    assert js.count(a) == 1, a[:60]
+    js = js.replace(a, b)
+# Khách sạn đã có trang chi tiết đủ ảnh + giá lên đầu, rồi mới tới «ưu tiên» và hạng sao
+a = "}).sort(function (a, b) { return (b.top - a.top) || (b.stars - a.stars); });"
+assert js.count(a) == 1
+js = js.replace(a, "}).sort(function (a, b) { var d = function (h) { return (h.img ? 2 : 0) + (h.gia ? 2 : 0) + (h.url ? 1 : 0); }; return (d(b) - d(a)) || (b.top - a.top) || (b.stars - a.stars); });")
 
 # Thuê xe: tuyến / nút / ô chọn lấy theo bảng giá xe công ty (xe.js dựng VEHICLE_PRICING từ CMS) thay cho 2 nhóm viết cứng của mẫu
 X = [

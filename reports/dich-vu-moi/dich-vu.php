@@ -58,6 +58,69 @@ function rooty_dv_ks() {
 	return $out;
 }
 
+/** Nối danh sách khách sạn với trang chi tiết khách sạn (snippet #88156, loại nội dung khach_san) — chị Hân 28/12/2026:
+ * thẻ lấy ảnh đầu + «Giá từ» của trang chi tiết, bấm mở trang chi tiết; khách sạn chỉ có trang chi tiết (vd Routine) được thêm vào danh sách.
+ * Khách chỉ thấy trang đã đăng; người quản trị đang đăng nhập thấy cả bản nháp (mở bằng link xem trước) để duyệt. */
+function rooty_dv_ks_noi( $out ) {
+	if ( ! post_type_exists( 'khach_san' ) || ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	$xem = current_user_can( 'edit_posts' );
+	$ds  = array();
+	foreach ( get_posts( array( 'post_type' => 'khach_san', 'post_status' => $xem ? array( 'publish', 'draft', 'pending' ) : 'publish', 'numberposts' => -1 ) ) as $p ) {
+		$ma = (string) get_post_meta( $p->ID, 'ks_ma', true );
+		$ds[ '' !== $ma ? $ma : $p->post_title ] = $p;
+	}
+	$them = function ( $p, $h ) {
+		$anh   = (array) get_field( 'ks_anh', $p->ID );
+		$phong = array_filter( (array) get_field( 'ks_phong', $p->ID ), 'is_array' );
+		if ( ! empty( $anh[0]['sizes']['medium_large'] ) ) {
+			$h['img'] = $anh[0]['sizes']['medium_large'];
+		} elseif ( ! empty( $anh[0]['url'] ) ) {
+			$h['img'] = $anh[0]['url'];
+		}
+		$gia = function_exists( 'rooty_ks_gia_tu' ) ? array_filter( array_map( 'rooty_ks_gia_tu', $phong ) ) : array();
+		$h['gia'] = $gia ? min( $gia ) : 0;
+		$h['url'] = 'publish' === $p->post_status ? get_permalink( $p ) : get_preview_post_link( $p );
+		$h['nhap'] = 'publish' !== $p->post_status;
+		return $h;
+	};
+	$co = array();
+	foreach ( $out as $i => $h ) {
+		if ( isset( $ds[ $h['name'] ] ) ) {
+			$out[ $i ] = $them( $ds[ $h['name'] ], $h );
+			$co[ $h['name'] ] = 1;
+		}
+	}
+	foreach ( $ds as $ma => $p ) { // khách sạn chỉ có trang chi tiết
+		if ( isset( $co[ $ma ] ) ) {
+			continue;
+		}
+		$g      = function ( $k ) use ( $p ) {
+			return get_field( 'ks_' . $k, $p->ID );
+		};
+		$sao    = (int) $g( 'sao' );
+		$travel = array();
+		foreach ( rooty_dv_dong( $g( 'di_chuyen' ) ) as $d ) {
+			$x = array_map( 'trim', explode( '|', $d ) );
+			if ( isset( $x[1] ) && (int) $x[1] > 0 ) {
+				$travel[ $x[0] ] = (int) $x[1];
+			}
+		}
+		$out[] = $them( $p, array(
+			'id' => 'kp' . $p->ID, 'name' => $ma, 'stars' => $sao, 'starType' => $sao ? $sao . ' Sao' : 'Khách sạn',
+			'area' => (string) $g( 'khu' ), 'address' => (string) $g( 'dia_chi' ),
+			'rooms' => array_values( array_filter( array_map( function ( $r ) {
+				return is_array( $r ) ? trim( (string) ( $r['ten'] ?? '' ) ) : '';
+			}, (array) $g( 'phong' ) ) ) ),
+			'amenities' => array_slice( rooty_dv_dong( $g( 'tien_ich' ) ), 0, 4 ), 'breakfast' => (string) $g( 'an_sang' ),
+			'checkin' => (string) $g( 'nhan_phong' ), 'checkout' => (string) $g( 'tra_phong' ), 'travel' => (object) $travel,
+			'cancel' => (string) $g( 'huy' ), 'top' => (bool) $g( 'uu_tien' ), 'img' => '',
+		) );
+	}
+	return $out;
+}
+
 /** Bảng giá xe công ty từ 01/01/2027 (wiki NCC.4 · «Giá xe Cty từ 1.1.2027» — 1 giá duy nhất Sale báo khách; chị Hân 26/12/2026: «lấy xe của công ty thôi»). */
 function rooty_dv_xe_mau() {
 	static $m = null;
@@ -300,7 +363,7 @@ add_action( 'template_redirect', function () {
 RTDV;
 ?>
 </style>
-<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks_noi( rooty_dv_ks() ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_COMBO = <?php echo wp_json_encode( rooty_dv_combo(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'

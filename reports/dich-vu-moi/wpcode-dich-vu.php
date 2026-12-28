@@ -1753,6 +1753,69 @@ function rooty_dv_ks() {
 	return $out;
 }
 
+/** Nối danh sách khách sạn với trang chi tiết khách sạn (snippet #88156, loại nội dung khach_san) — chị Hân 28/12/2026:
+ * thẻ lấy ảnh đầu + «Giá từ» của trang chi tiết, bấm mở trang chi tiết; khách sạn chỉ có trang chi tiết (vd Routine) được thêm vào danh sách.
+ * Khách chỉ thấy trang đã đăng; người quản trị đang đăng nhập thấy cả bản nháp (mở bằng link xem trước) để duyệt. */
+function rooty_dv_ks_noi( $out ) {
+	if ( ! post_type_exists( 'khach_san' ) || ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	$xem = current_user_can( 'edit_posts' );
+	$ds  = array();
+	foreach ( get_posts( array( 'post_type' => 'khach_san', 'post_status' => $xem ? array( 'publish', 'draft', 'pending' ) : 'publish', 'numberposts' => -1 ) ) as $p ) {
+		$ma = (string) get_post_meta( $p->ID, 'ks_ma', true );
+		$ds[ '' !== $ma ? $ma : $p->post_title ] = $p;
+	}
+	$them = function ( $p, $h ) {
+		$anh   = (array) get_field( 'ks_anh', $p->ID );
+		$phong = array_filter( (array) get_field( 'ks_phong', $p->ID ), 'is_array' );
+		if ( ! empty( $anh[0]['sizes']['medium_large'] ) ) {
+			$h['img'] = $anh[0]['sizes']['medium_large'];
+		} elseif ( ! empty( $anh[0]['url'] ) ) {
+			$h['img'] = $anh[0]['url'];
+		}
+		$gia = function_exists( 'rooty_ks_gia_tu' ) ? array_filter( array_map( 'rooty_ks_gia_tu', $phong ) ) : array();
+		$h['gia'] = $gia ? min( $gia ) : 0;
+		$h['url'] = 'publish' === $p->post_status ? get_permalink( $p ) : get_preview_post_link( $p );
+		$h['nhap'] = 'publish' !== $p->post_status;
+		return $h;
+	};
+	$co = array();
+	foreach ( $out as $i => $h ) {
+		if ( isset( $ds[ $h['name'] ] ) ) {
+			$out[ $i ] = $them( $ds[ $h['name'] ], $h );
+			$co[ $h['name'] ] = 1;
+		}
+	}
+	foreach ( $ds as $ma => $p ) { // khách sạn chỉ có trang chi tiết
+		if ( isset( $co[ $ma ] ) ) {
+			continue;
+		}
+		$g      = function ( $k ) use ( $p ) {
+			return get_field( 'ks_' . $k, $p->ID );
+		};
+		$sao    = (int) $g( 'sao' );
+		$travel = array();
+		foreach ( rooty_dv_dong( $g( 'di_chuyen' ) ) as $d ) {
+			$x = array_map( 'trim', explode( '|', $d ) );
+			if ( isset( $x[1] ) && (int) $x[1] > 0 ) {
+				$travel[ $x[0] ] = (int) $x[1];
+			}
+		}
+		$out[] = $them( $p, array(
+			'id' => 'kp' . $p->ID, 'name' => $ma, 'stars' => $sao, 'starType' => $sao ? $sao . ' Sao' : 'Khách sạn',
+			'area' => (string) $g( 'khu' ), 'address' => (string) $g( 'dia_chi' ),
+			'rooms' => array_values( array_filter( array_map( function ( $r ) {
+				return is_array( $r ) ? trim( (string) ( $r['ten'] ?? '' ) ) : '';
+			}, (array) $g( 'phong' ) ) ) ),
+			'amenities' => array_slice( rooty_dv_dong( $g( 'tien_ich' ) ), 0, 4 ), 'breakfast' => (string) $g( 'an_sang' ),
+			'checkin' => (string) $g( 'nhan_phong' ), 'checkout' => (string) $g( 'tra_phong' ), 'travel' => (object) $travel,
+			'cancel' => (string) $g( 'huy' ), 'top' => (bool) $g( 'uu_tien' ), 'img' => '',
+		) );
+	}
+	return $out;
+}
+
 /** Bảng giá xe công ty từ 01/01/2027 (wiki NCC.4 · «Giá xe Cty từ 1.1.2027» — 1 giá duy nhất Sale báo khách; chị Hân 26/12/2026: «lấy xe của công ty thôi»). */
 function rooty_dv_xe_mau() {
 	static $m = null;
@@ -2645,7 +2708,7 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 RTDV;
 ?>
 </style>
-<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
+<script>window.RT_DV_KS = <?php echo wp_json_encode( rooty_dv_ks_noi( rooty_dv_ks() ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_COMBO = <?php echo wp_json_encode( rooty_dv_combo(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;
 window.RT_DV_XE = <?php echo wp_json_encode( rooty_dv_xe(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <?php echo <<<'RTDV'
@@ -4838,7 +4901,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       if (f.amenity !== 'ALL' && h.amenities.indexOf(f.amenity) < 0) return false;
       if (f.ten && khongDau(h.name + ' ' + (h.address || '') + ' ' + h.area).indexOf(khongDau(f.ten)) < 0) return false;
       return true;
-    }).sort(function (a, b) { return (b.top - a.top) || (b.stars - a.stars); });
+    }).sort(function (a, b) { var d = function (h) { return (h.img ? 2 : 0) + (h.gia ? 2 : 0) + (h.url ? 1 : 0); }; return (d(b) - d(a)) || (b.top - a.top) || (b.stars - a.stars); });
   }
 
   function radio(name, list, cur, key, nhanAll) {
@@ -4863,7 +4926,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         '<div class="flex flex-wrap items-center gap-2">' +
           '<span class="text-xs font-bold px-2.5 py-0.5 rounded bg-brand-greenLight text-brand-green">' + esc(h.area) + '</span>' +
           '<span class="text-xs font-semibold text-amber-500">' + (h.stars ? '★'.repeat(h.stars) : esc(h.starType)) + '</span></div>' +
-        '<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">' + esc(h.name) + '</h3>' +
+        '<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">' + (h.url ? '<a href="' + esc(h.url) + '" class="hover:text-brand-green">' + esc(h.name) + '</a>' : esc(h.name)) + (h.nhap ? ' <span class="text-[10px] font-bold text-slate-400 align-middle">(trang nháp — chỉ quản trị thấy)</span>' : '') + '</h3>' +
         (h.address ? '<p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-green"></i> ' + esc(h.address) + '</p>' : '') +
         (h.rooms.length ? '<p class="text-xs font-semibold text-slate-700 mt-1 flex items-center gap-1.5"><i data-lucide="bed-double" class="w-4 h-4 text-brand-green"></i> Hạng phòng: ' + esc(h.rooms.join(', ')) + '</p>' : '') +
         '<div class="mt-3 flex flex-wrap gap-1.5">' + nhan.map(function (x) {
@@ -4872,9 +4935,10 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
         '<p class="text-[11px] text-slate-500 mt-2">' + [h.checkin && ('Nhận phòng ' + h.checkin + ' · trả phòng ' + h.checkout), diChuyen, h.cancel].filter(Boolean).map(esc).join(' · ') + '</p>' +
       '</div>' +
       '<div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-end justify-between gap-4">' +
-        '<div><span class="text-xs text-slate-400">Giá phòng theo ngày & hạng phòng</span><div class="text-lg font-black text-brand-orange">Liên hệ báo giá</div></div>' +
-        '<button onclick="openHotelBookingModal(\'' + h.id + '\')" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">' +
-          '<i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu đặt phòng</button>' +
+        (h.gia ? '<div><span class="text-xs text-slate-400">Giá phòng từ</span><div class="text-lg font-black text-brand-orange">' + Number(h.gia).toLocaleString('vi-VN') + 'đ<span class="text-xs font-semibold text-slate-500">/đêm</span></div></div>' : '<div><span class="text-xs text-slate-400">Giá phòng theo ngày & hạng phòng</span><div class="text-lg font-black text-brand-orange">Liên hệ báo giá</div></div>') +
+        (h.url ? '<a href="' + esc(h.url) + '" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2"><i data-lucide="bed-double" class="w-4 h-4"></i> Xem phòng & đặt</a>'
+          : '<button onclick="openHotelBookingModal(\'' + h.id + '\')" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2">' +
+          '<i data-lucide="send" class="w-4 h-4"></i> Gửi yêu cầu đặt phòng</button>') +
       '</div></div></article>';
   }
 
