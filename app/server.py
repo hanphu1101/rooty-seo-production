@@ -1058,10 +1058,10 @@ def gate_state(f, gate) -> dict:
     items = dict(d.get("items") or {})
     if "items" not in d and d.get("checked"):
         items = {cid: {"st": ST_OK, "why": "", "by": "người (dữ liệu cũ)", "at": d.get("at")} for cid in d["checked"]}
-    elif not d and f.get(gate) == "PASS":  # PASS chấm ngoài app (file _gate.md của dây chuyền) → giữ, coi như người đã duyệt
+    elif "items" not in d and not d.get("checked") and f.get(gate) == "PASS":  # PASS chấm ngoài app (file _gate.md của dây chuyền) → giữ, coi như người đã duyệt
         items = {c["id"]: {"st": ST_OK, "why": "PASS chấm trong _gate.md (trước khi có chấm từng tiêu chí)", "by": "dữ liệu cũ"}
                  for c in GATES.get(gate, [])}
-    return {"items": items, "note": d.get("note", ""), "at": d.get("at"), "ver": d.get("ver", "")}
+    return {"items": items, "note": d.get("note", ""), "at": d.get("at"), "ver": d.get("ver", ""), "ai": d.get("ai") or {}}
 
 
 def gate_eval(gate, f, items_state=None, machine=None) -> dict:
@@ -1070,26 +1070,39 @@ def gate_eval(gate, f, items_state=None, machine=None) -> dict:
     Máy báo chưa đạt ở bản đang chấm → «Không đạt» dù người đã duyệt (GEO không thể FAIL mà QC PASS)."""
     crits = GATES.get(gate, [])
     machine = geo_machine(f.get("Chấm GEO")) if machine is None else machine
-    saved = gate_state(f, gate)["items"] if items_state is None else items_state
+    gs = gate_state(f, gate)
+    saved = gs["items"] if items_state is None else items_state
+    ver = geo_version(f)
+    ai = gs["ai"].get("items", {}) if gs["ai"].get("ver") == ver else {}  # AI chấm trên bản cũ → bỏ
     rows = []
     for c in crits:
         s = saved.get(c["id"]) or {}
         m = machine.get(c["key"]) if c["key"] else None
-        ev, fix = (m[1] if m else ""), ""
-        st, why = s.get("st") or "", s.get("why", "")
-        auto = ((ST_MAY if c["method"] == "MÁY" else ST_WAIT) if m[0] else ST_BAD) if m else             (ST_WAIT if c["method"] in ("NGƯỜI", "KẾT HỢP") else ST_NONE)
+        a = ai.get(c["id"]) if c["method"] in ("AI", "KẾT HỢP") else None
+        ev = "\n".join(x for x in [m[1] if m else "", ("AI: " + a["ev"]) if a and a.get("ev") else ""] if x)
+        # trạng thái tự động: máy chưa đạt > AI chưa đạt > máy đạt (MÁY) > AI đạt (AI) > chờ người / chưa kiểm
         if m and not m[0]:
-            fix = "Sửa theo dòng máy chấm ở bằng chứng rồi chấm GEO lại."
+            auto, why, fix = ST_BAD, "Máy đo chưa đạt", "Sửa theo dòng máy chấm ở bằng chứng rồi chấm GEO lại."
+        elif a and a.get("ok") is False:
+            auto, why, fix = ST_BAD, "AI: " + a.get("why", ""), a.get("fix", "")
+        elif m and c["method"] == "MÁY":
+            auto, why, fix = ST_MAY, "Máy đo đạt", ""
+        elif a and a.get("ok") is True and c["method"] == "AI":
+            auto, why, fix = ST_AI, "AI: " + a.get("why", ""), ""
+        elif m or a or c["method"] in ("NGƯỜI", "KẾT HỢP"):
+            auto, fix = ST_WAIT, (a or {}).get("fix", "")
+            why = ("AI: " + a.get("why", "") if a else "Máy đo đạt") + " — chờ người xác nhận" if (m or a) else ""
+        else:
+            auto, why, fix = ST_NONE, "", ""
+        st = s.get("st") or ""
         if st == ST_OK and m and not m[0]:
             st, why = ST_BAD, "Máy báo chưa đạt ở bản đang chấm — người đã duyệt trước đó không còn hiệu lực."
         elif st in (ST_OK, ST_BAD, ST_NA):
-            pass
-        elif m:
-            st = (ST_MAY if c["method"] == "MÁY" else ST_WAIT) if m[0] else ST_BAD
-            why = "Máy đo đạt" + ("" if c["method"] == "MÁY" else ", chờ người xác nhận") if m[0] else "Máy đo chưa đạt"
+            why = s.get("why", "")
         else:
-            st = ST_WAIT if c["method"] in ("NGƯỜI", "KẾT HỢP") else ST_NONE
-        rows.append({**c, "st": st, "why": why, "ev": ev, "fix": fix, "machine": None if m is None else m[0], "set": s.get("st") or "", "auto": auto,
+            st = auto
+        rows.append({**c, "st": st, "why": why, "ev": ev, "fix": fix, "machine": None if m is None else m[0],
+                     "ai": None if a is None else a.get("ok"), "set": s.get("st") or "", "auto": auto,
                      "by": s.get("by", ""), "at": s.get("at")})
     app = [r for r in rows if r["st"] != ST_NA]
     req = [r for r in rows if r["required"]]
@@ -1100,7 +1113,8 @@ def gate_eval(gate, f, items_state=None, machine=None) -> dict:
     verdict = "PASS" if rows and req_ok and opt_pct >= 0.8 else ("FAIL" if rows else "Chưa chấm")
     return {"gate": gate, "verdict": verdict, "rows": rows, "passed": passed, "total": len(rows),
             "applicable": len(app), "req_ok": sum(r["st"] in ST_PASS or r["st"] == ST_NA for r in req), "req": len(req),
-            "opt_pct": round(opt_pct * 100), "ver": geo_version(f)}
+            "opt_pct": round(opt_pct * 100), "ver": ver,
+            "ai_at": gs["ai"].get("at"), "ai_stale": bool(gs["ai"]) and gs["ai"].get("ver") != ver}
 
 
 def gate_items_from_body(gate, f, body) -> dict:
@@ -1147,8 +1161,8 @@ def regate(f) -> dict:
         det = json.loads(f.get("Chi tiết cổng") or "{}") or {}
     except json.JSONDecodeError:
         det = {}
-    for g in det:
-        if g in GATE_FILES:
+    for g, d in det.items():
+        if g in GATE_FILES and isinstance(d, dict) and ("items" in d or d.get("checked")):  # chỉ cổng người đã chấm
             v = gate_eval(g, f)["verdict"]
             if f.get(g) != v:
                 ch[g] = v
@@ -1269,7 +1283,8 @@ def api_update(record_id, body):
             pass
         # «checked» giữ cho chỗ đọc cũ = các tiêu chí đang tính đạt
         detail[gate] = {"items": items, "checked": [r["id"] for r in ev["rows"] if r["st"] in ST_PASS],
-                        "note": body.get("note", ""), "at": now_ms(), "ver": ev["ver"]}
+                        "note": body.get("note", ""), "at": now_ms(), "ver": ev["ver"],
+                        **({"ai": detail[gate]["ai"]} if isinstance(detail.get(gate), dict) and detail[gate].get("ai") else {})}
         changes[gate] = verdict
         changes["Chi tiết cổng"] = json.dumps(detail, ensure_ascii=False)
         if verdict == "FAIL":
@@ -2188,6 +2203,99 @@ def bai_versions(rid):
     # ô «Nội dung» hiện bằng innerHTML → làm gọn lại lần nữa (ai đó sửa tay trên Lark cũng không chèn được script)
     rows = [{**r, "fields": {**r["fields"], "Nội dung": clean_html(r["fields"].get("Nội dung") or "")}} for r in rows]
     return sorted(rows, key=lambda r: -(r["fields"].get("Lúc") or 0))
+
+
+def _html_text(h: str) -> str:
+    """HTML bài → chữ có đánh dấu tiêu đề (# / ## / ###), gạch đầu dòng và bảng (|) để AI đọc."""
+    h = re.sub(r"(?is)<(script|style|nav|header|footer|aside|form|noscript)\b.*?</\1>", " ", h or "")
+    for n in (1, 2, 3):
+        h = re.sub(rf"(?is)<h{n}\b[^>]*>(.*?)</h{n}>",
+                   lambda m, n=n: "\n\n" + "#" * n + " " + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "\n", h)
+    h = re.sub(r"(?is)</t[dh]>", " | ", h)
+    h = re.sub(r"(?is)<li\b[^>]*>", "\n- ", h)
+    h = re.sub(r"(?is)<(br|/p|/li|/tr|/div|/blockquote)\b[^>]*>", "\n", h)
+    t = html.unescape(re.sub(r"<[^>]+>", "", h))
+    t = re.sub(r"[ \t\xa0]+", " ", t)
+    return re.sub(r"\n\s*\n+", "\n\n", t).strip()
+
+
+def ai_source(rid, f):
+    """Đúng bản đã chấm GEO gần nhất: phiên bản đã lưu khớp lần chấm → Google Docs → trang đã đăng."""
+    geo = str(f.get("Chấm GEO") or "")
+    if not geo:
+        raise StoreError("Chấm GEO bài trước (mục ④) rồi mới cho AI chấm — AI đọc đúng bản máy đã chấm")
+    for v in bai_versions(rid):  # mới nhất trước
+        vg = str(v["fields"].get("Chấm GEO") or "")
+        if vg and vg[:3000] in geo and v["fields"].get("Nội dung"):
+            return "phiên bản " + str(v["fields"].get("Phiên bản") or ""), _html_text(v["fields"]["Nội dung"])
+    head = geo[:60]
+    if "Bản nháp Google Docs" in head and f.get("Link bản nháp"):
+        return "Google Docs", _html_text(_google_export(f["Link bản nháp"], "doc"))
+    if "Bài dán vào" not in head and "Bản nháp" not in head and str(f.get("Link bài") or "").startswith("http"):
+        st, body, hd, _ = GEO.fetch(f["Link bài"])
+        if st != 200:
+            raise StoreError(f"Trang bài trả mã {st} — AI không đọc được")
+        t = _html_text(GEO.decode(body, hd))
+        i = t.find("\n# ")
+        return "trang đã đăng", t[i + 1:] if i >= 0 else t
+    raise StoreError("Không tìm thấy nội dung của lần chấm GEO gần nhất — chấm lại bài với ô «Lưu thành phiên bản» đang bật")
+
+
+AI_GATE_RULES = """Luật chấm:
+- Chỉ dựa vào nội dung bài bên dưới. Tiêu chí cần dữ liệu bài không có (GSC, top 10 Google, AI Overview, file nghiên cứu, bảng giá nội bộ, ảnh) → "ok": null và ghi rõ người cần kiểm gì.
+- "ok": true chỉ khi trích được bằng chứng cụ thể trong bài ("ev" = trích nguyên văn, tối đa 200 ký tự). Không đủ chắc → null.
+- Không chấm kinh nghiệm thật / thông tin mới (Information Gain) bằng cách đếm chữ «chúng tôi», «mình», tên thương hiệu. Kinh nghiệm thật phải có chi tiết kiểm được: thời điểm, nơi, việc đã làm, con số có nguồn.
+- Thấy trải nghiệm, lời trích, lời khách có tên, đánh giá hoặc con số nghe như bịa / không có nguồn → "ok": false, chép câu đó vào "ev".
+- Thấy cam kết «số 1 / rẻ nhất / cam kết 100% / chính chủ» không có bằng chứng → ghi vào "why" của tiêu chí liên quan.
+- Bạn không duyệt đăng bài. Chỉ chấm các tiêu chí trong danh sách, mỗi tiêu chí một mục, giữ nguyên "id".
+- "why": 1 câu tiếng Việt. "fix": 1 câu gợi ý sửa cụ thể (để trống nếu đạt).
+Trả về JSON đúng dạng: {"items":[{"id":"Cổng 2-5","ok":true,"why":"…","ev":"…","fix":""}]}"""
+
+
+def ai_gate(rid, gate):
+    """Lớp AI (Gemini) chấm các tiêu chí AI / KẾT HỢP của cổng 1–3 trên đúng bản đã chấm GEO.
+    Kết quả chỉ là «AI đánh giá đạt» (tiêu chí AI) hoặc bằng chứng chờ người duyệt (KẾT HỢP); cổng 4 không giao cho AI."""
+    if gate not in ("Cổng 1", "Cổng 2", "Cổng 3"):
+        raise StoreError("AI chỉ chấm cổng 1–3 — cổng 4 do người duyệt")
+    f = find_bai(rid)["fields"]
+    crits = [c for c in GATES.get(gate, []) if c["method"] in ("AI", "KẾT HỢP")]
+    src, text = ai_source(rid, f)
+    kind = f.get("Loại bài") or KINDS_BAI[0]
+    prompt = (f"Bạn là biên tập viên kiểm chất lượng (QC) nội dung SEO cho website {site_brand()} ({site_url()}). "
+              f"Chấm bài dưới đây theo từng tiêu chí của {gate}.\n"
+              f"Từ khoá chính: {f.get('Từ khoá', '')} · Ý định tìm kiếm: {f.get('Ý định') or KW.guess_intent(f.get('Từ khoá', ''))} · Loại bài: {kind}"
+              + (" (bài đã viết sẵn, không có file dàn ý — tiêu chí nói về dàn ý thì chấm trên chính bài này)" if kind == EXT else "") + "\n\n"
+              + AI_GATE_RULES + "\n\nTiêu chí:\n"
+              + "\n".join(f"- {c['id']}{' (bắt buộc)' if c['required'] else ''}: {c['text'].replace('**', '')}" for c in crits)
+              + "\n\nBÀI:\n" + text[:60000])
+    raw = _gemini(prompt, json_mode=True)
+    if not raw:
+        raise StoreError("Chưa có khoá Gemini (GEMINI_API_KEY trong .env / biến môi trường Render) hoặc Gemini đang lỗi — thử lại sau")
+    try:
+        data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
+    except json.JSONDecodeError:
+        raise StoreError("AI trả về không đúng dạng JSON — bấm chấm lại")
+    ids = {c["id"] for c in crits}
+    items = {}
+    for it in (data.get("items") if isinstance(data, dict) else data) or []:
+        if not isinstance(it, dict) or it.get("id") not in ids:
+            continue
+        ok = it.get("ok") if it.get("ok") in (True, False) else None
+        items[it["id"]] = {"ok": ok, "why": str(it.get("why") or "")[:400], "ev": str(it.get("ev") or "")[:400],
+                           "fix": str(it.get("fix") or "")[:300]}
+    try:
+        detail = json.loads(f.get("Chi tiết cổng") or "{}") or {}
+    except json.JSONDecodeError:
+        detail = {}
+    detail.setdefault(gate, {})["ai"] = {"items": items, "ver": geo_version(f), "at": now_ms(), "src": src}
+    ch = {"Chi tiết cổng": json.dumps(detail, ensure_ascii=False)}
+    ch.update(regate({**f, **ch}))
+    STORE.update(T_BAI, rid, {**ch, "Cập nhật lúc": now_ms()})
+    n_ok = sum(v["ok"] is True for v in items.values())
+    n_bad = sum(v["ok"] is False for v in items.values())
+    msg = f"AI chấm {len(items)}/{len(crits)} tiêu chí {gate} ({src}): {n_ok} đạt · {n_bad} chưa đạt · {len(items) - n_ok - n_bad} cần người kiểm"
+    log(msg, f.get("Slug", ""), f.get("Trạm", ""))
+    return {"ok": True, "message": msg}
 
 
 def bai_gates(rid):
@@ -4813,6 +4921,10 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/api/geo/page/([\w-]+)$", path)
         if m:
             return self._guard(lambda: trang_geo(m.group(1)))
+        m = re.match(r"^/api/bai/([\w-]+)/ai-gate$", path)
+        if m:
+            body = self._body()
+            return self._guard(lambda: ai_gate(m.group(1), str(body.get("gate") or "")))
         m = re.match(r"^/api/bai/([\w-]+)/(intent|questions|check|geo)$", path)
         if m:
             fn = {"intent": bai_intent, "questions": bai_questions, "check": bai_check, "geo": bai_geo}[m.group(2)]
@@ -5087,12 +5199,15 @@ def _nhac_gemini(text):
                    "Chỉ dùng số liệu có trong bản tin, không bịa số, không chào hỏi, không nhắc lại toàn bộ bản tin.\n\n" + text)
 
 
-def _gemini(prompt):
+def _gemini(prompt, json_mode=False):
     key = os.environ.get("GEMINI_API_KEY") or ENV.get("GEMINI_API_KEY")
     if not key:
         return ""
     model = os.environ.get("GEMINI_MODEL") or ENV.get("GEMINI_MODEL") or _gemini_model(key)
-    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
+    req_body = {"contents": [{"parts": [{"text": prompt}]}]}
+    if json_mode:  # chấm cổng: trả JSON, ít ngẫu nhiên
+        req_body["generationConfig"] = {"responseMimeType": "application/json", "temperature": 0.2}
+    body = json.dumps(req_body).encode()
     # Gemini flash hay báo 503/429 lúc quá tải → đổi sang flash-lite, thử lại thêm một lần
     for i, m in enumerate([model, "gemini-flash-lite-latest", "gemini-flash-lite-latest"]):
         try:
