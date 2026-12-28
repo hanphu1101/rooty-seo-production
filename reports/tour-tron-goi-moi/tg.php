@@ -225,12 +225,14 @@ function rooty_tg_ct( $id ) {
 			return trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
 		}, $li[1] ) ) );
 	}
-	if ( empty( $out['noi_bat'] ) ) { // không có → các dòng «Ưu đãi / điểm nhấn» (endow) của Single Product
-		foreach ( (array) get_field( 'endow_single_product', $id ) as $r ) {
-			if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
-				$out['noi_bat'][] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
-			}
+	// Nhãn ngắn trên thẻ tour (vd «Cáp treo Hòn Thơm»): các dòng «Ưu đãi» (endow) của Single Product; không có điểm nổi bật thì dùng luôn
+	foreach ( (array) get_field( 'endow_single_product', $id ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
+			$out['the'][] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
 		}
+	}
+	if ( empty( $out['noi_bat'] ) && ! empty( $out['the'] ) ) {
+		$out['noi_bat'] = $out['the'];
 	}
 	return (object) $out;
 }

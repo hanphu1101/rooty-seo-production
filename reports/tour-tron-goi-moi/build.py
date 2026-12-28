@@ -43,7 +43,9 @@ css = re.search(r'<style id="rt-v2-css">\n?(.*?)</style>', h, re.S).group(1)
 hdr = re.search(r'<style id="rt-hdr-css">\n?(.*?)</style>', h, re.S).group(1)
 moc = (L / '_nguon' / 'unified-search.css').read_text(encoding='utf-8').strip()[:200]
 assert hdr.count(moc) == 1
-css_trang = hdr[hdr.index(moc):]  # thanh tìm dùng chung, banner, breadcrumb, thẻ tour, lịch trình, 4 ô nổi bật, bảng xổ, lịch…
+dau = hdr.index('.rt-banner-1.rt-b1-ngoai {')
+assert dau < hdr.index(moc)
+css_trang = hdr[dau:]  # khung tìm đè mép banner + thanh tìm dùng chung, banner, breadcrumb, thẻ tour, lịch trình, 4 ô nổi bật, bảng xổ, lịch…
 
 # ---------- Script phụ (trước rt-v2 trong bản local) ----------
 b0 = h.index('<body')
@@ -109,7 +111,8 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
       var c = s.ct || {};
       p.ct = c;
       if (c.nhan) { p.tag = c.nhan; if (/^CT\d+$/i.test(c.nhan)) p.code = c.nhan; }
-      if (c.noi_bat && c.noi_bat.length) p.items = c.noi_bat;
+      if (c.the && c.the.length) p.items = c.the;
+      if (c.noi_bat && c.noi_bat.length) p.noi_bat = c.noi_bat;
       var q = {};
       [['q_luu_tru', 'luu_tru'], ['q_trai_nghiem', 'trai_nghiem'], ['q_dac_quyen', 'dac_quyen'], ['q_dua_don', 'dua_don']].forEach(function (k) { if (c[k[0]]) q[k[1]] = c[k[0]]; });
       p.quick = q;
@@ -117,6 +120,7 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
   })();
 ''')
 js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, code:")
+js = thay(js, "highlights6: p.items.slice(0, 6)", "highlights6: (p.noi_bat || p.items).slice(0, 6)")
 # 2) thẻ tour → trang sản phẩm thật (giữ kiểu nút / khung ảnh của bản local; tên tour là link thật)
 js = thay(js, """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" onclick="openTourDetail('${t.id}')">""",
           """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" data-href="${t.url}" onclick="location.href=this.dataset.href">""")

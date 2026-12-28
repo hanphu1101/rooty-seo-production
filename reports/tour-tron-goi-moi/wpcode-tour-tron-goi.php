@@ -224,12 +224,14 @@ function rooty_tg_ct( $id ) {
 			return trim( html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' ) );
 		}, $li[1] ) ) );
 	}
-	if ( empty( $out['noi_bat'] ) ) { // không có → các dòng «Ưu đãi / điểm nhấn» (endow) của Single Product
-		foreach ( (array) get_field( 'endow_single_product', $id ) as $r ) {
-			if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
-				$out['noi_bat'][] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
-			}
+	// Nhãn ngắn trên thẻ tour (vd «Cáp treo Hòn Thơm»): các dòng «Ưu đãi» (endow) của Single Product; không có điểm nổi bật thì dùng luôn
+	foreach ( (array) get_field( 'endow_single_product', $id ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['title_endow_single_product'] ?? '' ) ) ) {
+			$out['the'][] = trim( wp_strip_all_tags( $r['title_endow_single_product'] ) );
 		}
+	}
+	if ( empty( $out['noi_bat'] ) && ! empty( $out['the'] ) ) {
+		$out['noi_bat'] = $out['the'];
 	}
 	return (object) $out;
 }
@@ -434,6 +436,10 @@ add_action( 'template_redirect', function () {
 .rt-v2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 .rt-v2 :is(button, input, select, textarea) { font-family: inherit; }
 .rt-v2 #cd-tier-view, .rt-v2 #cd-tier-island { display: none !important; }
+.rt-banner-1.rt-b1-ngoai { background: none !important; padding: 0 20px !important; margin: -34px auto 0 !important; max-width: 1240px; position: relative; z-index: 15; color: #1e293b !important; }
+.rt-banner-1.rt-b1-ngoai .rt-b1-search { margin-top: 0; border: 1px solid #e2e8f0; border-radius: 24px; }
+@media (max-width: 640px) { .rt-banner-1.rt-b1-ngoai { margin-top: -26px !important; padding: 0 12px !important; } }
+
 /* Thanh tìm kiếm dùng chung (unified-search.js): 4 cột desktop · 2 cột tablet · 1 cột điện thoại */
 .rt-usb-cu { display: none !important; }
 .rt-usb {
@@ -5194,7 +5200,8 @@ window.__tailwindConfig = {
       var c = s.ct || {};
       p.ct = c;
       if (c.nhan) { p.tag = c.nhan; if (/^CT\d+$/i.test(c.nhan)) p.code = c.nhan; }
-      if (c.noi_bat && c.noi_bat.length) p.items = c.noi_bat;
+      if (c.the && c.the.length) p.items = c.the;
+      if (c.noi_bat && c.noi_bat.length) p.noi_bat = c.noi_bat;
       var q = {};
       [['q_luu_tru', 'luu_tru'], ['q_trai_nghiem', 'trai_nghiem'], ['q_dac_quyen', 'dac_quyen'], ['q_dua_don', 'dua_don']].forEach(function (k) { if (c[k[0]]) q[k[1]] = c[k[0]]; });
       p.quick = q;
@@ -5295,7 +5302,7 @@ window.__tailwindConfig = {
       duration: /4N3Đ|4 ngày/i.test(p.name) ? '4N3Đ' : '3N2Đ', transport: tau ? 'Vé Tàu' : 'Land Tour', origin: tau ? 'Rạch Giá / Hà Tiên' : 'Phú Quốc',
       hotel: p.code ? 'Chưa gồm khách sạn · Rooty báo giá phòng' : 'Khách sạn theo chương trình', price: p.price,
       tags: p.items.slice(0, 3), img: p.imgs[0], subImgs: p.imgs.slice(1, 5),
-      highlights6: p.items.slice(0, 6).map(function (x) { return { icon: '✓', label: 'Trong tour', val: esc(x) }; }),
+      highlights6: (p.noi_bat || p.items).slice(0, 6).map(function (x) { return { icon: '✓', label: 'Trong tour', val: esc(x) }; }),
       itinerary: nhieuNgay(p) });
   });
   activeTour = TOURS[0];
