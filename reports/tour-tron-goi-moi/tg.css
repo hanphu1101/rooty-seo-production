@@ -32,9 +32,3 @@
 .rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
 /* Hộp tóm tắt tour: hiện khách sạn từng đêm (bản mẫu ẩn bằng .rt-v2 div:has(> #td-sb-nights-summary)) */
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
-/* Bảng giá tour riêng gọn 4 bậc trong hộp đặt tour */
-.rt-v2 .rt-rieng-bac { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #f8fafc; font-size: 12.5px; }
-.rt-v2 .rt-rb-tieu { font-weight: 800; color: #1f6f68; margin-bottom: 4px; }
-.rt-v2 .rt-rb-dong { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px dashed #e2e8f0; color: #334155; }
-.rt-v2 .rt-rb-dong strong { color: #0f172a; white-space: nowrap; }
-.rt-v2 .rt-rb-ghi { font-size: 11px; color: #64748b; margin-top: 4px; }
