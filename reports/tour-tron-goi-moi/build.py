@@ -448,6 +448,7 @@ function rtLT(t) {
   });
 }
 """
+js = thay(js, "<span>Giờ chạy: <strong>${f.dep} → ${f.arr}</strong></span>", "<span>Giờ chạy: <strong>${f.arr ? f.dep + ' → ' + f.arr : f.dep}</strong></span>", 4)
 # Vé tàu (chị Hân 29/12/2026, giá + giờ Superdong): chuyến tàu nhập ở page 2496 tab «Vé tàu» (window.RT_TG_TAU) thay «Rooty báo giá»
 js += r"""
 (function () {
@@ -457,7 +458,8 @@ js += r"""
     var r = FLIGHT_OPTIONS[k]; if (!r) return;
     var lay = function (chieu) {
       return ds.filter(function (x) { return x.tuyen === k && x.chieu === chieu; }).map(function (x, i) {
-        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: 'Khởi hành ' + x.gio, dep: x.gio, arr: 'theo lịch hãng',
+        var co = /\d{1,2}:\d{2}/.test(x.gio);
+        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: co ? 'Khởi hành ' + x.gio : 'Rooty báo giờ khi đặt', dep: co ? x.gio : 'Rooty báo giờ khi đặt', arr: '',
           bag: x.te ? 'Trẻ em: ' + fmtVND(x.te) : 'Giá trẻ em: Rooty báo', price: x.nl, te: x.te, checkFare: !x.nl };
       });
     };

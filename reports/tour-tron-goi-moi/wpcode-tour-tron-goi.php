@@ -3081,7 +3081,7 @@ window.__tailwindConfig = {
                   <span class="text-rose-600 text-sm">${fmtVND(f.price)}</span>
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
-                  <span>Giờ chạy: <strong>${f.dep} → ${f.arr}</strong></span>
+                  <span>Giờ chạy: <strong>${f.arr ? f.dep + ' → ' + f.arr : f.dep}</strong></span>
                   <span class="text-[11px] font-bold ${f.checkFare ? 'text-amber-700' : 'text-brand'}">${f.checkFare ? 'Cần check giá thực tế' : (idx === selectedOutIdx ? '✓ Đang chọn' : 'Bấm chọn')}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">🧳 ${f.bag}</div>
@@ -3102,7 +3102,7 @@ window.__tailwindConfig = {
                   <span class="text-rose-600 text-sm">${fmtVND(f.price)}</span>
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
-                  <span>Giờ chạy: <strong>${f.dep} → ${f.arr}</strong></span>
+                  <span>Giờ chạy: <strong>${f.arr ? f.dep + ' → ' + f.arr : f.dep}</strong></span>
                   <span class="text-[11px] font-bold ${f.checkFare ? 'text-amber-700' : 'text-brand'}">${f.checkFare ? 'Cần check giá thực tế' : (idx === selectedInIdx ? '✓ Đang chọn' : 'Bấm chọn')}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">🧳 ${f.bag}</div>
@@ -3396,7 +3396,7 @@ window.__tailwindConfig = {
                   <span class="text-rose-600 text-sm">${fmtVND(f.price)}</span>
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
-                  <span>Giờ chạy: <strong>${f.dep} → ${f.arr}</strong></span>
+                  <span>Giờ chạy: <strong>${f.arr ? f.dep + ' → ' + f.arr : f.dep}</strong></span>
                   <span class="text-[11px] font-bold ${f.checkFare ? 'text-amber-700' : 'text-brand'}">${f.checkFare ? 'Cần check giá thực tế' : (idx === comboOutIdx ? '✓ Đang chọn' : 'Bấm chọn')}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">🧳 ${f.bag}</div>
@@ -3417,7 +3417,7 @@ window.__tailwindConfig = {
                   <span class="text-rose-600 text-sm">${fmtVND(f.price)}</span>
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
-                  <span>Giờ chạy: <strong>${f.dep} → ${f.arr}</strong></span>
+                  <span>Giờ chạy: <strong>${f.arr ? f.dep + ' → ' + f.arr : f.dep}</strong></span>
                   <span class="text-[11px] font-bold ${f.checkFare ? 'text-amber-700' : 'text-brand'}">${f.checkFare ? 'Cần check giá thực tế' : (idx === comboInIdx ? '✓ Đang chọn' : 'Bấm chọn')}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">🧳 ${f.bag}</div>
@@ -5964,7 +5964,8 @@ function rtLT(t) {
     var r = FLIGHT_OPTIONS[k]; if (!r) return;
     var lay = function (chieu) {
       return ds.filter(function (x) { return x.tuyen === k && x.chieu === chieu; }).map(function (x, i) {
-        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: 'Khởi hành ' + x.gio, dep: x.gio, arr: 'theo lịch hãng',
+        var co = /\d{1,2}:\d{2}/.test(x.gio);
+        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: co ? 'Khởi hành ' + x.gio : 'Rooty báo giờ khi đặt', dep: co ? x.gio : 'Rooty báo giờ khi đặt', arr: '',
           bag: x.te ? 'Trẻ em: ' + fmtVND(x.te) : 'Giá trẻ em: Rooty báo', price: x.nl, te: x.te, checkFare: !x.nl };
       });
     };
