@@ -230,7 +230,8 @@ function rooty_tg_o_ct() {
 			'sub_fields' => array(
 				array( 'key' => 'field_rttg_gnd_tu', 'name' => 'tu', 'label' => 'Từ ngày đi', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
 				array( 'key' => 'field_rttg_gnd_den', 'name' => 'den', 'label' => 'Đến ngày đi (trống = trở đi)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
-				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_kieu', 'name' => 'kieu', 'label' => 'Kiểu', 'type' => 'select', 'choices' => array( 'gia' => 'Giá người lớn cố định', 'pt' => '+ % trên giá thường (theo bậc số khách)' ), 'default_value' => 'gia' ),
+				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá (đ) hoặc % (vd 20)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
 				array( 'key' => 'field_rttg_gnd_ghi', 'name' => 'ghi', 'label' => 'Ghi chú (hiện cho khách)', 'type' => 'text', 'placeholder' => 'vd Giá Tết Nguyên Đán' ),
 			),
 		),
@@ -275,8 +276,25 @@ function rooty_tg_ct( $id ) {
 	}
 	foreach ( (array) get_field( 'rt_tg_gia_ngay', $id ) as $r ) {
 		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
-			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
+			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'kieu' => 'pt' === ( $r['kieu'] ?? '' ) ? 'pt' : 'gia', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
+	}
+	// Bậc giá theo số khách: «Loại gói dịch vụ» (type_product_tour) của Single Product, vd «Từ dưới 5 vé» = 1–5 khách (bảng giá 03.2), «Trên 15 vé» = từ 16 khách
+	foreach ( (array) get_field( 'type_product_tour', $id ) as $r ) {
+		$ten = is_array( $r ) ? trim( (string) ( $r['title_type_product_tour'] ?? '' ) ) : '';
+		$gia = is_array( $r ) ? (int) str_replace( array( '.', ',' ), '', (string) ( $r['price_type_product_tour'] ?? '' ) ) : 0;
+		if ( $gia <= 0 || ! preg_match_all( '/\d+/', $ten, $so ) ) {
+			continue;
+		}
+		$so = array_map( 'intval', $so[0] );
+		if ( preg_match( '/trên/iu', $ten ) ) {
+			$tu = $so[0] + 1; $den = 0;
+		} elseif ( count( $so ) >= 2 ) {
+			$tu = $so[0]; $den = $so[1];
+		} else {
+			$tu = 1; $den = $so[0];
+		}
+		$out['bac'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => $gia, 'ten' => $den ? $tu . '–' . $den . ' khách' : 'từ ' . $tu . ' khách' );
 	}
 	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
 		if ( is_array( $r ) && '' !== trim( (string) ( $r['time_single_product'] ?? '' ) ) ) {

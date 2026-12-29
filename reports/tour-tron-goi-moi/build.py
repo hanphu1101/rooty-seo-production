@@ -229,8 +229,7 @@ function rtDsCuoi() {
 js = thay(js, """  function giaTheoKhach() {
     activeTour.price = activeTour.basePrice;
   }""", """  function giaTheoKhach() {
-    var r = typeof rtGiaNgay === 'function' ? rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso) : null;
-    activeTour.price = r ? r.gia : activeTour.basePrice;
+    activeTour.price = typeof rtGiaNguoiLon === 'function' ? rtGiaNguoiLon(activeTour) : activeTour.basePrice;
   }""")
 js = thay(js, """min="' +
       tatCa[0].iso + '" max="' + tatCa[tatCa.length - 1].iso + '" value""", """min="' +
@@ -249,14 +248,28 @@ function rtGiaNgay(t, iso) {
   for (var i = 0; i < ds.length; i++) if (iso && iso >= ds[i].tu && iso <= ds[i].den) return ds[i];
   return null;
 }
-/* Ghi «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá khi ngày đi có giá riêng */
+/* Bậc giá theo số khách (chị Hân 29/12/2026, bảng giá 03.2): «Loại gói dịch vụ» của Single Product, số khách = người lớn + trẻ em */
+function rtBac(t) {
+  var ds = (t && t.ct && t.ct.bac) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+  for (var i = 0; i < ds.length; i++) if (n >= ds[i].tu && (!ds[i].den || n <= ds[i].den)) return ds[i];
+  return null;
+}
+/* Giá người lớn: bậc số khách (không có bậc = giá sản phẩm), rồi «Giá theo ngày đi»: giá cố định hoặc + % trên giá đó */
+function rtGiaNguoiLon(t) {
+  var b = rtBac(t), g = b ? b.gia : t.basePrice, r = rtGiaNgay(t, tourDateObj && tourDateObj.iso);
+  if (!r) return g;
+  return r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : r.gia;
+}
+/* Ghi bậc số khách + «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá */
 (function () {
   var cu = window.updateTourStickyBox;
   if (typeof cu !== 'function') return;
   window.updateTourStickyBox = function () {
     cu.apply(this, arguments);
-    var r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini');
-    if (r && e) e.textContent = 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.ghi ? ' · ' + r.ghi : '') + ' · ' + e.textContent;
+    var b = rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
+    if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
+    if (e && dau) e.textContent = dau + e.textContent;
   };
 })();
 """

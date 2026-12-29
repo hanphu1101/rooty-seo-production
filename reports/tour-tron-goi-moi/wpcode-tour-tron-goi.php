@@ -229,7 +229,8 @@ function rooty_tg_o_ct() {
 			'sub_fields' => array(
 				array( 'key' => 'field_rttg_gnd_tu', 'name' => 'tu', 'label' => 'Từ ngày đi', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1, 'required' => 1 ),
 				array( 'key' => 'field_rttg_gnd_den', 'name' => 'den', 'label' => 'Đến ngày đi (trống = trở đi)', 'type' => 'date_picker', 'display_format' => 'd/m/Y', 'return_format' => 'Y-m-d', 'first_day' => 1 ),
-				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+				array( 'key' => 'field_rttg_gnd_kieu', 'name' => 'kieu', 'label' => 'Kiểu', 'type' => 'select', 'choices' => array( 'gia' => 'Giá người lớn cố định', 'pt' => '+ % trên giá thường (theo bậc số khách)' ), 'default_value' => 'gia' ),
+				array( 'key' => 'field_rttg_gnd_gia', 'name' => 'gia', 'label' => 'Giá (đ) hoặc % (vd 20)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
 				array( 'key' => 'field_rttg_gnd_ghi', 'name' => 'ghi', 'label' => 'Ghi chú (hiện cho khách)', 'type' => 'text', 'placeholder' => 'vd Giá Tết Nguyên Đán' ),
 			),
 		),
@@ -274,8 +275,25 @@ function rooty_tg_ct( $id ) {
 	}
 	foreach ( (array) get_field( 'rt_tg_gia_ngay', $id ) as $r ) {
 		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
-			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
+			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'kieu' => 'pt' === ( $r['kieu'] ?? '' ) ? 'pt' : 'gia', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
+	}
+	// Bậc giá theo số khách: «Loại gói dịch vụ» (type_product_tour) của Single Product, vd «Từ dưới 5 vé» = 1–5 khách (bảng giá 03.2), «Trên 15 vé» = từ 16 khách
+	foreach ( (array) get_field( 'type_product_tour', $id ) as $r ) {
+		$ten = is_array( $r ) ? trim( (string) ( $r['title_type_product_tour'] ?? '' ) ) : '';
+		$gia = is_array( $r ) ? (int) str_replace( array( '.', ',' ), '', (string) ( $r['price_type_product_tour'] ?? '' ) ) : 0;
+		if ( $gia <= 0 || ! preg_match_all( '/\d+/', $ten, $so ) ) {
+			continue;
+		}
+		$so = array_map( 'intval', $so[0] );
+		if ( preg_match( '/trên/iu', $ten ) ) {
+			$tu = $so[0] + 1; $den = 0;
+		} elseif ( count( $so ) >= 2 ) {
+			$tu = $so[0]; $den = $so[1];
+		} else {
+			$tu = 1; $den = $so[0];
+		}
+		$out['bac'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => $gia, 'ten' => $den ? $tu . '–' . $den . ' khách' : 'từ ' . $tu . ' khách' );
 	}
 	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
 		if ( is_array( $r ) && '' !== trim( (string) ( $r['time_single_product'] ?? '' ) ) ) {
@@ -5416,8 +5434,7 @@ window.__tailwindConfig = {
   /* ---- Tính giá tour: giá theo số khách (CT7–CT10) + trẻ em 75%; khách sạn / vé: báo giá ---- */
   // Chị Hân 10/12/2026: bỏ lịch khởi hành & bảng giá theo ngày/số khách — chỉ một giá (giá tour trên web)
   function giaTheoKhach() {
-    var r = typeof rtGiaNgay === 'function' ? rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso) : null;
-    activeTour.price = r ? r.gia : activeTour.basePrice;
+    activeTour.price = typeof rtGiaNguoiLon === 'function' ? rtGiaNguoiLon(activeTour) : activeTour.basePrice;
   }
   var lichSec = document.getElementById('td-calendar-grid');
   if (lichSec) {
@@ -5678,14 +5695,28 @@ function rtGiaNgay(t, iso) {
   for (var i = 0; i < ds.length; i++) if (iso && iso >= ds[i].tu && iso <= ds[i].den) return ds[i];
   return null;
 }
-/* Ghi «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá khi ngày đi có giá riêng */
+/* Bậc giá theo số khách (chị Hân 29/12/2026, bảng giá 03.2): «Loại gói dịch vụ» của Single Product, số khách = người lớn + trẻ em */
+function rtBac(t) {
+  var ds = (t && t.ct && t.ct.bac) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+  for (var i = 0; i < ds.length; i++) if (n >= ds[i].tu && (!ds[i].den || n <= ds[i].den)) return ds[i];
+  return null;
+}
+/* Giá người lớn: bậc số khách (không có bậc = giá sản phẩm), rồi «Giá theo ngày đi»: giá cố định hoặc + % trên giá đó */
+function rtGiaNguoiLon(t) {
+  var b = rtBac(t), g = b ? b.gia : t.basePrice, r = rtGiaNgay(t, tourDateObj && tourDateObj.iso);
+  if (!r) return g;
+  return r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : r.gia;
+}
+/* Ghi bậc số khách + «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá */
 (function () {
   var cu = window.updateTourStickyBox;
   if (typeof cu !== 'function') return;
   window.updateTourStickyBox = function () {
     cu.apply(this, arguments);
-    var r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini');
-    if (r && e) e.textContent = 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.ghi ? ' · ' + r.ghi : '') + ' · ' + e.textContent;
+    var b = rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
+    if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
+    if (e && dau) e.textContent = dau + e.textContent;
   };
 })();
 
