@@ -496,6 +496,50 @@ document.addEventListener('DOMContentLoaded', function () {
   new MutationObserver(dung).observe(p, { childList: true });
 });
 """
+# Vé tàu (chị Hân 29/12/2026): giá + giờ Superdong nhập ở page 2496 tab «Vé tàu» (window.RT_TG_TAU, như trang tour trọn gói) thay giá tự đặt của mẫu;
+# cộng vé tàu khứ hồi (người lớn + giá vé trẻ em) vào tổng combo
+js += r"""
+(function () {
+  var T = window.RT_TG_TAU || {}, ds = T.ds || [];
+  if (!ds.length || typeof FLIGHT_OPTIONS === 'undefined') return;
+  ['ferry', 'hatien'].forEach(function (k) {
+    var r = FLIGHT_OPTIONS[k]; if (!r) return;
+    var lay = function (chieu) {
+      return ds.filter(function (x) { return x.tuyen === k && x.chieu === chieu; }).map(function (x, i) {
+        var co = /\d{1,2}:\d{2}/.test(x.gio);
+        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: co ? 'Khởi hành ' + x.gio : 'Rooty báo giờ khi đặt', dep: co ? x.gio : 'Rooty báo giờ khi đặt', arr: '',
+          bag: x.te ? 'Trẻ em: ' + fmtVND(x.te) : 'Giá trẻ em: Rooty báo', price: x.nl || 0, te: x.te || 0, checkFare: !x.nl };
+      });
+    };
+    var di = lay('di'), ve = lay('ve');
+    if (di.length) r.outbound = di;
+    if (ve.length) r.inbound = ve;
+    if (k === 'hatien' && di.length) { r.label = 'Tàu Hà Tiên ⇄ Phú Quốc'; r.portNote = 'Tàu cao tốc Hà Tiên ⇄ Phú Quốc' + (T.ghi ? ' · ' + T.ghi : ''); }
+    else if (k === 'ferry' && di.length) r.portNote = 'Cảng Rạch Giá ⇄ Cảng Bãi Vòng Phú Quốc' + (T.ghi ? ' · ' + T.ghi : '');
+  });
+  if (ds.some(function (x) { return x.tuyen === 'hatien'; })) document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      var o = document.querySelector('#cd-route-sel option[value="hatien"]'); if (o) o.textContent = '🚢 Tàu Hà Tiên ⇄ Phú Quốc';
+    }, 0);
+  });
+  var cu = window.updateComboCalculation;
+  if (typeof cu !== 'function') return;
+  window.updateComboCalculation = function () {
+    cu.apply(this, arguments);
+    if (comboRouteKey !== 'ferry' && comboRouteKey !== 'hatien') return;
+    var r = FLIGHT_OPTIONS[comboRouteKey], o = r.outbound[comboOutIdx] || r.outbound[0], v = r.inbound[comboInIdx] || r.inbound[0];
+    if (!o || !v || !o.price || !v.price) return;
+    var g = function (id) { return document.getElementById(id); }, t = g('cd-sb-total'), n = t ? parseInt(t.textContent.replace(/\D/g, ''), 10) : 0;
+    if (!(n > 0)) return; // «Rooty báo giá» (đổi khách sạn / số đêm)
+    // tổng combo = giá combo × người lớn → cộng vé tàu khứ hồi người lớn + trẻ em (giá vé trẻ em của hãng)
+    var them = (comboPax.adult || 0) * (o.price + v.price) + (comboPax.child || 0) * ((o.te || 0) + (v.te || 0));
+    var duoi = /\+ trẻ em/.test(t.textContent) ? ' + trẻ em' : '';
+    t.textContent = fmtVND(n + them) + duoi;
+    if (g('mob-bar-total')) g('mob-bar-total').textContent = fmtVND(n + them);
+    if (g('cd-sb-flight')) g('cd-sb-flight').textContent = o.dep + ' & ' + v.dep + ' · vé tàu khứ hồi +' + fmtVND(them);
+  };
+})();
+"""
 
 # ---------- Slug ----------
 dl = re.search(r'var D = (\{.*?\}), KS = \[', js, re.S).group(1)

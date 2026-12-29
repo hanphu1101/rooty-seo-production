@@ -293,7 +293,8 @@ RTCB;
 </style>
 <script>window.RT_CB_SP = <?php echo wp_json_encode( rooty_cb_sp(), $j ); ?>;
 window.RT_CB_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
-<?php if ( '' !== $slug ) : ?>window.RT_CB_KS = <?php echo wp_json_encode( rooty_cb_ks(), $j ); ?>;<?php else : ?>window.RT_CB_DS = <?php echo wp_json_encode( rooty_cb_ds_nd( (string) $loc ), $j ); ?>;<?php endif; ?></script>
+<?php if ( '' !== $slug ) : ?>window.RT_CB_KS = <?php echo wp_json_encode( rooty_cb_ks(), $j ); ?>;
+<?php if ( function_exists( 'rooty_tg_tau' ) ) : // giá + giờ tàu nhập ở page 2496 tab «Vé tàu (dùng cho mọi tour)» — snippet tour trọn gói #89496 ?>window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), $j ); ?>;<?php endif; ?><?php else : ?>window.RT_CB_DS = <?php echo wp_json_encode( rooty_cb_ds_nd( (string) $loc ), $j ); ?>;<?php endif; ?></script>
 <script id="rt-cb-phu">
 <?php echo <<<'RTCB'
 /*PHU*/
