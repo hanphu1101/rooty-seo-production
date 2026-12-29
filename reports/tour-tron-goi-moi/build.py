@@ -111,6 +111,7 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
       var c = s.ct || {};
       p.ct = c;
       if (c.nhan) { p.tag = c.nhan; if (/^CT\d+$/i.test(c.nhan)) p.code = c.nhan; }
+      if (c.ma) p.code = c.ma;
       if (c.the && c.the.length) p.items = c.the;
       if (c.noi_bat && c.noi_bat.length) p.noi_bat = c.noi_bat;
       var q = {};
@@ -249,10 +250,24 @@ function rtGiaNgay(t, iso) {
   return null;
 }
 /* Bậc giá theo số khách (chị Hân 29/12/2026, bảng giá 03.2): «Loại gói dịch vụ» của Single Product, số khách = người lớn + trẻ em */
-function rtBac(t) {
-  var ds = (t && t.ct && t.ct.bac) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+function rtBacDs(t) { var c = (t && t.ct) || {}; return (c.ghep && c.ghep.length ? c.ghep : c.bac) || []; }
+function rtBacTai(ds, n) {
   for (var i = 0; i < ds.length; i++) if (n >= ds[i].tu && (!ds[i].den || n <= ds[i].den)) return ds[i];
   return null;
+}
+function rtBac(t) {
+  var c = (t && t.ct) || {}, n = (tourPax.adult || 0) + (c.luy ? 0 : (tourPax.child || 0));
+  return rtBacTai(rtBacDs(t), n);
+}
+/* Lũy tiến (vd CT3): vé người lớn thứ i tính theo bậc chứa i → giá trung bình mỗi người lớn */
+function rtLuy(t) {
+  var ds = rtBacDs(t), a = Math.max(tourPax.adult || 0, 1), tong = 0, nhom = [];
+  for (var i = 1; i <= a; i++) {
+    var b = rtBacTai(ds, i) || ds[ds.length - 1];
+    tong += b.gia;
+    if (nhom.length && nhom[nhom.length - 1].gia === b.gia) nhom[nhom.length - 1].so++; else nhom.push({ gia: b.gia, so: 1 });
+  }
+  return { tb: tong / a, nhom: nhom };
 }
 /* Giá người lớn: bậc số khách (không có bậc = giá sản phẩm), rồi «Giá theo ngày đi»: giá cố định hoặc + % trên giá đó */
 function rtGiaNguoiLon(t) {
@@ -263,17 +278,22 @@ function rtGiaNguoiLon(t) {
     return r && r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : g;
   }
   var b = rtBac(t);
-  g = b ? b.gia : t.basePrice;
+  g = t.ct && t.ct.luy && rtBacDs(t).length ? rtLuy(t).tb : (b ? b.gia : t.basePrice);
   if (!r) return g;
   return r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : r.gia;
 }
 /* Tour riêng (VIP, bảng giá 03.2): giá mỗi khách theo đúng số khách (người lớn + trẻ em); dưới mức thấp nhất trả bằng tổng tiền của mức thấp nhất; quá bảng = Rooty báo giá */
 function rtRieng(t) {
-  var ds = (t && t.ct && t.ct.rieng) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+  var c = (t && t.ct) || {}, ds = c.rieng || [], ve = typeof c.rieng_te_ve === 'number' ? c.rieng_te_ve : 1;
+  var n = (tourPax.adult || 0) + ve * (tourPax.child || 0), g = null;
   if (!ds.length) return {};
-  if (n < ds[0][0]) return { gia: ds[0][0] * ds[0][1] / Math.max(n, 1), it: ds[0][0], goc: ds[0][1] };
-  for (var i = 0; i < ds.length; i++) if (ds[i][0] === n) return { gia: ds[i][1] };
-  return n > ds[ds.length - 1][0] ? { bao: true } : {};
+  if (n < ds[0][0]) {
+    if (c.rieng_duoi === 'khong_ban') return { khong: ds[0][0] };
+    return { gia: ds[0][0] * ds[0][1] / Math.max(n, 1), it: ds[0][0], goc: ds[0][1] };
+  }
+  if (c.rieng_max && n > c.rieng_max) return { bao: true };
+  for (var i = 0; i < ds.length; i++) if (ds[i][0] <= n) g = ds[i][1]; // dòng lớn nhất ≤ số khách (dòng «10–11 vé» nhập là 10)
+  return { gia: g };
 }
 /* Ghi bậc số khách + «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá */
 (function () {
@@ -283,15 +303,21 @@ function rtRieng(t) {
     cu.apply(this, arguments);
     var rieng = window.rtLoai === 'rieng', b = rieng ? null : rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
     if (rieng) {
-      var x = rtRieng(activeTour), n = (tourPax.adult || 0) + (tourPax.child || 0), tg = function (id, v) { var o = document.getElementById(id); if (o) o.textContent = v; };
-      dau += 'Tour riêng (VIP) · đoàn ' + n + ' khách · ';
+      var ve = activeTour.ct && typeof activeTour.ct.rieng_te_ve === 'number' ? activeTour.ct.rieng_te_ve : 1;
+      var x = rtRieng(activeTour), n = (tourPax.adult || 0) + ve * (tourPax.child || 0), tg = function (id, v) { var o = document.getElementById(id); if (o) o.textContent = v; };
+      dau += 'Tour riêng (VIP) · đoàn ' + n + (ve !== 1 ? ' vé (trẻ em tính ' + ve + ' vé)' : ' khách') + ' · ';
       if (x.it) {
         var tong = x.it * x.goc * (r && r.kieu === 'pt' ? 1 + r.gia / 100 : 1);
         tg('td-sb-total', fmtVND(Math.round(tong / 1000) * 1000)); tg('mob-bar-total', fmtVND(Math.round(tong / 1000) * 1000));
         dau += 'Đoàn dưới ' + x.it + ' khách tính bằng tổng tiền mức ' + x.it + ' khách · ';
       }
       if (x.bao) { tg('td-sb-unit', 'Liên hệ'); tg('td-sb-total', 'Rooty báo giá'); tg('mob-bar-total', 'Rooty báo giá'); dau += 'Đoàn đông: Rooty Trip báo giá · '; }
+      if (x.khong) { tg('td-sb-unit', 'Từ ' + x.khong + ' khách'); tg('td-sb-total', 'Chưa đủ khách'); tg('mob-bar-total', 'Chưa đủ khách'); dau += 'Tour riêng nhận đoàn từ ' + x.khong + ' khách (trẻ em tính 1/2) · '; }
       if (r && r.kieu !== 'pt') r = null;
+    }
+    if (!rieng && activeTour.ct && activeTour.ct.luy && rtBacDs(activeTour).length) {
+      dau += 'Giá lũy tiến: ' + rtLuy(activeTour).nhom.map(function (z) { return z.so + ' vé × ' + fmtVND(z.gia); }).join(' + ') + ' · ';
+      b = null;
     }
     if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
     if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
@@ -303,6 +329,7 @@ js += r"""
 /* % giá trẻ em: ô «Giá trẻ em (%)» của sản phẩm; trống = tour có giá theo số khách (CT7–CT10) 75%, tour khác Rooty báo giá */
 function rtPT(t) {
   var c = (t && t.ct) || {};
+  if (window.rtLoai === 'rieng' && typeof c.te_rieng_pt === 'number') return c.te_rieng_pt;
   if (typeof c.te_pt === 'number') return c.te_pt;
   return t && t.tiers && t.tiers.length ? 75 : 0;
 }
