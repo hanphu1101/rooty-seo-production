@@ -448,6 +448,46 @@ function rtLT(t) {
   });
 }
 """
+# Vé tàu (chị Hân 29/12/2026, giá + giờ Superdong): chuyến tàu nhập ở page 2496 tab «Vé tàu» (window.RT_TG_TAU) thay «Rooty báo giá»
+js += r"""
+(function () {
+  var T = window.RT_TG_TAU || {}, ds = T.ds || [];
+  if (typeof FLIGHT_OPTIONS === 'undefined') return;
+  ['ferry', 'hatien'].forEach(function (k) {
+    var r = FLIGHT_OPTIONS[k]; if (!r) return;
+    var lay = function (chieu) {
+      return ds.filter(function (x) { return x.tuyen === k && x.chieu === chieu; }).map(function (x, i) {
+        return { id: k + '-' + chieu + i, airline: x.hang || 'Tàu cao tốc', code: 'Khởi hành ' + x.gio, dep: x.gio, arr: 'theo lịch hãng',
+          bag: x.te ? 'Trẻ em: ' + fmtVND(x.te) : 'Giá trẻ em: Rooty báo', price: x.nl, te: x.te, checkFare: !x.nl };
+      });
+    };
+    var di = lay('di'), ve = lay('ve');
+    if (di.length) r.outbound = di;
+    if (ve.length) r.inbound = ve;
+    if (k === 'hatien' && di.length) { r.label = 'Tàu Hà Tiên ⇄ Phú Quốc'; r.portNote = 'Tàu cao tốc Hà Tiên ⇄ Phú Quốc' + (T.ghi ? ' · ' + T.ghi : ''); }
+    else if (di.length && T.ghi) r.portNote = (r.portNote || '') + ' · ' + T.ghi;
+  });
+  // tên tuyến Hà Tiên trong ô chọn (nút gốc ghi «Phà Hà Tiên»)
+  if (ds.some(function (x) { return x.tuyen === 'hatien'; })) document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      var o = document.querySelector('#td-route-sel option[value="hatien"]'); if (o) o.textContent = '🚢 Tàu Hà Tiên ⇄ Phú Quốc';
+    }, 0);
+  });
+  // cộng tiền vé tàu khứ hồi vào tổng dự kiến (người lớn + trẻ em)
+  var cu = window.updateTourStickyBox;
+  if (typeof cu !== 'function') return;
+  window.updateTourStickyBox = function () {
+    cu.apply(this, arguments);
+    if (tourRouteKey !== 'ferry' && tourRouteKey !== 'hatien') return;
+    var r = FLIGHT_OPTIONS[tourRouteKey], o = r.outbound[selectedOutIdx] || r.outbound[0], v = r.inbound[selectedInIdx] || r.inbound[0];
+    if (!o || !v || !o.price || !v.price) return;
+    var them = (tourPax.adult || 0) * (o.price + v.price) + (tourPax.child || 0) * ((o.te || 0) + (v.te || 0));
+    var g = function (id) { return document.getElementById(id); }, t = g('td-sb-total'), n = t ? parseInt(t.textContent.replace(/\D/g, ''), 10) : 0;
+    if (n > 0) { t.textContent = fmtVND(n + them); if (g('mob-bar-total')) g('mob-bar-total').textContent = fmtVND(n + them); }
+    if (g('td-sb-trans')) g('td-sb-trans').textContent = 'Vé tàu khứ hồi +' + fmtVND(them);
+  };
+})();
+"""
 # Bỏ «Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên» (xe máy / ô tô) ở chi tiết tour
 js = thay(js, "      const hatienVehicleHtml = tourRouteKey === 'hatien' ? `", "      const hatienVehicleHtml = false ? `")
 js = thay(js, "(2h30p · Hỗ trợ chở xe máy & ô tô)", "(khoảng 2h30p)")

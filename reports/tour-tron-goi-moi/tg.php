@@ -133,6 +133,19 @@ add_action( 'acf/init', function () {
 			array( 'key' => 'field_rttgds_cn_nhan', 'name' => 'rt_tgds_cn_nhan', 'label' => 'Nhãn góc phải', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => 'Kinh nghiệm thực tế 2026' ),
 			array( 'key' => 'field_rttgds_cn_bai', 'name' => 'rt_tgds_cn_bai', 'label' => 'Bài viết (2 hoặc 4 bài)', 'type' => 'relationship', 'post_type' => array( 'post' ), 'filters' => array( 'search' ), 'return_format' => 'id', 'max' => 4,
 				'instructions' => 'Thẻ lấy ảnh đại diện, chuyên mục, tiêu đề, đoạn tóm tắt và link của bài. Không chọn bài nào = ẩn khối Cẩm nang.' ),
+			array( 'key' => 'field_rttgds_tab4', 'label' => 'Vé tàu (dùng cho mọi tour)', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_tau', 'name' => 'rt_tgds_tau', 'label' => 'Chuyến tàu Rạch Giá / Hà Tiên ⇄ Phú Quốc', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm chuyến',
+				'instructions' => 'Hiện ở mục «Vé máy bay / tàu / phà» của trang chi tiết tour khi khách chọn tàu; tổng dự kiến cộng tiền vé khứ hồi (người lớn, trẻ em). Tuyến không có chuyến nào = «Rooty báo giá». Giá là giá vé của hãng, Rooty báo giá chính xác khi đặt.',
+				'sub_fields' => array(
+					array( 'key' => 'field_rttgds_tau_tuyen', 'name' => 'tuyen', 'label' => 'Tuyến', 'type' => 'select', 'choices' => array( 'ferry' => 'Rạch Giá ⇄ Phú Quốc', 'hatien' => 'Hà Tiên ⇄ Phú Quốc' ) ),
+					array( 'key' => 'field_rttgds_tau_chieu', 'name' => 'chieu', 'label' => 'Chiều', 'type' => 'select', 'choices' => array( 'di' => 'Đi Phú Quốc', 've' => 'Về từ Phú Quốc' ) ),
+					array( 'key' => 'field_rttgds_tau_hang', 'name' => 'hang', 'label' => 'Hãng / tàu', 'type' => 'text', 'placeholder' => 'Superdong' ),
+					array( 'key' => 'field_rttgds_tau_gio', 'name' => 'gio', 'label' => 'Giờ khởi hành', 'type' => 'text', 'placeholder' => '07:10' ),
+					array( 'key' => 'field_rttgds_tau_nl', 'name' => 'gia_nl', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0 ),
+					array( 'key' => 'field_rttgds_tau_te', 'name' => 'gia_te', 'label' => 'Giá trẻ em (đ)', 'type' => 'number', 'min' => 0 ),
+				) ),
+			array( 'key' => 'field_rttgds_tau_ghi', 'name' => 'rt_tgds_tau_ghi', 'label' => 'Ghi chú vé tàu (hiện dưới danh sách chuyến)', 'type' => 'text',
+				'placeholder' => 'Giá và giờ theo Superdong, cập nhật 29/12/2026; dịp lễ Tết giờ chạy có thể đổi.' ),
 			array( 'key' => 'field_rttgds_tab3', 'label' => 'Câu hỏi thường gặp', 'type' => 'tab' ),
 			array( 'key' => 'field_rttgds_faq', 'name' => 'rt_tgds_faq', 'label' => 'Câu hỏi thường gặp', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm câu hỏi',
 				'instructions' => 'Trống = ẩn khối câu hỏi. Câu trả lời chỉ ghi điều đúng với cách Rooty đang bán (vd vé bay / tàu: Rooty báo giá).',
@@ -143,6 +156,21 @@ add_action( 'acf/init', function () {
 		),
 	) );
 } );
+
+/** Chuyến tàu (page 2496, tab «Vé tàu») cho mục vé của trang chi tiết tour. */
+function rooty_tg_tau() {
+	$out = array( 'ds' => array(), 'ghi' => '' );
+	if ( ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( (array) get_field( 'rt_tgds_tau', ROOTY_TG_TRANG ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) $r['gio'] ) ) {
+			$out['ds'][] = array( 'tuyen' => (string) $r['tuyen'], 'chieu' => (string) $r['chieu'], 'hang' => trim( (string) $r['hang'] ), 'gio' => trim( (string) $r['gio'] ), 'nl' => (int) $r['gia_nl'], 'te' => (int) $r['gia_te'] );
+		}
+	}
+	$out['ghi'] = trim( (string) get_field( 'rt_tgds_tau_ghi', ROOTY_TG_TRANG ) );
+	return $out;
+}
 
 /** Nội dung trang danh mục từ CMS (chỉ ô có nhập). */
 function rooty_tg_ds_nd() {
@@ -501,6 +529,7 @@ RTTG;
 </style>
 <script>window.RT_TG_SP = <?php echo wp_json_encode( rooty_tg_sp(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
 window.RT_TG_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
+window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
 <?php if ( '' === $slug ) : ?>window.RT_TG_DS = <?php echo wp_json_encode( rooty_tg_ds_nd(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?></script>
 <script id="rt-tg-phu">
 <?php echo <<<'RTTG'
