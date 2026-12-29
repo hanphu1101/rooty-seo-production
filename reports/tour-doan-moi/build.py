@@ -13,8 +13,9 @@ from pathlib import Path
 D = Path(__file__).resolve().parent
 s = (D / 'doan.php').read_text(encoding='utf-8')
 css = (D / 'rt-v2.css').read_text(encoding='utf-8').strip('\n') + '\n' + (D / 'doan.css').read_text(encoding='utf-8').strip('\n')
+css += '\n' + (D.parent / 'mobile-chung' / 'keo.css').read_text(encoding='utf-8').strip('\n')  # điện thoại: thẻ to vuốt ngang
 for k, v in {'/*MAU*/': (D / 'noi-dung-mau.json').read_text(encoding='utf-8').strip('\n'), '/*CSS*/': css,
-             '/*JS*/': (D / 'doan.js').read_text(encoding='utf-8').rstrip('\n')}.items():
+             '/*JS*/': (D / 'doan.js').read_text(encoding='utf-8').rstrip('\n') + '\n' + (D.parent / 'mobile-chung' / 'keo.js').read_text(encoding='utf-8').rstrip('\n')}.items():
     assert s.count(k) == 1 and 'RTDOAN' not in v, k
     s = s.replace(k, v)
 s = s.replace('<?php\n', '', 1)  # WPCode tự thêm <?php

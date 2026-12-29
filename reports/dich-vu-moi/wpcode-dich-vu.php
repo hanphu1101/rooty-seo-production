@@ -2705,6 +2705,34 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 #rt-ks-ds.rt-ks-khung::-webkit-scrollbar { display: none; }
 .rt-v2 .rt-ks-them { text-align: center; padding: 6px 0 2px; }
 .rt-v2 .rt-ks-them p { font-size: 12px; color: #64748b; margin: 0; }
+/* Điện thoại: khối thẻ to (dịch vụ, gói tour đoàn, lý do chọn) → vuốt ngang, thấy mép thẻ sau, chấm báo vị trí (chị Hân 29/12/2026).
+   Dùng cho Tour đoàn, Dịch vụ — keo.js gắn lớp .rt-keo vào lưới có ≥ 2 thẻ cao. */
+.rt-keo-cham { display: none; }
+@media (max-width: 767px) {
+  .rt-v2 .rt-keo { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px !important; padding: 2px 16px 8px !important;
+    margin-left: -16px !important; margin-right: -16px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .rt-v2 .rt-keo::-webkit-scrollbar { display: none; }
+  .rt-v2 .rt-keo > * { flex: 0 0 84% !important; max-width: 84% !important; min-width: 0 !important; scroll-snap-align: center; margin: 0 !important; }
+  .rt-keo-cham { display: flex; justify-content: center; gap: 6px; margin: 4px 0 8px; }
+  .rt-keo-cham i { width: 6px; height: 6px; border-radius: 99px; background: #cbd5e1; transition: width .2s, background .2s; }
+  .rt-keo-cham i.on { width: 18px; background: #1f6f68; }
+  /* Dịch vụ › Khách sạn: thẻ ngang gọn (ảnh trái, tên · khu · giá · nút phải), bỏ dòng tiện ích dài */
+  .rt-v2 #rt-ks-ds > article { display: grid !important; grid-template-columns: 112px minmax(0, 1fr) !important; border-radius: 14px !important; }
+  .rt-v2 #rt-ks-ds > article > div:first-child { min-height: 0 !important; height: 100%; }
+  .rt-v2 #rt-ks-ds > article > div:first-child img { width: 100%; height: 100%; object-fit: cover; }
+  .rt-v2 #rt-ks-ds > article > div:last-child { padding: 10px 12px !important; }
+  .rt-v2 #rt-ks-ds > article h3 { font-size: 15px !important; line-height: 1.3 !important; margin-top: 4px !important; }
+  .rt-v2 #rt-ks-ds > article h3 > span { display: none; }
+  .rt-v2 #rt-ks-ds > article > div:last-child > div:first-child > :is(p:nth-of-type(2), div.mt-3) { display: none !important; }
+  .rt-v2 #rt-ks-ds > article > div:last-child > div:first-child > p { font-size: 11.5px !important; }
+  .rt-v2 #rt-ks-ds > article > div:last-child > div:last-child { margin-top: 8px !important; padding-top: 8px !important; gap: 8px !important; align-items: center; }
+  .rt-v2 #rt-ks-ds > article > div:last-child > div:last-child a { padding: 7px 12px !important; font-size: 12px !important; }
+  /* Bộ lọc khách sạn: thu gọn, bấm tiêu đề để mở */
+  .rt-v2 .rt-loc-gon > :not(:first-child) { display: none !important; }
+  .rt-v2 .rt-loc-nut { cursor: pointer; }
+  .rt-v2 .rt-loc-nut::after { content: ' ▾'; color: #1f6f68; }
+  .rt-v2 .rt-loc-mo .rt-loc-nut::after { content: ' ▴'; }
+}
 RTDV;
 ?>
 </style>
@@ -5497,6 +5525,44 @@ if (typeof state !== 'undefined' && state.currentView === 'overview' && typeof r
   var app = document.getElementById('appContent');
   if (app) new MutationObserver(function () { setTimeout(ap, 0); }).observe(app, { childList: true, subtree: true });
   ap();
+})();
+/* Điện thoại: lưới thẻ to → vuốt ngang + chấm vị trí; bộ lọc khách sạn (Dịch vụ) thu gọn (chị Hân 29/12/2026). */
+(function () {
+  var lam = function () {
+    if (window.innerWidth > 767) return;
+    [].forEach.call(document.querySelectorAll('.rt-v2 .grid'), function (g) {
+      if (g.classList.contains('rt-keo') || !g.offsetParent || g.closest('.rt-keo, #rt-ks-ds, form, header, nav')) return;
+      var con = [].slice.call(g.children);
+      if (con.length < 3 || con.length > 8) return;
+      var cao = con.filter(function (c) { return c.getBoundingClientRect().height > 250; }).length;
+      if (cao < 2 || cao < con.length - 1) return;
+      g.classList.add('rt-keo');
+      var ch = document.createElement('div');
+      ch.className = 'rt-keo-cham';
+      ch.innerHTML = con.map(function (c, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
+      g.after(ch);
+      var dots = [].slice.call(ch.children);
+      g.addEventListener('scroll', function () {
+        var mid = g.scrollLeft + g.clientWidth / 2, on = 0, gan = 1e9;
+        con.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < gan) { gan = d; on = i; } });
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === on); });
+      }, { passive: true });
+    });
+    // Bộ lọc khách sạn ở Dịch vụ: thu gọn, bấm tiêu đề để mở
+    var ds = document.getElementById('rt-ks-ds');
+    var aside = ds && ds.parentElement.querySelector('aside');
+    var hop = aside && aside.firstElementChild;
+    if (hop && !hop.dataset.rtGon && hop.children.length > 1) {
+      hop.dataset.rtGon = '1';
+      hop.classList.add('rt-loc-gon');
+      var dau = hop.firstElementChild;
+      var tieu = [].filter.call(dau.querySelectorAll('*'), function (e) { return !e.children.length && /Bộ Lọc/i.test(e.textContent); })[0] || dau;
+      tieu.classList.add('rt-loc-nut');
+      tieu.addEventListener('click', function () { hop.classList.toggle('rt-loc-gon'); hop.classList.toggle('rt-loc-mo'); });
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(lam, 300); setTimeout(lam, 1500); });
+  window.addEventListener('hashchange', function () { setTimeout(lam, 300); });
 })();
 RTDV;
 ?>
