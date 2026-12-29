@@ -102,6 +102,8 @@ ct = thay(ct, """              <span>✨</span> 4. Điểm nhấn trải nghiệ
               <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span>🗺️</span> 5. Lịch trình chi tiết từng ngày</h2>
               <button""")
 ct = thay(ct, "📋 5. Dịch vụ Bao gồm", "📋 6. Dịch vụ Bao gồm")
+# Chị Hân 29/12/2026: bỏ thanh «← Tour Phú Quốc trọn gói / tên tour · ✓ Rooty xác nhận lịch khởi hành» (giữ phần tử ẩn vì JS còn ghi #td-breadcrumb)
+ct = thay(ct, '<!-- Breadcrumb Bar -->\n    <div class="bg-white border-b border-slate-200 py-3">', '<!-- Breadcrumb Bar (ẩn) -->\n    <div class="bg-white border-b border-slate-200 py-3" style="display:none">')
 # Mã tiếp nhận giả «RT-HOLD-2026» → bỏ
 hop = re.sub(r'\s*<span id="successCodeBadge"[^>]*>.*?</span>', '', hop, count=1, flags=re.S)
 assert 'successCodeBadge' not in hop and 'RT-HOLD' not in hop
@@ -431,6 +433,18 @@ function rtCT(t) {
     hopBg.className = 'rt-bg-hop bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2';
     hopBg.innerHTML = khoiBg('✅ Giá tour bao gồm:', cot2[0]) + '<div class="pt-2 border-t border-slate-200">' + khoiBg('❌ Giá tour chưa bao gồm:', cot2[1]).replace(/^<div>|<\/div>$/g, '') + '</div>';
     luoi2.replaceWith(hopBg);
+  }
+  // Chị Hân 29/12/2026: chính sách (trẻ em, vé theo độ tuổi, lưu ý) thành mục riêng ngay sau mục «Bao gồm»
+  var csHop = sec && [].filter.call(sec.querySelectorAll('.bg-slate-50'), function (x) { return !x.classList.contains('rt-bg-hop'); })[0];
+  if (csHop && !document.getElementById('rt-chinh-sach')) {
+    var h2bg = sec.querySelector('h2'), so = h2bg && (h2bg.textContent.match(/(\d+)\./) || [])[1];
+    if (h2bg) h2bg.innerHTML = h2bg.innerHTML.replace(/Dịch vụ Bao gồm, Không bao gồm &amp; Quy định Trẻ em/, 'Dịch vụ bao gồm &amp; chưa bao gồm');
+    var csSec = document.createElement('section');
+    csSec.id = 'rt-chinh-sach';
+    csSec.className = sec.className;
+    csSec.innerHTML = '<h2 class="text-lg font-extrabold text-slate-900">📌 ' + (so ? (+so + 1) + '. ' : '') + 'Chính sách trẻ em, vé &amp; lưu ý</h2>';
+    csSec.appendChild(csHop);
+    sec.after(csSec);
   }
   // Chọn Tour ghép / Tour riêng (VIP) — chỉ tour có bảng giá tour riêng trong CMS
   var dem0 = document.getElementById('td-pax-adult'), khoi0 = dem0 && dem0.closest('[class~="space-y-2.5"]');

@@ -1616,8 +1616,8 @@ RTTG;
 <?php echo <<<'RTTG'
 <div class="rt-v2">
   <section id="page-tour-detail" class="page-view">
-    <!-- Breadcrumb Bar -->
-    <div class="bg-white border-b border-slate-200 py-3">
+    <!-- Breadcrumb Bar (ẩn) -->
+    <div class="bg-white border-b border-slate-200 py-3" style="display:none">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div class="flex items-center gap-2 text-slate-500">
           <a href="/tour-phu-quoc-tron-goi/" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</a>
@@ -6013,6 +6013,18 @@ function rtCT(t) {
     hopBg.className = 'rt-bg-hop bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2';
     hopBg.innerHTML = khoiBg('✅ Giá tour bao gồm:', cot2[0]) + '<div class="pt-2 border-t border-slate-200">' + khoiBg('❌ Giá tour chưa bao gồm:', cot2[1]).replace(/^<div>|<\/div>$/g, '') + '</div>';
     luoi2.replaceWith(hopBg);
+  }
+  // Chị Hân 29/12/2026: chính sách (trẻ em, vé theo độ tuổi, lưu ý) thành mục riêng ngay sau mục «Bao gồm»
+  var csHop = sec && [].filter.call(sec.querySelectorAll('.bg-slate-50'), function (x) { return !x.classList.contains('rt-bg-hop'); })[0];
+  if (csHop && !document.getElementById('rt-chinh-sach')) {
+    var h2bg = sec.querySelector('h2'), so = h2bg && (h2bg.textContent.match(/(\d+)\./) || [])[1];
+    if (h2bg) h2bg.innerHTML = h2bg.innerHTML.replace(/Dịch vụ Bao gồm, Không bao gồm &amp; Quy định Trẻ em/, 'Dịch vụ bao gồm &amp; chưa bao gồm');
+    var csSec = document.createElement('section');
+    csSec.id = 'rt-chinh-sach';
+    csSec.className = sec.className;
+    csSec.innerHTML = '<h2 class="text-lg font-extrabold text-slate-900">📌 ' + (so ? (+so + 1) + '. ' : '') + 'Chính sách trẻ em, vé &amp; lưu ý</h2>';
+    csSec.appendChild(csHop);
+    sec.after(csSec);
   }
   // Chọn Tour ghép / Tour riêng (VIP) — chỉ tour có bảng giá tour riêng trong CMS
   var dem0 = document.getElementById('td-pax-adult'), khoi0 = dem0 && dem0.closest('[class~="space-y-2.5"]');
