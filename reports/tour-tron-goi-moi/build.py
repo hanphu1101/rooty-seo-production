@@ -417,6 +417,21 @@ function rtCT(t) {
       qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong>' + dong.join('<br>');
     }
   }
+  // Chị Hân 29/12/2026: «Bao gồm / Không bao gồm» trình bày như khung quy định trẻ em (khung xám, tiêu đề đậm, dòng «•»), thay 2 cột xanh/đỏ
+  var luoi2 = sec && sec.querySelector('.grid'), cot2 = luoi2 ? luoi2.querySelectorAll('ul') : [];
+  if (cot2.length >= 2) {
+    var khoiBg = function (tieu, ul) {
+      var dong = [].map.call(ul.children, function (li) {
+        var t = li.innerHTML.replace(/^\s*•\s*/, '');
+        return /font-extrabold/.test(li.className) ? '<strong class="text-slate-900 block mt-1">' + t + '</strong>' : '• ' + t + '<br>';
+      }).join('');
+      return '<div><strong class="text-slate-900 block mb-1">' + tieu + '</strong>' + dong + '</div>';
+    };
+    var hopBg = document.createElement('div');
+    hopBg.className = 'rt-bg-hop bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2';
+    hopBg.innerHTML = khoiBg('✅ Giá tour bao gồm:', cot2[0]) + '<div class="pt-2 border-t border-slate-200">' + khoiBg('❌ Giá tour chưa bao gồm:', cot2[1]).replace(/^<div>|<\/div>$/g, '') + '</div>';
+    luoi2.replaceWith(hopBg);
+  }
   // Chọn Tour ghép / Tour riêng (VIP) — chỉ tour có bảng giá tour riêng trong CMS
   var dem0 = document.getElementById('td-pax-adult'), khoi0 = dem0 && dem0.closest('[class~="space-y-2.5"]');
   if (c.rieng && c.rieng.length && khoi0 && !document.getElementById('rt-loai')) {
