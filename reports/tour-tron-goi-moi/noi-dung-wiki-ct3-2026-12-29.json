@@ -1,0 +1,101 @@
+{
+ "CT3": {
+  "lich_trinh": [
+   {
+    "tieu_de": "Đón khách – VinWonders – Grand World",
+    "bua_an": "Ăn trưa (voucher tại VinWonders) · Ăn tối set menu",
+    "moc": [
+     {
+      "gio": "Theo giờ chuyến bay / tàu",
+      "tieu_de": "Đón khách tại sân bay hoặc bến tàu Phú Quốc",
+      "noi_dung": "<p>Hướng dẫn viên và xe đón đoàn, đưa đến VinWonders Phú Quốc.</p>"
+     },
+     {
+      "gio": "Trong ngày",
+      "tieu_de": "Vui chơi tại VinWonders Phú Quốc",
+      "noi_dung": "<p>Ăn trưa bằng voucher tặng kèm vé VinWonders, tự chọn món tại nhà hàng trong khu.</p><p>Xem show ONCE tại VinWonders Phú Quốc.</p>"
+     },
+     {
+      "gio": "Buổi tối",
+      "tieu_de": "Grand World – Thành phố không ngủ, ăn tối set menu",
+      "noi_dung": "<p>Ăn tối set menu tại nhà hàng, sau đó xem show nhạc nước tại Grand World.</p>"
+     },
+     {
+      "gio": "22:00",
+      "tieu_de": "Về khách sạn khu Bắc Đảo nhận phòng, nghỉ ngơi",
+      "noi_dung": ""
+     }
+    ]
+   },
+   {
+    "tieu_de": "Tour đảo – Ăn tối set menu",
+    "bua_an": "Ăn sáng theo khách sạn · Ăn trưa trong tour đảo · Ăn tối set menu",
+    "moc": [
+     {
+      "gio": "Buổi sáng",
+      "tieu_de": "Xe đón khách tại khách sạn đi tour đảo",
+      "noi_dung": ""
+     },
+     {
+      "gio": "Trong ngày",
+      "tieu_de": "Tham quan tour đảo, có chụp ảnh và quay flycam",
+      "noi_dung": "<p>Ăn trưa set menu trong tour đảo.</p>"
+     },
+     {
+      "gio": "Buổi chiều",
+      "tieu_de": "Về khách sạn khu Bắc Đảo nghỉ ngơi",
+      "noi_dung": ""
+     },
+     {
+      "gio": "19:00",
+      "tieu_de": "Hướng dẫn viên đưa khách đi ăn tối set menu",
+      "noi_dung": "<p>Có xe đưa đón.</p>"
+     }
+    ]
+   },
+   {
+    "tieu_de": "Cáp treo Hòn Thơm 2 chiều – Cầu Hôn – Tiễn khách",
+    "bua_an": "Ăn sáng theo khách sạn · Ăn trưa buffet",
+    "moc": [
+     {
+      "gio": "Buổi sáng",
+      "tieu_de": "Trả phòng, đi cáp treo ra Hòn Thơm",
+      "noi_dung": "<p><strong>Tự túc từ 01/01/2027:</strong> vé công viên nước Aquatopia và các trò Mộc Xà Thịnh Nộ, Cánh Cam Đại Chiến, Đu Quay không còn nằm trong vé cáp treo, khách tự mua tại Hòn Thơm nếu muốn chơi.</p>"
+     },
+     {
+      "gio": "Buổi trưa",
+      "tieu_de": "Ăn trưa buffet tại Hòn Thơm",
+      "noi_dung": ""
+     },
+     {
+      "gio": "Buổi chiều",
+      "tieu_de": "Cáp treo về, check-in Cầu Hôn",
+      "noi_dung": ""
+     },
+     {
+      "gio": "Buổi chiều",
+      "tieu_de": "Tiễn khách ra sân bay Phú Quốc",
+      "noi_dung": "<p>Kết thúc chương trình.</p>"
+     }
+    ]
+   }
+  ],
+  "bao_gom_html": "<h4>Giá tour bao gồm</h4><ul><li>Xe đưa đón suốt hành trình tại Phú Quốc theo lịch trình</li><li>Hướng dẫn viên tại Phú Quốc; hướng dẫn viên hỗ trợ thủ tục check-in tại sân bay / bến tàu điểm đi</li><li>Vé VinWonders Phú Quốc kèm voucher ăn trưa (ngày 1)</li><li>Tour đảo gồm ăn trưa, chụp ảnh và quay flycam (ngày 2)</li><li>Vé cáp treo Hòn Thơm 2 chiều kèm buffet trưa tại Hòn Thơm, check-in Cầu Hôn (ngày 3)</li><li>02 bữa tối set menu tại nhà hàng (tối ngày 1 và tối ngày 2, có xe đưa đón)</li><li>Bảo hiểm hành khách</li><li>Nước suối</li></ul><h4>Tour không bao gồm</h4><ul><li>Khách sạn 2 đêm khu Bắc Đảo (đêm ngày 1 và đêm ngày 2): khách tự đặt hoặc Rooty Trip báo giá phòng nếu khách cần</li><li>Ăn sáng (theo phòng khách sạn khách đặt)</li><li>Vé máy bay, tàu đến và rời Phú Quốc (Rooty Trip báo giá nếu khách cần)</li><li>Từ 01/01/2027 (khách đi từ ngày này): vé công viên nước Aquatopia và các trò Mộc Xà Thịnh Nộ, Cánh Cam Đại Chiến, Đu Quay không còn trong vé cáp treo, khách tự mua tại Hòn Thơm</li><li>Phụ thu tiền xe khi khách ở khách sạn ngoài khu Bắc Đảo hoặc đổi lịch trình phát sinh thêm</li><li>Chi phí cá nhân ngoài chương trình</li></ul><h4>Quà tặng</h4><ul><li>Mỗi khách 1 nón cói</li></ul><h4>Lưu ý</h4><ul><li>Khách sạn nên đặt cả 2 đêm ở khu Bắc Đảo để xe đón đúng lịch trình. Ở khu khác hoặc đổi lịch trình làm phát sinh tiền xe thì phụ thu tương ứng.</li><li>Khách đi tàu hoặc bay sớm ngày 3: không kịp đi cáp treo Hòn Thơm và ăn buffet trưa. Rooty Trip thiết kế chương trình ngày 3 theo mong muốn của khách hoặc thêm 1 ngày thành 4N3Đ, báo giá lại khi đặt.</li><li>Show ONCE diễn tại VinWonders Phú Quốc, giờ diễn theo lịch của VinWonders từng thời điểm.</li><li>Vé Cầu Hôn vào cầu trong khung 07:00–17:30 hoặc sau 20:15.</li><li>Lịch trình có thể điều chỉnh theo thời tiết và tình hình thực tế.</li><li>Trẻ em: dưới 1m miễn phí; từ 1m đến dưới 1m4 tour ghép tính 75% giá người lớn, tour riêng tính 1/2 vé; từ 1m4 tính như người lớn.</li><li>Tour riêng (VIP) nhận đoàn từ 4 vé (1 vé = 1 người lớn).</li><li>Giá tour đã gồm VAT 8%.</li><li>Đặt cọc tối thiểu 70% khi Rooty Trip xác nhận tour; thanh toán đủ phần còn lại và phụ thu (nếu có) trước khi kết thúc tour.</li><li>Huỷ tour: phạt 100% giá trị tour ngay khi khách đã đặt tour. Khách sạn, vé máy bay đặt kèm huỷ theo quy định của khách sạn và hãng.</li><li>Giảm số khách: tính lại giá theo số vé còn lại, không giảm quá 50% số vé đã đặt (giảm nhiều hơn thì tính giá bằng 50% số vé đã đặt). Khách sạn không cho huỷ miễn phí thì phụ thu tiền phòng của khách huỷ.</li><li>Ngày lễ phụ thu 20% (theo ngày đi): 01/01/2027, 30/04/2027, 01/05/2027, 02/09/2027.</li><li>Tết Nguyên Đán 2027: tour ghép tạm nghỉ ngày 05/02 và 06/02/2027; từ 05/02 đến 10/02/2027 không áp dụng giá ngày thường, Rooty Trip báo giá khi đặt.</li></ul>",
+  "ghi_chu": [
+   "[CẦN XÁC NHẬN: lịch khởi hành tour ghép và số khách tối thiểu — sheet CT3 không ghi «hằng ngày», lịch cố định hay số khách tối thiểu]",
+   "[CẦN XÁC NHẬN: show ONCE ngày 1 — wiki ghi «VinWonders, xem Show Once → 19h30 Grand World»; giờ ONCE 19:00–19:20 chỉ có lịch đến 01/01/2027 và sát giờ 19h30 Grand World → trang chỉ ghi «xem show ONCE tại VinWonders», mốc Grand World để «Buổi tối», không ghi giờ]",
+   "[CẦN XÁC NHẬN: giờ đón ngày 1 — wiki chỉ ghi «HDV đón sân bay/bến tàu», trang để «Theo giờ chuyến bay / tàu»]",
+   "[CẦN XÁC NHẬN: «HDV hỗ trợ thủ tục check-in tại sân bay/bến tàu điểm đi» (row 70, 110) — điểm đi là sân bay/bến tàu thành phố khách khởi hành hay lúc rời Phú Quốc? Trang giữ nguyên chữ wiki]",
+   "[CẦN XÁC NHẬN: ngày 2 tour đảo đi những đảo/điểm nào — wiki chỉ ghi «tour đảo (gồm ăn trưa)», trang không nêu tên đảo]",
+   "[CẦN XÁC NHẬN: ngày 2 có trả phòng không — wiki row 112 ghi «trả phòng Vin Holiday → … nhận phòng khách sạn Bắc đảo» (lịch cũ); từ 2027 cả 2 đêm ở Bắc Đảo nên trang ghi «xe đón khách tại khách sạn», không bắt trả phòng; tên Vin Holiday / Địa Trung Hải đã bỏ]",
+   "[CẦN XÁC NHẬN: giờ các mốc ngày 3 (cáp treo, buffet, Cầu Hôn, tiễn) — wiki không ghi giờ, trang để «Buổi sáng / Buổi trưa / Buổi chiều»; wiki ghi «tiễn sân bay» cho khách bay muộn]",
+   "[CẦN XÁC NHẬN: sheet CT3 «Không bao gồm» chưa có dòng Aquatopia + trò chơi tách khỏi vé cáp từ 01/01/2027 (Nhật ký 22/12 chỉ sửa CT2, CT7/CT8/CT10) — trang đã thêm theo cùng chính sách; nên bổ sung vào wiki]",
+   "[CẦN XÁC NHẬN: phụ thu đón ngoài khu vực — sheet CT3 không có khối phụ thu đón; trang chỉ ghi phụ thu xe khi ở ngoài khu Bắc Đảo / đổi lịch trình]",
+   "Huỷ tour CT3 «phạt 100% ngay khi khách đã đặt tour» (row 101) — khác CT7–CT10, trang ghi riêng đúng mức này.",
+   "Không đưa lên: tên nhà hàng (Bò Tơ 68, Việt Xưa) và thực đơn chi tiết, định mức set menu trong ngoặc, «tự túc ăn hoàn … /suất», giá vé lẻ Aquatopia / trò chơi, khối giảm trừ (kể cả giảm trừ khi khách đi tàu/bay sớm), ưu đãi khách cũ, phụ thu HDV ngoại ngữ, người phụ trách.",
+   "Khung giờ Cầu Hôn theo «Luật học được» 28/11/2026 (07:00–17:30 hoặc sau 20:15). Trang không ghi «vé Cầu Hôn tặng kèm vé cáp» vì sheet CT3 chỉ ghi «check-in Cầu Hôn».",
+   "Tết 2027 (tour ghép nghỉ 05–06/02, 05–10/02 không áp giá ngày thường) lấy từ 01.1 mục 8 (áp cho tour NLD), sheet CT3 không ghi riêng.",
+   "Không ghi ăn sáng trong «Giá tour bao gồm» vì sheet CT3 không có; «Ăn sáng theo khách sạn» chỉ ghi ở dòng bữa ăn và «Tour không bao gồm»."
+  ]
+ }
+}
