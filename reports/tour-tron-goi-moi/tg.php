@@ -407,7 +407,7 @@ function rooty_tg_ct( $id ) {
 	foreach ( (array) get_field( 'rt_tg_ghep', $id ) as $r ) {
 		if ( is_array( $r ) && (int) $r['tu'] > 0 && (int) $r['gia'] > 0 ) {
 			$tu = (int) $r['tu']; $den = (int) $r['den'];
-			$out['ghep'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => (int) $r['gia'], 'ten' => $den ? $tu . '–' . $den . ' khách' : 'từ ' . $tu . ' khách' );
+			$out['ghep'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => (int) $r['gia'], 'ten' => $den ? $tu . '–' . $den . ' khách' : 'Trên ' . ( $tu - 1 ) . ' khách' );
 		}
 	}
 	if ( ! empty( $out['ghep'] ) ) {
@@ -431,7 +431,7 @@ function rooty_tg_ct( $id ) {
 		} else {
 			$tu = 1; $den = $so[0];
 		}
-		$out['bac'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => $gia, 'ten' => $den ? $tu . '–' . $den . ' khách' : 'từ ' . $tu . ' khách' );
+		$out['bac'][] = array( 'tu' => $tu, 'den' => $den, 'gia' => $gia, 'ten' => $den ? $tu . '–' . $den . ' khách' : 'Trên ' . ( $tu - 1 ) . ' khách' );
 	}
 	foreach ( (array) get_field( 'group_info_single_product', $id ) as $r ) { // nhãn đầu trang cũ (vd CT7, Family, Best Seller)
 		if ( is_array( $r ) && '' !== trim( (string) ( $r['time_single_product'] ?? '' ) ) ) {
