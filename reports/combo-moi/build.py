@@ -295,9 +295,29 @@ function rtCbDoi() {
     var doi = rtCbDoi(), c = activeCombo;
     if (!doi && !c.ksThat) g('cd-sb-tier', 'Khách sạn theo chương trình combo · Rooty xác nhận');
     if (doi) {
-      g('cd-sb-tier', 'Đổi khách sạn / số đêm: Rooty báo giá lại');
-      g('cd-sb-unit', c.price ? 'Từ ' + fmtVND(c.price) : 'Liên hệ');
-      g('cd-sb-total', 'Rooty báo giá'); g('mob-bar-total', 'Rooty báo giá');
+      // Giá dự kiến khi đổi khách sạn / số đêm (chị Hân 29/12/2026): giá combo × người lớn + chênh «giá từ/đêm» (giá bán công khai) giữa
+      // khách sạn khách chọn và khách sạn gốc của combo × số phòng (2 người lớn / phòng). Thiếu «giá từ» → Rooty báo giá.
+      var goc = window.rtCbGoc || [], len = Math.max(goc.length, comboNightsConfig.length), chenh = 0, du = !!c.price;
+      for (var i = 0; i < len && du; i++) {
+        var moi = comboNightsConfig[i] ? rtCbKs(comboNightsConfig[i].hotelId) : null, cu0 = goc[i] ? rtCbKs(goc[i]) : null;
+        if ((moi && !moi.rtGia) || (cu0 && !cu0.rtGia)) du = false;
+        else chenh += (moi ? moi.rtGia : 0) - (cu0 ? cu0.rtGia : 0);
+      }
+      var phong = Math.max(1, Math.ceil((comboPax.adult || 1) / 2)), tong = du ? comboPax.adult * c.price + chenh * phong : 0;
+      if (du && tong > 0) {
+        g('cd-sb-tier', 'Đổi khách sạn / số đêm: giá dự kiến theo giá phòng từ, Rooty xác nhận lại');
+        g('cd-sb-unit', fmtVND(Math.round(tong / comboPax.adult)));
+        g('cd-sb-total', fmtVND(tong) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', fmtVND(tong));
+      } else if (c.price) {
+        // khách sạn chưa có «giá từ» công khai: vẫn hiện giá từ (giá combo × người lớn), chênh lệch phòng Rooty báo lại
+        g('cd-sb-tier', 'Đổi khách sạn / số đêm: chưa gồm chênh lệch giá phòng, Rooty báo lại');
+        g('cd-sb-unit', 'Từ ' + fmtVND(c.price));
+        g('cd-sb-total', 'Từ ' + fmtVND(comboPax.adult * c.price) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', 'Từ ' + fmtVND(comboPax.adult * c.price));
+      } else {
+        g('cd-sb-tier', 'Đổi khách sạn / số đêm: Rooty báo giá lại');
+        g('cd-sb-unit', 'Liên hệ');
+        g('cd-sb-total', 'Rooty báo giá'); g('mob-bar-total', 'Rooty báo giá');
+      }
     }
     var them = document.querySelectorAll('.cd-addon-chk:checked').length;
     var tr = document.getElementById('cd-sb-flight');
@@ -533,9 +553,9 @@ js += r"""
     if (!(n > 0)) return; // «Rooty báo giá» (đổi khách sạn / số đêm)
     // tổng combo = giá combo × người lớn → cộng vé tàu khứ hồi người lớn + trẻ em (giá vé trẻ em của hãng)
     var them = (comboPax.adult || 0) * (o.price + v.price) + (comboPax.child || 0) * ((o.te || 0) + (v.te || 0));
-    var duoi = /\+ trẻ em/.test(t.textContent) ? ' + trẻ em' : '';
-    t.textContent = fmtVND(n + them) + duoi;
-    if (g('mob-bar-total')) g('mob-bar-total').textContent = fmtVND(n + them);
+    var duoi = /\+ trẻ em/.test(t.textContent) ? ' + trẻ em' : '', tu = /^Từ /.test(t.textContent) ? 'Từ ' : '';
+    t.textContent = tu + fmtVND(n + them) + duoi;
+    if (g('mob-bar-total')) g('mob-bar-total').textContent = tu + fmtVND(n + them);
     if (g('cd-sb-flight')) g('cd-sb-flight').textContent = o.dep + ' & ' + v.dep + ' · vé tàu khứ hồi +' + fmtVND(them);
   };
 })();
