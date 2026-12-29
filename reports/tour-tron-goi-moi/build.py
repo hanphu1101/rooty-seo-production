@@ -172,7 +172,7 @@ js = thay(js, """    window.addEventListener('hashchange', showLinkedPage);
     window.addEventListener('DOMContentLoaded', () => {
       if (document.getElementById('tourCatalogGrid')) renderTourCatalog();
       const ct = window.RT_TG_CHI_TIET && TOURS.find(t => t.slug === window.RT_TG_CHI_TIET);
-      if (ct && document.getElementById('page-tour-detail')) { openTourDetail(ct.id, false); if (typeof rtCT === 'function') rtCT(ct); }
+      if (ct && document.getElementById('page-tour-detail')) { openTourDetail(ct.id, false); if (typeof rtCT === 'function') rtCT(ct); if (typeof window.rtKsMacDinh === 'function') window.rtKsMacDinh(); }
     });""")
 js = thay(js, """  if (typeof renderTourCatalog === 'function') renderTourCatalog();
   if (typeof renderComboCatalog === 'function') renderComboCatalog();""",
@@ -532,18 +532,57 @@ js += r"""
   var K = window.RT_TG_KS || [];
   if (!K.length || typeof PARTNER_HOTELS === 'undefined') return;
   var khuCua = function (k) { return /Bắc Đảo|Vinpearl|Gành Dầu|Bãi Dài|Grand World/i.test(k) ? 'Bắc Đảo' : (/An Thới|Địa Trung Hải|Sunset|Hòn Thơm|Bãi Khem|Bãi Sao/i.test(k) ? 'Nam Đảo' : ''); };
-  var co = {};
+  var DL = window.RT_TG_DL || {}, co = {};
+  if (DL.chi_cpt) PARTNER_HOTELS.length = 0; // chỉ khách sạn trong «Khách sạn (trang chi tiết)» (page 2496, tab «Đi lại & khách sạn»)
   PARTNER_HOTELS.forEach(function (h) {
     var x = K.filter(function (k) { return k.ma === h.name; })[0];
-    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; co[x.ma] = 1; }
+    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; h.rtId = x.id; co[x.ma] = 1; }
   });
-  K.forEach(function (x, i) {
+  K.forEach(function (x) {
     var khu = khuCua(x.khu + ' ' + x.dc);
     if (co[x.ma] || !khu) return;
-    PARTNER_HOTELS.push({ id: 'cpt' + i, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
+    PARTNER_HOTELS.push({ id: 'ks' + x.id, rtId: x.id, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
       pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url });
   });
   var tim = function (id) { return PARTNER_HOTELS.filter(function (h) { return h.id === id; })[0]; };
+  // khách sạn chọn sẵn theo số đêm (CMS); mẫu chọn nhanh chỉ đặt khu → khách sạn chọn sẵn cùng khu được giữ
+  var macDinh = function () {
+    var ds = ((DL.mac || {})[tourNightsConfig.length] || []);
+    tourNightsConfig.forEach(function (n, i) {
+      var h = PARTNER_HOTELS.filter(function (x) { return x.rtId && x.rtId === ds[i]; })[0];
+      if (h && h.area === n.area) n.hotelId = h.id;
+      else if (!tim(n.hotelId) || tim(n.hotelId).area !== n.area) { var d = PARTNER_HOTELS.filter(function (x) { return x.area === n.area; })[0]; if (d) n.hotelId = d.id; }
+    });
+  };
+  // gọi sau khi mở tour (rtCT): code gốc đặt lại khách sạn mặc định của bản mẫu
+  window.rtKsMacDinh = function () {
+    var ds = ((DL.mac || {})[tourNightsConfig.length] || []).filter(Boolean);
+    var hs = ds.map(function (id) { return PARTNER_HOTELS.filter(function (x) { return x.rtId === id; })[0]; });
+    if (ds.length === tourNightsConfig.length && hs.every(Boolean)) tourNightsConfig.forEach(function (n, i) { n.area = hs[i].area; n.hotelId = hs[i].id; });
+    else macDinh();
+    renderTourNightHotels(); updateTourStickyBox();
+  };
+  ['setTourNights', 'applyTourHotelPreset'].forEach(function (f) {
+    var goc = window[f]; if (typeof goc !== 'function') return;
+    window[f] = function () { goc.apply(this, arguments); macDinh(); renderTourNightHotels(); updateTourStickyBox(); };
+  });
+  // Chữ mục 1 từ CMS
+  var doiChu = function () {
+    var sec = document.getElementById('td-route-land'); sec = sec && sec.closest('section'); if (!sec) return;
+    if (DL.m1_mo_ta) { var p = sec.querySelector('h2 + p, h2 ~ p'); if (p) p.textContent = DL.m1_mo_ta; }
+    if (DL.m1_nhan) [].forEach.call(sec.querySelectorAll('span, div'), function (e) { if (e.children.length === 0 && /Rooty báo giá/.test(e.textContent) && /Vé máy bay/.test(e.textContent)) e.textContent = DL.m1_nhan; });
+    var box = document.getElementById('td-flight-selector-box');
+    if (box && (DL.land_ten || DL.land_mo_ta)) [].forEach.call(box.querySelectorAll('*'), function (e) {
+      if (e.children.length) return;
+      if (DL.land_ten && /^Gói Land Tour/.test(e.textContent.trim())) e.textContent = DL.land_ten;
+      else if (DL.land_mo_ta && /^Xe du lịch & HDV Rooty Trip đón tiễn/.test(e.textContent.trim())) e.textContent = DL.land_mo_ta;
+    });
+  };
+  if (typeof renderTourFlights === 'function') {
+    var cuF = renderTourFlights;
+    window.renderTourFlights = function () { cuF.apply(this, arguments); doiChu(); };
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(doiChu, 0); });
   var dep = function (box) {
     if (!box) return;
     [].forEach.call(box.querySelectorAll('select'), function (s) {
