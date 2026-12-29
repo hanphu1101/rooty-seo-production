@@ -90,6 +90,7 @@ function rooty_vtq_bang( $ngu ) {
 			'Điểm nổi bật trải nghiệm' => 'Experience highlights', 'Giá từ' => 'From', 'Chọn gói vé & Đặt ngay ▾' => 'Choose a package & Book ▾',
 			'Chọn gói {x}' => 'Choose your {x} package',
 			'Ngưng bán' => 'Not available', 'Liên hệ Rooty Trip' => 'Contact Rooty Trip',
+			'Dịch vụ này hiện ngưng bán. Vui lòng chọn dịch vụ khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' => 'This service is currently not available. Please choose another one or contact Rooty Trip (+84 886 068 886) for advice.',
 			'Vé này hiện ngưng bán. Vui lòng chọn vé khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' => 'This ticket is currently not available. Please choose another ticket or contact Rooty Trip (+84 886 068 886) for advice.',
 			'Bấm «Chi tiết gói» để xem gói gồm gì, bấm «Chọn gói» để chọn ngày và số khách.' => 'Tap “Package details” to see what is included, then “Select” to choose a date and the number of guests.',
 			'Câu hỏi thường gặp về {x}' => 'FAQ about {x}',
@@ -723,6 +724,59 @@ function rooty_vtq_goi( $pid ) {
 function rooty_vtq_ngung( $pid ) {
 	return function_exists( 'get_field' ) && (bool) rooty_vtq_f( 'rt_vtq_ngung', $pid );
 }
+
+/** «Ngưng bán» của bất kỳ sản phẩm nào (vé, tour trọn gói, combo, tour trong ngày), đọc ở bản tiếng Việt → áp cho mọi ngôn ngữ, cả trang giao diện cũ. */
+function rooty_sp_ngung( $pid ) {
+	if ( ! function_exists( 'get_field' ) || 'product' !== get_post_type( $pid ) ) {
+		return false;
+	}
+	$vi = (int) apply_filters( 'wpml_object_id', (int) $pid, 'product', true, 'vi' ) ?: (int) $pid;
+	foreach ( array( 'rt_vtq_ngung', 'rt_tg_ngung', 'rt_cb_ngung', 'rt_bt_ngung' ) as $n ) {
+		if ( get_field( $n, $vi ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Trang sản phẩm giao diện cũ (theme) đang bật «Ngưng bán»: ẩn «Thanh toán ngay», hiện thông báo (giữ nút «Tư vấn»)
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'product' ) || ! rooty_sp_ngung( get_queried_object_id() ) ) {
+		return;
+	}
+	?>
+<style>.m-contact-product[data-action="checkout"]{display:none!important}.rt-ngung-cu{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:14px;line-height:1.5;font-weight:600}</style>
+<script>(function () {
+	document.querySelectorAll('.m-contact-product[data-action="checkout"]').forEach(function (b) {
+		if (b.closest('.rt-theme-bridge') || b.parentNode.querySelector('.rt-ngung-cu')) return;
+		var p = document.createElement('p');
+		p.className = 'rt-ngung-cu';
+		p.textContent = <?php echo wp_json_encode( rooty_vtq_t( 'Dịch vụ này hiện ngưng bán. Vui lòng chọn dịch vụ khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' ) ); ?>;
+		b.parentNode.insertBefore(p, b);
+	});
+})();</script>
+	<?php
+}, 30 );
+
+// Lưu sản phẩm (bản tiếng Việt) → xoá cache WP Rocket của các bản dịch và trang danh mục vé / tour trọn gói / combo, để «Ngưng bán» hiện ngay ở mọi ngôn ngữ
+add_action( 'acf/save_post', function ( $id ) {
+	if ( ! is_numeric( $id ) || 'product' !== get_post_type( (int) $id ) || ! function_exists( 'rocket_clean_post' ) ) {
+		return;
+	}
+	$trid = apply_filters( 'wpml_element_trid', null, (int) $id, 'post_product' );
+	foreach ( (array) apply_filters( 'wpml_get_element_translations', null, $trid, 'post_product' ) as $t ) {
+		if ( ! empty( $t->element_id ) && (int) $t->element_id !== (int) $id ) {
+			rocket_clean_post( (int) $t->element_id );
+		}
+	}
+	foreach ( array( ROOTY_VTQ_TRANG, 2496, 293 ) as $trang ) {
+		foreach ( (array) apply_filters( 'wpml_get_element_translations', null, apply_filters( 'wpml_element_trid', null, $trang, 'post_page' ), 'post_page' ) as $t ) {
+			if ( ! empty( $t->element_id ) ) {
+				rocket_clean_post( (int) $t->element_id );
+			}
+		}
+	}
+}, 30 );
 
 function rooty_vtq_gia_tu( $pid ) {
 	$tu = (int) ( function_exists( 'get_field' ) ? rooty_vtq_f( 'rt_vtq_gia_tu', $pid ) : 0 );
@@ -2722,12 +2776,12 @@ function rooty_vtq_tao_don_ajax() {
 	$data = array();
 	parse_str( wp_unslash( (string) $_POST['formData'] ), $data );
 	$pid = (int) ( $data['proId'] ?? 0 );
+	if ( ( $data['submitType'] ?? '' ) === 'checkout' && rooty_sp_ngung( $pid ) ) {
+		wp_send_json_error( array( 'status' => rooty_vtq_t( 'Dịch vụ này hiện ngưng bán. Vui lòng chọn dịch vụ khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' ) ) );
+	}
 	if ( ( $data['submitType'] ?? '' ) !== 'checkout' || 'product' !== get_post_type( $pid ) || ! rooty_vtq_goi( $pid ) ) {
 		rooty_vtq_chan_0d( $data, $pid ); // tour / combo / vé cũ: theme tính giá, chỉ chặn đơn 0 đ
 		return; // không phải vé giao diện mới → theme xử lý
-	}
-	if ( rooty_vtq_ngung( $pid ) ) {
-		wp_send_json_error( array( 'status' => rooty_vtq_t( 'Vé này hiện ngưng bán. Vui lòng chọn vé khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' ) ) );
 	}
 	$combo = sanitize_text_field( (string) ( $data['typeCombo'] ?? '' ) );
 	// Số khách cao tuổi: trang ghép «· <nhãn>: N × giá» vào tên gói (theme chỉ nhận NL / TE); chỉ lấy N, giá tính lại
