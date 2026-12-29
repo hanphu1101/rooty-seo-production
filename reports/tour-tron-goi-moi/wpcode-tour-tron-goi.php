@@ -983,9 +983,8 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
 .rt-v2 .rt-ngung-gia{color:#b42318!important}
 
-/* Khung «Bao gồm / Chưa bao gồm»: nền kem nhạt (chị Hân 29/12/2026) */
-.rt-v2 .rt-bg-hop { background: #FFFAF3 !important; border-color: #F3E3CC !important; }
-.rt-v2 .rt-bg-hop > .border-t { border-color: #F3E3CC !important; }
+/* Khung «Bao gồm / Chưa bao gồm» (chị Hân 29/12/2026): phần «Bao gồm» giữ nền như cũ, chỉ phần «Chưa bao gồm» nền kem nhạt */
+.rt-v2 .rt-bg-hop > .border-t { background: #FFFAF3; border: 1px solid #F3E3CC !important; border-radius: 10px; padding: 10px 12px !important; margin-top: 10px; }
 /* Điện thoại — gọn như trang Tour trong ngày (chị Hân 29/12/2026): thẻ 2 cột kiểu Klook, thanh mục dính ở trang chi tiết,
    nút chat nổi trên thanh đặt. Dùng chung: trang chủ, Tour trọn gói, Combo (reports/mobile-chung, các build.py chèn vào CSS trang). */
 .rt-mnav { display: none; }
