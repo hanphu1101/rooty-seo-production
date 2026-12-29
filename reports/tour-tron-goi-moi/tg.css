@@ -40,3 +40,7 @@
 .rt-v2 .rt-ngung-tin{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:13px;line-height:1.5;font-weight:600}
 .rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
 .rt-v2 .rt-ngung-gia{color:#b42318!important}
+
+/* Khung «Bao gồm / Chưa bao gồm»: nền kem nhạt (chị Hân 29/12/2026) */
+.rt-v2 .rt-bg-hop { background: #FFFAF3 !important; border-color: #F3E3CC !important; }
+.rt-v2 .rt-bg-hop > .border-t { border-color: #F3E3CC !important; }
