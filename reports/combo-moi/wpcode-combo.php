@@ -90,6 +90,7 @@ function rooty_cb_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
+			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_cb_ngung', $p->ID ),
 			'ct'    => rooty_cb_ct( $p->ID ),
 		);
 	}
@@ -217,6 +218,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rtcb_sp_bat', 'name' => 'rt_cb_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết combo theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rtcb_sp_ngung', 'name' => 'rt_cb_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
+				'instructions' => 'Bật: thẻ combo ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
 		),
 	) );
 	acf_add_local_field_group( array(
@@ -241,6 +244,10 @@ add_action( 'acf/init', function () {
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 12 combo. */
+add_filter( 'acf/prepare_field/key=field_rtcb_sp_ngung', function ( $field ) {
+	global $post;
+	return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
+} );
 add_filter( 'acf/prepare_field/key=field_rtcb_sp_bat', function ( $field ) {
 	global $post;
 	return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
@@ -604,6 +611,12 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-cb-bg p { margin: 0 0 4px; }
 .rt-v2 .rt-cb-bg ul { list-style: none; padding: 0; margin: 0; }
 .rt-v2 .rt-cb-bg a { color: #1f6f68; text-decoration: underline; }
+
+/* Ngưng bán (ô trong khung «giao diện mới» của sản phẩm) */
+.rt-sp-ngung #td-btn-hold,.rt-sp-ngung #td-btn-consult,.rt-sp-ngung #cd-btn-hold,.rt-sp-ngung #cd-btn-consult,.rt-sp-ngung #mob-btn-hold,.rt-sp-ngung #mob-btn-consult{display:none!important}
+.rt-v2 .rt-ngung-tin{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:13px;line-height:1.5;font-weight:600}
+.rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
+.rt-v2 .rt-ngung-gia{color:#b42318!important}
 RTCB;
 ?>
 </style>
@@ -2514,7 +2527,7 @@ window.__tailwindConfig = {
             <div class="mt-auto pt-3.5 border-t border-slate-100 flex items-end justify-between gap-2">
               <div>
                 <div class="text-[11px] text-slate-400 font-medium">Giá Combo từ</div>
-                <strong class="text-lg sm:text-xl font-extrabold text-rose-600">${fmtVND(c.price)}</strong>
+                <strong class="text-lg sm:text-xl font-extrabold text-rose-600${c.ngung ? ' rt-ngung-gia' : ''}">${c.ngung ? 'Ngưng bán' : fmtVND(c.price)}</strong>
               </div>
               <button type="button" data-href="${c.url}" onclick="location.href=this.dataset.href" class="px-3.5 py-2 rounded-xl bg-brand text-white text-xs font-extrabold hover:bg-brand-dark transition whitespace-nowrap">
                 Chọn KS &amp; Đặt →
@@ -5326,7 +5339,7 @@ window.__tailwindConfig = {
     var n = /4N3Đ|4 ngày/i.test(p.name) ? 3 : (/2N1Đ|2 ngày/i.test(p.name) ? 1 : 2);
     var bac = /Wyndham|Vinpearl|Grand World|Vin\b|Bắc/i.test(p.name + ' ' + p.items.join(' '));
     var ks = PARTNER_HOTELS.filter(function (h) { return (p.name + ' ' + p.items.join(' ')).indexOf(h.name) >= 0; })[0];
-    COMBOS.push({ id: 'cb' + (i + 1), slug: p.slug, ct: p.ct || {}, days: p.days || [], ksThat: !!ks, code: 'RT-CB' + (i + 1), url: p.url, imgs: p.imgs, title: p.name,
+    COMBOS.push({ id: 'cb' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_CB_SP || {})[p.slug] || {}).ngung, days: p.days || [], ksThat: !!ks, code: 'RT-CB' + (i + 1), url: p.url, imgs: p.imgs, title: p.name,
       duration: (n + 1) + 'N' + n + 'Đ', nights: n, area: ks ? ks.area : (bac ? 'Bắc Đảo' : 'Nam Đảo'), defaultHotelId: ks ? ks.id : (bac ? 'aurora' : 'venice'),
       badge: p.tag || 'Combo', price: p.price, tags: p.items.slice(0, 3), img: p.imgs[0] });
   });
@@ -5543,6 +5556,21 @@ window.__tailwindConfig = {
   if (typeof renderComboCatalog === 'function' && document.getElementById('comboCatalogGrid')) renderComboCatalog();
 })();
 
+
+/* Ô «Ngưng bán» của sản phẩm (chị Hân 29/12/2026): khoá giữ chỗ / tư vấn, hiện thông báo */
+window.addEventListener('DOMContentLoaded', function () {
+  var s = (window.RT_CB_SP || {})[window.RT_CB_CHI_TIET];
+  if (!s || !s.ngung) return;
+  document.documentElement.classList.add('rt-sp-ngung');
+  window.openBookingModal = function () {};
+  var tin = '<p class="rt-ngung-tin">Combo này hiện ngưng bán. Vui lòng chọn combo khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.</p><a class="rt-ngung-goi" href="tel:0886068886">📞 Liên hệ Rooty Trip</a>';
+  ['td-btn-hold', 'cd-btn-hold'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b && !b.parentNode.querySelector('.rt-ngung-tin')) b.insertAdjacentHTML('beforebegin', tin);
+  });
+  var m = document.getElementById('mob-btn-hold');
+  if (m && !m.parentNode.querySelector('.rt-ngung-goi')) m.insertAdjacentHTML('afterend', '<a class="rt-ngung-goi" href="tel:0886068886">📞 Ngưng bán · Gọi Rooty</a>');
+});
 
 /* ================= Rooty · Combo giao diện mới trên rootytrip.com ================= */
 function rtCbE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

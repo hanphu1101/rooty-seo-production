@@ -69,6 +69,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
+			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_tg_ngung', $p->ID ),
 			'lt'    => rooty_tg_lt( $p->ID ),
 			'ct'    => rooty_tg_ct( $p->ID ),
 		);
@@ -99,6 +100,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rttg_sp_bat', 'name' => 'rt_tg_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết tour theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rttg_sp_ngung', 'name' => 'rt_tg_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
+				'instructions' => 'Bật: thẻ tour ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
 		),
 	) );
 } );
@@ -593,6 +596,10 @@ add_action( 'acf/input/admin_footer', function () {
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
+add_filter( 'acf/prepare_field/key=field_rttg_sp_ngung', function ( $field ) {
+	global $post;
+	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
+} );
 add_filter( 'acf/prepare_field/key=field_rttg_sp_bat', function ( $field ) {
 	global $post;
 	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;

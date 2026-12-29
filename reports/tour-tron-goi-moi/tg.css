@@ -34,3 +34,9 @@
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
 /* Link «Xem phòng & giá» dưới ô chọn khách sạn (mục phân bổ khách sạn) */
 .rt-v2 .rt-ks-xem a { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #1f6f68; text-decoration: underline; }
+
+/* Ngưng bán (ô trong khung «giao diện mới» của sản phẩm) */
+.rt-sp-ngung #td-btn-hold,.rt-sp-ngung #td-btn-consult,.rt-sp-ngung #cd-btn-hold,.rt-sp-ngung #cd-btn-consult,.rt-sp-ngung #mob-btn-hold,.rt-sp-ngung #mob-btn-consult{display:none!important}
+.rt-v2 .rt-ngung-tin{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:13px;line-height:1.5;font-weight:600}
+.rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
+.rt-v2 .rt-ngung-gia{color:#b42318!important}

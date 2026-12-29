@@ -68,6 +68,7 @@ function rooty_tg_sp() {
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
+			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_tg_ngung', $p->ID ),
 			'lt'    => rooty_tg_lt( $p->ID ),
 			'ct'    => rooty_tg_ct( $p->ID ),
 		);
@@ -98,6 +99,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rttg_sp_bat', 'name' => 'rt_tg_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết tour theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rttg_sp_ngung', 'name' => 'rt_tg_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
+				'instructions' => 'Bật: thẻ tour ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
 		),
 	) );
 } );
@@ -592,6 +595,10 @@ add_action( 'acf/input/admin_footer', function () {
 } );
 
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
+add_filter( 'acf/prepare_field/key=field_rttg_sp_ngung', function ( $field ) {
+	global $post;
+	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
+} );
 add_filter( 'acf/prepare_field/key=field_rttg_sp_bat', function ( $field ) {
 	global $post;
 	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
@@ -969,6 +976,12 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
 /* Link «Xem phòng & giá» dưới ô chọn khách sạn (mục phân bổ khách sạn) */
 .rt-v2 .rt-ks-xem a { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #1f6f68; text-decoration: underline; }
+
+/* Ngưng bán (ô trong khung «giao diện mới» của sản phẩm) */
+.rt-sp-ngung #td-btn-hold,.rt-sp-ngung #td-btn-consult,.rt-sp-ngung #cd-btn-hold,.rt-sp-ngung #cd-btn-consult,.rt-sp-ngung #mob-btn-hold,.rt-sp-ngung #mob-btn-consult{display:none!important}
+.rt-v2 .rt-ngung-tin{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:13px;line-height:1.5;font-weight:600}
+.rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
+.rt-v2 .rt-ngung-gia{color:#b42318!important}
 RTTG;
 ?>
 </style>
@@ -2701,7 +2714,7 @@ window.__tailwindConfig = {
             <div class="mt-auto pt-3.5 border-t border-slate-100 flex items-end justify-between gap-2">
               <div>
                 <div class="text-[11px] text-slate-400 font-medium">Giá Land Tour từ</div>
-                <strong class="text-lg sm:text-xl font-extrabold text-rose-600">${fmtVND(t.price)}</strong>
+                <strong class="text-lg sm:text-xl font-extrabold text-rose-600${t.ngung ? ' rt-ngung-gia' : ''}">${t.ngung ? 'Ngưng bán' : fmtVND(t.price)}</strong>
               </div>
               <button type="button" data-href="${t.url}" onclick="location.href=this.dataset.href" class="px-3.5 py-2 rounded-xl bg-brand text-white text-xs font-extrabold hover:bg-brand-dark transition whitespace-nowrap">
                 Xem lịch trình →
@@ -5608,7 +5621,7 @@ window.__tailwindConfig = {
   TOURS.length = 0;
   TG.tours.forEach(function (p, i) {
     var tau = /Vé Tàu/i.test(p.name);
-    TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, code: p.code || ('RT-TG' + (i + 1)), url: p.url, tiers: p.tiers, basePrice: p.price,
+    TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_TG_SP || {})[p.slug] || {}).ngung, code: p.code || ('RT-TG' + (i + 1)), url: p.url, tiers: p.tiers, basePrice: p.price,
       title: p.name, badge: p.tag && p.tag !== p.code ? p.tag : (p.code ? 'Mã ' + p.code : 'Tour trọn gói'), badgeColor: 'bg-brand-accent',
       duration: /4N3Đ|4 ngày/i.test(p.name) ? '4N3Đ' : '3N2Đ', transport: tau ? 'Vé Tàu' : 'Land Tour', origin: tau ? 'Rạch Giá / Hà Tiên' : 'Phú Quốc',
       hotel: p.code ? 'Chưa gồm khách sạn · Rooty báo giá phòng' : 'Khách sạn theo chương trình', price: p.price,
@@ -5842,6 +5855,21 @@ window.__tailwindConfig = {
   if (typeof renderTourCatalog === 'function' && document.getElementById('tourCatalogGrid')) renderTourCatalog();
 })();
 
+
+/* Ô «Ngưng bán» của sản phẩm (chị Hân 29/12/2026): khoá giữ chỗ / tư vấn, hiện thông báo */
+window.addEventListener('DOMContentLoaded', function () {
+  var s = (window.RT_TG_SP || {})[window.RT_TG_CHI_TIET];
+  if (!s || !s.ngung) return;
+  document.documentElement.classList.add('rt-sp-ngung');
+  window.openBookingModal = function () {};
+  var tin = '<p class="rt-ngung-tin">Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.</p><a class="rt-ngung-goi" href="tel:0886068886">📞 Liên hệ Rooty Trip</a>';
+  ['td-btn-hold', 'cd-btn-hold'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b && !b.parentNode.querySelector('.rt-ngung-tin')) b.insertAdjacentHTML('beforebegin', tin);
+  });
+  var m = document.getElementById('mob-btn-hold');
+  if (m && !m.parentNode.querySelector('.rt-ngung-goi')) m.insertAdjacentHTML('afterend', '<a class="rt-ngung-goi" href="tel:0886068886">📞 Ngưng bán · Gọi Rooty</a>');
+});
 
 /* ---- Nội dung trang danh mục từ CMS (window.RT_TG_DS); ô trống giữ mặc định của mẫu ---- */
 function rtDsE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

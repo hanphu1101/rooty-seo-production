@@ -170,7 +170,26 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
   })();
 ''')
 js = thay(js, "COMBOS.push({ id: 'cb' + (i + 1), code: 'RT-CB' + (i + 1), url: p.url,",
-          "COMBOS.push({ id: 'cb' + (i + 1), slug: p.slug, ct: p.ct || {}, days: p.days || [], ksThat: !!ks, code: 'RT-CB' + (i + 1), url: p.url,")
+          "COMBOS.push({ id: 'cb' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_CB_SP || {})[p.slug] || {}).ngung, days: p.days || [], ksThat: !!ks, code: 'RT-CB' + (i + 1), url: p.url,")
+# Ô «Ngưng bán» (chị Hân 29/12/2026): thẻ danh mục ghi «Ngưng bán» thay giá; trang chi tiết khoá giữ chỗ / tư vấn
+js = thay(js, "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600\">${fmtVND(c.price)}</strong>",
+          "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600${c.ngung ? ' rt-ngung-gia' : ''}\">${c.ngung ? 'Ngưng bán' : fmtVND(c.price)}</strong>")
+js += r"""
+/* Ô «Ngưng bán» của sản phẩm (chị Hân 29/12/2026): khoá giữ chỗ / tư vấn, hiện thông báo */
+window.addEventListener('DOMContentLoaded', function () {
+  var s = (window.RT_CB_SP || {})[window.RT_CB_CHI_TIET];
+  if (!s || !s.ngung) return;
+  document.documentElement.classList.add('rt-sp-ngung');
+  window.openBookingModal = function () {};
+  var tin = '<p class="rt-ngung-tin">Combo này hiện ngưng bán. Vui lòng chọn combo khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.</p><a class="rt-ngung-goi" href="tel:0886068886">📞 Liên hệ Rooty Trip</a>';
+  ['td-btn-hold', 'cd-btn-hold'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b && !b.parentNode.querySelector('.rt-ngung-tin')) b.insertAdjacentHTML('beforebegin', tin);
+  });
+  var m = document.getElementById('mob-btn-hold');
+  if (m && !m.parentNode.querySelector('.rt-ngung-goi')) m.insertAdjacentHTML('afterend', '<a class="rt-ngung-goi" href="tel:0886068886">📞 Ngưng bán · Gọi Rooty</a>');
+});
+"""
 # 2) thẻ combo → trang sản phẩm thật (giữ kiểu nút / khung ảnh của bản local; tên combo là link thật)
 js = thay(js, """<div class="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer group" onclick="openComboDetail('${c.id}')">""",
           """<div class="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer group" data-href="${c.url}" onclick="location.href=this.dataset.href">""")

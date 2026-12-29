@@ -139,7 +139,26 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
     });
   })();
 ''')
-js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, code:")
+js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_TG_SP || {})[p.slug] || {}).ngung, code:")
+# Ô «Ngưng bán» (chị Hân 29/12/2026): thẻ danh mục ghi «Ngưng bán» thay giá; trang chi tiết khoá giữ chỗ / tư vấn
+js = thay(js, "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600\">${fmtVND(t.price)}</strong>",
+          "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600${t.ngung ? ' rt-ngung-gia' : ''}\">${t.ngung ? 'Ngưng bán' : fmtVND(t.price)}</strong>")
+js += r"""
+/* Ô «Ngưng bán» của sản phẩm (chị Hân 29/12/2026): khoá giữ chỗ / tư vấn, hiện thông báo */
+window.addEventListener('DOMContentLoaded', function () {
+  var s = (window.RT_TG_SP || {})[window.RT_TG_CHI_TIET];
+  if (!s || !s.ngung) return;
+  document.documentElement.classList.add('rt-sp-ngung');
+  window.openBookingModal = function () {};
+  var tin = '<p class="rt-ngung-tin">Tour này hiện ngưng bán. Vui lòng chọn tour khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.</p><a class="rt-ngung-goi" href="tel:0886068886">📞 Liên hệ Rooty Trip</a>';
+  ['td-btn-hold', 'cd-btn-hold'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b && !b.parentNode.querySelector('.rt-ngung-tin')) b.insertAdjacentHTML('beforebegin', tin);
+  });
+  var m = document.getElementById('mob-btn-hold');
+  if (m && !m.parentNode.querySelector('.rt-ngung-goi')) m.insertAdjacentHTML('afterend', '<a class="rt-ngung-goi" href="tel:0886068886">📞 Ngưng bán · Gọi Rooty</a>');
+});
+"""
 js = thay(js, "highlights6: p.items.slice(0, 6)", "highlights6: (p.noi_bat || p.items).slice(0, 6)")
 # 2) thẻ tour → trang sản phẩm thật (giữ kiểu nút / khung ảnh của bản local; tên tour là link thật)
 js = thay(js, """<div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" onclick="openTourDetail('${t.id}')">""",

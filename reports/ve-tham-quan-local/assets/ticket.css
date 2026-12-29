@@ -818,3 +818,8 @@
 .rt-ticket-detail .rt-tom-ngay { color: #31827b; }
 .rt-ticket-detail .rt-tom p { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0; font-size: 14px; color: #122226; }
 .rt-ticket-detail .rt-tom p strong { font-weight: 700; white-space: nowrap; }
+
+/* Ngưng bán (ô CMS tab ①) */
+.rt-ticket-v2 .rt-ngung{color:#b42318}
+.rt-ticket-v2 .rt-ngung-tin{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:14px;line-height:1.5}
+.rt-ticket-v2 .rt-choose:disabled{background:#e5e7eb;color:#6b7280;border-color:#e5e7eb;cursor:not-allowed}
