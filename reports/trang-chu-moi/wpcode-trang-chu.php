@@ -3622,6 +3622,21 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
 
 
 (function () {
+  var g = document.querySelector('.rt-v2 .quick-services-grid');
+  if (!g) return;
+  var dung = false, huong = 1, t;
+  ['touchstart', 'pointerdown', 'wheel', 'mouseenter'].forEach(function (e) {
+    g.addEventListener(e, function () { dung = true; clearTimeout(t); t = setTimeout(function () { dung = false; }, 6000); }, { passive: true });
+  });
+  setInterval(function () {
+    if (dung || window.innerWidth >= 960 || g.scrollWidth <= g.clientWidth + 4 || document.hidden) return;
+    var c = g.querySelector('.qs-card'), buoc = c ? c.offsetWidth + 10 : 180, max = g.scrollWidth - g.clientWidth;
+    if (g.scrollLeft >= max - 4) huong = -1; else if (g.scrollLeft <= 4) huong = 1;
+    g.scrollBy({ left: huong * buoc, behavior: 'smooth' });
+  }, 2500);
+})();
+
+(function () {
   var cf = document.querySelector('.rt-tg-cf7 form.wpcf7-form');
   var key = cf && cf.querySelector('[data-sitekey]') ? cf.querySelector('[data-sitekey]').getAttribute('data-sitekey') : '';
   var $ = function (id) { return document.getElementById(id); };

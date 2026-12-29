@@ -294,6 +294,7 @@ function rtCbDoi() {
     var g = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
     var doi = rtCbDoi(), c = activeCombo;
     if (!doi && !c.ksThat) g('cd-sb-tier', 'Khách sạn theo chương trình combo · Rooty xác nhận');
+    var muaNl = 0; document.querySelectorAll('.cd-addon-chk:checked').forEach(function (k) { muaNl += parseInt(k.dataset.price, 10) || 0; });
     if (doi) {
       // Giá dự kiến khi đổi khách sạn / số đêm (chị Hân 29/12/2026): giá combo × người lớn + chênh «giá từ/đêm» (giá bán công khai) giữa
       // khách sạn khách chọn và khách sạn gốc của combo × số phòng (2 người lớn / phòng). Thiếu «giá từ» → Rooty báo giá.
@@ -303,7 +304,7 @@ function rtCbDoi() {
         if ((moi && !moi.rtGia) || (cu0 && !cu0.rtGia)) du = false;
         else chenh += (moi ? moi.rtGia : 0) - (cu0 ? cu0.rtGia : 0);
       }
-      var phong = Math.max(1, Math.ceil((comboPax.adult || 1) / 2)), tong = du ? comboPax.adult * c.price + chenh * phong : 0;
+      var phong = Math.max(1, Math.ceil((comboPax.adult || 1) / 2)), tong = du ? comboPax.adult * (c.price + muaNl) + chenh * phong : 0;
       if (du && tong > 0) {
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: giá dự kiến theo giá phòng từ, Rooty xác nhận lại');
         g('cd-sb-unit', fmtVND(Math.round(tong / comboPax.adult)));
@@ -311,17 +312,18 @@ function rtCbDoi() {
       } else if (c.price) {
         // khách sạn chưa có «giá từ» công khai: vẫn hiện giá từ (giá combo × người lớn), chênh lệch phòng Rooty báo lại
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: chưa gồm chênh lệch giá phòng, Rooty báo lại');
-        g('cd-sb-unit', 'Từ ' + fmtVND(c.price));
-        g('cd-sb-total', 'Từ ' + fmtVND(comboPax.adult * c.price) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', 'Từ ' + fmtVND(comboPax.adult * c.price));
+        g('cd-sb-unit', 'Từ ' + fmtVND(c.price + muaNl));
+        g('cd-sb-total', 'Từ ' + fmtVND(comboPax.adult * (c.price + muaNl)) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', 'Từ ' + fmtVND(comboPax.adult * (c.price + muaNl)));
       } else {
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: Rooty báo giá lại');
         g('cd-sb-unit', 'Liên hệ');
         g('cd-sb-total', 'Rooty báo giá'); g('mob-bar-total', 'Rooty báo giá');
       }
     }
-    var them = document.querySelectorAll('.cd-addon-chk:checked').length;
+    var chua = [].filter.call(document.querySelectorAll('.cd-addon-chk:checked'), function (k) { return !(parseInt(k.dataset.price, 10) > 0); }).length;
     var tr = document.getElementById('cd-sb-flight');
-    if (tr && them) tr.textContent = tr.textContent + ' · Vé mua kèm: Rooty báo giá';
+    if (tr && muaNl) tr.textContent = tr.textContent + ' · Vé mua kèm +' + fmtVND(muaNl) + '/người lớn';
+    if (tr && chua) tr.textContent = tr.textContent + ' · Vé mua kèm: Rooty báo giá';
     // Khách sạn từng đêm trong hộp tóm tắt kèm giá từ (giá bán công khai, không cộng vào tổng)
     var t = document.getElementById('cd-sb-nights-summary');
     if (t) t.innerHTML = comboNightsConfig.map(function (n, i) {
@@ -515,6 +517,18 @@ document.addEventListener('DOMContentLoaded', function () {
   dung();
   new MutationObserver(dung).observe(p, { childList: true });
 });
+"""
+# Mục 4 mua kèm vé / tour (chị Hân 29/12/2026): giá bán người lớn đang hiện trên web (window.RT_CB_MUA) → hiện giá, cộng vào tổng / người lớn
+js += r"""
+(function () {
+  var M = window.RT_CB_MUA || {};
+  [].forEach.call(document.querySelectorAll('.cd-addon-chk'), function (k) {
+    var x = M[k.dataset.name]; if (!x || !x.gia) return;
+    k.dataset.price = String(x.gia);
+    var o = k.closest('label') && k.closest('label').querySelector('span.font-extrabold');
+    if (o) { o.textContent = '+' + fmtVND(x.gia) + '/người lớn'; o.className = 'font-extrabold text-rose-600 text-right'; }
+  });
+})();
 """
 # Vé tàu (chị Hân 29/12/2026): giá + giờ Superdong nhập ở page 2496 tab «Vé tàu» (window.RT_TG_TAU, như trang tour trọn gói) thay giá tự đặt của mẫu;
 # cộng vé tàu khứ hồi (người lớn + giá vé trẻ em) vào tổng combo

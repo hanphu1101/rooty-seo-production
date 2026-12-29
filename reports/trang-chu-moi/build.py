@@ -108,6 +108,23 @@ js = js[:a] + r"""  var anhHero = [D.tickets[0] && D.tickets[0].img, D.tickets[5
 """ + js[b:]
 js = thay(js, "  if (tt) tt.textContent = 'Khám Phá Phú Quốc Cuối Năm';\n  if (tm) tm.textContent = 'Đặt tour sớm – ưu đãi tốt, tận hưởng biển đảo Phú Quốc dịp cuối năm!';",
           "  if (tt && D.tieu_de && D.tieu_de.title) tt.textContent = D.tieu_de.title;\n  if (tm && D.tieu_de && D.tieu_de.desc) tm.textContent = D.tieu_de.desc;")
+# Điện thoại: dải 5 lối tắt dưới banner bị cắt → tự chạy tới lui từng ô (chị Hân 29/12/2026); khách chạm / vuốt thì dừng 6 giây
+js += r"""
+(function () {
+  var g = document.querySelector('.rt-v2 .quick-services-grid');
+  if (!g) return;
+  var dung = false, huong = 1, t;
+  ['touchstart', 'pointerdown', 'wheel', 'mouseenter'].forEach(function (e) {
+    g.addEventListener(e, function () { dung = true; clearTimeout(t); t = setTimeout(function () { dung = false; }, 6000); }, { passive: true });
+  });
+  setInterval(function () {
+    if (dung || window.innerWidth >= 960 || g.scrollWidth <= g.clientWidth + 4 || document.hidden) return;
+    var c = g.querySelector('.qs-card'), buoc = c ? c.offsetWidth + 10 : 180, max = g.scrollWidth - g.clientWidth;
+    if (g.scrollLeft >= max - 4) huong = -1; else if (g.scrollLeft <= 4) huong = 1;
+    g.scrollBy({ left: huong * buoc, behavior: 'smooth' });
+  }, 2500);
+})();
+"""
 # Form «Tư vấn» → Contact Form 7 #83196 (form ẩn, Turnstile); yêu cầu chưa phải xác nhận
 js += r"""
 (function () {

@@ -130,6 +130,34 @@ function rooty_cb_ct( $id ) {
 	return (object) $out;
 }
 
+/** Mục 4 «Mua kèm vé vui chơi & tour đảo» (chị Hân 29/12/2026): giá bán người lớn đang hiện trên web — vé: «giá từ» trang vé (snippet #87722), tour: giá sản phẩm.
+ *  Khoá = data-name của ô chọn. Sản phẩm ngưng bán / chưa có giá → không có giá (trang ghi «Rooty báo giá»). */
+function rooty_cb_mua() {
+	$ds  = array(
+		'Vé Cáp treo Hòn Thơm 2 chiều' => array( 've', 've-cap-treo-hon-thom' ),
+		'Vé VinWonders & Thủy cung'    => array( 've', 've-vinwonders-phu-quoc' ),
+		'Tour Cano 3 Đảo'              => array( 'tour', 'tour-cano-3-dao-phu-quoc' ),
+		'Show Symphony of the Sea'     => array( 've', 've-symphony-of-the-sea' ),
+	);
+	$out = array();
+	foreach ( $ds as $ten => $x ) {
+		$p = get_page_by_path( $x[1], OBJECT, 'product' );
+		if ( ! $p || 'publish' !== $p->post_status || ( function_exists( 'rooty_sp_ngung' ) && rooty_sp_ngung( $p->ID ) ) ) {
+			continue;
+		}
+		$gia = 0;
+		if ( 've' === $x[0] && function_exists( 'rooty_vtq_gia_tu' ) ) {
+			$gia = (int) rooty_vtq_gia_tu( $p->ID );
+		} elseif ( function_exists( 'wc_get_product' ) && ( $sp = wc_get_product( $p->ID ) ) ) {
+			$gia = (int) round( (float) $sp->get_price() );
+		}
+		if ( $gia > 0 ) {
+			$out[ $ten ] = array( 'gia' => $gia, 'url' => get_permalink( $p ) );
+		}
+	}
+	return $out;
+}
+
 /** Khách sạn từ «Khách sạn (trang chi tiết)» (CPT khach_san, snippet #88156) cho mục phân bổ khách sạn: tên mã, khu, địa chỉ, sao, giá từ (giá bán công khai), link khi đã đăng. */
 function rooty_cb_ks() {
 	$out = array();
@@ -684,6 +712,7 @@ RTCB;
 <script>window.RT_CB_SP = <?php echo wp_json_encode( rooty_cb_sp(), $j ); ?>;
 window.RT_CB_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
 <?php if ( '' !== $slug ) : ?>window.RT_CB_KS = <?php echo wp_json_encode( rooty_cb_ks(), $j ); ?>;
+window.RT_CB_MUA = <?php echo wp_json_encode( rooty_cb_mua(), $j ); ?>;
 <?php if ( function_exists( 'rooty_tg_tau' ) ) : // giá + giờ tàu nhập ở page 2496 tab «Vé tàu (dùng cho mọi tour)» — snippet tour trọn gói #89496 ?>window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), $j ); ?>;<?php endif; ?><?php else : ?>window.RT_CB_DS = <?php echo wp_json_encode( rooty_cb_ds_nd( (string) $loc ), $j ); ?>;<?php endif; ?></script>
 <script id="rt-cb-phu">
 <?php echo <<<'RTCB'
@@ -5688,6 +5717,7 @@ function rtCbDoi() {
     var g = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
     var doi = rtCbDoi(), c = activeCombo;
     if (!doi && !c.ksThat) g('cd-sb-tier', 'Khách sạn theo chương trình combo · Rooty xác nhận');
+    var muaNl = 0; document.querySelectorAll('.cd-addon-chk:checked').forEach(function (k) { muaNl += parseInt(k.dataset.price, 10) || 0; });
     if (doi) {
       // Giá dự kiến khi đổi khách sạn / số đêm (chị Hân 29/12/2026): giá combo × người lớn + chênh «giá từ/đêm» (giá bán công khai) giữa
       // khách sạn khách chọn và khách sạn gốc của combo × số phòng (2 người lớn / phòng). Thiếu «giá từ» → Rooty báo giá.
@@ -5697,7 +5727,7 @@ function rtCbDoi() {
         if ((moi && !moi.rtGia) || (cu0 && !cu0.rtGia)) du = false;
         else chenh += (moi ? moi.rtGia : 0) - (cu0 ? cu0.rtGia : 0);
       }
-      var phong = Math.max(1, Math.ceil((comboPax.adult || 1) / 2)), tong = du ? comboPax.adult * c.price + chenh * phong : 0;
+      var phong = Math.max(1, Math.ceil((comboPax.adult || 1) / 2)), tong = du ? comboPax.adult * (c.price + muaNl) + chenh * phong : 0;
       if (du && tong > 0) {
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: giá dự kiến theo giá phòng từ, Rooty xác nhận lại');
         g('cd-sb-unit', fmtVND(Math.round(tong / comboPax.adult)));
@@ -5705,17 +5735,18 @@ function rtCbDoi() {
       } else if (c.price) {
         // khách sạn chưa có «giá từ» công khai: vẫn hiện giá từ (giá combo × người lớn), chênh lệch phòng Rooty báo lại
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: chưa gồm chênh lệch giá phòng, Rooty báo lại');
-        g('cd-sb-unit', 'Từ ' + fmtVND(c.price));
-        g('cd-sb-total', 'Từ ' + fmtVND(comboPax.adult * c.price) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', 'Từ ' + fmtVND(comboPax.adult * c.price));
+        g('cd-sb-unit', 'Từ ' + fmtVND(c.price + muaNl));
+        g('cd-sb-total', 'Từ ' + fmtVND(comboPax.adult * (c.price + muaNl)) + (comboPax.child + comboPax.infant ? ' + trẻ em' : '')); g('mob-bar-total', 'Từ ' + fmtVND(comboPax.adult * (c.price + muaNl)));
       } else {
         g('cd-sb-tier', 'Đổi khách sạn / số đêm: Rooty báo giá lại');
         g('cd-sb-unit', 'Liên hệ');
         g('cd-sb-total', 'Rooty báo giá'); g('mob-bar-total', 'Rooty báo giá');
       }
     }
-    var them = document.querySelectorAll('.cd-addon-chk:checked').length;
+    var chua = [].filter.call(document.querySelectorAll('.cd-addon-chk:checked'), function (k) { return !(parseInt(k.dataset.price, 10) > 0); }).length;
     var tr = document.getElementById('cd-sb-flight');
-    if (tr && them) tr.textContent = tr.textContent + ' · Vé mua kèm: Rooty báo giá';
+    if (tr && muaNl) tr.textContent = tr.textContent + ' · Vé mua kèm +' + fmtVND(muaNl) + '/người lớn';
+    if (tr && chua) tr.textContent = tr.textContent + ' · Vé mua kèm: Rooty báo giá';
     // Khách sạn từng đêm trong hộp tóm tắt kèm giá từ (giá bán công khai, không cộng vào tổng)
     var t = document.getElementById('cd-sb-nights-summary');
     if (t) t.innerHTML = comboNightsConfig.map(function (n, i) {
@@ -5909,6 +5940,16 @@ document.addEventListener('DOMContentLoaded', function () {
   dung();
   new MutationObserver(dung).observe(p, { childList: true });
 });
+
+(function () {
+  var M = window.RT_CB_MUA || {};
+  [].forEach.call(document.querySelectorAll('.cd-addon-chk'), function (k) {
+    var x = M[k.dataset.name]; if (!x || !x.gia) return;
+    k.dataset.price = String(x.gia);
+    var o = k.closest('label') && k.closest('label').querySelector('span.font-extrabold');
+    if (o) { o.textContent = '+' + fmtVND(x.gia) + '/người lớn'; o.className = 'font-extrabold text-rose-600 text-right'; }
+  });
+})();
 
 (function () {
   var T = window.RT_TG_TAU || {}, ds = T.ds || [];

@@ -131,6 +131,34 @@ function rooty_cb_ct( $id ) {
 	return (object) $out;
 }
 
+/** Mục 4 «Mua kèm vé vui chơi & tour đảo» (chị Hân 29/12/2026): giá bán người lớn đang hiện trên web — vé: «giá từ» trang vé (snippet #87722), tour: giá sản phẩm.
+ *  Khoá = data-name của ô chọn. Sản phẩm ngưng bán / chưa có giá → không có giá (trang ghi «Rooty báo giá»). */
+function rooty_cb_mua() {
+	$ds  = array(
+		'Vé Cáp treo Hòn Thơm 2 chiều' => array( 've', 've-cap-treo-hon-thom' ),
+		'Vé VinWonders & Thủy cung'    => array( 've', 've-vinwonders-phu-quoc' ),
+		'Tour Cano 3 Đảo'              => array( 'tour', 'tour-cano-3-dao-phu-quoc' ),
+		'Show Symphony of the Sea'     => array( 've', 've-symphony-of-the-sea' ),
+	);
+	$out = array();
+	foreach ( $ds as $ten => $x ) {
+		$p = get_page_by_path( $x[1], OBJECT, 'product' );
+		if ( ! $p || 'publish' !== $p->post_status || ( function_exists( 'rooty_sp_ngung' ) && rooty_sp_ngung( $p->ID ) ) ) {
+			continue;
+		}
+		$gia = 0;
+		if ( 've' === $x[0] && function_exists( 'rooty_vtq_gia_tu' ) ) {
+			$gia = (int) rooty_vtq_gia_tu( $p->ID );
+		} elseif ( function_exists( 'wc_get_product' ) && ( $sp = wc_get_product( $p->ID ) ) ) {
+			$gia = (int) round( (float) $sp->get_price() );
+		}
+		if ( $gia > 0 ) {
+			$out[ $ten ] = array( 'gia' => $gia, 'url' => get_permalink( $p ) );
+		}
+	}
+	return $out;
+}
+
 /** Khách sạn từ «Khách sạn (trang chi tiết)» (CPT khach_san, snippet #88156) cho mục phân bổ khách sạn: tên mã, khu, địa chỉ, sao, giá từ (giá bán công khai), link khi đã đăng. */
 function rooty_cb_ks() {
 	$out = array();
@@ -294,6 +322,7 @@ RTCB;
 <script>window.RT_CB_SP = <?php echo wp_json_encode( rooty_cb_sp(), $j ); ?>;
 window.RT_CB_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
 <?php if ( '' !== $slug ) : ?>window.RT_CB_KS = <?php echo wp_json_encode( rooty_cb_ks(), $j ); ?>;
+window.RT_CB_MUA = <?php echo wp_json_encode( rooty_cb_mua(), $j ); ?>;
 <?php if ( function_exists( 'rooty_tg_tau' ) ) : // giá + giờ tàu nhập ở page 2496 tab «Vé tàu (dùng cho mọi tour)» — snippet tour trọn gói #89496 ?>window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), $j ); ?>;<?php endif; ?><?php else : ?>window.RT_CB_DS = <?php echo wp_json_encode( rooty_cb_ds_nd( (string) $loc ), $j ); ?>;<?php endif; ?></script>
 <script id="rt-cb-phu">
 <?php echo <<<'RTCB'
