@@ -1664,12 +1664,14 @@ RTTG;
           <!-- MỤC 4: ĐIỂM NHẤN TRẢI NGHIỆM & LỊCH TRÌNH CHI TIẾT 3N2Đ -->
           <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-              <span>✨</span> 4. Điểm nhấn trải nghiệm &amp; Lịch trình chi tiết từng ngày
+              <span>✨</span> 4. Điểm nhấn trải nghiệm
             </h2>
-            <div id="td-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6"></div>
+            <div id="td-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </section>
 
-            <div class="flex items-center justify-between gap-2 mb-3 pt-4 border-t border-slate-100">
-              <h3 class="text-base font-extrabold text-slate-900">🗺️ Chương trình tham quan chi tiết (Accordion)</h3>
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span>🗺️</span> 5. Lịch trình chi tiết từng ngày</h2>
               <button type="button" id="td-toggle-days-btn" onclick="toggleAllTourDays()" class="px-3 py-1.5 rounded-lg bg-brand-light text-brand text-xs font-extrabold hover:bg-emerald-100 transition">
                 Thu gọn tất cả
               </button>
@@ -1679,7 +1681,7 @@ RTTG;
 
           <!-- MỤC 5: BAO GỒM / KHÔNG BAO GỒM & QUY ĐỊNH TRẺ EM -->
           <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
-            <h2 class="text-lg font-extrabold text-slate-900">📋 5. Dịch vụ Bao gồm, Không bao gồm &amp; Quy định Trẻ em</h2>
+            <h2 class="text-lg font-extrabold text-slate-900">📋 6. Dịch vụ Bao gồm, Không bao gồm &amp; Quy định Trẻ em</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
                 <h3 class="font-extrabold text-brand mb-2">✅ Giá tour bao gồm:</h3>

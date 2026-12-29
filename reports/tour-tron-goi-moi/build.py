@@ -85,6 +85,23 @@ toast = khoi(v2, '<div id="toastBox"')
 ct = thay(ct, '<section id="page-tour-detail" class="page-view hidden">', '<section id="page-tour-detail" class="page-view">')
 ct = thay(ct, """<button type="button" onclick="switchPage('tour-catalog')" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</button>""",
           """<a href="/tour-phu-quoc-tron-goi/" class="font-bold text-brand hover:underline">← Tour Phú Quốc trọn gói</a>""")
+# Chị Hân 29/12/2026: tách «Điểm nhấn trải nghiệm» và «Lịch trình chi tiết từng ngày» thành 2 mục riêng (đánh lại số mục sau)
+ct = thay(ct, """              <span>✨</span> 4. Điểm nhấn trải nghiệm &amp; Lịch trình chi tiết từng ngày
+            </h2>
+            <div id="td-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6"></div>
+
+            <div class="flex items-center justify-between gap-2 mb-3 pt-4 border-t border-slate-100">
+              <h3 class="text-base font-extrabold text-slate-900">🗺️ Chương trình tham quan chi tiết (Accordion)</h3>
+              <button""", """              <span>✨</span> 4. Điểm nhấn trải nghiệm
+            </h2>
+            <div id="td-highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </section>
+
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span>🗺️</span> 5. Lịch trình chi tiết từng ngày</h2>
+              <button""")
+ct = thay(ct, "📋 5. Dịch vụ Bao gồm", "📋 6. Dịch vụ Bao gồm")
 # Mã tiếp nhận giả «RT-HOLD-2026» → bỏ
 hop = re.sub(r'\s*<span id="successCodeBadge"[^>]*>.*?</span>', '', hop, count=1, flags=re.S)
 assert 'successCodeBadge' not in hop and 'RT-HOLD' not in hop
