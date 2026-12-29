@@ -258,6 +258,8 @@ function rooty_tg_o_ct() {
 				array( 'key' => 'field_rttg_rieng_so', 'name' => 'so', 'label' => 'Số khách', 'type' => 'number', 'min' => 1, 'required' => 1 ),
 				array( 'key' => 'field_rttg_rieng_gia', 'name' => 'gia', 'label' => 'Giá mỗi khách (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
 			) ),
+		array( 'key' => 'field_rttg_rieng_dan', 'name' => 'rt_tg_rieng_dan', 'label' => 'Dán bảng giá tour riêng từ wiki (nhanh)', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '',
+			'instructions' => 'Bôi đen bảng «GIÁ TOUR RIÊNG» trên wiki (cột Số khách + Giá, kể cả 2 cột song song), Ctrl+C rồi dán vào đây, bấm Update: bảng bên trên tự điền lại, ô này tự xoá. Dòng «Từ 43 khách · báo giá» tự đặt số khách tối đa 42.' ),
 		array( 'key' => 'field_rttg_rieng_max', 'name' => 'rt_tg_rieng_max', 'label' => 'Số khách tối đa theo bảng', 'type' => 'number', 'min' => 1, 'wrapper' => array( 'width' => 25 ),
 			'instructions' => 'Đông hơn = Rooty báo giá. Trống = dòng cuối áp cho mọi đoàn lớn hơn (vd «Từ 38 vé»).' ),
 		array( 'key' => 'field_rttg_rieng_duoi', 'name' => 'rt_tg_rieng_duoi', 'label' => 'Đoàn ít hơn dòng đầu', 'type' => 'select', 'wrapper' => array( 'width' => 25 ),
@@ -273,6 +275,8 @@ function rooty_tg_o_ct() {
 				array( 'key' => 'field_rttg_ghep_den', 'name' => 'den', 'label' => 'Đến (trống = trở lên)', 'type' => 'number', 'min' => 1 ),
 				array( 'key' => 'field_rttg_ghep_gia', 'name' => 'gia', 'label' => 'Giá người lớn (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
 			) ),
+		array( 'key' => 'field_rttg_ghep_dan', 'name' => 'rt_tg_ghep_dan', 'label' => 'Dán bảng giá tour ghép từ wiki (nhanh)', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '',
+			'instructions' => 'Dán các dòng bậc giá (vd «1–5 khách  4.050.000», «Trên 15 khách  3.750.000»), bấm Update: bảng bên trên tự điền lại, ô này tự xoá.' ),
 		array( 'key' => 'field_rttg_ghep_luy', 'name' => 'rt_tg_ghep_luy', 'label' => 'Tính lũy tiến theo thứ tự vé người lớn', 'type' => 'true_false', 'ui' => 1,
 			'instructions' => 'Bật (vd CT3): 7 vé = 5 vé × giá bậc 1 + 2 vé × giá bậc 2; chỉ đếm người lớn. Tắt: cả đoàn tính theo một bậc (người lớn + trẻ em).' ),
 		array( 'key' => 'field_rttg_ma', 'name' => 'rt_tg_ma', 'label' => 'Mã tour (vd CT3)', 'type' => 'text', 'instructions' => 'Trống = lấy theo nhãn Single Product nếu nhãn dạng CT…' ),
@@ -289,6 +293,66 @@ function rooty_tg_o_ct() {
 		),
 	);
 }
+
+/* Ô «Dán bảng từ wiki»: tách số khách + giá rồi ghi vào bảng giá tour riêng / tour ghép, xoá ô dán (chị Hân 29/12/2026: 39 dòng giá nhập tay quá nhiều). */
+add_action( 'acf/save_post', function ( $id ) {
+	if ( ! is_numeric( $id ) || ! rooty_tg_la_tour( (int) $id ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	$so = function ( $s ) { return (int) preg_replace( '/\D/', '', $s ); };
+	$dan = trim( (string) get_field( 'rt_tg_rieng_dan', $id ) );
+	if ( '' !== $dan ) {
+		$rows = array();
+		$max  = 0;
+		// mỗi cặp «N khách|vé … giá» (bảng wiki có 2 cột song song nên một dòng có thể chứa 2 cặp)
+		preg_match_all( '/(?:Từ\s+)?(\d{1,3})(?:\s*[–-]\s*\d{1,3})?\s*(?:khách|vé)\s*[\t |,;]*\s*(Điều hành báo giá|báo giá|Không bán|[\d][\d.,]{4,})/iu', $dan, $m, PREG_SET_ORDER );
+		foreach ( $m as $x ) {
+			if ( preg_match( '/báo giá/iu', $x[2] ) ) {
+				$max = (int) $x[1] - 1;
+			} elseif ( ! preg_match( '/Không bán/iu', $x[2] ) ) {
+				$rows[ (int) $x[1] ] = $so( $x[2] );
+			}
+		}
+		if ( $rows ) {
+			ksort( $rows );
+			$out = array();
+			foreach ( $rows as $k => $g ) {
+				$out[] = array( 'so' => $k, 'gia' => $g );
+			}
+			update_field( 'field_rttg_rieng', $out, $id );
+			if ( $max ) {
+				update_field( 'field_rttg_rieng_max', $max, $id );
+			}
+		}
+		update_field( 'field_rttg_rieng_dan', '', $id );
+	}
+	$dan = trim( (string) get_field( 'rt_tg_ghep_dan', $id ) );
+	if ( '' !== $dan ) {
+		$out = array();
+		foreach ( preg_split( '/\R/', $dan ) as $l ) {
+			if ( ! preg_match( '/^(.*?(?:khách|vé))\s*[\t |,;]*\s*([\d][\d.,]{4,})/iu', trim( $l ), $x ) || ! preg_match_all( '/\d+/', $x[1], $n ) ) {
+				continue;
+			}
+			$n = array_map( 'intval', $n[0] );
+			if ( preg_match( '/trên/iu', $x[1] ) ) {
+				$tu = $n[0] + 1; $den = '';
+			} elseif ( preg_match( '/dưới/iu', $x[1] ) ) { // «Từ dưới 5 vé» = 1–5 khách (bảng 03.2)
+				$tu = 1; $den = $n[0];
+			} elseif ( preg_match( '/^từ/iu', trim( $x[1] ) ) && 1 === count( $n ) ) {
+				$tu = $n[0]; $den = '';
+			} elseif ( count( $n ) >= 2 ) {
+				$tu = $n[0]; $den = $n[1];
+			} else {
+				$tu = 1; $den = $n[0];
+			}
+			$out[] = array( 'tu' => $tu, 'den' => $den, 'gia' => $so( $x[2] ) );
+		}
+		if ( $out ) {
+			update_field( 'field_rttg_ghep', $out, $id );
+		}
+		update_field( 'field_rttg_ghep_dan', '', $id );
+	}
+}, 20 );
 
 /** Lịch trình nhập theo ngày / mốc (ô «Lịch trình (giao diện mới)»); rỗng = trang lấy lịch trình Single Product. */
 function rooty_tg_lt( $id ) {
