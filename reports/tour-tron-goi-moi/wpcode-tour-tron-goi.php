@@ -156,6 +156,28 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
+/** Khách sạn từ «Khách sạn (trang chi tiết)» (CPT khach_san, snippet #88156) cho mục phân bổ khách sạn: tên mã, khu, địa chỉ, sao, giá từ (giá bán công khai), link khi đã đăng. */
+function rooty_tg_ks() {
+	$out = array();
+	if ( ! post_type_exists( 'khach_san' ) || ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( get_posts( array( 'post_type' => 'khach_san', 'post_status' => array( 'publish', 'draft', 'pending' ), 'numberposts' => -1 ) ) as $p ) {
+		$phong = array_filter( (array) get_field( 'ks_phong', $p->ID ), 'is_array' );
+		$gia   = function_exists( 'rooty_ks_gia_tu' ) ? array_filter( array_map( 'rooty_ks_gia_tu', $phong ) ) : array();
+		$ma    = (string) get_post_meta( $p->ID, 'ks_ma', true );
+		$out[] = array(
+			'ma'   => '' !== $ma ? $ma : html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
+			'khu'  => trim( (string) get_field( 'ks_khu', $p->ID ) ),
+			'dc'   => trim( (string) get_field( 'ks_dia_chi', $p->ID ) ),
+			'sao'  => (int) get_field( 'ks_sao', $p->ID ),
+			'gia'  => $gia ? (int) min( $gia ) : 0,
+			'url'  => 'publish' === $p->post_status ? get_permalink( $p ) : ( current_user_can( 'edit_post', $p->ID ) ? get_preview_post_link( $p ) : '' ),
+		);
+	}
+	return $out;
+}
+
 /** Chuyến tàu (page 2496, tab «Vé tàu») cho mục vé của trang chi tiết tour. */
 function rooty_tg_tau() {
 	$out = array( 'ds' => array(), 'ghi' => '' );
@@ -932,12 +954,15 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
 /* Hộp tóm tắt tour: hiện khách sạn từng đêm (bản mẫu ẩn bằng .rt-v2 div:has(> #td-sb-nights-summary)) */
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
+/* Link «Xem phòng & giá» dưới ô chọn khách sạn (mục phân bổ khách sạn) */
+.rt-v2 .rt-ks-xem a { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #1f6f68; text-decoration: underline; }
 RTTG;
 ?>
 </style>
 <script>window.RT_TG_SP = <?php echo wp_json_encode( rooty_tg_sp(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
 window.RT_TG_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
 window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
+<?php if ( '' !== $slug ) : ?>window.RT_TG_KS = <?php echo wp_json_encode( rooty_tg_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?>
 <?php if ( '' === $slug ) : ?>window.RT_TG_DS = <?php echo wp_json_encode( rooty_tg_ds_nd(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?></script>
 <script id="rt-tg-phu">
 <?php echo <<<'RTTG'
@@ -6100,6 +6125,50 @@ function rtLT(t) {
     var g = function (id) { return document.getElementById(id); }, t = g('td-sb-total'), n = t ? parseInt(t.textContent.replace(/\D/g, ''), 10) : 0;
     if (n > 0) { t.textContent = fmtVND(n + them); if (g('mob-bar-total')) g('mob-bar-total').textContent = fmtVND(n + them); }
     if (g('td-sb-trans')) g('td-sb-trans').textContent = 'Vé tàu khứ hồi +' + fmtVND(them);
+  };
+})();
+
+(function () {
+  var K = window.RT_TG_KS || [];
+  if (!K.length || typeof PARTNER_HOTELS === 'undefined') return;
+  var khuCua = function (k) { return /Bắc Đảo|Vinpearl|Gành Dầu|Bãi Dài|Grand World/i.test(k) ? 'Bắc Đảo' : (/An Thới|Địa Trung Hải|Sunset|Hòn Thơm|Bãi Khem|Bãi Sao/i.test(k) ? 'Nam Đảo' : ''); };
+  var co = {};
+  PARTNER_HOTELS.forEach(function (h) {
+    var x = K.filter(function (k) { return k.ma === h.name; })[0];
+    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; co[x.ma] = 1; }
+  });
+  K.forEach(function (x, i) {
+    var khu = khuCua(x.khu + ' ' + x.dc);
+    if (co[x.ma] || !khu) return;
+    PARTNER_HOTELS.push({ id: 'cpt' + i, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
+      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url });
+  });
+  var tim = function (id) { return PARTNER_HOTELS.filter(function (h) { return h.id === id; })[0]; };
+  var dep = function (box) {
+    if (!box) return;
+    [].forEach.call(box.querySelectorAll('select'), function (s) {
+      [].forEach.call(s.options, function (o) {
+        var h = tim(o.value); if (!h) return;
+        o.textContent = h.name + (h.rtGia ? ' · từ ' + fmtVND(h.rtGia) + '/đêm' : ' (Rooty báo giá)');
+      });
+      var h = tim(s.value), the = s.parentElement, l = the.querySelector('.rt-ks-xem');
+      if (!l) { l = document.createElement('div'); l.className = 'rt-ks-xem'; the.appendChild(l); }
+      l.innerHTML = h && h.rtUrl ? '<a href="' + h.rtUrl + '" target="_blank" rel="noopener">Xem phòng & giá →</a>' : '';
+    });
+  };
+  if (typeof renderNightHotelCards === 'function') {
+    var cuK = renderNightHotelCards;
+    window.renderNightHotelCards = function (id) { cuK.apply(this, arguments); dep(document.getElementById(id)); };
+  }
+  var cu = window.updateTourStickyBox;
+  if (typeof cu !== 'function') return;
+  window.updateTourStickyBox = function () {
+    cu.apply(this, arguments);
+    var t = document.getElementById('td-sb-nights-summary');
+    if (t && typeof tourNightsConfig !== 'undefined') t.innerHTML = tourNightsConfig.map(function (n, i) {
+      var h = tim(n.hotelId) || {};
+      return '<div class="flex justify-between gap-2"><span class="text-slate-500 font-semibold">Đêm ' + (i + 1) + ' (' + n.area + '):</span><span class="text-right">' + (h.name || '—') + (h.rtGia ? '<br><span class="text-[11px] text-brand">từ ' + fmtVND(h.rtGia) + '/đêm</span>' : '') + '</span></div>';
+    }).join('');
   };
 })();
 

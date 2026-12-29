@@ -32,3 +32,5 @@
 .rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
 /* Hộp tóm tắt tour: hiện khách sạn từng đêm (bản mẫu ẩn bằng .rt-v2 div:has(> #td-sb-nights-summary)) */
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
+/* Link «Xem phòng & giá» dưới ô chọn khách sạn (mục phân bổ khách sạn) */
+.rt-v2 .rt-ks-xem a { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #1f6f68; text-decoration: underline; }

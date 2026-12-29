@@ -526,6 +526,52 @@ js += r"""
   };
 })();
 """
+# Khách sạn mục 2 nối «Khách sạn (trang chi tiết)» (chị Hân 29/12/2026): giá từ (giá bán công khai) + link xem phòng; thêm KS chỉ có trang chi tiết (khu Bắc / Nam Đảo)
+js += r"""
+(function () {
+  var K = window.RT_TG_KS || [];
+  if (!K.length || typeof PARTNER_HOTELS === 'undefined') return;
+  var khuCua = function (k) { return /Bắc Đảo|Vinpearl|Gành Dầu|Bãi Dài|Grand World/i.test(k) ? 'Bắc Đảo' : (/An Thới|Địa Trung Hải|Sunset|Hòn Thơm|Bãi Khem|Bãi Sao/i.test(k) ? 'Nam Đảo' : ''); };
+  var co = {};
+  PARTNER_HOTELS.forEach(function (h) {
+    var x = K.filter(function (k) { return k.ma === h.name; })[0];
+    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; co[x.ma] = 1; }
+  });
+  K.forEach(function (x, i) {
+    var khu = khuCua(x.khu + ' ' + x.dc);
+    if (co[x.ma] || !khu) return;
+    PARTNER_HOTELS.push({ id: 'cpt' + i, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
+      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url });
+  });
+  var tim = function (id) { return PARTNER_HOTELS.filter(function (h) { return h.id === id; })[0]; };
+  var dep = function (box) {
+    if (!box) return;
+    [].forEach.call(box.querySelectorAll('select'), function (s) {
+      [].forEach.call(s.options, function (o) {
+        var h = tim(o.value); if (!h) return;
+        o.textContent = h.name + (h.rtGia ? ' · từ ' + fmtVND(h.rtGia) + '/đêm' : ' (Rooty báo giá)');
+      });
+      var h = tim(s.value), the = s.parentElement, l = the.querySelector('.rt-ks-xem');
+      if (!l) { l = document.createElement('div'); l.className = 'rt-ks-xem'; the.appendChild(l); }
+      l.innerHTML = h && h.rtUrl ? '<a href="' + h.rtUrl + '" target="_blank" rel="noopener">Xem phòng & giá →</a>' : '';
+    });
+  };
+  if (typeof renderNightHotelCards === 'function') {
+    var cuK = renderNightHotelCards;
+    window.renderNightHotelCards = function (id) { cuK.apply(this, arguments); dep(document.getElementById(id)); };
+  }
+  var cu = window.updateTourStickyBox;
+  if (typeof cu !== 'function') return;
+  window.updateTourStickyBox = function () {
+    cu.apply(this, arguments);
+    var t = document.getElementById('td-sb-nights-summary');
+    if (t && typeof tourNightsConfig !== 'undefined') t.innerHTML = tourNightsConfig.map(function (n, i) {
+      var h = tim(n.hotelId) || {};
+      return '<div class="flex justify-between gap-2"><span class="text-slate-500 font-semibold">Đêm ' + (i + 1) + ' (' + n.area + '):</span><span class="text-right">' + (h.name || '—') + (h.rtGia ? '<br><span class="text-[11px] text-brand">từ ' + fmtVND(h.rtGia) + '/đêm</span>' : '') + '</span></div>';
+    }).join('');
+  };
+})();
+"""
 # Bỏ «Tùy chọn gửi kèm phương tiện qua Phà Hà Tiên» (xe máy / ô tô) ở chi tiết tour
 js = thay(js, "      const hatienVehicleHtml = tourRouteKey === 'hatien' ? `", "      const hatienVehicleHtml = false ? `")
 js = thay(js, "(2h30p · Hỗ trợ chở xe máy & ô tô)", "(khoảng 2h30p)")

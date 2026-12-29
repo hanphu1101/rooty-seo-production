@@ -157,6 +157,28 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
+/** Khách sạn từ «Khách sạn (trang chi tiết)» (CPT khach_san, snippet #88156) cho mục phân bổ khách sạn: tên mã, khu, địa chỉ, sao, giá từ (giá bán công khai), link khi đã đăng. */
+function rooty_tg_ks() {
+	$out = array();
+	if ( ! post_type_exists( 'khach_san' ) || ! function_exists( 'get_field' ) ) {
+		return $out;
+	}
+	foreach ( get_posts( array( 'post_type' => 'khach_san', 'post_status' => array( 'publish', 'draft', 'pending' ), 'numberposts' => -1 ) ) as $p ) {
+		$phong = array_filter( (array) get_field( 'ks_phong', $p->ID ), 'is_array' );
+		$gia   = function_exists( 'rooty_ks_gia_tu' ) ? array_filter( array_map( 'rooty_ks_gia_tu', $phong ) ) : array();
+		$ma    = (string) get_post_meta( $p->ID, 'ks_ma', true );
+		$out[] = array(
+			'ma'   => '' !== $ma ? $ma : html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
+			'khu'  => trim( (string) get_field( 'ks_khu', $p->ID ) ),
+			'dc'   => trim( (string) get_field( 'ks_dia_chi', $p->ID ) ),
+			'sao'  => (int) get_field( 'ks_sao', $p->ID ),
+			'gia'  => $gia ? (int) min( $gia ) : 0,
+			'url'  => 'publish' === $p->post_status ? get_permalink( $p ) : ( current_user_can( 'edit_post', $p->ID ) ? get_preview_post_link( $p ) : '' ),
+		);
+	}
+	return $out;
+}
+
 /** Chuyến tàu (page 2496, tab «Vé tàu») cho mục vé của trang chi tiết tour. */
 function rooty_tg_tau() {
 	$out = array( 'ds' => array(), 'ghi' => '' );
@@ -601,6 +623,7 @@ RTTG;
 <script>window.RT_TG_SP = <?php echo wp_json_encode( rooty_tg_sp(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
 window.RT_TG_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
 window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
+<?php if ( '' !== $slug ) : ?>window.RT_TG_KS = <?php echo wp_json_encode( rooty_tg_ks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?>
 <?php if ( '' === $slug ) : ?>window.RT_TG_DS = <?php echo wp_json_encode( rooty_tg_ds_nd(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?></script>
 <script id="rt-tg-phu">
 <?php echo <<<'RTTG'
