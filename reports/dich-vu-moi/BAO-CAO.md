@@ -1,6 +1,6 @@
 # Trang «Dịch vụ» giao diện mới — 26/12/2026
 
-**Trang:** page 88153 «Dịch vụ du lịch Phú Quốc», URL /dich-vu/ — **NHÁP** (chỉ người đăng nhập xem: https://rootytrip.com/dich-vu/?preview=true). Chị duyệt rồi mới đăng.
+**Trang:** page 88153 «Dịch vụ du lịch Phú Quốc», URL /dich-vu/ — **ĐÃ ĐĂNG 29/12/2026** (chị Hân: «bật giao diện cho khách»). Rank Math: tiêu đề «Dịch Vụ Du Lịch Phú Quốc: Khách Sạn, Vé Máy Bay, Thuê Xe | Rooty Trip», mô tả + từ khoá «dịch vụ du lịch phú quốc». Menu Chính (28): mục «Dịch vụ» sau «Combo Phú Quốc», menu xổ Khách sạn & Resort · Vé máy bay · Thuê xe (/dich-vu/#…).
 **Snippet:** WPCode #88154 «Rooty · Trang Dịch vụ giao diện mới» (riêng), nguồn `reports/dich-vu-moi/` → `build.py` → `wpcode-dich-vu.php`.
 
 ## Chị Hân chốt (26/12/2026)
