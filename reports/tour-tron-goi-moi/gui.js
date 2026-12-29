@@ -33,7 +33,9 @@
     var tom = String($('modalSummaryRows').innerText || '').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{2,}/g, '\n').trim();
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', ten); set('dien-thoai', sdt);
-    set('noi-dung', ['[Tour trọn gói] ' + (tuVan() ? 'Tư vấn' : 'Giữ chỗ') + ' – ' + tour, '(' + location.href.split(/[?#]/)[0] + ')', tom,
+    var loai = window.rtLoai === 'rieng' ? 'Loại tour: Tour riêng (VIP)' : (window.rtLoai === 'ghep' ? 'Loại tour: Tour ghép' : '');
+    var tong = $('td-sb-total') ? 'Tổng dự kiến trên web: ' + $('td-sb-total').textContent.trim() : '';
+    set('noi-dung', ['[Tour trọn gói] ' + (tuVan() ? 'Tư vấn' : 'Giữ chỗ') + ' – ' + tour, '(' + location.href.split(/[?#]/)[0] + ')', loai, tom, tong,
       ghi ? 'Ghi chú của khách: ' + ghi : '', 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].filter(Boolean).join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {

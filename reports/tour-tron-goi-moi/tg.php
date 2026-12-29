@@ -224,6 +224,13 @@ function rooty_tg_o_ct() {
 				),
 			),
 		),
+		array( 'key' => 'field_rttg_tab_rieng', 'label' => 'Giá tour riêng (VIP)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_rieng', 'name' => 'rt_tg_rieng', 'label' => 'Giá tour riêng theo số khách trong đoàn', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm số khách',
+			'instructions' => 'Mỗi dòng: số khách trong đoàn (người lớn + trẻ em) và giá mỗi khách. Dòng số khách nhỏ nhất là mức tối thiểu: đoàn ít hơn trả bằng tổng tiền của mức đó. Đoàn lớn hơn dòng cuối = Rooty báo giá. Trẻ em tính theo % ở tab «4 ô đầu trang & giá». Ngày lễ: dòng «+ %» ở tab «Giá theo ngày đi» áp cả tour riêng. Có bảng này thì hộp đặt tour hiện nút chọn «Tour ghép / Tour riêng (VIP)».',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_rieng_so', 'name' => 'so', 'label' => 'Số khách', 'type' => 'number', 'min' => 1, 'required' => 1 ),
+				array( 'key' => 'field_rttg_rieng_gia', 'name' => 'gia', 'label' => 'Giá mỗi khách (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+			) ),
 		array( 'key' => 'field_rttg_tab_gnd', 'label' => 'Giá theo ngày đi', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_gnd', 'name' => 'rt_tg_gia_ngay', 'label' => 'Giá người lớn theo ngày đi', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
 			'instructions' => 'Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá sản phẩm. Theo tháng: vd 01/01/2027 – 31/01/2027. «Đến ngày» trống = từ «Từ ngày» trở đi. Dòng trên được ưu tiên. Trẻ em tự tính theo % ở tab «4 ô đầu trang & giá». Ngày không khớp dòng nào = giá sản phẩm WooCommerce.',
@@ -278,6 +285,14 @@ function rooty_tg_ct( $id ) {
 		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
 			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'kieu' => 'pt' === ( $r['kieu'] ?? '' ) ? 'pt' : 'gia', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
+	}
+	foreach ( (array) get_field( 'rt_tg_rieng', $id ) as $r ) {
+		if ( is_array( $r ) && (int) $r['so'] > 0 && (int) $r['gia'] > 0 ) {
+			$out['rieng'][] = array( (int) $r['so'], (int) $r['gia'] );
+		}
+	}
+	if ( ! empty( $out['rieng'] ) ) {
+		usort( $out['rieng'], function ( $a, $b ) { return $a[0] - $b[0]; } );
 	}
 	// Bậc giá theo số khách: «Loại gói dịch vụ» (type_product_tour) của Single Product, vd «Từ dưới 5 vé» = 1–5 khách (bảng giá 03.2), «Trên 15 vé» = từ 16 khách
 	foreach ( (array) get_field( 'type_product_tour', $id ) as $r ) {

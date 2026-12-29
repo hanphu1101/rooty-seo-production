@@ -256,9 +256,24 @@ function rtBac(t) {
 }
 /* Giá người lớn: bậc số khách (không có bậc = giá sản phẩm), rồi «Giá theo ngày đi»: giá cố định hoặc + % trên giá đó */
 function rtGiaNguoiLon(t) {
-  var b = rtBac(t), g = b ? b.gia : t.basePrice, r = rtGiaNgay(t, tourDateObj && tourDateObj.iso);
+  var r = rtGiaNgay(t, tourDateObj && tourDateObj.iso), g;
+  if (window.rtLoai === 'rieng') { // tour riêng: giá mỗi khách theo số khách trong đoàn; ngày lễ chỉ cộng %
+    var x = rtRieng(t);
+    g = x.gia || t.basePrice;
+    return r && r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : g;
+  }
+  var b = rtBac(t);
+  g = b ? b.gia : t.basePrice;
   if (!r) return g;
   return r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : r.gia;
+}
+/* Tour riêng (VIP, bảng giá 03.2): giá mỗi khách theo đúng số khách (người lớn + trẻ em); dưới mức thấp nhất trả bằng tổng tiền của mức thấp nhất; quá bảng = Rooty báo giá */
+function rtRieng(t) {
+  var ds = (t && t.ct && t.ct.rieng) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+  if (!ds.length) return {};
+  if (n < ds[0][0]) return { gia: ds[0][0] * ds[0][1] / Math.max(n, 1), it: ds[0][0], goc: ds[0][1] };
+  for (var i = 0; i < ds.length; i++) if (ds[i][0] === n) return { gia: ds[i][1] };
+  return n > ds[ds.length - 1][0] ? { bao: true } : {};
 }
 /* Ghi bậc số khách + «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá */
 (function () {
@@ -266,7 +281,18 @@ function rtGiaNguoiLon(t) {
   if (typeof cu !== 'function') return;
   window.updateTourStickyBox = function () {
     cu.apply(this, arguments);
-    var b = rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    var rieng = window.rtLoai === 'rieng', b = rieng ? null : rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    if (rieng) {
+      var x = rtRieng(activeTour), n = (tourPax.adult || 0) + (tourPax.child || 0), tg = function (id, v) { var o = document.getElementById(id); if (o) o.textContent = v; };
+      dau += 'Tour riêng (VIP) · đoàn ' + n + ' khách · ';
+      if (x.it) {
+        var tong = x.it * x.goc * (r && r.kieu === 'pt' ? 1 + r.gia / 100 : 1);
+        tg('td-sb-total', fmtVND(Math.round(tong / 1000) * 1000)); tg('mob-bar-total', fmtVND(Math.round(tong / 1000) * 1000));
+        dau += 'Đoàn dưới ' + x.it + ' khách tính bằng tổng tiền mức ' + x.it + ' khách · ';
+      }
+      if (x.bao) { tg('td-sb-unit', 'Liên hệ'); tg('td-sb-total', 'Rooty báo giá'); tg('mob-bar-total', 'Rooty báo giá'); dau += 'Đoàn đông: Rooty Trip báo giá · '; }
+      if (r && r.kieu !== 'pt') r = null;
+    }
     if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
     if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
     if (e && dau) e.textContent = dau + e.textContent;
@@ -339,6 +365,21 @@ function rtCT(t) {
       if (!dong.length) dong = [te.innerHTML];
       qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong>' + dong.join('<br>');
     }
+  }
+  // Chọn Tour ghép / Tour riêng (VIP) — chỉ tour có bảng giá tour riêng trong CMS
+  var dem0 = document.getElementById('td-pax-adult'), khoi0 = dem0 && dem0.closest('[class~="space-y-2.5"]');
+  if (c.rieng && c.rieng.length && khoi0 && !document.getElementById('rt-loai')) {
+    window.rtLoai = 'ghep';
+    var lo = document.createElement('div');
+    lo.id = 'rt-loai'; lo.className = 'rt-loai';
+    lo.innerHTML = '<button type="button" data-loai="ghep" class="on">Tour ghép</button><button type="button" data-loai="rieng">Tour riêng (VIP)</button>';
+    khoi0.parentNode.insertBefore(lo, khoi0);
+    lo.addEventListener('click', function (ev) {
+      var bt = ev.target.closest('button'); if (!bt) return;
+      window.rtLoai = bt.dataset.loai;
+      [].forEach.call(lo.children, function (x) { x.classList.toggle('on', x === bt); });
+      updateTourStickyBox();
+    });
   }
   // ô chọn ngày được tạo sau khi trang dựng xong → chờ rồi dời lên đầu khối số khách
   var lan = 0;

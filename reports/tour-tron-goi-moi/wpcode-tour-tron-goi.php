@@ -223,6 +223,13 @@ function rooty_tg_o_ct() {
 				),
 			),
 		),
+		array( 'key' => 'field_rttg_tab_rieng', 'label' => 'Giá tour riêng (VIP)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_rieng', 'name' => 'rt_tg_rieng', 'label' => 'Giá tour riêng theo số khách trong đoàn', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm số khách',
+			'instructions' => 'Mỗi dòng: số khách trong đoàn (người lớn + trẻ em) và giá mỗi khách. Dòng số khách nhỏ nhất là mức tối thiểu: đoàn ít hơn trả bằng tổng tiền của mức đó. Đoàn lớn hơn dòng cuối = Rooty báo giá. Trẻ em tính theo % ở tab «4 ô đầu trang & giá». Ngày lễ: dòng «+ %» ở tab «Giá theo ngày đi» áp cả tour riêng. Có bảng này thì hộp đặt tour hiện nút chọn «Tour ghép / Tour riêng (VIP)».',
+			'sub_fields' => array(
+				array( 'key' => 'field_rttg_rieng_so', 'name' => 'so', 'label' => 'Số khách', 'type' => 'number', 'min' => 1, 'required' => 1 ),
+				array( 'key' => 'field_rttg_rieng_gia', 'name' => 'gia', 'label' => 'Giá mỗi khách (đ)', 'type' => 'number', 'min' => 0, 'required' => 1 ),
+			) ),
 		array( 'key' => 'field_rttg_tab_gnd', 'label' => 'Giá theo ngày đi', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_gnd', 'name' => 'rt_tg_gia_ngay', 'label' => 'Giá người lớn theo ngày đi', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
 			'instructions' => 'Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá sản phẩm. Theo tháng: vd 01/01/2027 – 31/01/2027. «Đến ngày» trống = từ «Từ ngày» trở đi. Dòng trên được ưu tiên. Trẻ em tự tính theo % ở tab «4 ô đầu trang & giá». Ngày không khớp dòng nào = giá sản phẩm WooCommerce.',
@@ -277,6 +284,14 @@ function rooty_tg_ct( $id ) {
 		if ( is_array( $r ) && ! empty( $r['tu'] ) && (int) $r['gia'] > 0 ) {
 			$out['gnd'][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'kieu' => 'pt' === ( $r['kieu'] ?? '' ) ? 'pt' : 'gia', 'gia' => (int) $r['gia'], 'ghi' => trim( (string) $r['ghi'] ) );
 		}
+	}
+	foreach ( (array) get_field( 'rt_tg_rieng', $id ) as $r ) {
+		if ( is_array( $r ) && (int) $r['so'] > 0 && (int) $r['gia'] > 0 ) {
+			$out['rieng'][] = array( (int) $r['so'], (int) $r['gia'] );
+		}
+	}
+	if ( ! empty( $out['rieng'] ) ) {
+		usort( $out['rieng'], function ( $a, $b ) { return $a[0] - $b[0]; } );
 	}
 	// Bậc giá theo số khách: «Loại gói dịch vụ» (type_product_tour) của Single Product, vd «Từ dưới 5 vé» = 1–5 khách (bảng giá 03.2), «Trên 15 vé» = từ 16 khách
 	foreach ( (array) get_field( 'type_product_tour', $id ) as $r ) {
@@ -782,6 +797,10 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-bang tr:first-child td, .rt-v2 .rt-bang th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
 .rt-v2 .rt-bang ul { list-style: none; padding: 0; margin: 0; }
 .rt-v2 .rt-bang li::before { content: '• '; }
+/* Chọn Tour ghép / Tour riêng (VIP) trong hộp đặt tour */
+.rt-v2 .rt-loai { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.rt-v2 .rt-loai button { padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: 800 13px 'Be Vietnam Pro', sans-serif; color: #334155; cursor: pointer; }
+.rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
 RTTG;
 ?>
 </style>
@@ -5703,9 +5722,24 @@ function rtBac(t) {
 }
 /* Giá người lớn: bậc số khách (không có bậc = giá sản phẩm), rồi «Giá theo ngày đi»: giá cố định hoặc + % trên giá đó */
 function rtGiaNguoiLon(t) {
-  var b = rtBac(t), g = b ? b.gia : t.basePrice, r = rtGiaNgay(t, tourDateObj && tourDateObj.iso);
+  var r = rtGiaNgay(t, tourDateObj && tourDateObj.iso), g;
+  if (window.rtLoai === 'rieng') { // tour riêng: giá mỗi khách theo số khách trong đoàn; ngày lễ chỉ cộng %
+    var x = rtRieng(t);
+    g = x.gia || t.basePrice;
+    return r && r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : g;
+  }
+  var b = rtBac(t);
+  g = b ? b.gia : t.basePrice;
   if (!r) return g;
   return r.kieu === 'pt' ? Math.round(g * (1 + r.gia / 100) / 1000) * 1000 : r.gia;
+}
+/* Tour riêng (VIP, bảng giá 03.2): giá mỗi khách theo đúng số khách (người lớn + trẻ em); dưới mức thấp nhất trả bằng tổng tiền của mức thấp nhất; quá bảng = Rooty báo giá */
+function rtRieng(t) {
+  var ds = (t && t.ct && t.ct.rieng) || [], n = (tourPax.adult || 0) + (tourPax.child || 0);
+  if (!ds.length) return {};
+  if (n < ds[0][0]) return { gia: ds[0][0] * ds[0][1] / Math.max(n, 1), it: ds[0][0], goc: ds[0][1] };
+  for (var i = 0; i < ds.length; i++) if (ds[i][0] === n) return { gia: ds[i][1] };
+  return n > ds[ds.length - 1][0] ? { bao: true } : {};
 }
 /* Ghi bậc số khách + «Giá ngày đi dd/mm/yyyy · ghi chú» trước dòng ghi chú dưới đơn giá */
 (function () {
@@ -5713,7 +5747,18 @@ function rtGiaNguoiLon(t) {
   if (typeof cu !== 'function') return;
   window.updateTourStickyBox = function () {
     cu.apply(this, arguments);
-    var b = rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    var rieng = window.rtLoai === 'rieng', b = rieng ? null : rtBac(activeTour), r = rtGiaNgay(activeTour, tourDateObj && tourDateObj.iso), e = document.getElementById('td-sb-breakdown-mini'), dau = '';
+    if (rieng) {
+      var x = rtRieng(activeTour), n = (tourPax.adult || 0) + (tourPax.child || 0), tg = function (id, v) { var o = document.getElementById(id); if (o) o.textContent = v; };
+      dau += 'Tour riêng (VIP) · đoàn ' + n + ' khách · ';
+      if (x.it) {
+        var tong = x.it * x.goc * (r && r.kieu === 'pt' ? 1 + r.gia / 100 : 1);
+        tg('td-sb-total', fmtVND(Math.round(tong / 1000) * 1000)); tg('mob-bar-total', fmtVND(Math.round(tong / 1000) * 1000));
+        dau += 'Đoàn dưới ' + x.it + ' khách tính bằng tổng tiền mức ' + x.it + ' khách · ';
+      }
+      if (x.bao) { tg('td-sb-unit', 'Liên hệ'); tg('td-sb-total', 'Rooty báo giá'); tg('mob-bar-total', 'Rooty báo giá'); dau += 'Đoàn đông: Rooty Trip báo giá · '; }
+      if (r && r.kieu !== 'pt') r = null;
+    }
     if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
     if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
     if (e && dau) e.textContent = dau + e.textContent;
@@ -5785,6 +5830,21 @@ function rtCT(t) {
       if (!dong.length) dong = [te.innerHTML];
       qd.innerHTML = '<strong class="text-slate-900 block mb-1">👶 Chính sách trẻ em:</strong>' + dong.join('<br>');
     }
+  }
+  // Chọn Tour ghép / Tour riêng (VIP) — chỉ tour có bảng giá tour riêng trong CMS
+  var dem0 = document.getElementById('td-pax-adult'), khoi0 = dem0 && dem0.closest('[class~="space-y-2.5"]');
+  if (c.rieng && c.rieng.length && khoi0 && !document.getElementById('rt-loai')) {
+    window.rtLoai = 'ghep';
+    var lo = document.createElement('div');
+    lo.id = 'rt-loai'; lo.className = 'rt-loai';
+    lo.innerHTML = '<button type="button" data-loai="ghep" class="on">Tour ghép</button><button type="button" data-loai="rieng">Tour riêng (VIP)</button>';
+    khoi0.parentNode.insertBefore(lo, khoi0);
+    lo.addEventListener('click', function (ev) {
+      var bt = ev.target.closest('button'); if (!bt) return;
+      window.rtLoai = bt.dataset.loai;
+      [].forEach.call(lo.children, function (x) { x.classList.toggle('on', x === bt); });
+      updateTourStickyBox();
+    });
   }
   // ô chọn ngày được tạo sau khi trang dựng xong → chờ rồi dời lên đầu khối số khách
   var lan = 0;
@@ -5886,7 +5946,9 @@ RTTG;
     var tom = String($('modalSummaryRows').innerText || '').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{2,}/g, '\n').trim();
     var set = function (n, v) { var el = cf.querySelector('[name="' + n + '"]'); if (el) el.value = v; };
     set('ho-ten', ten); set('dien-thoai', sdt);
-    set('noi-dung', ['[Tour trọn gói] ' + (tuVan() ? 'Tư vấn' : 'Giữ chỗ') + ' – ' + tour, '(' + location.href.split(/[?#]/)[0] + ')', tom,
+    var loai = window.rtLoai === 'rieng' ? 'Loại tour: Tour riêng (VIP)' : (window.rtLoai === 'ghep' ? 'Loại tour: Tour ghép' : '');
+    var tong = $('td-sb-total') ? 'Tổng dự kiến trên web: ' + $('td-sb-total').textContent.trim() : '';
+    set('noi-dung', ['[Tour trọn gói] ' + (tuVan() ? 'Tư vấn' : 'Giữ chỗ') + ' – ' + tour, '(' + location.href.split(/[?#]/)[0] + ')', loai, tom, tong,
       ghi ? 'Ghi chú của khách: ' + ghi : '', 'Họ tên: ' + ten, 'Điện thoại / Zalo: ' + sdt].filter(Boolean).join('\n'));
     var tok = cf.querySelector('[name="cf-turnstile-response"]');
     var di = function () {

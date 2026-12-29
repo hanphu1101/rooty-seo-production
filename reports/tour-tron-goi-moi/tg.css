@@ -26,3 +26,7 @@
 .rt-v2 .rt-bang tr:first-child td, .rt-v2 .rt-bang th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
 .rt-v2 .rt-bang ul { list-style: none; padding: 0; margin: 0; }
 .rt-v2 .rt-bang li::before { content: '• '; }
+/* Chọn Tour ghép / Tour riêng (VIP) trong hộp đặt tour */
+.rt-v2 .rt-loai { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.rt-v2 .rt-loai button { padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: 800 13px 'Be Vietnam Pro', sans-serif; color: #334155; cursor: pointer; }
+.rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
