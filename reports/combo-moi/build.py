@@ -505,8 +505,8 @@ assert len(slugs) == 12 and all(re.fullmatch(r'[a-z0-9-]+', s) for s in slugs)
 # ---------- Ghép ----------
 s = (D / 'cb.php').read_text(encoding='utf-8')
 for k, v in {'/*SLUGS*/': ', '.join("'" + x + "'" for x in slugs),
-             '/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + (D / 'cb.css').read_text(encoding='utf-8').rstrip(),
-             '/*PHU*/': phu, '/*BODY_DS*/': body_ds, '/*BODY_CT*/': body_ct, '/*JS*/': js.strip(),
+             '/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + (D / 'cb.css').read_text(encoding='utf-8').rstrip() + '\n' + (D.parent / 'mobile-chung' / 'dt.css').read_text(encoding='utf-8').rstrip(),
+             '/*PHU*/': phu, '/*BODY_DS*/': body_ds, '/*BODY_CT*/': body_ct, '/*JS*/': js.strip() + '\n' + (D.parent / 'mobile-chung' / 'dt.js').read_text(encoding='utf-8').rstrip(),
              '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip()}.items():
     assert s.count(k) == 1 and 'RTCB' not in v, k
     s = s.replace(k, v)

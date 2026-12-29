@@ -2158,6 +2158,44 @@ RTVTQ;
 .rt-ticket-v2 .rt-ngung{color:#b42318}
 .rt-ticket-v2 .rt-ngung-tin{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:14px;line-height:1.5}
 .rt-ticket-v2 .rt-choose:disabled{background:#e5e7eb;color:#6b7280;border-color:#e5e7eb;cursor:not-allowed}
+
+/* Điện thoại — gọn như trang Tour trong ngày (chị Hân 29/12/2026): thẻ vé 2 cột, ảnh vuông, tên 2 dòng, giá + nút; thanh «Giá từ · Chọn gói» dính dưới đáy trang vé */
+@media (max-width: 639px) {
+  .rt-ticket-catalog .rt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .rt-ticket-catalog .rt-card { border-radius: 12px; box-shadow: none; min-width: 0; }
+  .rt-ticket-catalog .rt-card:hover { transform: none; }
+  .rt-ticket-catalog .rt-card-img { aspect-ratio: 1 / 1; }
+  .rt-ticket-catalog .rt-badge { left: 6px; bottom: 6px; max-width: calc(100% - 12px); font-size: 10px; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-ticket-catalog .rt-hot { right: 6px; top: 6px; font-size: 10px; padding: 2px 7px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-ticket-catalog .rt-card-body { padding: 8px 10px 2px; }
+  .rt-ticket-catalog .rt-card-body h2 { font-size: 13.5px; line-height: 1.35; min-height: 36px; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-ticket-catalog :is(.rt-cat, .rt-tags, .rt-perk, .rt-from small) { display: none; }
+  .rt-ticket-catalog .rt-card-foot { padding: 4px 10px 10px; border-top: 0; background: #fff; align-items: center; gap: 6px; }
+  .rt-ticket-catalog .rt-from strong { font-size: 14.5px; white-space: nowrap; }
+  .rt-ticket-catalog .rt-card-cta { font-size: 0; padding: 6px 10px; border-radius: 8px; }
+  .rt-ticket-catalog .rt-card-cta::after { content: 'Đặt ngay'; font-size: 11.5px; }
+}
+.rt-ve-mbar { display: none; }
+/* Điện thoại / máy tính bảng: tên vé + giá ngay dưới ảnh, điểm nổi bật xuống sau (như Tour trong ngày) */
+@media (max-width: 1024px) {
+  .rt-ticket-detail .rt-top { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .rt-ticket-detail .rt-left { display: contents; }
+  .rt-ticket-detail .rt-gallery { order: 1; }
+  .rt-ticket-detail .rt-summary { order: 2; }
+  .rt-ticket-detail .rt-highlights { order: 3; }
+}
+@media (max-width: 767px) {
+  .rt-ve-mbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9980;
+    background: #fff; border-top: 1px solid #e2e8f0; box-shadow: 0 -6px 18px rgba(15, 23, 42, .08); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); transition: transform .2s ease; }
+  .rt-ve-mbar.an { transform: translateY(110%); }
+  .rt-ve-mbar small { display: block; font-size: 11px; color: #64748b; }
+  .rt-ve-mbar strong { font-size: 17px; font-weight: 800; color: #e05a44; line-height: 1.2; }
+  .rt-ve-mbar a { background: #31827b; color: #fff !important; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 10px; text-decoration: none; white-space: nowrap; }
+  html.rt-co-mbar :is(.gsb-buttons, #pancake-chat-plugin-root, .back-to-top) { bottom: 84px !important; }
+  html.rt-co-mbar .pc-contact-bar { bottom: 150px !important; }
+  .rt-ticket-detail { padding-bottom: 72px; }
+}
 RTVTQ;
 ?>
 </style>
@@ -2597,6 +2635,29 @@ RTVTQ;
     update();
   });
 
+})();
+
+/* Điện thoại: thanh «Giá từ · Chọn gói» dính dưới đáy trang vé (như Tour trong ngày, chị Hân 29/12/2026); ẩn khi đang ở khu chọn gói */
+(function () {
+  var main = document.querySelector('.rt-ticket-detail');
+  var cta = main && main.querySelector('.rt-price-cta');
+  if (!cta || main.classList.contains('rt-ve-ngung')) return;
+  var gia = cta.querySelector('strong'), nho = cta.querySelector('small'), nut = cta.querySelector('a.rt-btn');
+  var bar = document.createElement('div');
+  bar.className = 'rt-ve-mbar';
+  bar.innerHTML = '<div>' + (nho ? '<small>' + nho.textContent + '</small>' : '') + '<strong>' + (gia ? gia.textContent : '') + '</strong></div>' +
+    '<a href="#chon-goi">' + (window.RT_VTQ_T && window.RT_VTQ_T['Chọn gói'] ? window.RT_VTQ_T['Chọn gói'] : (document.documentElement.lang || 'vi').indexOf('vi') === 0 ? 'Chọn gói' : 'Select') + '</a>';
+  document.body.appendChild(bar);
+  document.documentElement.classList.add('rt-co-mbar');
+  var goi = document.getElementById('chon-goi');
+  var xem = function () {
+    var r = goi ? goi.getBoundingClientRect() : null, c = cta.getBoundingClientRect();
+    var an = c.bottom > 0 && c.top < window.innerHeight; // nút giá ở đầu trang còn thấy
+    if (r && r.top < window.innerHeight * 0.6 && r.bottom > 120) an = true; // đang ở khu chọn gói
+    bar.classList.toggle('an', an);
+  };
+  window.addEventListener('scroll', xem, { passive: true });
+  xem();
 })();
 RTVTQ;
 ?>

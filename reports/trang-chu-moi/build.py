@@ -180,8 +180,8 @@ doi_tac = tc['partners']
 s = (D / 'tc.php').read_text(encoding='utf-8')
 CSS_THEM = '.rt-tg-cf7 { position: absolute; left: -10000px; top: 0; width: 320px; height: 90px; overflow: hidden; }\n' \
            '.rt-v2 h1.hero-subtitle-bold { margin: 0; }\n'
-for k, v in {'/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + CSS_THEM,
-             '/*PHU*/': phu, '/*BODY*/': body, '/*JS*/': js.strip(),
+for k, v in {'/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + CSS_THEM + '\n' + (D.parent / 'mobile-chung' / 'dt.css').read_text(encoding='utf-8').rstrip(),
+             '/*PHU*/': phu, '/*BODY*/': body, '/*JS*/': js.strip() + '\n' + (D.parent / 'mobile-chung' / 'dt.js').read_text(encoding='utf-8').rstrip(),
              '/*GOOGLE*/': json.dumps(gg, ensure_ascii=False), '/*DOITAC*/': json.dumps(doi_tac, ensure_ascii=False)}.items():
     assert s.count(k) == 1 and 'RTTC' not in v, k
     s = s.replace(k, v)

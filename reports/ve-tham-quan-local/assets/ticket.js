@@ -432,3 +432,26 @@
   });
 
 })();
+
+/* Điện thoại: thanh «Giá từ · Chọn gói» dính dưới đáy trang vé (như Tour trong ngày, chị Hân 29/12/2026); ẩn khi đang ở khu chọn gói */
+(function () {
+  var main = document.querySelector('.rt-ticket-detail');
+  var cta = main && main.querySelector('.rt-price-cta');
+  if (!cta || main.classList.contains('rt-ve-ngung')) return;
+  var gia = cta.querySelector('strong'), nho = cta.querySelector('small'), nut = cta.querySelector('a.rt-btn');
+  var bar = document.createElement('div');
+  bar.className = 'rt-ve-mbar';
+  bar.innerHTML = '<div>' + (nho ? '<small>' + nho.textContent + '</small>' : '') + '<strong>' + (gia ? gia.textContent : '') + '</strong></div>' +
+    '<a href="#chon-goi">' + (window.RT_VTQ_T && window.RT_VTQ_T['Chọn gói'] ? window.RT_VTQ_T['Chọn gói'] : (document.documentElement.lang || 'vi').indexOf('vi') === 0 ? 'Chọn gói' : 'Select') + '</a>';
+  document.body.appendChild(bar);
+  document.documentElement.classList.add('rt-co-mbar');
+  var goi = document.getElementById('chon-goi');
+  var xem = function () {
+    var r = goi ? goi.getBoundingClientRect() : null, c = cta.getBoundingClientRect();
+    var an = c.bottom > 0 && c.top < window.innerHeight; // nút giá ở đầu trang còn thấy
+    if (r && r.top < window.innerHeight * 0.6 && r.bottom > 120) an = true; // đang ở khu chọn gói
+    bar.classList.toggle('an', an);
+  };
+  window.addEventListener('scroll', xem, { passive: true });
+  xem();
+})();

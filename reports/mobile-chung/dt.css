@@ -1,0 +1,61 @@
+/* Điện thoại — gọn như trang Tour trong ngày (chị Hân 29/12/2026): thẻ 2 cột kiểu Klook, thanh mục dính ở trang chi tiết,
+   nút chat nổi trên thanh đặt. Dùng chung: trang chủ, Tour trọn gói, Combo (reports/mobile-chung, các build.py chèn vào CSS trang). */
+.rt-mnav { display: none; }
+@media (max-width: 639px) {
+  /* Danh mục Tour trọn gói / Combo: lưới 2 cột, thẻ gọn — ảnh vuông, tên 2 dòng, giá + nút */
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article { border-radius: 12px !important; box-shadow: none !important; min-width: 0 !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article:hover { transform: none !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:first-child { aspect-ratio: 1 / 1 !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:first-child > span { font-size: 10px !important; padding: 2px 6px !important; border-radius: 6px !important; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:first-child > span:first-of-type { top: 6px !important; left: 6px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:first-child > span:nth-of-type(2) { top: 6px !important; right: 6px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:first-child > span:last-of-type { bottom: 6px !important; left: 6px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:last-child { padding: 8px 10px 10px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article h3 { font-size: 13.5px !important; line-height: 1.35 !important; min-height: 36px !important; margin-bottom: 4px !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:last-child > div:not(:last-child) { display: none !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:last-child > div:last-child { border-top: 0 !important; padding-top: 2px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:last-child > div:last-child > div > div { display: none !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article > div:last-child > div:last-child strong { font-size: 15px !important; line-height: 1.2; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article button { font-size: 0 !important; padding: 6px 10px !important; border-radius: 8px !important; line-height: 1.2 !important; }
+  .rt-v2 :is(#tourCatalogGrid, #comboCatalogGrid) > article button::after { content: 'Xem'; font-size: 11.5px; }
+
+  /* Trang chủ: khối tour / combo 2 cột, thẻ gọn */
+  .rt-v2 :is(#sec-tours, #sec-combo) .cards-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .product-card { border-radius: 12px; box-shadow: none; min-width: 0 !important; width: auto !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .product-card:hover { transform: none; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-thumb { aspect-ratio: 1 / 1 !important; height: auto !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-badge { top: 6px; left: 6px; font-size: 10px; padding: 2px 7px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-time-pill { left: 6px; bottom: 6px; font-size: 10px; padding: 2px 6px; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-body { padding: 8px 10px 10px !important; gap: 4px; }
+  .rt-v2 :is(#sec-tours, #sec-combo) :is(.card-meta, .card-text, .price-unit) { display: none !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-title { font-size: 13.5px !important; line-height: 1.35 !important; min-height: 36px; margin: 0 0 2px !important;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .card-footer { border-top: 0 !important; padding-top: 0 !important; margin-top: auto; gap: 6px; flex-wrap: nowrap; align-items: flex-end; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .price-now { font-size: 15px !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .price-old { font-size: 11px !important; }
+  .rt-v2 :is(#sec-tours, #sec-combo) .btn-card { padding: 6px 10px !important; font-size: 11.5px !important; border-radius: 8px !important; white-space: nowrap; }
+}
+@media (max-width: 767px) {
+  /* Trang chi tiết: thanh mục dính dưới menu (như «Giới thiệu · Lịch trình · Bao gồm» của Tour trong ngày) */
+  .rt-mnav { display: flex; position: sticky; top: var(--rt-hdr, 60px); z-index: 30; gap: 4px; overflow-x: auto; background: #fff; border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px; margin: 0 -16px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .rt-mnav::-webkit-scrollbar { display: none; }
+  .rt-mnav a { flex: 0 0 auto; white-space: nowrap; font-size: 13px; font-weight: 600; color: #334155; padding: 6px 12px; border-radius: 999px; text-decoration: none; }
+  .rt-mnav a.on { background: #e6f2f0; color: #1f6f68; }
+  /* 4 ô đầu trang chi tiết: 2 × 2 */
+  .rt-v2 .rt-q4 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .rt-v2 .rt-q4 .rt-q { padding: 10px !important; font-size: 12.5px !important; line-height: 1.4; min-width: 0; }
+  .rt-v2 .rt-q4 .rt-q-nhan { font-size: 10px !important; }
+  /* Điểm nhấn: danh sách gọn */
+  .rt-v2 :is(#td-highlights-grid, #cd-highlights-grid) { gap: 6px !important; }
+  .rt-v2 :is(#td-highlights-grid, #cd-highlights-grid) > div { padding: 8px 10px !important; gap: 10px !important; align-items: center !important; }
+  .rt-v2 :is(#td-highlights-grid, #cd-highlights-grid) > div > div:first-child { width: 28px !important; height: 28px !important; font-size: 14px !important; border-radius: 8px !important; }
+  .rt-v2 :is(#td-highlights-grid, #cd-highlights-grid) > div > div:last-child > div:first-child { display: none !important; }
+  .rt-v2 :is(#td-highlights-grid, #cd-highlights-grid) > div > div:last-child > div:last-child { margin-top: 0 !important; font-size: 13px !important; font-weight: 700 !important; }
+}
+/* Nút chat / avatar / lên đầu trang nổi phía trên thanh đặt dưới đáy (trang có thanh đặt) */
+@media (max-width: 980px) {
+  html.rt-co-mbar :is(.gsb-buttons, #pancake-chat-plugin-root, .back-to-top) { bottom: 84px !important; }
+  html.rt-co-mbar .pc-contact-bar { bottom: 150px !important; }
+}
