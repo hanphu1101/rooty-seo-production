@@ -530,6 +530,13 @@ add_action( 'acf/init', function () {
 	}
 } );
 
+/* Bảng giá tour riêng chi tiết (39 dòng) thu gọn trong khung cuộn — nhập nhanh bằng ô «Dán bảng giá từ wiki» */
+add_action( 'admin_head-post.php', function () {
+	if ( rooty_tg_dang_sua_tour() ) {
+		echo '<style>[data-key="field_rttg_rieng"] > .acf-input{max-height:240px;overflow:auto;border:1px solid #dcdcde;border-radius:6px}</style>';
+	}
+} );
+
 /* Ô «Mô tả thêm» của mốc lịch trình: font có dấu tiếng Việt rõ (Georgia mặc định của khung soạn thảo hiện dấu lệch). */
 add_action( 'acf/input/admin_footer', function () {
 	?>
@@ -925,6 +932,12 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
 /* Hộp tóm tắt tour: hiện khách sạn từng đêm (bản mẫu ẩn bằng .rt-v2 div:has(> #td-sb-nights-summary)) */
 .rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
+/* Bảng giá tour riêng gọn 4 bậc trong hộp đặt tour */
+.rt-v2 .rt-rieng-bac { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #f8fafc; font-size: 12.5px; }
+.rt-v2 .rt-rb-tieu { font-weight: 800; color: #1f6f68; margin-bottom: 4px; }
+.rt-v2 .rt-rb-dong { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px dashed #e2e8f0; color: #334155; }
+.rt-v2 .rt-rb-dong strong { color: #0f172a; white-space: nowrap; }
+.rt-v2 .rt-rb-ghi { font-size: 11px; color: #64748b; margin-top: 4px; }
 RTTG;
 ?>
 </style>
@@ -5902,6 +5915,7 @@ function rtRieng(t) {
       if (x.it) {
         var tong = x.it * x.goc * (r && r.kieu === 'pt' ? 1 + r.gia / 100 : 1);
         tg('td-sb-total', fmtVND(Math.round(tong / 1000) * 1000)); tg('mob-bar-total', fmtVND(Math.round(tong / 1000) * 1000));
+        tg('td-sb-unit', fmtVND(x.goc)); tg('td-sb-adult-sub', fmtVND(x.goc) + ' / khách (mức ' + x.it + ' khách)');
         dau += 'Đoàn dưới ' + x.it + ' khách tính bằng tổng tiền mức ' + x.it + ' khách · ';
       }
       if (x.bao) { tg('td-sb-unit', 'Liên hệ'); tg('td-sb-total', 'Rooty báo giá'); tg('mob-bar-total', 'Rooty báo giá'); dau += 'Đoàn đông: Rooty Trip báo giá · '; }
@@ -5999,10 +6013,24 @@ function rtCT(t) {
     lo.id = 'rt-loai'; lo.className = 'rt-loai';
     lo.innerHTML = '<button type="button" data-loai="ghep" class="on">Tour ghép</button><button type="button" data-loai="rieng">Tour riêng (VIP)</button>';
     khoi0.parentNode.insertBefore(lo, khoi0);
+    // Bảng giá tour riêng gọn 4 bậc (chị Hân 29/12/2026); tổng vẫn tính đúng từng số khách theo bảng chi tiết
+    var ds = c.rieng, max = c.rieng_max || ds[ds.length - 1][0], giaTai = function (n) { var g = 0; ds.forEach(function (x) { if (x[0] <= n) g = x[1]; }); return g; };
+    var bac = [[ds[0][0], 5], [6, 10], [11, 15], [16, max]].filter(function (b) { return b[0] <= b[1] && b[0] <= max; });
+    var bang = document.createElement('div');
+    bang.id = 'rt-rieng-bac'; bang.className = 'rt-rieng-bac'; bang.style.display = 'none';
+    bang.innerHTML = '<div class="rt-rb-tieu">Giá tour riêng mỗi khách theo số khách trong đoàn</div>' + bac.map(function (b) {
+      var gs = []; for (var n = b[0]; n <= b[1]; n++) gs.push(giaTai(n));
+      var lo2 = Math.min.apply(null, gs), hi2 = Math.max.apply(null, gs);
+      var ten = b[1] === max && b[0] === 16 && !c.rieng_max ? 'Từ 16 khách' : b[0] + '–' + b[1] + ' khách';
+      return '<div class="rt-rb-dong"><span>' + ten + '</span><strong>' + (lo2 === hi2 ? fmtVND(lo2) : fmtVND(lo2) + ' – ' + fmtVND(hi2)) + '</strong></div>';
+    }).join('') + (c.rieng_max ? '<div class="rt-rb-dong"><span>Từ ' + (c.rieng_max + 1) + ' khách</span><strong>Rooty báo giá</strong></div>' : '') +
+      '<div class="rt-rb-ghi">Giá chính xác theo đúng số khách hiện ở tổng dự kiến.</div>';
+    lo.after(bang);
     lo.addEventListener('click', function (ev) {
       var bt = ev.target.closest('button'); if (!bt) return;
       window.rtLoai = bt.dataset.loai;
       [].forEach.call(lo.children, function (x) { x.classList.toggle('on', x === bt); });
+      bang.style.display = window.rtLoai === 'rieng' ? 'block' : 'none';
       updateTourStickyBox();
     });
   }

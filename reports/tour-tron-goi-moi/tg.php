@@ -531,6 +531,13 @@ add_action( 'acf/init', function () {
 	}
 } );
 
+/* Bảng giá tour riêng chi tiết (39 dòng) thu gọn trong khung cuộn — nhập nhanh bằng ô «Dán bảng giá từ wiki» */
+add_action( 'admin_head-post.php', function () {
+	if ( rooty_tg_dang_sua_tour() ) {
+		echo '<style>[data-key="field_rttg_rieng"] > .acf-input{max-height:240px;overflow:auto;border:1px solid #dcdcde;border-radius:6px}</style>';
+	}
+} );
+
 /* Ô «Mô tả thêm» của mốc lịch trình: font có dấu tiếng Việt rõ (Georgia mặc định của khung soạn thảo hiện dấu lệch). */
 add_action( 'acf/input/admin_footer', function () {
 	?>

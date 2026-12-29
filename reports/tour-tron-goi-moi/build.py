@@ -326,6 +326,7 @@ function rtRieng(t) {
       if (x.it) {
         var tong = x.it * x.goc * (r && r.kieu === 'pt' ? 1 + r.gia / 100 : 1);
         tg('td-sb-total', fmtVND(Math.round(tong / 1000) * 1000)); tg('mob-bar-total', fmtVND(Math.round(tong / 1000) * 1000));
+        tg('td-sb-unit', fmtVND(x.goc)); tg('td-sb-adult-sub', fmtVND(x.goc) + ' / khách (mức ' + x.it + ' khách)');
         dau += 'Đoàn dưới ' + x.it + ' khách tính bằng tổng tiền mức ' + x.it + ' khách · ';
       }
       if (x.bao) { tg('td-sb-unit', 'Liên hệ'); tg('td-sb-total', 'Rooty báo giá'); tg('mob-bar-total', 'Rooty báo giá'); dau += 'Đoàn đông: Rooty Trip báo giá · '; }
@@ -424,10 +425,24 @@ function rtCT(t) {
     lo.id = 'rt-loai'; lo.className = 'rt-loai';
     lo.innerHTML = '<button type="button" data-loai="ghep" class="on">Tour ghép</button><button type="button" data-loai="rieng">Tour riêng (VIP)</button>';
     khoi0.parentNode.insertBefore(lo, khoi0);
+    // Bảng giá tour riêng gọn 4 bậc (chị Hân 29/12/2026); tổng vẫn tính đúng từng số khách theo bảng chi tiết
+    var ds = c.rieng, max = c.rieng_max || ds[ds.length - 1][0], giaTai = function (n) { var g = 0; ds.forEach(function (x) { if (x[0] <= n) g = x[1]; }); return g; };
+    var bac = [[ds[0][0], 5], [6, 10], [11, 15], [16, max]].filter(function (b) { return b[0] <= b[1] && b[0] <= max; });
+    var bang = document.createElement('div');
+    bang.id = 'rt-rieng-bac'; bang.className = 'rt-rieng-bac'; bang.style.display = 'none';
+    bang.innerHTML = '<div class="rt-rb-tieu">Giá tour riêng mỗi khách theo số khách trong đoàn</div>' + bac.map(function (b) {
+      var gs = []; for (var n = b[0]; n <= b[1]; n++) gs.push(giaTai(n));
+      var lo2 = Math.min.apply(null, gs), hi2 = Math.max.apply(null, gs);
+      var ten = b[1] === max && b[0] === 16 && !c.rieng_max ? 'Từ 16 khách' : b[0] + '–' + b[1] + ' khách';
+      return '<div class="rt-rb-dong"><span>' + ten + '</span><strong>' + (lo2 === hi2 ? fmtVND(lo2) : fmtVND(lo2) + ' – ' + fmtVND(hi2)) + '</strong></div>';
+    }).join('') + (c.rieng_max ? '<div class="rt-rb-dong"><span>Từ ' + (c.rieng_max + 1) + ' khách</span><strong>Rooty báo giá</strong></div>' : '') +
+      '<div class="rt-rb-ghi">Giá chính xác theo đúng số khách hiện ở tổng dự kiến.</div>';
+    lo.after(bang);
     lo.addEventListener('click', function (ev) {
       var bt = ev.target.closest('button'); if (!bt) return;
       window.rtLoai = bt.dataset.loai;
       [].forEach.call(lo.children, function (x) { x.classList.toggle('on', x === bt); });
+      bang.style.display = window.rtLoai === 'rieng' ? 'block' : 'none';
       updateTourStickyBox();
     });
   }
