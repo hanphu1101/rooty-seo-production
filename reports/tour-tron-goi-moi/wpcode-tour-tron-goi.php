@@ -859,6 +859,8 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-loai { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
 .rt-v2 .rt-loai button { padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: 800 13px 'Be Vietnam Pro', sans-serif; color: #334155; cursor: pointer; }
 .rt-v2 .rt-loai button.on { border-color: #31827b; background: #e8f3f1; color: #1f6f68; }
+/* Hộp tóm tắt tour: hiện khách sạn từng đêm (bản mẫu ẩn bằng .rt-v2 div:has(> #td-sb-nights-summary)) */
+.rt-v2 aside div:has(> #td-sb-nights-summary) { display: block !important; }
 RTTG;
 ?>
 </style>
@@ -5849,6 +5851,12 @@ function rtRieng(t) {
     if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
     if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
     if (e && dau) e.textContent = dau + e.textContent;
+    // Chị Hân 29/12/2026: hiện khách sạn từng đêm trong hộp tóm tắt (giá phòng Rooty báo, không cộng vào tổng)
+    var ks = document.getElementById('td-sb-nights-summary'), kh = ks && ks.parentElement;
+    if (kh) {
+      kh.classList.remove('hidden'); kh.style.display = 'block';
+      if (!kh.querySelector('.rt-ks-ghi')) kh.insertAdjacentHTML('beforeend', '<div class="rt-ks-ghi text-[11px] text-slate-500 mt-1">Giá phòng: Rooty báo giá, chưa cộng vào tổng dự kiến.</div>');
+    }
   };
 })();
 

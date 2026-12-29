@@ -339,6 +339,12 @@ function rtRieng(t) {
     if (b) dau += 'Giá đoàn ' + b.ten + ' · ';
     if (r) dau += 'Giá ngày đi ' + tourDateObj.iso.split('-').reverse().join('/') + (r.kieu === 'pt' ? ' (+' + r.gia + '%)' : '') + (r.ghi ? ' · ' + r.ghi : '') + ' · ';
     if (e && dau) e.textContent = dau + e.textContent;
+    // Chị Hân 29/12/2026: hiện khách sạn từng đêm trong hộp tóm tắt (giá phòng Rooty báo, không cộng vào tổng)
+    var ks = document.getElementById('td-sb-nights-summary'), kh = ks && ks.parentElement;
+    if (kh) {
+      kh.classList.remove('hidden'); kh.style.display = 'block';
+      if (!kh.querySelector('.rt-ks-ghi')) kh.insertAdjacentHTML('beforeend', '<div class="rt-ks-ghi text-[11px] text-slate-500 mt-1">Giá phòng: Rooty báo giá, chưa cộng vào tổng dự kiến.</div>');
+    }
   };
 })();
 """
