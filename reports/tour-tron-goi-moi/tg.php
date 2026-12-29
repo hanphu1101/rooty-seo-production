@@ -103,6 +103,95 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
+/* Nội dung trang danh mục /tour-phu-quoc-tron-goi/ (chị Hân 29/12/2026): banner, số liệu, ảnh banner, Cẩm nang, Câu hỏi thường gặp.
+ * Ô trống = trang dùng nội dung mặc định của mẫu (số tour tự đếm, ảnh mặc định…). */
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+	acf_add_local_field_group( array(
+		'key'      => 'group_rttg_dsnd',
+		'title'    => 'Rooty · Nội dung trang Tour trọn gói (giao diện mới)',
+		'position' => 'normal',
+		'location' => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) ROOTY_TG_TRANG ) ) ),
+		'fields'   => array(
+			array( 'key' => 'field_rttgds_tab1', 'label' => 'Banner', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_nhan', 'name' => 'rt_tgds_nhan', 'label' => 'Nhãn nhỏ trên tiêu đề', 'type' => 'text', 'placeholder' => '🏝️ KHỞI HÀNH HẰNG NGÀY CÙNG ROOTY TRIP' ),
+			array( 'key' => 'field_rttgds_tieu', 'name' => 'rt_tgds_tieu_de', 'label' => 'Tiêu đề (H1)', 'type' => 'text', 'wrapper' => array( 'width' => 60 ), 'placeholder' => 'Tour Phú Quốc Trọn Gói' ),
+			array( 'key' => 'field_rttgds_mau', 'name' => 'rt_tgds_tieu_de_mau', 'label' => 'Phần tiêu đề tô màu vàng', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => '3N2Đ & 4N3Đ' ),
+			array( 'key' => 'field_rttgds_mota', 'name' => 'rt_tgds_mo_ta', 'label' => 'Đoạn mô tả', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
+			array( 'key' => 'field_rttgds_so', 'name' => 'rt_tgds_so', 'label' => '3 ô số liệu', 'type' => 'repeater', 'layout' => 'table', 'max' => 3, 'button_label' => '+ Thêm ô',
+				'instructions' => 'Trống = 3 ô mặc định (số tour tự đếm · thời lượng · «2025 Đời xe công ty»). Chỉ ghi số liệu có thật.',
+				'sub_fields' => array(
+					array( 'key' => 'field_rttgds_so_so', 'name' => 'so', 'label' => 'Số / chữ lớn', 'type' => 'text', 'placeholder' => '9' ),
+					array( 'key' => 'field_rttgds_so_nhan', 'name' => 'nhan', 'label' => 'Nhãn', 'type' => 'text', 'placeholder' => 'Chương trình tour' ),
+				) ),
+			array( 'key' => 'field_rttgds_anh', 'name' => 'rt_tgds_anh', 'label' => 'Ảnh banner (3 ảnh: ảnh đầu là ảnh lớn)', 'type' => 'gallery', 'return_format' => 'id', 'max' => 3, 'preview_size' => 'medium',
+				'instructions' => 'Trống = ảnh mặc định.' ),
+			array( 'key' => 'field_rttgds_tab2', 'label' => 'Cẩm nang', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_cn_tieu', 'name' => 'rt_tgds_cn_tieu_de', 'label' => 'Tiêu đề khối', 'type' => 'text', 'wrapper' => array( 'width' => 60 ), 'placeholder' => '📖 Cẩm nang từ chuyên mục «Cùng đọc»' ),
+			array( 'key' => 'field_rttgds_cn_nhan', 'name' => 'rt_tgds_cn_nhan', 'label' => 'Nhãn góc phải', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => 'Kinh nghiệm thực tế 2026' ),
+			array( 'key' => 'field_rttgds_cn_bai', 'name' => 'rt_tgds_cn_bai', 'label' => 'Bài viết (2 hoặc 4 bài)', 'type' => 'relationship', 'post_type' => array( 'post' ), 'filters' => array( 'search' ), 'return_format' => 'id', 'max' => 4,
+				'instructions' => 'Thẻ lấy ảnh đại diện, chuyên mục, tiêu đề, đoạn tóm tắt và link của bài. Không chọn bài nào = ẩn khối Cẩm nang.' ),
+			array( 'key' => 'field_rttgds_tab3', 'label' => 'Câu hỏi thường gặp', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_faq', 'name' => 'rt_tgds_faq', 'label' => 'Câu hỏi thường gặp', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm câu hỏi',
+				'instructions' => 'Trống = ẩn khối câu hỏi. Câu trả lời chỉ ghi điều đúng với cách Rooty đang bán (vd vé bay / tàu: Rooty báo giá).',
+				'sub_fields' => array(
+					array( 'key' => 'field_rttgds_faq_h', 'name' => 'hoi', 'label' => 'Câu hỏi', 'type' => 'text' ),
+					array( 'key' => 'field_rttgds_faq_d', 'name' => 'dap', 'label' => 'Trả lời', 'type' => 'textarea', 'rows' => 3, 'new_lines' => 'br' ),
+				) ),
+		),
+	) );
+} );
+
+/** Nội dung trang danh mục từ CMS (chỉ ô có nhập). */
+function rooty_tg_ds_nd() {
+	$id  = ROOTY_TG_TRANG;
+	$out = array();
+	if ( ! function_exists( 'get_field' ) ) {
+		return (object) $out;
+	}
+	foreach ( array( 'nhan', 'tieu_de', 'tieu_de_mau', 'mo_ta', 'cn_tieu_de', 'cn_nhan' ) as $k ) {
+		$v = trim( (string) get_field( 'rt_tgds_' . $k, $id ) );
+		if ( '' !== $v ) {
+			$out[ $k ] = $v;
+		}
+	}
+	foreach ( (array) get_field( 'rt_tgds_so', $id ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) $r['so'] ) ) {
+			$out['so'][] = array( trim( (string) $r['so'] ), trim( (string) $r['nhan'] ) );
+		}
+	}
+	foreach ( (array) get_field( 'rt_tgds_anh', $id ) as $a ) {
+		$u = $a ? wp_get_attachment_image_url( (int) $a, 'large' ) : '';
+		if ( $u ) {
+			$out['anh'][] = array( 'img' => $u, 'name' => (string) get_post_meta( (int) $a, '_wp_attachment_image_alt', true ) );
+		}
+	}
+	$out['bai'] = array();
+	foreach ( (array) get_field( 'rt_tgds_cn_bai', $id ) as $b ) {
+		$b = (int) $b;
+		if ( ! $b || 'publish' !== get_post_status( $b ) ) {
+			continue;
+		}
+		$cat          = get_the_category( $b );
+		$out['bai'][] = array(
+			'url' => get_permalink( $b ),
+			'img' => (string) get_the_post_thumbnail_url( $b, 'medium_large' ),
+			'cat' => $cat ? $cat[0]->name : '',
+			'ten' => html_entity_decode( get_the_title( $b ), ENT_QUOTES, 'UTF-8' ),
+			'tom' => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $b ) ), 24 ),
+		);
+	}
+	$out['faq'] = array();
+	foreach ( (array) get_field( 'rt_tgds_faq', $id ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) $r['hoi'] ) ) {
+			$out['faq'][] = array( 'h' => trim( (string) $r['hoi'] ), 'd' => wp_kses_post( (string) $r['dap'] ) );
+		}
+	}
+	return (object) $out;
+}
+
 /* Chi tiết tour trọn gói (chị Hân 28/12/2026): nội dung lấy từ khung «Single Product» có sẵn của sản phẩm
  * (mã tour, thông tin tour, «Tour bao gồm», lịch trình, «Chính sách trẻ em») — sửa ở đó là trang cũ lẫn trang mới cùng đổi.
  * Khung dưới đây chỉ có các ô Single Product chưa có. Ô trống = trang tự lấy như cũ. Giá người lớn = giá sản phẩm WooCommerce. */
@@ -348,7 +437,8 @@ RTTG;
 ?>
 </style>
 <script>window.RT_TG_SP = <?php echo wp_json_encode( rooty_tg_sp(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;
-window.RT_TG_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;</script>
+window.RT_TG_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
+<?php if ( '' === $slug ) : ?>window.RT_TG_DS = <?php echo wp_json_encode( rooty_tg_ds_nd(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;<?php endif; ?></script>
 <script id="rt-tg-phu">
 <?php echo <<<'RTTG'
 /*PHU*/

@@ -171,6 +171,60 @@ js = thay(js, "document.getElementById('td-itinerary-list').innerHTML = activeTo
           "document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `")
 # Lịch ẩn của mẫu chỉ có dữ liệu vài tháng: ngày đi ngoài các tháng đó thì không vẽ lịch (tránh lỗi)
 js = thay(js, "  var lichCu = renderTourCalendar;", "  var lichGoc = renderTourCalendar, lichCu = function () { if (TOUR_CALENDAR[tourMonth]) lichGoc(); };")
+# Trang danh mục: banner / số liệu / ảnh / Cẩm nang / Câu hỏi thường gặp lấy từ CMS page 2496 (window.RT_TG_DS)
+js = thay(js, """  banner1(document.querySelector('#page-tour-catalog .rt-banner-2'),
+    [[TOURS.length, 'Chương trình tour'], [thoiLuong(TOURS), 'Lịch trình'], ['2025', 'Đời xe công ty']],
+    [V[0], V[3], V[1]],""", """  rtDsChu(document.querySelector('#page-tour-catalog .rt-banner-2'));
+  banner1(document.querySelector('#page-tour-catalog .rt-banner-2'),
+    rtDsSo([[TOURS.length, 'Chương trình tour'], [thoiLuong(TOURS), 'Lịch trình'], ['2025', 'Đời xe công ty']]),
+    rtDsAnh([V[0], V[3], V[1]]),""")
+js = thay(js, "      if (document.getElementById('tourCatalogGrid')) renderTourCatalog();",
+          "      if (document.getElementById('tourCatalogGrid')) { renderTourCatalog(); rtDsCuoi(); }")
+js += r"""
+/* ---- Nội dung trang danh mục từ CMS (window.RT_TG_DS); ô trống giữ mặc định của mẫu ---- */
+function rtDsE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function rtDsChu(b) {
+  var d = window.RT_TG_DS || {};
+  if (!b) return;
+  var nhan = b.querySelector('[class$="-badge"]'), h1 = b.querySelector('h1'), mo = b.querySelector('[class$="-desc"]');
+  if (nhan && d.nhan) nhan.textContent = d.nhan;
+  if (h1 && (d.tieu_de || d.tieu_de_mau)) {
+    var sp = h1.querySelector('span');
+    h1.innerHTML = rtDsE(d.tieu_de || h1.firstChild.textContent.trim()) + ' <span>' + rtDsE(d.tieu_de_mau || (sp ? sp.textContent : '')) + '</span>';
+  }
+  if (mo && d.mo_ta) mo.textContent = d.mo_ta;
+}
+function rtDsSo(mac) { var d = window.RT_TG_DS || {}; return d.so && d.so.length ? d.so.map(function (x) { return [rtDsE(x[0]), rtDsE(x[1])]; }) : mac; }
+function rtDsAnh(mac) { var d = window.RT_TG_DS || {}; return d.anh && d.anh.length ? d.anh : mac; }
+function rtDsCuoi() {
+  var d = window.RT_TG_DS, cn = [].filter.call(document.querySelectorAll('#page-tour-catalog h3'), function (h) { return /Cẩm nang/.test(h.textContent); })[0];
+  var hoi = [].filter.call(document.querySelectorAll('#page-tour-catalog h3'), function (h) { return /Câu hỏi thường gặp/.test(h.textContent); })[0];
+  if (!d) return;
+  var khoiCn = cn && cn.closest('[class~="lg:col-span-2"]'), khoiHoi = hoi && hoi.parentElement;
+  if (khoiCn) {
+    if (!d.bai || !d.bai.length) khoiCn.style.display = 'none';
+    else {
+      if (d.cn_tieu_de) cn.textContent = d.cn_tieu_de;
+      var g = khoiCn.querySelector('span'); if (g && d.cn_nhan) g.textContent = d.cn_nhan;
+      khoiCn.querySelector('.grid').innerHTML = d.bai.map(function (b) {
+        return '<a href="' + rtDsE(b.url) + '" class="block rounded-xl border border-slate-100 bg-slate-50 overflow-hidden hover:border-brand/30 transition">' +
+          (b.img ? '<img src="' + rtDsE(b.img) + '" alt="' + rtDsE(b.ten) + '" class="w-full h-36 object-cover" loading="lazy">' : '') +
+          '<div class="p-4">' + (b.cat ? '<span class="text-[11px] font-extrabold text-brand uppercase">Cùng đọc · ' + rtDsE(b.cat) + '</span>' : '') +
+          '<h4 class="font-bold text-sm text-slate-900 mt-1 line-clamp-2">' + rtDsE(b.ten) + '</h4>' +
+          (b.tom ? '<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">' + rtDsE(b.tom) + '</p>' : '') + '</div></a>';
+      }).join('');
+    }
+  }
+  if (khoiHoi) {
+    if (!d.faq || !d.faq.length) khoiHoi.style.display = 'none';
+    else khoiHoi.querySelector('[class~="space-y-2.5"]').innerHTML = d.faq.map(function (f, i) {
+      return '<div class="border border-slate-200 rounded-xl overflow-hidden"><button type="button" onclick="this.nextElementSibling.classList.toggle(&quot;hidden&quot;)" class="w-full px-4 py-3 text-left font-bold text-slate-800 bg-slate-50 flex justify-between items-center"><span>' + rtDsE(f.h) + '</span><span>▾</span></button>' +
+        '<div class="' + (i ? 'hidden ' : '') + 'px-4 py-3 text-slate-600 bg-white border-t border-slate-100 text-xs leading-relaxed">' + f.d + '</div></div>';
+    }).join('');
+  }
+  if (khoiCn && khoiHoi && khoiCn.style.display === 'none' && khoiHoi.style.display === 'none') khoiCn.parentElement.style.display = 'none';
+}
+"""
 # Giá theo ngày đi (chị Hân 28/12/2026): giá người lớn theo dòng «Giá theo ngày đi» khớp ngày khách chọn; ô ngày mở 12 tháng tới
 js = thay(js, """  function giaTheoKhach() {
     activeTour.price = activeTour.basePrice;
