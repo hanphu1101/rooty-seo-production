@@ -76,66 +76,22 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
-/* ---------- Ghi chú tiếng Việt cho từng ô của khung «Home Field new» (theme) — chị Hân 30/12/2026 ----------
- * Chỉ đổi chữ hiển thị trong trang sửa Trang chủ (nhãn tiếng Việt + tên gốc, ghi chú «dùng ở trang cũ / trang mới»); không đổi tên ô, không đổi dữ liệu. */
+/* ---------- Ghi chú tiếng Việt cho các ô của khung «Home Field new» mà trang chủ GIAO DIỆN MỚI dùng — chị Hân 30/12/2026 ----------
+ * Chỉ đổi chữ hiển thị trong trang sửa Trang chủ (nhãn tiếng Việt + tên gốc, ghi chú trang mới lấy gì); ô chỉ của trang cũ giữ nguyên. Không đổi tên ô, không đổi dữ liệu. */
 function rooty_tc_ghi_o() {
-	$cu  = '🔸 Chỉ trang chủ CŨ. Trang chủ mới không dùng ô này.';
-	$hai = '✅ Dùng cho CẢ trang chủ cũ và trang chủ mới.';
+	// Chỉ các ô trang chủ GIAO DIỆN MỚI đang dùng (ô chỉ của trang cũ giữ nguyên nhãn gốc, không ghi chú)
 	return array(
-		'home_banner_top'                   => array( 'Banner đầu trang (1 ảnh)', $cu ),
-		'home_banner_top_image'             => array( 'Ảnh banner – máy tính', $cu ),
-		'home_banner_mobile_top_image'      => array( 'Ảnh banner – điện thoại', $cu ),
-		'btn_home_banner'                   => array( 'Nút trên banner', $cu ),
-		'title_btn_home_banner'             => array( 'Chữ nút', '' ),
-		'link_btn_home_banner'              => array( 'Link nút', '' ),
-		'home_banner_top_content'           => array( 'Chữ trên banner', $cu ),
-		'link_home_banner_top_content'      => array( 'Link khi bấm banner', $cu ),
-		'home_banner_slides'                => array( 'Banner trượt (nhiều ảnh)', $cu . ' Banner trang mới nhập ở khung «Rooty · Trang chủ (giao diện mới)» › tab Banner (ảnh nền trơn, không in chữ).' ),
-		'banner_image'                      => array( 'Ảnh – máy tính', '' ),
-		'banner_mobile_image'               => array( 'Ảnh – điện thoại', '' ),
-		'banner_content'                    => array( 'Chữ trên ảnh', '' ),
-		'banner_link'                       => array( 'Link khi bấm ảnh', '' ),
-		'button_text'                       => array( 'Chữ nút', '' ),
-		'button_link'                       => array( 'Link nút', '' ),
-		'product_hot'                       => array( 'Khối sản phẩm nổi bật', '✅ Trang chủ MỚI lấy «Tiêu đề» + «Mô tả» của dòng ĐẦU TIÊN đang bật làm tiêu đề khối tour (vd «Khám Phá Phú Quốc Cuối Năm»). 🔸 Danh sách sản phẩm chọn tay chỉ hiện ở trang cũ.' ),
-		'title_produce_hot'                 => array( 'Tiêu đề khối', $hai ),
-		'desc_produce_hot'                  => array( 'Mô tả ngắn dưới tiêu đề', $hai ),
-		'list_product_hot'                  => array( 'Sản phẩm chọn tay', $cu ),
-		'active_product_hot'                => array( 'Bật dòng này', 'Tắt = không hiện. Trang mới lấy dòng đầu tiên đang bật.' ),
-		'home_service_below_banner'         => array( '4 ô cam kết dưới banner', $cu ),
-		'home_service_below_banner_icon'    => array( 'Biểu tượng', '' ),
-		'home_service_below_banner_content' => array( 'Nội dung ô', '' ),
-		'home_paper_title'                  => array( 'Tiêu đề khối Báo chí', $cu ),
-		'home_paper_slider'                 => array( 'Báo chí viết về Rooty Trip', '✅ Trang chủ MỚI chỉ lấy LOGO báo (dải logo chạy ngang). 🔸 Ảnh, tiêu đề, mô tả, link bài báo chỉ hiện ở trang cũ.' ),
-		'home_paper_slider_logo'            => array( 'Logo báo', $hai ),
-		'home_paper_slider_banner'          => array( 'Ảnh bài báo', $cu ),
-		'home_paper_slider_content'         => array( 'Tiêu đề bài báo', $cu ),
-		'home_paper_slider_cap'             => array( 'Mô tả bài báo', $cu ),
-		'home_paper_slider_text'            => array( 'Link bài báo gốc', $cu ),
-		'product_tour_home'                 => array( 'Khối sản phẩm theo danh mục', '✅ Trang chủ MỚI dùng 3 dòng ĐẦU: dòng 1 = Tour trong ngày · dòng 2 = Tour trọn gói · dòng 3 = Combo. Lấy «Tên khối» + «Danh mục sản phẩm», hiện 6 sản phẩm đầu của danh mục (thứ tự sắp xếp của sản phẩm). Không đổi thứ tự 3 dòng này.' ),
-		'title_product_tour_home'           => array( 'Tên khối', $hai ),
-		'desc_product_tour_home'            => array( 'Mô tả khối', $cu ),
-		'btn_product_tour_home'             => array( 'Nút của khối', $cu ),
-		'title_btn_product_tour_home'       => array( 'Chữ nút', '' ),
-		'link_btn_product_tour_home'        => array( 'Link nút', '' ),
-		'select_type_product_tour_home'     => array( 'Loại sản phẩm', $cu ),
-		'category_product_tour_home'        => array( 'Danh mục sản phẩm', $hai . ' Đổi danh mục là đổi sản phẩm hiện trong khối.' ),
-		'hintro_home_page'                  => array( 'Giới thiệu & địa điểm', $cu ),
-		'home_hintro_title'                 => array( 'Tiêu đề', '' ),
-		'home_hintro_desc'                  => array( 'Mô tả', '' ),
-		'home_hintro'                       => array( 'Danh sách địa điểm', '' ),
-		'home_hintro_image'                 => array( 'Ảnh', '' ),
-		'link_home_hintro_image'            => array( 'Link', '' ),
-		'home_why_pick_me'                  => array( 'Vì sao chọn Rooty Trip', $cu ),
-		'home_why_pick_me_title'            => array( 'Tiêu đề', '' ),
-		'home_why_pick_me_list'             => array( 'Danh sách lý do', '' ),
-		'home_why_pick_me_list_icon'        => array( 'Biểu tượng', '' ),
-		'home_why_pick_me_list_title'       => array( 'Tiêu đề lý do', '' ),
-		'home_why_pick_me_list_cap'         => array( 'Mô tả lý do', '' ),
-		'home_why_pick_me_background'       => array( 'Ảnh nền khối «Vì sao chọn»', $cu ),
-		'exp_travel_home'                   => array( 'Khối Kinh nghiệm du lịch (bài viết)', '✅ Trang chủ MỚI lấy «Danh mục bài» của dòng đầu, hiện 3 bài mới nhất (ảnh đại diện, tiêu đề, đoạn trích).' ),
-		'title_exp_travel_home'             => array( 'Tiêu đề khối', $cu ),
-		'list_exp_trvavel_home'             => array( 'Danh mục bài', $hai ),
+		'product_hot'                => array( 'Khối sản phẩm nổi bật', 'Trang chủ mới lấy «Tiêu đề» + «Mô tả» của dòng ĐẦU TIÊN đang bật làm tiêu đề khối tour (vd «Khám Phá Phú Quốc Cuối Năm»).' ),
+		'title_produce_hot'          => array( 'Tiêu đề khối tour', 'Hiện ở trang chủ mới (dòng đầu đang bật).' ),
+		'desc_produce_hot'           => array( 'Mô tả dưới tiêu đề', 'Hiện ở trang chủ mới (dòng đầu đang bật).' ),
+		'active_product_hot'         => array( 'Bật dòng này', 'Trang chủ mới lấy dòng đầu tiên đang bật.' ),
+		'home_paper_slider'          => array( 'Báo chí viết về Rooty Trip', 'Trang chủ mới chỉ lấy LOGO báo (dải logo chạy ngang).' ),
+		'home_paper_slider_logo'     => array( 'Logo báo', 'Hiện ở dải logo báo chí của trang chủ mới.' ),
+		'product_tour_home'          => array( 'Khối sản phẩm theo danh mục', 'Trang chủ mới dùng 3 dòng ĐẦU: dòng 1 = Tour trong ngày · dòng 2 = Tour trọn gói · dòng 3 = Combo. Lấy «Tên khối» + «Danh mục sản phẩm», hiện 6 sản phẩm đầu của danh mục. Không đổi thứ tự 3 dòng này.' ),
+		'title_product_tour_home'    => array( 'Tên khối', 'Tên nút lọc ở khối tour của trang chủ mới.' ),
+		'category_product_tour_home' => array( 'Danh mục sản phẩm', 'Đổi danh mục là đổi sản phẩm hiện trong khối ở trang chủ mới.' ),
+		'exp_travel_home'            => array( 'Khối Kinh nghiệm du lịch (bài viết)', 'Trang chủ mới lấy «Danh mục bài» của dòng đầu, hiện 3 bài mới nhất.' ),
+		'list_exp_trvavel_home'      => array( 'Danh mục bài', 'Trang chủ mới hiện 3 bài mới nhất của danh mục này.' ),
 	);
 }
 add_filter( 'acf/prepare_field', function ( $field ) {
