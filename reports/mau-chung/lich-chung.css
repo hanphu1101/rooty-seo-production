@@ -1,0 +1,19 @@
+/* Lịch chọn ngày chung (chị Hân 30/12/2026) — cùng kiểu lịch trang mới */
+.rt-lich-chung { position: fixed; z-index: 2147483000; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18);
+  width: 300px; padding: 12px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; box-sizing: border-box; }
+.rt-lich-chung .rt-lich-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rt-lich-chung .rt-lich-dau strong { font-size: 14px; font-weight: 800; color: #0f172a; }
+.rt-lich-chung .rt-lich-dau button { width: 32px; height: 32px; padding: 0; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #31827b; font-size: 18px; line-height: 1; cursor: pointer; }
+.rt-lich-chung .rt-lich-dau button:hover:not(:disabled) { background: #eef6f5; }
+.rt-lich-chung .rt-lich-dau button:disabled { color: #cbd5e1; cursor: default; }
+.rt-lich-chung .rt-lich-luoi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.rt-lich-chung .rt-lich-thu { text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; padding: 4px 0; }
+.rt-lich-chung .rt-lich-thu.cuoi { color: #DC143C; opacity: .75; }
+.rt-lich-chung .rt-lich-ngay { height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; font: 600 13px/1 'Be Vietnam Pro', system-ui, sans-serif; color: #1e293b; cursor: pointer; }
+.rt-lich-chung .rt-lich-ngay:hover:not(:disabled) { background: #eef6f5; color: #266862; }
+.rt-lich-chung .rt-lich-ngay.nay { box-shadow: inset 0 0 0 1.5px #c9e1de; }
+.rt-lich-chung .rt-lich-ngay.on { background: #31827b !important; color: #fff !important; }
+.rt-lich-chung .rt-lich-ngay:disabled { color: #cbd5e1; cursor: not-allowed; }
+.rt-lich-chung .rt-lich-chan { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+.rt-lich-chung .rt-lich-chan button { border: 0; background: none; color: #31827b; font: 700 12.5px 'Be Vietnam Pro', system-ui, sans-serif; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.rt-lich-chung .rt-lich-chan button:hover { background: #eef6f5; }
