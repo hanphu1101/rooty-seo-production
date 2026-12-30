@@ -136,7 +136,7 @@ add_action( 'acf/init', function () {
 			array( 'key' => 'field_rttgds_cn_nhan', 'name' => 'rt_tgds_cn_nhan', 'label' => 'Nhãn góc phải', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => 'Kinh nghiệm thực tế 2026' ),
 			array( 'key' => 'field_rttgds_cn_bai', 'name' => 'rt_tgds_cn_bai', 'label' => 'Bài viết (2 hoặc 4 bài)', 'type' => 'relationship', 'post_type' => array( 'post' ), 'filters' => array( 'search' ), 'return_format' => 'id', 'max' => 4,
 				'instructions' => 'Thẻ lấy ảnh đại diện, chuyên mục, tiêu đề, đoạn tóm tắt và link của bài. Không chọn bài nào = ẩn khối Cẩm nang.' ),
-			array( 'key' => 'field_rttgds_tab4', 'label' => 'Vé tàu (dùng cho mọi tour)', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_tab4', 'label' => '🚢 Vé tàu (dùng cho mọi tour + combo)', 'type' => 'tab' ),
 			array( 'key' => 'field_rttgds_tau', 'name' => 'rt_tgds_tau', 'label' => 'Chuyến tàu Rạch Giá / Hà Tiên ⇄ Phú Quốc', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm chuyến',
 				'instructions' => 'Hiện ở mục «Vé máy bay / tàu / phà» của trang chi tiết tour khi khách chọn tàu; tổng dự kiến cộng tiền vé khứ hồi (người lớn, trẻ em). Tuyến không có chuyến nào = «Rooty báo giá». Giá là giá vé của hãng, Rooty báo giá chính xác khi đặt.',
 				'sub_fields' => array(
@@ -149,7 +149,7 @@ add_action( 'acf/init', function () {
 				) ),
 			array( 'key' => 'field_rttgds_tau_ghi', 'name' => 'rt_tgds_tau_ghi', 'label' => 'Ghi chú vé tàu (hiện dưới danh sách chuyến)', 'type' => 'text',
 				'placeholder' => 'Giá và giờ theo Superdong, cập nhật 29/12/2026; dịp lễ Tết giờ chạy có thể đổi.' ),
-			array( 'key' => 'field_rttgds_tab5', 'label' => 'Đi lại & khách sạn (trang chi tiết)', 'type' => 'tab' ),
+			array( 'key' => 'field_rttgds_tab5', 'label' => '🏨 Đi lại & khách sạn (tour + combo)', 'type' => 'tab' ),
 			array( 'key' => 'field_rttgds_m1_mota', 'name' => 'rt_tgds_m1_mo_ta', 'label' => 'Mục 1 · dòng mô tả dưới tiêu đề', 'type' => 'text',
 				'placeholder' => 'Chọn chặng khởi hành và bấm chọn trực tiếp chuyến đi & chuyến về…', 'instructions' => 'Áp cho mọi tour. Trống = giữ chữ hiện tại.' ),
 			array( 'key' => 'field_rttgds_m1_nhan', 'name' => 'rt_tgds_m1_nhan', 'label' => 'Mục 1 · nhãn nhỏ', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => 'Vé máy bay & tàu/phà · Rooty báo giá' ),
@@ -263,7 +263,7 @@ function rooty_tg_ds_nd() {
  * Khung dưới đây chỉ có các ô Single Product chưa có. Ô trống = trang tự lấy như cũ. Giá người lớn = giá sản phẩm WooCommerce. */
 function rooty_tg_o_ct() {
 	return array(
-		array( 'key' => 'field_rttg_tab_chung', 'label' => '4 ô đầu trang & giá', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_tab_chung', 'label' => '📋 4 ô đầu trang & trẻ em', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_q1', 'name' => 'rt_tg_q_luu_tru', 'label' => '⏱️ Ô «Lịch trình & lưu trú»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = tự ghép (vd 3N2Đ · Chưa gồm khách sạn · Rooty báo giá phòng).' ),
 		array( 'key' => 'field_rttg_q2', 'name' => 'rt_tg_q_trai_nghiem', 'label' => '✨ Ô «Trải nghiệm nổi bật»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = 2 điểm nổi bật đầu.' ),
 		array( 'key' => 'field_rttg_q3', 'name' => 'rt_tg_q_dac_quyen', 'label' => '🎁 Ô «Đặc quyền Rooty Trip»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Chỉ ghi quà / quyền lợi có thật trong tour.' ),
@@ -274,7 +274,7 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),
 		array( 'key' => 'field_rttg_te_pt', 'name' => 'rt_tg_te_pt', 'label' => 'Giá trẻ em (% giá người lớn)', 'type' => 'number', 'min' => 0, 'max' => 100, 'wrapper' => array( 'width' => 33 ),
 			'instructions' => 'vd 75. Trống = tour CT7–CT10 tính 75%, tour khác Rooty báo giá. 0 = Rooty báo giá.' ),
-		array( 'key' => 'field_rttg_tab_lt', 'label' => 'Lịch trình (giao diện mới)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_tab_lt', 'label' => '🗺️ Lịch trình', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_ltn', 'name' => 'rt_tg_lt_ngay', 'label' => 'Lịch trình từng ngày', 'type' => 'repeater', 'layout' => 'block',
 			'button_label' => '+ Thêm ngày', 'collapsed' => 'field_rttg_ltn_ten',
 			'instructions' => 'Trống = lấy lịch trình trong khung Single Product. Mỗi ngày thêm các mốc theo thứ tự; giờ không rõ thì ghi Buổi sáng / Buổi trưa / Buổi chiều / Buổi tối hoặc để trống.',
@@ -290,7 +290,7 @@ function rooty_tg_o_ct() {
 				),
 			),
 		),
-		array( 'key' => 'field_rttg_tab_rieng', 'label' => 'Giá tour riêng (VIP)', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_tab_rieng', 'label' => '⭐ Giá tour riêng (VIP)', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_rieng', 'name' => 'rt_tg_rieng', 'label' => 'Giá tour riêng theo số khách trong đoàn', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm số khách',
 			'instructions' => 'Mỗi dòng: số khách trong đoàn (người lớn + trẻ em) và giá mỗi khách. Dòng số khách nhỏ nhất là mức tối thiểu: đoàn ít hơn trả bằng tổng tiền của mức đó. Đoàn lớn hơn dòng cuối = Rooty báo giá. Trẻ em tính theo % ở tab «4 ô đầu trang & giá». Ngày lễ: dòng «+ %» ở tab «Giá theo ngày đi» áp cả tour riêng. Có bảng này thì hộp đặt tour hiện nút chọn «Tour ghép / Tour riêng (VIP)».',
 			'sub_fields' => array(
@@ -307,7 +307,7 @@ function rooty_tg_o_ct() {
 			'instructions' => 'vd 50 (1/2 vé). Trống = như tour ghép.' ),
 		array( 'key' => 'field_rttg_rieng_te_ve', 'name' => 'rt_tg_rieng_te_ve', 'label' => 'Trẻ em tính bao nhiêu khách khi tra bảng', 'type' => 'number', 'min' => 0, 'max' => 1, 'step' => 0.5, 'wrapper' => array( 'width' => 25 ),
 			'instructions' => 'vd 0.5 (trẻ em = 1/2 vé). Trống = 1.' ),
-		array( 'key' => 'field_rttg_tab_ghep', 'label' => 'Giá tour ghép', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_tab_ghep', 'label' => '👥 Giá tour ghép', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_ghep', 'name' => 'rt_tg_ghep', 'label' => 'Giá tour ghép theo số khách (bỏ trống = lấy «Loại gói dịch vụ» của Single Product)', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm bậc',
 			'sub_fields' => array(
 				array( 'key' => 'field_rttg_ghep_tu', 'name' => 'tu', 'label' => 'Từ (khách)', 'type' => 'number', 'min' => 1, 'required' => 1 ),
@@ -319,7 +319,7 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_ghep_luy', 'name' => 'rt_tg_ghep_luy', 'label' => 'Tính lũy tiến theo thứ tự vé người lớn', 'type' => 'true_false', 'ui' => 1,
 			'instructions' => 'Bật (vd CT3): 7 vé = 5 vé × giá bậc 1 + 2 vé × giá bậc 2; chỉ đếm người lớn. Tắt: cả đoàn tính theo một bậc (người lớn + trẻ em).' ),
 		array( 'key' => 'field_rttg_ma', 'name' => 'rt_tg_ma', 'label' => 'Mã tour (vd CT3)', 'type' => 'text', 'instructions' => 'Trống = lấy theo nhãn Single Product nếu nhãn dạng CT…' ),
-		array( 'key' => 'field_rttg_tab_gnd', 'label' => 'Giá theo ngày đi', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_tab_gnd', 'label' => '📅 Giá theo ngày đi (lễ, Tết)', 'type' => 'tab' ),
 		array( 'key' => 'field_rttg_gnd', 'name' => 'rt_tg_gia_ngay', 'label' => 'Giá người lớn theo ngày đi', 'type' => 'repeater', 'layout' => 'table', 'button_label' => '+ Thêm khoảng ngày',
 			'instructions' => 'Khách chọn ngày đi nằm trong khoảng (tính cả ngày đầu, ngày cuối) thì dùng giá này thay giá sản phẩm. Theo tháng: vd 01/01/2027 – 31/01/2027. «Đến ngày» trống = từ «Từ ngày» trở đi. Dòng trên được ưu tiên. Trẻ em tự tính theo % ở tab «4 ô đầu trang & giá». Ngày không khớp dòng nào = giá sản phẩm WooCommerce.',
 			'sub_fields' => array(
@@ -546,7 +546,7 @@ add_filter( 'acf/load_fields', function ( $fields, $parent ) {
 	if ( empty( $parent['key'] ) || 'group_62f0caa71b6a2' !== $parent['key'] || ! rooty_tg_dang_sua_tour() ) {
 		return $fields;
 	}
-	array_unshift( $fields, array( 'key' => 'field_rttg_tab_nd', 'label' => 'Nội dung tour (trang cũ + mới)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
+	array_unshift( $fields, array( 'key' => 'field_rttg_tab_nd', 'label' => '📝 Nội dung tour (bao gồm, lịch trình cũ, ảnh)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
 	foreach ( rooty_tg_o_ct() as $o ) {
 		$fields[] = acf_get_field( $o['key'] ) ?: $o;
 	}
@@ -603,6 +603,71 @@ add_filter( 'acf/prepare_field/key=field_rttg_sp_ngung', function ( $field ) {
 add_filter( 'acf/prepare_field/key=field_rttg_sp_bat', function ( $field ) {
 	global $post;
 	return ( $post && rooty_tg_la_tour( $post->ID ) ) ? $field : false;
+} );
+
+/* Ô «Tour này cần xem lại» + «Giá khách thấy» đầu trang sửa tour trọn gói (chị Hân 30/12/2026: dùng quản trị không cần AI) — chỉ đọc, không tự sửa. */
+add_action( 'admin_notices', function () {
+	if ( ! rooty_tg_dang_sua_tour() || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	$id   = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
+	$ct   = (array) rooty_tg_ct( $id );
+	$sp   = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+	$gia  = $sp ? (int) round( (float) $sp->get_price() ) : 0;
+	$t    = function ( $n ) { return number_format( (int) $n, 0, ',', '.' ) . 'đ'; };
+	$d    = function ( $s ) { return '9999-12-31' === $s ? 'trở đi' : mysql2date( 'd/m/Y', $s ); };
+	$canh = array();
+	$bang = array();
+	// trạng thái
+	$bat  = (bool) get_field( 'rt_tg_bat', $id );
+	$ngung = (bool) get_field( 'rt_tg_ngung', $id );
+	$link = get_permalink( $id );
+	$tt   = ( $bat ? '<b style="color:#1f6f68">Khách đang thấy giao diện mới</b>' : '<b>Khách đang thấy trang cũ</b> (giao diện mới chỉ xem thử)' ) . ( $ngung ? ' · <b style="color:#d63638">Đang bật «Ngưng bán»</b>' : '' )
+		. ' · <a target="_blank" href="' . esc_url( add_query_arg( 'giao_dien', 'moi', $link ) ) . '">Xem thử giao diện mới</a> · <a href="' . esc_url( admin_url( 'admin.php?page=rooty-giao-dien-moi' ) ) . '">Bảng điều khiển (bật / tắt)</a>';
+	// giá tour ghép
+	if ( ! empty( $ct['ghep'] ) ) {
+		$bang[] = array( 'Tour ghép · giá / người lớn' . ( ! empty( $ct['luy'] ) ? ' (tính lũy tiến theo số vé)' : ' (theo số khách)' ), implode( ' · ', array_map( function ( $b ) use ( $t ) { return esc_html( $b['ten'] ) . ': <b>' . $t( $b['gia'] ) . '</b>'; }, $ct['ghep'] ) ) );
+	} elseif ( ! empty( $ct['bac'] ) ) {
+		$bang[] = array( 'Tour ghép · giá / người lớn (từ «Loại gói dịch vụ» của theme)', implode( ' · ', array_map( function ( $b ) use ( $t ) { return esc_html( $b['ten'] ) . ': <b>' . $t( $b['gia'] ) . '</b>'; }, $ct['bac'] ) ) );
+	} elseif ( $gia ) {
+		$bang[] = array( 'Tour ghép · giá / người lớn', '<b>' . $t( $gia ) . '</b> (giá sản phẩm WooCommerce, mọi số khách)' );
+	} else {
+		$canh[] = 'Chưa có giá tour ghép (tab «👥 Giá tour ghép» trống, sản phẩm giá 0) → khách thấy «Liên hệ».';
+	}
+	$pt = isset( $ct['te_pt'] ) ? (float) $ct['te_pt'] : null;
+	$bang[] = array( 'Trẻ em (1m – dưới 1m4)', null === $pt ? 'Tour CT7–CT10: 75% · tour khác: <b>Rooty báo giá</b>' : ( $pt > 0 ? '<b>' . (float) $pt . '%</b> giá người lớn' : '<b>Rooty báo giá</b>' ) );
+	if ( ! empty( $ct['rieng'] ) ) {
+		$r = $ct['rieng'];
+		$bang[] = array( 'Tour riêng (VIP) · giá / khách', 'Từ ' . (int) $r[0][0] . ' khách: <b>' . $t( $r[0][1] ) . '</b> … ' . (int) end( $r )[0] . ' khách: <b>' . $t( end( $r )[1] ) . '</b> (' . count( $r ) . ' mức)' . ( ! empty( $ct['rieng_max'] ) ? ' · trên ' . (int) $ct['rieng_max'] . ' khách Rooty báo giá' : '' ) );
+	} else {
+		$bang[] = array( 'Tour riêng (VIP)', 'Chưa nhập bảng giá → nút «Tour riêng» báo <b>Rooty báo giá</b>' );
+	}
+	if ( ! empty( $ct['gnd'] ) ) {
+		$bang[] = array( 'Giá theo ngày đi', implode( '<br>', array_map( function ( $g ) use ( $t, $d ) { return esc_html( $d( $g['tu'] ) . ( $g['den'] !== $g['tu'] ? ' – ' . $d( $g['den'] ) : '' ) ) . ': <b>' . ( 'pt' === $g['kieu'] ? ( $g['gia'] > 0 ? '+' : '' ) . $g['gia'] . '%' : $t( $g['gia'] ) . ' / người lớn' ) . '</b>' . ( $g['ghi'] ? ' (' . esc_html( $g['ghi'] ) . ')' : '' ); }, $ct['gnd'] ) ) );
+	}
+	foreach ( (array) get_field( 'rt_tg_gia_ngay', $id ) as $r ) {
+		if ( is_array( $r ) && ! empty( $r['tu'] ) && ! ( (int) $r['gia'] ) ) {
+			$canh[] = 'Giá theo ngày đi từ ' . esc_html( mysql2date( 'd/m/Y', $r['tu'] ) ) . ': chưa nhập giá / % → các ngày này vẫn tính giá thường.';
+		}
+	}
+	// nội dung
+	if ( empty( $ct['bao_gom'] ) ) {
+		$canh[] = 'Chưa có khối «Tour bao gồm» trong Single Product → mục «Dịch vụ bao gồm & chưa bao gồm» dùng chữ mặc định.';
+	} elseif ( ! preg_match( '/không bao gồm|chưa bao gồm/iu', wp_strip_all_tags( $ct['bao_gom'] ) ) ) {
+		$canh[] = 'Khối «Tour bao gồm» chưa có tiêu đề «Tour không bao gồm» → cột «Chưa bao gồm» ghi «Rooty tư vấn cụ thể khi báo giá».';
+	}
+	if ( ! rooty_tg_lt( $id ) ) {
+		$canh[] = 'Tab «🗺️ Lịch trình» trống → trang dùng lịch trình của bản mẫu / Single Product. Nên nhập theo ngày – mốc.';
+	}
+	if ( empty( $ct['ma'] ) && empty( $ct['nhan'] ) ) {
+		$canh[] = 'Chưa có mã tour (ô «Mã tour» hoặc nhãn trong «Thông tin» của Single Product).';
+	}
+	$hang = implode( '', array_map( function ( $b ) { return '<tr><th>' . esc_html( $b[0] ) . '</th><td>' . $b[1] . '</td></tr>'; }, $bang ) );
+	echo '<div class="notice rt-tg-ghi' . ( $canh ? ' rt-canh' : '' ) . '"><p>' . $tt . '</p>'
+		. '<p><strong>' . ( $canh ? 'Tour này cần xem lại (' . count( $canh ) . ')' : 'Tour này chưa thấy chỗ cần sửa' ) . '</strong> — ô tự kiểm khi mở trang, chỉ nhắc, không tự sửa.</p>'
+		. ( $canh ? '<ul><li>' . implode( '</li><li>', $canh ) . '</li></ul>' : '' )
+		. '<details' . ( $canh ? '' : ' open' ) . '><summary><b>Giá khách sẽ thấy</b> (tính từ các tab giá bên dưới, lưu xong tải lại trang để cập nhật)</summary><table class="rt-tg-bgia">' . $hang . '</table></details></div>';
+	echo '<style>.rt-tg-ghi{border-left-color:#1f6f68}.rt-tg-ghi.rt-canh{border-left-color:#dba617}.rt-tg-ghi ul{list-style:disc;margin-left:20px}.rt-tg-bgia{border-collapse:collapse;margin:6px 0 10px}.rt-tg-bgia th,.rt-tg-bgia td{border:1px solid #dcdcde;padding:5px 8px;text-align:left;vertical-align:top;font-size:13px}.rt-tg-bgia th{background:#f6f7f7;width:260px}</style>';
 } );
 
 /* ---------- Dựng trang ---------- */

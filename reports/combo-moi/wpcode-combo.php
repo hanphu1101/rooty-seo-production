@@ -281,6 +281,48 @@ add_filter( 'acf/prepare_field/key=field_rtcb_sp_bat', function ( $field ) {
 	return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
 } );
 
+/* Ô «Combo này cần xem lại» + «Giá khách thấy» đầu trang sửa combo (chị Hân 30/12/2026: dùng quản trị không cần AI) — chỉ đọc. */
+add_action( 'admin_notices', function () {
+	global $pagenow;
+	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
+	if ( 'post.php' !== $pagenow || ! $id || ! rooty_cb_la_combo( $id ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	$sp   = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+	$gia  = $sp ? (int) round( (float) $sp->get_price() ) : 0;
+	$t    = function ( $n ) { return number_format( (int) $n, 0, ',', '.' ) . 'đ'; };
+	$ct   = (array) rooty_cb_ct( $id );
+	$bat  = (bool) get_field( 'rt_cb_bat', $id );
+	$ngung = (bool) get_field( 'rt_cb_ngung', $id );
+	$link = get_permalink( $id );
+	$canh = array();
+	$bang = array();
+	$bang[] = array( 'Giá combo / người lớn', $gia ? '<b>' . $t( $gia ) . '</b> (giá sản phẩm WooCommerce) · tổng = giá × số người lớn' : '—' );
+	if ( ! $gia ) {
+		$canh[] = 'Sản phẩm chưa có giá → khách thấy «Liên hệ».';
+	}
+	$bang[] = array( 'Trẻ em', '<b>Rooty báo giá</b> (khách chọn số trẻ em, tổng ghi «+ trẻ em»)' );
+	$tau = function_exists( 'rooty_tg_tau' ) ? rooty_tg_tau() : array();
+	$bang[] = array( 'Vé tàu (nếu khách chọn)', ! empty( $tau['ds'] ) ? count( $tau['ds'] ) . ' chuyến Superdong, giá + giờ nhập ở trang Tour trọn gói, tab «🚢 Vé tàu» — cộng vé khứ hồi người lớn + trẻ em vào tổng' : 'Chưa nhập vé tàu → giá mẫu không hiện, khách thấy «Rooty báo giá»' );
+	$mua = rooty_cb_mua();
+	$bang[] = array( 'Vé mua kèm (mục 4)', $mua ? implode( ' · ', array_map( function ( $k, $v ) use ( $t ) { return esc_html( $k ) . ': <b>+' . $t( $v['gia'] ) . '</b>'; }, array_keys( $mua ), $mua ) ) . ' / người lớn — giá lấy tự động từ trang vé / tour' : 'Rooty báo giá' );
+	$bang[] = array( 'Đổi khách sạn / số đêm', 'Khách sạn có «giá từ» (Khách sạn trang chi tiết) → tính chênh lệch; chưa có → hiện «Từ giá combo», Rooty báo chênh lệch' );
+	if ( empty( $ct['bao_gom'] ) ) {
+		$canh[] = 'Chưa có khối «… bao gồm» trong Single Product → mục bao gồm dùng chữ mặc định.';
+	}
+	if ( empty( $ct['the'] ) ) {
+		$canh[] = 'Chưa có dòng «Ưu đãi» (endow) trong Single Product → thẻ combo ở danh mục không có nhãn ngắn.';
+	}
+	$tt = ( $bat ? '<b style="color:#1f6f68">Khách đang thấy giao diện mới</b>' : '<b>Khách đang thấy trang cũ</b> (giao diện mới chỉ xem thử)' ) . ( $ngung ? ' · <b style="color:#d63638">Đang bật «Ngưng bán»</b>' : '' )
+		. ' · <a target="_blank" href="' . esc_url( add_query_arg( 'giao_dien', 'moi', $link ) ) . '">Xem thử giao diện mới</a> · <a href="' . esc_url( admin_url( 'admin.php?page=rooty-giao-dien-moi' ) ) . '">Bảng điều khiển (bật / tắt)</a>';
+	$hang = implode( '', array_map( function ( $b ) { return '<tr><th>' . esc_html( $b[0] ) . '</th><td>' . $b[1] . '</td></tr>'; }, $bang ) );
+	echo '<div class="notice rt-tg-ghi' . ( $canh ? ' rt-canh' : '' ) . '"><p>' . $tt . '</p>'
+		. '<p><strong>' . ( $canh ? 'Combo này cần xem lại (' . count( $canh ) . ')' : 'Combo này chưa thấy chỗ cần sửa' ) . '</strong> — ô tự kiểm khi mở trang, chỉ nhắc, không tự sửa. Nội dung (bao gồm, trẻ em, ưu đãi) sửa ở khung «Single Product» — trang cũ và trang mới cùng đổi.</p>'
+		. ( $canh ? '<ul><li>' . implode( '</li><li>', $canh ) . '</li></ul>' : '' )
+		. '<details open><summary><b>Giá khách sẽ thấy</b></summary><table class="rt-tg-bgia">' . $hang . '</table></details></div>';
+	echo '<style>.rt-tg-ghi{border-left-color:#1f6f68}.rt-tg-ghi.rt-canh{border-left-color:#dba617}.rt-tg-ghi ul{list-style:disc;margin-left:20px}.rt-tg-bgia{border-collapse:collapse;margin:6px 0 10px}.rt-tg-bgia th,.rt-tg-bgia td{border:1px solid #dcdcde;padding:5px 8px;text-align:left;vertical-align:top;font-size:13px}.rt-tg-bgia th{background:#f6f7f7;width:220px}</style>';
+} );
+
 /* ---------- Dựng trang ---------- */
 add_action( 'template_redirect', function () {
 	if ( is_admin() ) {

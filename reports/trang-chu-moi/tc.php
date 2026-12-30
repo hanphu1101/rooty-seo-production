@@ -234,6 +234,40 @@ RTTC
 	return $d;
 }
 
+/* Ô hướng dẫn đầu trang sửa Trang chủ (chị Hân 30/12/2026: dùng quản trị không cần AI): khối nào lấy dữ liệu ở ô nào. */
+add_action( 'admin_notices', function () {
+	global $pagenow;
+	if ( 'post.php' !== $pagenow || ROOTY_TC_TRANG !== (int) ( $_GET['post'] ?? 0 ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+	$d    = rooty_tc_d();
+	$bat  = (bool) get_field( 'rt_tc_bat', ROOTY_TC_TRANG );
+	$canh = array();
+	foreach ( array( 'day' => 'Tour trong ngày', 'package' => 'Tour trọn gói', 'combo' => 'Combo' ) as $k => $ten ) {
+		if ( ! $d[ $k ] ) {
+			$canh[] = 'Khối «' . $ten . '» không có sản phẩm — kiểm «Product Tour Home» (danh mục sản phẩm) trong khung Home Field new.';
+		}
+	}
+	if ( ! $d['tickets'] ) { $canh[] = 'Khối vé trống — kiểm «Danh sách vé» ở trang Vé tham quan.'; }
+	if ( ! $d['blog'] ) { $canh[] = 'Khối «Kinh nghiệm» trống — kiểm «Exp Travel Home» (danh mục bài).'; }
+	$rows = array(
+		array( 'Banner 3 slide', 'Khung «Rooty · Trang chủ (giao diện mới) — banner & đối tác» › tab Banner (ô trống = chữ mẫu)', count( (array) ( $d['hero'] ?? array() ) ) . ' slide đã nhập' ),
+		array( 'Tiêu đề khối tour', 'Home Field new › Product Hot (dòng đầu đang bật)', esc_html( $d['tieu_de']['title'] ?? '—' ) ),
+		array( 'Tour trong ngày · Tour trọn gói · Combo', 'Home Field new › Product Tour Home (tên khối + danh mục, 6 sản phẩm đầu)', count( $d['day'] ) . ' · ' . count( $d['package'] ) . ' · ' . count( $d['combo'] ) . ' sản phẩm' ),
+		array( 'Vé tham quan', 'Trang Vé tham quan › «Danh sách vé» (6 vé đầu)', count( $d['tickets'] ) . ' vé' ),
+		array( 'Logo báo chí', 'Home Field new › Home Paper Slider (logo)', count( $d['press_logos'] ) . ' logo' ),
+		array( 'Logo đối tác', 'Khung trang chủ mới › tab Logo đối tác (trống = 6 logo cũ)', count( $d['partners'] ) . ' logo' ),
+		array( 'Kinh nghiệm đi Phú Quốc', 'Home Field new › Exp Travel Home (danh mục bài, 3 bài mới nhất)', count( $d['blog'] ) . ' bài' ),
+		array( 'Đánh giá Google', 'Cố định trong code (nguyên văn Google Maps 11/12/2026) — nhờ cập nhật khi cần', count( (array) ( $d['google']['reviews'] ?? array() ) ) . ' đánh giá' ),
+	);
+	$hang = implode( '', array_map( function ( $r ) { return '<tr><th>' . esc_html( $r[0] ) . '</th><td>' . esc_html( $r[1] ) . '</td><td>' . $r[2] . '</td></tr>'; }, $rows ) );
+	echo '<div class="notice rt-tg-ghi' . ( $canh ? ' rt-canh' : '' ) . '"><p>' . ( $bat ? '<b style="color:#1f6f68">Khách đang thấy trang chủ mới</b>' : '<b>Khách đang thấy trang chủ cũ</b>' )
+		. ' · <a target="_blank" href="' . esc_url( home_url( '/?giao_dien=moi' ) ) . '">Xem thử trang chủ mới</a> · <a href="' . esc_url( admin_url( 'admin.php?page=rooty-giao-dien-moi' ) ) . '">Bảng điều khiển (bật / tắt)</a></p>'
+		. ( $canh ? '<p><strong>Cần xem lại (' . count( $canh ) . ')</strong></p><ul><li>' . implode( '</li><li>', $canh ) . '</li></ul>' : '' )
+		. '<details><summary><b>Khối nào trên trang chủ mới lấy dữ liệu ở đâu</b></summary><table class="rt-tg-bgia"><tr><th>Khối</th><th>Sửa ở</th><th>Đang có</th></tr>' . $hang . '</table></details></div>'
+		. '<style>.rt-tg-ghi{border-left-color:#1f6f68}.rt-tg-ghi.rt-canh{border-left-color:#dba617}.rt-tg-ghi ul{list-style:disc;margin-left:20px}.rt-tg-bgia{border-collapse:collapse;margin:6px 0 10px}.rt-tg-bgia th,.rt-tg-bgia td{border:1px solid #dcdcde;padding:5px 8px;text-align:left;vertical-align:top;font-size:13px}.rt-tg-bgia th{background:#f6f7f7}</style>';
+} );
+
 /* ---------- Dựng trang ---------- */
 add_action( 'template_redirect', function () {
 	if ( is_admin() || ! is_front_page() || ROOTY_TC_TRANG !== (int) get_queried_object_id() ) {
