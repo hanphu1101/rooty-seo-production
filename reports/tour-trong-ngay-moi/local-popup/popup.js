@@ -1,10 +1,18 @@
-/* Bản thử local (chị Hân 30/12/2026): giữ nguyên popup «Xác nhận đặt tour» đang có trên web.
- * Trên web: bấm «Xác nhận & thanh toán» → sang thẳng trang thanh toán; gửi lỗi → popup báo lỗi kèm hotline (không mở khung cũ).
- * Trên máy: chặn gửi thật (không tạo đơn, không gửi mail) và hiện đúng câu báo lỗi mới để chị xem. */
+/* Bản thử local (chị Hân 30/12/2026): popup «Xác nhận đặt tour» thêm khối «Chọn cách thanh toán» như trang Routine
+ * (Thẻ qua OnePay · Chuyển khoản ngân hàng / VietQR). Trên web: bấm «Xác nhận & thanh toán» → OnePay: sang cổng thẻ;
+ * chuyển khoản: sang trang mã QR của đơn. Trên máy: chặn gửi thật (không tạo đơn, không gửi mail), chỉ báo bước tiếp theo. */
 (function () {
   var pm = document.querySelector('.rtt-pm');
   if (!pm) return;
-  var f = pm.querySelector('form'), msg = f.querySelector('.rtt-msg');
+  var f = pm.querySelector('form'), msg = f.querySelector('.rtt-msg'), nut = f.querySelector('button.rtt-pay');
+  nut.insertAdjacentHTML('beforebegin',
+    '<div class="rtt-tt"><p class="rtt-tt-t">Chọn cách thanh toán</p>' +
+    '<label class="rtt-tt-o"><input type="radio" name="cach_tt" value="onepay" checked>' +
+    '<span class="rtt-tt-ten">Thẻ qua OnePay<small>+3% phí thanh toán</small></span>' +
+    '<span class="rtt-tt-the"><span class="visa">VISA</span><span class="mc"><i></i><i></i></span><span class="jcb">JCB</span><span class="amex">AMEX</span><span class="atm">ATM nội địa</span></span></label>' +
+    '<label class="rtt-tt-o"><input type="radio" name="cach_tt" value="bacs">' +
+    '<span class="rtt-tt-ten">Chuyển khoản ngân hàng</span>' +
+    '<span class="rtt-tt-phu">Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.</span></label></div>');
   document.addEventListener('submit', function (e) {
     if (e.target !== f) return;
     e.preventDefault();
@@ -12,7 +20,8 @@
     var bad = [].filter.call(f.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
     msg.hidden = false;
     msg.textContent = bad ? 'Vui lòng điền đủ và đúng các ô có dấu *.'
-      : 'Chưa chuyển được sang trang thanh toán. Vui lòng bấm lại «Xác nhận & thanh toán» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.';
+      : 'Bản xem thử trên máy: trên web, bấm nút này ' + (f.elements.cach_tt.value === 'onepay'
+        ? 'chuyển thẳng sang cổng thẻ OnePay (tổng đã cộng 3% phí).' : 'chuyển thẳng sang trang mã VietQR của đơn (đúng số tiền + nội dung «Rootytrip DH…»).');
     if (bad) bad.focus();
   }, true);
 })();
