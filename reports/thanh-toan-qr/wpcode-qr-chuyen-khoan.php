@@ -131,7 +131,10 @@ function rooty_qr_khoi( $order ) {
 	<?php
 }
 add_action( 'woocommerce_thankyou_bacs', function ( $order_id ) {
-	rooty_qr_khoi( wc_get_order( $order_id ) );
+	$o = wc_get_order( $order_id );
+	if ( ! rooty_nd_dung( $o ) ) { // đơn tiếng Việt: mã QR nằm trong trang nhận đơn mới (bên dưới)
+		rooty_qr_khoi( $o );
+	}
 }, 20 );
 add_action( 'woocommerce_view_order', function ( $order_id ) {
 	rooty_qr_khoi( wc_get_order( $order_id ) );
@@ -257,3 +260,224 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 99 );
+
+/* ---------- Trang «Xác nhận yêu cầu» sau khi đặt (order-received) — mẫu chị Hân duyệt 30/12/2026 ----------
+ * reports/thanh-toan-qr/mau-trang-nhan-don.html. Đơn tiếng Việt: thay toàn bộ nội dung theme (ẩn các khối cũ) bằng 1 khối:
+ * đầu trang theo trạng thái (chờ chuyển khoản / đã thanh toán / chưa thanh toán OnePay) + 3 bước; chuyển khoản chưa trả: 1 khối QR
+ * duy nhất (nội dung «Rootytrip DH…», nút chép, lưu ảnh QR, «Tôi đã chuyển khoản»); thông tin booking (mã DH…, ngày có thứ, không
+ * hiện toạ độ khu vực đón); tiếp theo + liên hệ. Dùng hàm đọc đơn của snippet mail #89527 (rooty_don_*); thiếu hàm → giữ trang cũ.
+ * Đơn ngôn ngữ khác: giữ trang theme + khối QR cũ. */
+function rooty_nd_dung( $order ) {
+	return $order instanceof WC_Order && function_exists( 'rooty_don_vi' ) && function_exists( 'rooty_don_khach' ) && rooty_don_vi( $order );
+}
+function rooty_nd_trang( $order_id ) {
+	static $da_ve = false; // theme có thể gọi cả hook theo cách thanh toán lẫn hook chung → chỉ vẽ một lần
+	$o = wc_get_order( $order_id );
+	if ( $da_ve || ! rooty_nd_dung( $o ) ) {
+		return;
+	}
+	$da_ve = true;
+	$n    = $o->get_order_number();
+	$pm   = $o->get_payment_method();
+	$da   = $o->is_paid();
+	$ck   = 'bacs' === $pm && ! $da;
+	$tong = rooty_vnd( $o->get_total() );
+	$em   = $o->get_billing_email();
+	$its  = array_values( $o->get_items() );
+	$ten  = trim( (string) $o->get_meta( 'm_sex' ) . ' ' . $o->get_billing_first_name() . ' ' . $o->get_billing_last_name() );
+	$qr   = $ck ? rooty_qr_chuoi( $o ) : '';
+	$tk   = $ck ? rooty_qr_tk() : null;
+	if ( $da ) {
+		$icon = '✓'; $lop = 'xong';
+		$h1   = 'Đặt tour thành công — đã thanh toán';
+		$mo   = 'Rooty Trip đã nhận đủ ' . $tong . ( 'onepay' === $pm ? ' qua OnePay' : '' ) . '.' . ( $em ? ' Mail xác nhận đã gửi tới ' . $em . '.' : '' );
+		$buoc = array( array( 'xong', '✓', 'Đã nhận booking' ), array( 'xong', '✓', 'Đã thanh toán' ), array( 'dang', '3', 'Rooty Trip chốt giờ đón' ) );
+	} elseif ( $ck ) {
+		$icon = '!'; $lop = 'cho';
+		$h1   = 'Rooty Trip đã nhận booking của anh/chị';
+		$mo   = 'Vui lòng chuyển khoản để hoàn tất booking — Rooty Trip xác nhận khi nhận được tiền.';
+		$buoc = array( array( 'xong', '✓', 'Đã nhận booking' ), array( 'dang', '2', 'Chuyển khoản' ), array( '', '3', 'Rooty Trip xác nhận' ) );
+	} else {
+		$icon = '!'; $lop = 'cho';
+		$h1   = 'Booking chưa được thanh toán';
+		$mo   = 'Giao dịch chưa hoàn tất. Anh/chị có thể thanh toán lại hoặc gọi 088.606.8886 để Rooty Trip hỗ trợ.';
+		$buoc = array( array( 'xong', '✓', 'Đã nhận booking' ), array( 'dang', '2', 'Thanh toán' ), array( '', '3', 'Rooty Trip xác nhận' ) );
+	}
+	$dong = function ( $nhan, $gt ) { return '<div class="dong"><span>' . esc_html( $nhan ) . '</span><b>' . $gt . '</b></div>'; };
+	ob_start();
+	?>
+<div class="rt-nd">
+	<div class="rt-nd-tt">
+		<div class="rt-nd-tt-dong"><div class="rt-nd-icon <?php echo esc_attr( $lop ); ?>"><?php echo esc_html( $icon ); ?></div>
+			<div><h1><?php echo esc_html( $h1 ); ?></h1><p>Mã booking <span class="rt-nd-ma">DH<?php echo esc_html( $n ); ?></span> · <?php echo esc_html( $mo ); ?></p></div></div>
+		<div class="rt-nd-buoc"><?php foreach ( $buoc as $b ) : ?><div class="<?php echo esc_attr( $b[0] ); ?>"><i><?php echo esc_html( $b[1] ); ?></i><?php echo esc_html( $b[2] ); ?></div><?php endforeach; ?></div>
+	</div>
+	<div class="rt-nd-cot<?php echo $ck && $qr ? '' : ' mot'; ?>">
+		<?php if ( $ck && $qr ) : ?>
+		<div class="rt-nd-the">
+			<h2>Chuyển khoản để hoàn tất booking</h2>
+			<div class="rt-nd-qr">
+				<div id="rt-vietqr-ma" data-qr="<?php echo esc_attr( $qr ); ?>" aria-label="Mã QR chuyển khoản"></div>
+				<div class="rt-nd-dl">
+					<div><span>Số tiền</span><b class="tien"><?php echo esc_html( $tong ); ?></b></div>
+					<div><span>Nội dung</span><b><?php echo esc_html( rooty_qr_nd( $o ) ); ?><button type="button" class="rt-nd-chep" data-chep="<?php echo esc_attr( rooty_qr_nd( $o ) ); ?>">Chép</button></b></div>
+					<div><span>Ngân hàng</span><b><?php echo esc_html( $tk['nh'] ); ?></b></div>
+					<?php if ( '' !== $tk['ten'] ) : ?><div><span>Chủ tài khoản</span><b><?php echo esc_html( $tk['ten'] ); ?></b></div><?php endif; ?>
+					<div><span>Số tài khoản</span><b><?php echo esc_html( $tk['so'] ); ?><button type="button" class="rt-nd-chep" data-chep="<?php echo esc_attr( $tk['so'] ); ?>">Chép</button></b></div>
+				</div>
+			</div>
+			<p class="rt-nd-luu">Mở app ngân hàng → Quét QR (đang xem trên điện thoại: chụp màn hình rồi chọn quét từ ảnh). Mã đã có sẵn số tiền và nội dung — vui lòng giữ nguyên nội dung để Rooty Trip đối chiếu.</p>
+			<div class="rt-vietqr-bao rt-nd-nut" data-don="<?php echo (int) $o->get_id(); ?>" data-key="<?php echo esc_attr( $o->get_order_key() ); ?>" data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+				<input type="hidden" value="">
+				<button type="button" class="chinh">✅ Tôi đã chuyển khoản</button><a class="phu rt-nd-luu-qr" href="#">Lưu ảnh mã QR</a>
+				<p class="rt-vietqr-kq" hidden></p>
+			</div>
+		</div>
+		<?php endif; ?>
+		<div class="rt-nd-phai">
+			<div class="rt-nd-the rt-nd-tom">
+				<h2>Thông tin booking</h2>
+				<?php foreach ( $its as $it ) :
+					$pid = $it->get_product_id(); $url = $pid ? get_permalink( $pid ) : ''; ?>
+				<p class="ten"><?php echo $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $it->get_name() ) . '</a>' : esc_html( $it->get_name() ); ?></p>
+					<?php
+					if ( '' !== ( $v = trim( (string) $it->get_meta( 'm-type-combo' ) ) ) ) {
+						echo $dong( 'Gói', esc_html( $v ) ); // phpcs:ignore
+					}
+					if ( '' !== ( $v = rooty_don_ngay( $it ) ) ) {
+						echo $dong( 'Vé' === rooty_don_loai( $pid ) ? 'Ngày sử dụng' : 'Ngày khởi hành', esc_html( $v ) ); // phpcs:ignore
+					}
+					if ( '' !== ( $v = trim( (string) $it->get_meta( 'm-pick-up-point' ) ) ) ) {
+						echo $dong( 'Điểm đón', esc_html( $v ) ); // phpcs:ignore
+					}
+					foreach ( rooty_don_khach( $it ) as $k ) {
+						echo $dong( $k[0], esc_html( $k[1] . ' × ' . rooty_vnd( $k[2] ) ) ); // phpcs:ignore
+					}
+					foreach ( $it->get_meta_data() as $md ) {
+						if ( 0 === mb_strpos( $md->key, 'Ưu đãi' ) ) {
+							echo $dong( $md->key, esc_html( (string) $md->value ) ); // phpcs:ignore
+						}
+					}
+				endforeach;
+				foreach ( $o->get_fees() as $f ) {
+					echo $dong( rooty_don_phi_ten( $f->get_name() ), esc_html( rooty_vnd( $f->get_total() ) ) ); // phpcs:ignore
+				}
+				echo $dong( 'Người đặt', esc_html( $ten . ' · ' . $o->get_billing_phone() ) ); // phpcs:ignore
+				if ( $em ) {
+					echo $dong( 'Email', esc_html( $em ) ); // phpcs:ignore
+				}
+				if ( $da && 'onepay' === $pm ) {
+					echo $dong( 'Mã giao dịch OnePay', rooty_don_op_ma( $o ) ); // phpcs:ignore
+				}
+				if ( $o->get_date_created() ) {
+					echo $dong( 'Ngày đặt', esc_html( $o->get_date_created()->date_i18n( 'd/m/Y' ) ) ); // phpcs:ignore
+				}
+				?>
+				<div class="tong"><span><?php echo $da ? 'Đã thanh toán' : 'Tổng thanh toán'; ?></span><b><?php echo esc_html( $tong ); ?></b></div>
+				<?php if ( ! $da && ! $ck ) : ?><div class="rt-nd-nut"><a class="chinh" href="<?php echo esc_url( $o->get_checkout_payment_url() ); ?>">Thanh toán lại</a></div><?php endif; ?>
+			</div>
+			<div class="rt-nd-the rt-nd-tiep">
+				<h2>Tiếp theo</h2>
+				<ol><?php if ( $ck ) : ?><li>Chuyển khoản đúng số tiền và nội dung ở khối chuyển khoản.</li><li>Rooty Trip gửi mail xác nhận khi nhận được tiền.</li><?php elseif ( $da ) : ?><li>Kiểm tra mail xác nhận booking.</li><?php else : ?><li>Bấm «Thanh toán lại» hoặc gọi 088.606.8886.</li><?php endif; ?>
+					<li>Trước ngày đi, Rooty Trip gọi / Zalo để chốt giờ và điểm đón.</li><li>Đổi ngày, hoàn / huỷ theo chính sách bên dưới.</li></ol>
+				<p class="rt-nd-lh"><?php echo $em && ! $da ? 'Mail booking đã gửi tới ' . esc_html( $em ) . '. ' : ''; ?>Cần hỗ trợ: Hotline / Zalo / WhatsApp <a href="tel:0886068886">088.606.8886</a> · <a href="mailto:cskh@rootytrip.com">cskh@rootytrip.com</a> · <a href="https://rootytrip.com/chinh-sach-thanh-toan-hoan-huy/">Chính sách thanh toán &amp; hoàn huỷ</a></p>
+			</div>
+		</div>
+	</div>
+</div>
+<style>
+.woocommerce-order:has(.rt-nd)>:not(.rt-nd):not(script):not(style){display:none!important}
+.rt-nd{--t:#31827b;--t-dk:#1f5f59;--phu:#64748b;--vien:#e7e2d6;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0f172a;margin:0 0 30px;text-align:left}
+.rt-nd h1,.rt-nd h2,.rt-nd p{font-family:inherit}
+.rt-nd-tt,.rt-nd-the{background:#fff;border:1px solid var(--vien);border-radius:18px;padding:20px 22px}
+.rt-nd-tt{display:grid;gap:14px}
+.rt-nd-tt-dong{display:flex;gap:14px;align-items:flex-start}
+.rt-nd-icon{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:800}
+.rt-nd-icon.cho{background:#fff7e0;color:#a87800;border:2px solid #E0A100}.rt-nd-icon.xong{background:#e8f7ef;color:#14633a;border:2px solid #1f9d55}
+.rt-nd-tt h1{margin:0;font-size:22px;line-height:1.3;color:#0f172a;text-transform:none;letter-spacing:0}
+.rt-nd-tt p{margin:4px 0 0;color:#475569;font-size:14px;line-height:1.55}
+.rt-nd-ma{display:inline-block;background:#eef6f5;color:var(--t-dk);font-weight:800;border-radius:10px;padding:2px 10px;font-size:15px}
+.rt-nd-buoc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rt-nd-buoc div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--phu);font-weight:600}
+.rt-nd-buoc i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef2f7;color:#94a3b8;flex:none}
+.rt-nd-buoc .xong i{background:var(--t);color:#fff}.rt-nd-buoc .dang i{background:#E0A100;color:#fff}.rt-nd-buoc .xong,.rt-nd-buoc .dang{color:#0f172a}
+.rt-nd-cot{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px;align-items:start}
+.rt-nd-cot.mot{grid-template-columns:1fr}
+.rt-nd-cot.mot .rt-nd-phai{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.rt-nd-cot.mot .rt-nd-tiep{margin-top:0}
+.rt-nd-the h2{margin:0 0 14px;font-size:16px;color:#0f172a}
+.rt-nd-qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+#rt-vietqr-ma{background:#fff;padding:8px;border-radius:12px;border:1px solid #e3e9e6;line-height:0;width:200px}
+#rt-vietqr-ma img,#rt-vietqr-ma canvas{width:182px!important;height:182px!important}
+.rt-nd-dl{display:grid;gap:10px}
+.rt-nd-dl div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed #e5e7eb;padding-bottom:9px;font-size:14px}
+.rt-nd-dl div:last-child{border-bottom:0}.rt-nd-dl span{color:var(--phu)}.rt-nd-dl b{text-align:right}
+.rt-nd-dl .tien{color:#DC143C;font-size:18px}
+.rt-nd-chep{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:3px 9px;font:600 11.5px 'Be Vietnam Pro',sans-serif;color:var(--t-dk);cursor:pointer;margin-left:6px}
+.rt-nd-luu{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #E0A100;color:#7a5600;font-size:12.5px;line-height:1.55}
+.rt-nd-nut{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rt-nd-nut a,.rt-nd-nut button{flex:1;min-width:180px;text-align:center;border-radius:12px;padding:12px 14px;font:700 14px 'Be Vietnam Pro',sans-serif;text-decoration:none;cursor:pointer}
+.rt-nd-nut .chinh{background:var(--t);color:#fff;border:0}.rt-nd-nut .phu{background:#fff;color:var(--t-dk);border:1px solid #cfe3e0}
+.rt-nd-nut button:disabled{opacity:.6;cursor:default}
+.rt-nd .rt-vietqr-kq{flex-basis:100%;margin:2px 0 0;font-size:14px;font-weight:700;color:#14532d}
+.rt-nd-tom .dong{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;border-bottom:1px solid #f1f5f9}
+.rt-nd-tom .dong span{color:var(--phu)}.rt-nd-tom .dong b{text-align:right;font-weight:600}
+.rt-nd-tom .ten{font-weight:800;font-size:15px;line-height:1.4;margin:0 0 8px}.rt-nd-tom .ten a{color:var(--t-dk)}
+.rt-nd-tom .tong{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:4px;border-top:1px solid #e5e7eb;font-weight:800}
+.rt-nd-tom .tong b{color:#DC143C;font-size:20px}
+.rt-nd-tiep{margin-top:18px}.rt-nd-tiep ol{margin:0;padding-left:18px;font-size:13.5px;line-height:1.75;color:#334155}
+.rt-nd-lh{margin:14px 0 0;font-size:12.5px;color:#475569;line-height:1.6}.rt-nd-lh a{color:var(--t-dk)}
+@media (max-width:819px){
+ .rt-nd-cot,.rt-nd-cot.mot .rt-nd-phai{grid-template-columns:1fr}
+ .rt-nd-qr{grid-template-columns:1fr;justify-items:center}
+ #rt-vietqr-ma{width:220px}#rt-vietqr-ma img,#rt-vietqr-ma canvas{width:202px!important;height:202px!important}
+ .rt-nd-dl{width:100%}
+ .rt-nd-tt,.rt-nd-the{padding:16px}.rt-nd-tt h1{font-size:19px}
+ .rt-nd-buoc div{font-size:11.5px;flex-direction:column;text-align:center;gap:4px}
+ .rt-nd-nut a,.rt-nd-nut button{min-width:100%}
+}
+</style>
+<?php if ( $ck && $qr ) : ?>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<?php endif; ?>
+<script>
+(function () {
+	var nd = document.querySelector('.rt-nd'), wrap = nd && nd.closest('.woocommerce-order');
+	if (wrap && wrap.firstElementChild !== nd) wrap.insertBefore(nd, wrap.firstElementChild);
+	var el = document.getElementById('rt-vietqr-ma');
+	if (el && window.QRCode) new QRCode(el, { text: el.getAttribute('data-qr'), width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+	[].forEach.call(document.querySelectorAll('.rt-nd-chep'), function (b) {
+		b.addEventListener('click', function () {
+			var v = b.getAttribute('data-chep');
+			var xong = function () { b.textContent = 'Đã chép'; setTimeout(function () { b.textContent = 'Chép'; }, 1500); };
+			if (navigator.clipboard) navigator.clipboard.writeText(v).then(xong, function () {}); else { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); xong(); }
+		});
+	});
+	var luu = document.querySelector('.rt-nd-luu-qr');
+	if (luu) luu.addEventListener('click', function (e) {
+		e.preventDefault();
+		var c = el && el.querySelector('canvas'), src = c ? c.toDataURL('image/png') : (el && el.querySelector('img') || {}).src;
+		if (!src) return;
+		var a = document.createElement('a'); a.href = src; a.download = 'ma-qr-' + (document.querySelector('.rt-nd-ma') || {}).textContent + '.png'; document.body.appendChild(a); a.click(); a.remove();
+	});
+	var bao = document.querySelector('.rt-nd .rt-vietqr-bao');
+	if (bao) {
+		var nut = bao.querySelector('button'), kq = bao.querySelector('.rt-vietqr-kq');
+		nut.addEventListener('click', function () {
+			nut.disabled = true;
+			var f = new FormData();
+			f.append('action', 'rooty_qr_bao'); f.append('don', bao.dataset.don); f.append('key', bao.dataset.key); f.append('ghi', '');
+			fetch(bao.dataset.url, { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+				kq.hidden = false; kq.textContent = (j && j.data) || 'Đã gửi.';
+				if (!j || !j.success) nut.disabled = false;
+			}).catch(function () { kq.hidden = false; kq.textContent = 'Chưa gửi được, vui lòng gọi 088.606.8886.'; nut.disabled = false; });
+		});
+	}
+})();
+</script>
+	<?php
+	echo ob_get_clean(); // phpcs:ignore
+}
+add_action( 'woocommerce_thankyou_bacs', 'rooty_nd_trang', 1 );
+add_action( 'woocommerce_thankyou_onepay', 'rooty_nd_trang', 1 );
+add_action( 'woocommerce_thankyou', 'rooty_nd_trang', 1 );
