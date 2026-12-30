@@ -215,9 +215,9 @@ add_action( 'wp_ajax_rooty_qr_bao', 'rooty_qr_bao_ajax' );
 add_action( 'wp_ajax_nopriv_rooty_qr_bao', 'rooty_qr_bao_ajax' );
 
 /* ---------- Trang thanh toán của đơn (order-pay) tự chọn cách thanh toán (chị Hân duyệt 30/12/2026) ----------
- * Khách đã chọn «Thẻ qua OnePay» / «Chuyển khoản ngân hàng» trong popup đặt tour (tour trong ngày, WPCode #88097 ghi sessionStorage
- * «rtt_tt», giữ 10 phút) → trang này chọn đúng cách và bấm thanh toán luôn: OnePay sang cổng thẻ, chuyển khoản sang trang mã QR.
- * Không có lựa chọn (vào thẳng trang, trình duyệt chặn sessionStorage) → giữ trang như cũ cho khách tự chọn. */
+ * Khách đã chọn «Thẻ qua OnePay» / «Chuyển khoản ngân hàng» trong popup đặt tour (tour trong ngày, WPCode #88097 ghi cookie
+ * «rtt_tt», giữ 10 phút, dùng một lần) → trang này chọn đúng cách và bấm thanh toán luôn: OnePay sang cổng thẻ, chuyển khoản sang trang mã QR.
+ * Không có lựa chọn (vào thẳng trang, quá 10 phút) → giữ trang như cũ cho khách tự chọn. */
 add_action( 'wp_footer', function () {
 	if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
 		return;
@@ -228,10 +228,10 @@ add_action( 'wp_footer', function () {
 @keyframes rtt-tt-xoay{to{transform:rotate(360deg)}}</style>
 <script>
 (function () {
-	var c = null;
-	try { c = JSON.parse(sessionStorage.getItem('rtt_tt') || 'null'); sessionStorage.removeItem('rtt_tt'); } catch (e) { return; }
-	if (!c || !c.v || Date.now() - c.t > 600000) return;
-	var o = document.getElementById('payment_method_' + c.v), b = document.getElementById('place_order');
+	var m1 = /(?:^|;\s*)rtt_tt=(onepay|bacs)\b/.exec(document.cookie);
+	if (!m1) return;
+	document.cookie = 'rtt_tt=;path=/;max-age=0'; // dùng một lần
+	var o = document.getElementById('payment_method_' + m1[1]), b = document.getElementById('place_order');
 	if (!o || !b) return;
 	o.checked = true;
 	if (window.jQuery) window.jQuery(o).trigger('click').trigger('change'); else o.dispatchEvent(new Event('change', { bubbles: true }));

@@ -689,7 +689,7 @@
       pay.classList.add('dang');
       pay.textContent = matchMedia('(max-width: 819px)').matches ? T('Đang chuyển…') : T('Đang chuyển sang trang thanh toán…');
       // Cách thanh toán khách chọn → trang thanh toán của đơn tự chọn đúng cách và chuyển tiếp (WPCode #89528), giữ 10 phút
-      try { sessionStorage.setItem('rtt_tt', JSON.stringify({ v: pmf.elements.cach_tt.value, t: Date.now() })); } catch (x) { /* trình duyệt chặn: khách tự chọn ở trang thanh toán */ }
+      document.cookie = 'rtt_tt=' + pmf.elements.cach_tt.value + ';path=/;max-age=600;SameSite=Lax'; // cookie: dùng được cả khi theme mở trang thanh toán ở thẻ khác
       bao(T('Đang chuyển sang trang thanh toán…'), pmMsg);
       popup.classList.remove('open');
       jq(bridge).trigger('click');
