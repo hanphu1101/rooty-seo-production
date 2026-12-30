@@ -187,7 +187,27 @@ function rooty_qr_bao_ajax() {
 		'Đã nhận tiền: mở đơn, chuyển sang «Đang xử lý» → web gửi mail «ĐÃ THANH TOÁN».',
 		'Mở đơn: ' . $order->get_edit_order_url(),
 	);
-	wp_mail( 'sales@rootytrip.com', '[Rootytrip.com] Khách báo đã chuyển khoản – Booking #' . $order->get_order_number() . ' – ' . $tien, implode( "\n", $noi ) );
+	$tieu_mail = '[Rootytrip.com] Khách báo đã chuyển khoản – Booking #' . $order->get_order_number() . ' – ' . $tien;
+	if ( function_exists( 'rooty_mail_the' ) ) { // khung mail HTML chung (snippet #89527)
+		$em  = $order->get_billing_email();
+		$hd  = array( 'Content-Type: text/html; charset=UTF-8' );
+		if ( is_email( $em ) && 'billing@email.com' !== $em ) {
+			$hd[] = 'Reply-To: ' . $em;
+		}
+		$dong = array(
+			array( 'Đơn', '#' . esc_html( $order->get_order_number() ) ),
+			array( 'Số tiền', esc_html( $tien ) ),
+			array( 'Nội dung chuyển khoản đúng', esc_html( rooty_qr_nd( $order ) ) ),
+			array( 'Khách', esc_html( $ten ) ),
+			array( 'Số điện thoại', esc_html( $sdt ) ),
+		);
+		$noi_html = rooty_mail_the( 'Báo chuyển khoản', 'Khách báo đã chuyển khoản qua', $dong, '' !== $ghi ? $ghi : '(Không có)',
+			array( 'Mở đơn trong quản trị' => $order->get_edit_order_url() ), count( $hd ) > 1 )
+			. '<p style="font-family:Arial,sans-serif;font-size:13px;color:#8a0f26;text-align:center">Kiểm tra tiền về trước khi xác nhận. Đã nhận tiền: chuyển đơn sang «Đang xử lý» → web gửi mail «ĐÃ THANH TOÁN».</p>';
+		wp_mail( 'sales@rootytrip.com', $tieu_mail, $noi_html, $hd );
+	} else {
+		wp_mail( 'sales@rootytrip.com', $tieu_mail, implode( "\n", $noi ) );
+	}
 	$order->add_order_note( 'Khách bấm «Tôi đã chuyển khoản» dưới mã QR' . ( '' !== $ghi ? ': ' . $ghi : '' ) . '. Đã gửi mail báo sales@rootytrip.com — cần kiểm tra tiền về.' );
 	wp_send_json_success( 'Cảm ơn anh/chị! Rooty Trip đã nhận thông báo, nhân viên sẽ kiểm tra tiền về và xác nhận đơn qua điện thoại / Zalo.' );
 }
