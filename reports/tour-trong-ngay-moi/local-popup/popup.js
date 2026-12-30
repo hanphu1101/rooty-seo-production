@@ -13,6 +13,12 @@
     '<label class="rtt-tt-o"><input type="radio" name="cach_tt" value="bacs">' +
     '<span class="rtt-tt-ten">Chuyển khoản ngân hàng</span>' +
     '<span class="rtt-tt-phu">Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.</span></label></div>');
+  var chot = document.createElement('div');
+  chot.className = 'rtt-pm-chot';
+  chot.innerHTML = '<span class="rtt-pm-chot-t"><small>Tổng thanh toán</small><strong></strong></span>';
+  nut.insertAdjacentElement('beforebegin', chot);
+  chot.appendChild(nut);
+  chot.insertAdjacentElement('beforebegin', msg); // báo lỗi nằm trên thanh chốt, không bị thanh che
   // Tóm tắt phía trên đổi theo cách thanh toán: OnePay thêm dòng phí 3% và tổng đã cộng phí
   var vnd = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
   var tom = function () {
@@ -27,14 +33,22 @@
     }
     if (phi) { phi.hidden = !op; phi.innerHTML = '<span>Phí thanh toán OnePay (3%)</span><strong>+' + vnd(goc * 0.03) + '</strong>'; }
     tong.textContent = vnd(op ? goc * 1.03 : goc);
+    chot.querySelector('strong').textContent = tong.textContent;
   };
   [].forEach.call(f.elements.cach_tt, function (r) { r.addEventListener('change', tom); });
-  new MutationObserver(function () { if (!pm.hidden) tom(); }).observe(pm, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(function () { document.documentElement.classList.toggle('rtt-pm-mo', !pm.hidden); if (!pm.hidden) tom(); }).observe(pm, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('submit', function (e) {
     if (e.target !== f) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     var bad = [].filter.call(f.querySelectorAll('[required]'), function (i) { return !i.checkValidity(); })[0];
+    if (!bad) {
+      var goc = nut.textContent;
+      nut.disabled = true;
+      nut.classList.add('dang');
+      nut.textContent = matchMedia('(max-width: 819px)').matches ? 'Đang chuyển…' : 'Đang chuyển sang thanh toán…';
+      setTimeout(function () { nut.disabled = false; nut.classList.remove('dang'); nut.textContent = goc; }, 2000);
+    }
     msg.hidden = false;
     msg.textContent = bad ? 'Vui lòng điền đủ và đúng các ô có dấu *.'
       : 'Bản xem thử trên máy: trên web, bấm nút này ' + (f.elements.cach_tt.value === 'onepay'
