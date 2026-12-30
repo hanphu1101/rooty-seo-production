@@ -2117,10 +2117,7 @@ RTCB;
 
         <div id="successReceiptBox" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-xs space-y-1.5"></div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border-2 border-brand text-brand font-extrabold text-xs hover:bg-brand-light transition">
-            🖨️ In / Lưu PDF phiếu
-          </button>
+        <div class="grid grid-cols-1 gap-2.5 pt-1">
           <button type="button" onclick="closeBookingModal()" class="py-2.5 px-3 rounded-xl bg-brand text-white font-extrabold text-xs hover:bg-brand-dark transition">
             Hoàn tất &amp; Quay lại
           </button>
