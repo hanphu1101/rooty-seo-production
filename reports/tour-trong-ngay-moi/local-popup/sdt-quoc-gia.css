@@ -1,0 +1,7 @@
+/* Bản thử local: ô số điện thoại có chọn mã quốc gia */
+.rtt-sdt { display: flex; gap: 6px; align-items: stretch; }
+.rtt-sdt-chon { position: relative; flex: none; display: flex; align-items: center; gap: 4px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 22px 0 10px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E") no-repeat right 8px center; font: 600 14px 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; white-space: nowrap; }
+.rtt-sdt-chon select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 16px; }
+.rtt-sdt input { flex: 1; min-width: 0; }
+.rtt-pm .rtt-pm-2 .rtt-sdt-o { grid-column: 1 / -1; }
