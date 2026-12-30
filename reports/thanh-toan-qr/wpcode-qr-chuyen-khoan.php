@@ -317,7 +317,8 @@ function rooty_nd_trang( $order_id ) {
 		<div class="rt-nd-the">
 			<h2>Chuyển khoản để hoàn tất booking</h2>
 			<div class="rt-nd-qr">
-				<div id="rt-vietqr-ma" data-qr="<?php echo esc_attr( $qr ); ?>" aria-label="Mã QR chuyển khoản"></div>
+				<div class="rt-nd-ma-qr"><div id="rt-vietqr-ma" data-qr="<?php echo esc_attr( $qr ); ?>" aria-label="Mã QR chuyển khoản"></div>
+					<a class="rt-nd-luu-qr rt-nd-dt" href="#">⬇ Lưu ảnh mã QR</a></div>
 				<div class="rt-nd-dl">
 					<div><span>Số tiền</span><b class="tien"><?php echo esc_html( $tong ); ?></b></div>
 					<div><span>Nội dung</span><b><?php echo esc_html( rooty_qr_nd( $o ) ); ?><button type="button" class="rt-nd-chep" data-chep="<?php echo esc_attr( rooty_qr_nd( $o ) ); ?>">Chép</button></b></div>
@@ -333,6 +334,7 @@ function rooty_nd_trang( $order_id ) {
 				<p class="rt-vietqr-kq" hidden></p>
 			</div>
 		</div>
+		<div class="rt-nd-chot"><span><small>Cần chuyển</small><b><?php echo esc_html( $tong ); ?></b></span><button type="button" class="rt-nd-chot-nut">✅ Tôi đã chuyển khoản</button></div>
 		<?php endif; ?>
 		<div class="rt-nd-phai">
 			<div class="rt-nd-the rt-nd-tom">
@@ -435,7 +437,25 @@ function rooty_nd_trang( $order_id ) {
  .rt-nd-tt,.rt-nd-the{padding:16px}.rt-nd-tt h1{font-size:19px}
  .rt-nd-buoc div{font-size:11.5px;flex-direction:column;text-align:center;gap:4px}
  .rt-nd-nut a,.rt-nd-nut button{min-width:100%}
+ /* Điện thoại (chị Hân 30/12/2026): sát đầu trang, nút lưu QR ngay dưới mã, dòng nhãn / giá trị gọn, thanh ghim đáy, ẩn chat nổi */
+ .exp-main.checkout-main:has(.rt-nd){padding-top:14px!important}
+ .rt-nd{margin-bottom:84px}
+ .rt-nd-tt-dong{gap:10px}.rt-nd-icon{width:36px;height:36px;font-size:18px}
+ .rt-nd-tt p{font-size:13.5px}
+ .rt-nd-cot{margin-top:12px;gap:12px}.rt-nd-tiep{margin-top:12px}
+ .rt-nd-ma-qr{display:grid;justify-items:center;gap:10px}
+ .rt-nd-dt{display:block!important;width:220px;text-align:center;border:1px solid #cfe3e0;border-radius:10px;padding:9px;font:700 13.5px 'Be Vietnam Pro',sans-serif;color:var(--t-dk);text-decoration:none}
+ .rt-nd-nut .rt-nd-luu-qr:not(.rt-nd-dt){display:none}
+ .rt-nd-dl div{display:grid;grid-template-columns:92px 1fr;font-size:13.5px}
+ .rt-nd-dl b{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:4px}
+ .rt-nd-chot{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:99990;background:#fff;box-shadow:0 -6px 16px rgba(15,23,42,.1);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:12px}
+ .rt-nd-chot span{display:grid;line-height:1.2}.rt-nd-chot small{font-size:11px;color:var(--phu)}.rt-nd-chot b{font-size:17px;color:#DC143C}
+ .rt-nd-chot button{flex:1;border:0;border-radius:12px;background:var(--t);color:#fff;padding:12px;font:700 14px 'Be Vietnam Pro',sans-serif}
+ .rt-nd-chot button:disabled{opacity:.6}
+ body:has(.rt-nd) #pancake-chat-plugin-root,body:has(.rt-nd) .gsb-buttons,body:has(.rt-nd) .back-to-top,body:has(.rt-nd) .pc-contact-bar{display:none!important}
 }
+.rt-nd-dt,.rt-nd-chot{display:none}
 </style>
 <?php if ( $ck && $qr ) : ?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -453,13 +473,12 @@ function rooty_nd_trang( $order_id ) {
 			if (navigator.clipboard) navigator.clipboard.writeText(v).then(xong, function () {}); else { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); xong(); }
 		});
 	});
-	var luu = document.querySelector('.rt-nd-luu-qr');
-	if (luu) luu.addEventListener('click', function (e) {
+	[].forEach.call(document.querySelectorAll('.rt-nd-luu-qr'), function (luu) { luu.addEventListener('click', function (e) {
 		e.preventDefault();
 		var c = el && el.querySelector('canvas'), src = c ? c.toDataURL('image/png') : (el && el.querySelector('img') || {}).src;
 		if (!src) return;
 		var a = document.createElement('a'); a.href = src; a.download = 'ma-qr-' + (document.querySelector('.rt-nd-ma') || {}).textContent + '.png'; document.body.appendChild(a); a.click(); a.remove();
-	});
+	}); });
 	var bao = document.querySelector('.rt-nd .rt-vietqr-bao');
 	if (bao) {
 		var nut = bao.querySelector('button'), kq = bao.querySelector('.rt-vietqr-kq');
@@ -472,6 +491,12 @@ function rooty_nd_trang( $order_id ) {
 				if (!j || !j.success) nut.disabled = false;
 			}).catch(function () { kq.hidden = false; kq.textContent = 'Chưa gửi được, vui lòng gọi 088.606.8886.'; nut.disabled = false; });
 		});
+		var chot = document.querySelector('.rt-nd-chot-nut');
+		if (chot) {
+			chot.addEventListener('click', function () { nut.click(); kq.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+			new MutationObserver(function () { chot.disabled = nut.disabled; if (!kq.hidden && /đã|ghi nhận|cảm ơn/i.test(kq.textContent)) chot.textContent = '✓ Đã báo Rooty Trip'; })
+				.observe(bao, { subtree: true, attributes: true, childList: true, characterData: true });
+		}
 	}
 })();
 </script>
