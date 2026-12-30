@@ -4,7 +4,10 @@
  *   (#combo-catalog, #combo-detail). Header / footer của theme (get_header / get_footer); bỏ thanh 4 tab, phần tour trọn gói của mẫu.
  * - Trang danh mục: page 293 /combo-du-lich-phu-quoc/ và 2 trang con /3n2d/ (page 16205), /4n3d/ (page 16207) — giữ nguyên URL;
  *   chỉ phần «Danh mục combo»; trang con lọc sẵn theo số đêm. Bấm thẻ combo mở trang sản phẩm thật.
- * - Trang chi tiết: 12 sản phẩm combo (so slug, danh sách ở rooty_cb_slugs) — phần «Chi tiết combo» của mẫu với đúng combo đó.
+ * - Trang chi tiết: 12 combo có sẵn (so slug, rooty_cb_slugs) + sản phẩm bật ô «Thuộc trang Combo giao diện mới» (rt_cb_moi; combo mới tạo trong
+ *   danh mục Combo tự bật, chị Hân 30/12/2026) — phần «Chi tiết combo» của mẫu với đúng combo đó.
+ * - Lịch trình / khách sạn / số đêm của từng combo nhập ở khung «Rooty · Chi tiết combo (giao diện mới)» (rt_cb_lt, rt_cb_ks, rt_cb_dem);
+ *   lịch trình trống → điền sẵn lịch trình đang hiện của bản mẫu (rooty_cb_ngay_mau).
  * - URL / title / canonical / schema giữ của Rank Math (snippet không chèn schema). H1 danh mục mặc định = H1 đang chạy của từng URL.
  * - Dữ liệu: bản local (tron-goi.json) làm mặc định; tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_CB_SP).
  *   Giá trẻ em, đổi khách sạn / số đêm, vé máy bay / tàu / phà, vé vui chơi mua kèm: Rooty báo giá (không cộng vào tổng).
@@ -31,9 +34,69 @@ function rooty_cb_slugs() {
 	return array( 'combo-phu-quoc-3n2d-4-sao-wyndham-graden', 'combo-phu-quoc-3n2d-tai-dia-trung-hai', 'combo-phu-quoc-4n3d-o-wyndham-garden', 'combo-vinpearl-phu-quoc-2n1d', 'du-lich-phu-quoc-2-ngay-1-dem', 'du-lich-phu-quoc-3-ngay-2-dem-tu-tuc-2025', 'can-ho-hillside-phu-quoc', 'combo-du-lich-phu-quoc-tu-tuc', 'combo-3n2d-vinpearl-resort-spa-buffet-3-bua', 'tour-phu-quoc-3-ngay-2-dem-o-vinpearl', 'combo-du-lich-phu-quoc-3n2d-tu-tuc-gia-tot', 'du-lich-phu-quoc-tu-tuc' );
 }
 
-/** Sản phẩm có thuộc danh sách combo không. */
+/** Lịch trình đang hiện của 12 combo bản mẫu (theo slug) — điền sẵn ô «Lịch trình» khi còn trống. */
+function rooty_cb_ngay_mau() {
+	static $d = null;
+	if ( null === $d ) {
+		$d = json_decode( <<<'RTCBNGAY'
+{"combo-phu-quoc-3n2d-4-sao-wyndham-graden": [], "combo-phu-quoc-3n2d-tai-dia-trung-hai": [{"title": "Ngày 1: ĐẾN PHÚ QUỐC – NHẬN PHÒNG KHÁCH SẠN – THƯỞNG THỨC BỮA TỐI & SHOW SYMPHONY OF THE SEA (Xe đón sân bay, bữa tối)", "lines": ["Sáng – Chiều: Đến Phú Quốc & nhận phòng khách sạn", "Quý khách bay đến Phú Quốc theo khung giờ đã đặt.", "Xe đón tại sân bay và đưa về khách sạn khu Địa Trung Hải (Sunset Town) – khu nghỉ dưỡng mang phong cách châu Âu rực rỡ sắc màu.", "Làm thủ tục nhận phòng khách sạn , nghỉ ngơi tự do và thư giãn sau chuyến bay.", "Tối: Dùng bữa & thưởng thức show nghệ thuật đặc sắc", "Quý khách di chuyển bằng xe điện nội khu đến nhà hàng Sun Bavaria , dùng bữa tối sang trọng trong không gian ấm cúng.", "Sau bữa tối, thưởng thức show “ Symphony Of The Sea ” – màn trình diễn ánh sáng, âm thanh và nước hoành tráng tái hiện vẻ đẹp của biển trời Phú Quốc.", "Kết thúc chương trình, quý khách tự do khám phá phố Địa Trung Hải về đêm hoặc quay về khách sạn nghỉ ngơi."]}, {"title": "Ngày 2: TOUR CANO 3 ĐẢO – KHÁM PHÁ NAM ĐẢO, LẶN NGẮM SAN HÔ & TẮM BIỂN (Xe đưa đón, ăn trưa)", "lines": ["Sáng: Khởi hành khám phá Nam Đảo", "Sau bữa sáng tại khách sạn, xe đón quý khách khởi hành đến Cảng An Thới .", "Bắt đầu hành trình tham quan 3 hòn đảo đẹp nhất phía Nam Phú Quốc bằng cano cao tốc hiện đại.", "Các điểm tham quan nổi bật (linh động theo thời tiết):", "Hòn Mây Rút Ngoài / Mây Rút Trong: check-in, tắm biển, chụp ảnh cùng flycam.", "Hòn Gầm Ghì: lặn ngắm san hô tự nhiên – tận hưởng làn nước trong xanh, được trang bị đầy đủ áo phao, kính và ống thở.", "Hòn Móng Tay: nghỉ ngơi, tắm biển và tận hưởng khung cảnh yên bình giữa biển trời bao la.", "Trưa: Thưởng thức bữa ăn trên đảo", "Dùng bữa trưa tươi ngon tại đảo.", "Thư giãn, nghỉ ngơi và tự do chụp ảnh check-in.", "Chiều: Trở về khách sạn nghỉ ngơi", "Cano đưa quý khách quay lại đất liền, xe đón về khách sạn.", "Tự do tắm biển, nghỉ ngơi hoặc khám phá khu Địa Trung Hải rực rỡ về đêm."]}, {"title": "Ngày 3: TRẢI NGHIỆM CÁP TREO HÒN THƠM – CÔNG VIÊN AQUATOPIA – TIỄN SÂN BAY (Ăn sáng, xe tiễn sân bay)", "lines": ["Sáng – Trưa: Khám phá Hòn Thơm", "Sau bữa sáng tại khách sạn, quý khách tự túc di chuyển bằng xe điện nội khu đến Ga An Thới để bắt đầu hành trình trải nghiệm cáp treo Hòn Thơm 2 chiều – tuyến cáp treo vượt biển dài nhất thế giới.", "Từ cabin, du khách sẽ chiêm ngưỡng toàn cảnh quần đảo An Thới với làn nước xanh ngọc và những hòn đảo nhỏ xinh giữa đại dương.", "Đến Hòn Thơm, quý khách có thể:", "Vui chơi tại công viên nước Aquatopia – khu giải trí hiện đại với hơn 20 trò chơi cảm giác mạnh hấp dẫn.", "Tắm biển, dạo chơi, check-in tại bãi biển Hòn Thơm tuyệt đẹp.", "Tự túc dùng bữa trưa tại các nhà hàng ven biển hoặc lựa chọn buffet trưa hải sản phong phú (chi phí riêng).", "Chiều: Tiễn sân bay – Kết thúc hành trình", "Sau khi kết thúc tham quan, quý khách di chuyển về lại khách sạn bằng xe điện nội khu, thu dọn hành lý và làm thủ tục trả phòng .", "Xe đưa ra sân bay Phú Quốc , làm thủ tục chuyến bay chiều.", "Kết thúc chương trình du lịch 3 ngày, Rooty Trip hẹn gặp lại quý khách trong những hành trình sắp tới!"]}], "combo-phu-quoc-4n3d-o-wyndham-garden": [{"title": "Ngày 1: ĐẾN PHÚ QUỐC – NHẬN PHÒNG KHÁCH SẠN WYNDHAM GARDEN GRAND WORLD (Xe đón sân bay, nghỉ đêm tại khách sạn 4★)", "lines": ["Sáng – Chiều: Đến Phú Quốc & nhận phòng khách sạn", "Quý khách đáp chuyến bay đến Phú Quốc, xe đưa đón tại sân bay và di chuyển về khu Grand World – trung tâm du lịch và giải trí sôi động nhất đảo ngọc.", "Làm thủ tục nhận phòng tại khách sạn Wyndham Garden Grand World 4★, nghỉ ngơi trong không gian hiện đại, tiện nghi và thư giãn.", "Tối: Khám phá Grand World – “Thành phố không ngủ”", "Tự do dạo chơi, check-in tại khu phố châu Âu rực rỡ sắc màu, hồ Tình Yêu lãng mạn, và công trình Tre biểu tượng – niềm tự hào của kiến trúc Việt.", "Thưởng thức ẩm thực địa phương đặc sắc tại các nhà hàng trong khu phố, hoặc xem show diễn thực cảnh “Tinh Hoa Việt Nam” (chi phí tự túc).", "Nghỉ đêm tại Wyndham Garden Grand World 4★."]}, {"title": "NGÀY 2: VINWONDERS PHÚ QUỐC – KHÁM PHÁ THẾ GIỚI GIẢI TRÍ ĐẲNG CẤP (Ăn sáng buffet, ăn trưa buffet tại VinWonders)", "lines": ["Sáng – Trưa: Trải nghiệm VinWonders Phú Quốc", "Dùng bữa sáng buffet tại khách sạn , thưởng thức thực đơn phong phú và nạp năng lượng cho một ngày tràn đầy hứng khởi.", "Xe bus điện nội khu miễn phí đón khách di chuyển đến VinWonders Phú Quốc – công viên chủ đề lớn nhất Việt Nam , nơi hội tụ hàng trăm trò chơi, show diễn và công trình giải trí đẳng cấp thế giới.", "Tại đây, quý khách sẽ được khám phá:", "Thế giới Phiêu Lưu: thử thách bản thân với các trò cảm giác mạnh hiện đại.", "Thế giới Lốc Xoáy: công viên nước sôi động, với những đường trượt xoắn cực đã.", "Cung điện Hải Vương: thủy cung lớn nhất Đông Nam Á, chiêm ngưỡng hàng nghìn loài sinh vật biển độc đáo.", "Dùng bữa trưa buffet tại VinWonders , thưởng thức ẩm thực đa dạng trong không gian sang trọng, tiện nghi.", "Chiều – Tối: Nghỉ dưỡng & Tự do khám phá Grand World", "Quay về khách sạn Wyndham Garden Grand World 4★, thư giãn tại hồ bơi siêu rộng hoặc công viên nước mini trong khuôn viên.", "Buổi tối: Tự do dạo chơi, chụp ảnh và mua sắm tại Grand World – “Thành phố không ngủ”, rực rỡ ánh đèn và nhịp sống sôi động.", "Nghỉ đêm tại Wyndham Garden Grand World 4★."]}, {"title": "NGÀY 3: TOUR CANO 3 ĐẢO – HÒN MÂY RÚT – HÒN GẦM GHÌ – HÒN MÓNG TAY (Ăn sáng, ăn trưa – tour ghép có xe đưa đón)", "lines": ["Sáng: Khám phá 3 đảo Nam Phú Quốc bằng cano", "Dùng bữa sáng tại khách sạn và chuẩn bị cho hành trình khám phá biển đảo Phú Quốc.", "Xe đón quý khách tại khách sạn hoặc điểm hẹn trung tâm Dương Đông, sau đó di chuyển đến cảng An Thới. Trên đường đi, đoàn có thể ghé tham quan và mua sắm đặc sản Ngọc Trai Phú Quốc.", "Đến cảng, quý khách lên cano cao tốc bắt đầu hành trình tham quan các điểm nổi bật:", "Công viên san hô: Trải nghiệm đi bộ dưới đáy biển (Sea Walker) để khám phá thế giới đại dương đầy màu sắc và những rạn san hô tuyệt đẹp. (Chi phí tự túc).", "Hòn Mây Rút Ngoài hoặc Hòn Móng Tay: (Tùy điều kiện thời tiết) Tự do tắm biển, thư giãn trên bãi cát trắng, chụp ảnh check-in, flycam và trải nghiệm chụp ảnh SUP giữa khung cảnh thiên nhiên hoang sơ.", "Trưa – Chiều: Dùng bữa trưa & lặn ngắm san hô", "Quý khách dùng bữa trưa tại nhà hàng trên đảo và nghỉ ngơi.", "Tiếp tục hành trình tham quan:", "Hòn Mây Rút Trong: Tự do tham quan, thư giãn và chụp ảnh tại một trong những hòn đảo đẹp nhất Nam Phú Quốc.", "Hòn Gầm Ghì (Hòn Rơi): Trải nghiệm lặn ngắm san hô tự nhiên với làn nước trong xanh cùng hệ sinh thái san hô đa dạng ở độ sâu từ 1m – 3m.", "Khoảng 15:00 , cano đưa đoàn trở về cảng An Thới. Xe đón quý khách về lại khách sạn, kết thúc chương trình khám phá 3 đảo Nam Phú Quốc đầy hấp dẫn."]}, {"title": "NGÀY 4: TRẢI NGHIỆM CÁP TREO HÒN THƠM – KẾT THÚC HÀNH TRÌNH (Ăn sáng, xe tiễn sân bay)", "lines": ["Sáng: Cáp treo Hòn Thơm – Thiên đường giải trí giữa biển xanh", "Dùng bữa sáng tại khách sạn, sau đó làm thủ tục trả phòng.", "Xe đón quý khách đến ga cáp treo An Thới, bắt đầu hành trình trên tuyến cáp treo vượt biển dài nhất thế giới, chiêm ngưỡng toàn cảnh quần đảo An Thới tuyệt đẹp từ trên cao.", "Tại đảo Hòn Thơm, quý khách có thể:", "Thỏa sức vui chơi tại công viên nước Aquatopia, trải nghiệm hàng chục trò chơi hiện đại, cảm giác mạnh hấp dẫn.", "Tắm biển, thư giãn và check-in tại các bãi tắm thiên đường với làn nước trong xanh và cát trắng mịn.", "Tự túc dùng bữa trưa buffet hoặc lựa chọn nhà hàng nội khu với menu hải sản phong phú.", "Chiều: Tiễn sân bay & kết thúc hành trình", "Xe đón quý khách trở lại trung tâm và di chuyển ra sân bay Phú Quốc.", "Kết thúc hành trình 4 ngày 3 đêm đáng nhớ, Rooty Trip chào tạm biệt và hẹn gặp lại quý khách trong những chuyến đi sắp tới!"]}], "combo-vinpearl-phu-quoc-2n1d": [{"title": "NGÀY 1: VUI CHƠI VINWONDER + THAM QUAN GRAND WORLD THÀNH PHỐ KHÔNG NGỦ (Bao gồm: ăn trưa + ăn tối)", "lines": ["🚐 Xe đón Quý khách tại sân bay hoặc bến tàu , bắt đầu hành trình khám phá những điểm đến nổi bật phía Bắc đảo Phú Quốc.", "Tham quan VinWonders Phú Quốc – công viên chủ đề quy mô hàng đầu Việt Nam. Hướng dẫn viên đón đoàn tại cổng và đồng hành suốt hành trình.", "🌟 Trải nghiệm các phân khu đặc sắc:", "Khu cảm giác mạnh dành cho tín đồ mạo hiểm", "Công viên nước sôi động , giải nhiệt giữa thiên nhiên", "Lâu đài trung tâm, khu cổ tích huyền bí, làng Viking độc đáo", "Cung điện Hải Vương – một trong những thủy cung lớn nhất thế giới, nơi chiêm ngưỡng nàng tiên cá biểu diễn dưới làn nước xanh", "Dùng bữa trưa tại nhà hàng trong khuôn viên VinWonders.", "🌆 Buổi chiều, di chuyển đến Grand World – Thành phố không ngủ, với kiến trúc lãng mạn mang phong cách Ý cổ điển.", "Chiêm ngưỡng show nhạc nước “ Sắc Màu Ánh Sáng “, kết hợp âm thanh, ánh sáng và công nghệ hiện đại, tạo nên màn trình diễn mãn nhãn giữa lòng Grand World.", "🍜 Thưởng thức bún quậy Kiến Xây – món đặc sản độc đáo không thể bỏ qua khi đến Phú Quốc.", "22h00: Về khách sạn, nhận phòng và nghỉ ngơi."]}, {"title": "NGÀY 2: TỰ TÚC LỊCH TRÌNH VÀ CHECK OUT Khách Sạn (ĂN SÁNG)", "lines": ["Quý khách dùng bữa sáng tại khách sạn và tận hưởng buổi sáng thư giãn giữa không gian yên bình. Sau đó, tự do khám phá Phú Quốc theo lịch trình riêng: dạo biển, mua sắm đặc sản, café ngắm cảnh hoặc ghé thăm các địa điểm gần khách sạn. 📌 Làm thủ tục check-out khách sạn trước giờ trả phòng ( thông thường 11h30 – 12h00 ). Kết thúc hành trình. Hẹn gặp lại Quý khách trong những chuyến đi tiếp theo!"]}], "du-lich-phu-quoc-2-ngay-1-dem": [], "du-lich-phu-quoc-3-ngay-2-dem-tu-tuc-2025": [], "can-ho-hillside-phu-quoc": [], "combo-du-lich-phu-quoc-tu-tuc": [{"title": "Ngày 1 – Khởi động hành trình, vui chơi VinWonders", "lines": ["🚌 Đến Phú Quốc – về khách sạn Vin sang trọng bằng xe buýt miễn phí Khám phá VinWonders – công viên giải trí lớn nhất Việt Nam Tối check-in Grand World – thành phố không ngủ lung linh"]}, {"title": "Ngày 2 – Tour Cano 3 đảo & sống ảo cực chất", "lines": ["Chinh phục Tour Cano 3 đảo : lặn ngắm san hô, tắm biển, check-in cực chill Thưởng thức bữa trưa hải sản tươi ngon 🎁 Tặng kèm chụp hình sống ảo & combo miễn phí : nước uống, áo phao, kính lặn, bảo hiểm du lịch"]}, {"title": "Ngày 3 – Vinpearl Safari & tạm biệt đảo ngọc", "lines": ["Ăn sáng , làm thủ tục check-out khách sạn Gặp gỡ muôn loài tại Vinpearl Safari – vườn thú bán hoang dã lớn nhất Việt Nam Xe đưa ra sân bay/ bến tàu – kết thúc hành trình tuyệt vời"]}], "combo-3n2d-vinpearl-resort-spa-buffet-3-bua": [{"title": "✈️ Ngày 1: Check-in & Khám phá VinWonders Phú Quốc", "lines": ["Xe VinBus đón tại sân bay/bến tàu, đưa về khách sạn gửi hành lý/nhận phòng.", "Ăn buffet trưa tại khách sạn.", "Buổi chiều: Di chuyển đến VinWonders – công viên giải trí lớn nhất Việt Nam với hàng trăm trò chơi đẳng cấp quốc tế. Trải nghiệm: Cung điện Hải Vương – top 5 thủy cung lớn nhất thế giới.", "Khu phiêu lưu – cảm giác mạnh với tàu lượn, tháp rơi tự do.", "Công viên nước, thế giới cổ tích, làng bí mật.", "Ăn buffet tối tại khách sạn.", "Buổi tối tự do dạo biển hoặc thưởng thức cocktail tại bar."]}, {"title": "🐯 Ngày 2: Gặp gỡ thiên nhiên tại Vinpearl Safari", "lines": ["Ăn buffet sáng tại khách sạn.", "Xe VinBus đưa đến Vinpearl Safari – công viên bán hoang dã đầu tiên tại Việt Nam: Trải nghiệm xe chuyên dụng “Safari bus” ngắm nhìn sư tử, hổ, tê giác, hươu cao cổ…", "Xem show diễn chim đặc sắc và show biểu diễn thú cưng.", "Tham gia hoạt động cho voi, hươu cao cổ ăn.", "Ăn buffet trưa tại khách sạn.", "Buổi chiều: Tự do nghỉ dưỡng tại resort, tắm biển, hồ bơi hoặc tận hưởng spa.", "Ăn buffet tối tại khách sạn."]}, {"title": "🌅 Ngày 3: Tự do & Tạm biệt đảo ngọc", "lines": ["Ăn buffet sáng tại khách sạn.", "Tự do vui chơi, chụp hình, mua sắm đặc sản hoặc đăng ký thêm tour cano 3 đảo (Hòn Móng Tay – Hòn Gầm Ghì – Hòn Mây Rút).", "Làm thủ tục trả phòng. Xe VinBus đưa ra sân bay/bến tàu.", "Kết thúc kỳ nghỉ 3N2Đ tại Vinpearl Phú Quốc."]}], "tour-phu-quoc-3-ngay-2-dem-o-vinpearl": [{"title": "TOUR PHÚ QUỐC 3N2D Ở VIN BAO GỒM", "lines": ["Tour Phú Quốc 3N2D ở Vin của Rooty Trip bao gồm:", "1 đêm nghỉ dưỡng tại khách sạn VinHolidays Fiesta và 1 đêm tại Thị Trấn Hoàng Hôn", "2 bữa sáng tại các khách sạn", "2 bữa trưa đi kèm trong tour", "1 ngày trải nghiệm tour cano 3 đảo và 1 ngày khám phá Nam đảo", "Xe đón và tiễn sân bay", "Tour Phú Quốc 3N2D ở Vinpearl của Rooty Trip tặng đến hơn 1.000.000đ bao gồm:", "Vé vui chơi không giới hạn VinWonders Phú Quốc trị giá 950.000đ (vào cổng 1 lần)", "Vé tham quan Cầu Hôn Kiss Bridge trị giá 100.000đ", "Tour không bao gồm:", "Vé máy bay, vé tàu cao tốc", "Vé xem show hay các phát sinh ngoài chương trình tour"]}, {"title": "LỊCH TRÌNH TOUR PHÚ QUỐC 3N2D Ở VIN", "lines": ["Lịch trình Tour Phú Quốc 3N2D ở Vinpearl của Rooty Trip như sau:", "– Xe đón bạn tại sân bay", "– Check-in nhận phòng khách sạn VinHolidays Fiesta . Thỏa sức sử dụng các tiện ích khách sạn miễn phí như hồ bơi ngoài trời, xe điện,…", "Khách sạn VinHolidays Fiesta được thiết kế trang nhã, sang trọng", "– Di chuyển bằng xe buýt điện của khách sạn sang VinWonders Phú Quốc . Tự do khám phá công viên chủ đề lớn nhất Việt Nam, hàng đầu Đông Nam Á với nhiều trải nghiệm thú vị như:", "Đại lộ châu Âu với vạn góc sống ảo và mini show vui nhộn.", "Cung Điện Hải Vương mô hình rùa lớn nhất thế giới. Chiêm ngưỡng mái nhà chung của hàng ngàn sinh vật biển đầy sắc màu với 5 thế giới đại dương đầy sống động:", "Thế giới lạnh giá của gia đình chim cánh cụt", "Thế giới cá sắc màu, khám phá gần 18.000 sinh vật biển, có cả những loài cá quý hiếm trong sách đỏ như cá Hải Tượng ở sông Amazon, cá Vồ Cờ ở sông Mekong.", "Thế giới cá khổng lồ, tận mắt ngắm nhìn đại dương kỳ vĩ qua tấm kính Acrylic trong suốt, khổng lồ rộng tới 200m2.", "Thế giới cá mập – địa bàn của những “hung thần biển cả”. Hứa hẹn thỏa mãn đam mê thám hiểm đại dương kỳ thú của bạn.", "Thế giới sứa huyền ảo lung linh với hơn 1400 “vũ công” sứa biểu diễn.", "Chinh phục các trò chơi cảm giác mạnh cực cuốn như Cơn Thịnh Nộ Của Zeus, Đỉnh Obelisk, Đĩa Quay Siêu Tốc, Chiến binh đại bàng, Núi lửa kinh hoàng,…", "Vui chơi không giới hạn tại công viên nước với những đường trượt đầy “thách thức” như Nọc độc mãng xà, Sóng Thần Oahu,…", "Vé vui chơi không giới hạn tại VinWonders Phú Quốc được tặng hoàn toàn trong Tour Phú Quốc 3N2D ở Vin của Rooty Trip .", "Thỏa sức khám phá công viên chủ đề hàng đầu Đông Nam Á VinWonders Phú Quốc", "Bạn có thể ăn trưa gọi món hoặc buffet tại các nhà hàng trong khu VinWonders. Một số nhà hàng được du khách ưa chuộng trong VinWonders Phú Quốc như: Nhà hàng Gateway, nhà hàng Beirut Aladin, hay nhà hàng Deep Sea nằm ngay trong thủy cung để bạn vừa thưởng thức bữa trưa vừa xem show Nàng Tiên Cá,…", "– Chiều tối bạn có thể tự do khám phá thành phố không ngủ Grand World . Di chuyển hết sức dễ dàng vì khách sạn VinHolidays Fiesta nằm ngay trong Grand World.", "– Lấy cảm hứng từ nước Ý xinh đẹp, Grand World được ví như thiên đường vui chơi về đêm của Phú Quốc, với nhiều trải nghiệm không thể bỏ lỡ như:", "Chèo thuyền trên sông Venice, dạo quanh ngắm toàn cảnh thành phố không ngủ thơ mộng.", "Chụp hình sống ảo và chiêm ngưỡng các tác phẩm nghệ thuật độc nhất vô nhị tại Việt Nam như: Huyền Thoại Tre, Công viên nghệ thuật đương đại Urban Park, Bảo Tàng Gấu,…", "Buổi tối bạn ăn uống tự do. Có thể lựa chọn Bún Quậy Kiến Xây – đặc sản Phú Quốc, hay các gian hàng ẩm thực đường phố trong Grand World. Hoặc ăn tối tại một số nhà hàng hải sản địa phương ở Gành Dầu cũng là một gợi ý cho bạn.", "Grand World như một nước Ý thu nhỏ giữa lòng đảo Phú Quốc", "– Kết thúc ngày đầu tiên, bạn về khách sạn nghỉ ngơi, chuẩn bị cho hành trình ngày thứ 2 khám phá Nam đảo cùng Rooty Trip Phú Quốc.", "– Sau khi dùng bữa sáng, bạn check-out khách sạn VinHolidays Fiesta. Xe của Rooty Trip sẽ đón bạn di chuyển xuống Nam đảo Phú Quốc để tham gia Tour cano 3 đảo – một tour “must-have” nhất định phải thử khi du lịch trải nghiệm tại Phú Quốc.", "– Với lịch trình tham quan 3 hòn đảo xinh đẹp nhất Nam đảo gồm: hòn Móng Tay, hòn Mây Rút Trong, hòn Gầm Ghì, bạn sẽ được:", "Chụp hình không giới hạn với máy cơ, quay video flycam, khoe dáng cực cháy với bikini bên ván sup.", "Tham gia các trò chơi thể thao nước như lái moto nước, dù lượn, phao chuối,… (Chi phí tự túc)", "Thưởng thức bữa trưa tại nhà hàng trên đảo với menu đa dạng hải sản, trái cây và nước uống. (Bữa ăn đã bao gồm trong tour)", "Khám phá đáy biển với trang thiết bị lặn đầy đủ như áo phao, kính lặn, ống thở.", "Chụp hình và lặn ngắm san hô thỏa thích trong Tour Cano 3 Đảo của Rooty Trip Phú Quốc", "– Tham quan công viên bảo tồn san hô, ngôi nhà của hơn 300 loài san hô, hải quỳ và sinh vật biển. Khám phá đại dương siêu thực với hoạt động Seawalker (hay còn gọi là Đi bộ dưới đáy biển). (Chi phí tự túc)", "– Buổi chiều, cano sẽ đưa bạn trở về Thị Trấn Hoàng Hôn và check-in tại khách sạn tại khu vực này.", "Nghỉ dưỡng tại các khách sạn ở Thị Trấn Hoàng Hôn để bạn dễ dàng khám phá trọn vẹn nơi này", "– Với vị trí đắc địa tại Thị Trấn Hoàng Hôn (Sunset Town), du khách có thể đễ dàng tham gia vào nhiều hoạt động thú vị và miễn phí như:", "Tham quan Cầu Hôn Phú Quốc Kiss Bridge, tận hưởng hoàng hôn và biển trời Nam đảo bất tận từ tọa độ trên cầu. Vé tham quan Cầu Hôn trị giá 100.000đ/người được tặng kèm trong Tour Phú Quốc 3N2D ở Vin của Rooty Trip.", "Xem màn trình diễn thể thao nước mạo hiểm, nơi các vận động viên chuyên nghiệp so tài điêu luyện trên Jetski và Flyboard. (Show diễn miễn phí hàng ngày)", "Xem show Múa Rối tại sân khấu thủy đình ngay trên bãi biển Sunset Town.", "Dạo chơi ở Chợ đêm sáng tạo VUIFest với nhiều món ăn đường phố đa dạng và các mini show sôi động như Hip Hop, Loảng Xoảng Show,…", "Xem show đa phương tiện đẳng cấp thế giới Nụ Hôn Của Biển Cả Kiss Of The Sea, với sự kết hợp hoàn hảo của âm thanh, ánh sáng và 3 mái vòm phun nước đầy ấn tượng.", "Thưởng thức màn bắn pháo hoa tầm cao kéo dài 7 phút hoàn toàn miễn phí ngay trên bãi biển.", "Chill đêm tại các quán cà phê bar thú vị hoặc quay về khách sạn nghỉ ngơi, thư giãn.", "Lưu ý: Các show diễn ở Thị Trấn Hoàng Hôn (Sunset Town) được vận hành theo chính sách của Sungroup và có thể thay đổi thời gian, giá vé tùy thời điểm. Liên hệ với Rooty Trip để được thông tin chi tiết và mới nhất.", "– Sáng hôm sau, sau khi dùng bữa sáng đã bao gồm trong tour tại khách sạn, bạn có thể tranh thủ đi chụp hình tại các điểm sống ảo thú vị trong Thị Trấn Hoàng Hôn như Tháp Bút Chì, Đấu Trường La Mã, Thang Rồng, Tháp Đồng Hồ,… Sau đó xe của Rooty Trip sẽ đón bạn đi tham quan một số điểm đến nổi tiếng nhất phía Nam đảo Phú Quốc như:", "Chùa Hộ Quốc: Ngôi chùa lớn nhất Phú Quốc với vị trí vô cùng đặc biệt khi tựa lưng vào núi, phía trước hướng ra biển lớn.", "Bãi Sao: Được mệnh danh là nàng thơ của Phú Quốc với bãi cát mịn, biển xanh, ít sóng và đá ngầm. Tắm biển, chụp hình hay tham gia các trò thể thao nước tại đây là vô cùng hấp dẫn. (Chi phí phát sinh tự túc).", "Ăn trưa tại nhà hàng trên bãi biển tại Bãi Sao với menu gia đình đa dạng, không gian thoáng mát, phục vụ chu đáo. (Bữa ăn đã bao gồm trong tour)", "– Buổi chiều, xe của Rooty Trip sẽ tiễn bạn ra sân bay. Kết thúc hành trình khám phá trọn vẹn Bắc và Nam đảo với Tour Phú Quốc 3N2D ở Vin của Rooty Trip.", "Nam đảo đẹp bình yên với nhiều điểm đến lý tưởng", "Lưu ý: Lịch trình có thể thay đổi nhằm đảm bảo trải nghiệm tối ưu cho du khách."]}, {"title": "CHÍNH SÁCH GIÁ", "lines": ["Tour Phú Quốc 3N2D ở Vinpearl của Rooty Trip với giá siêu ưu đãi:", "Người lớn: 3.500.000đ", "Trẻ em: Liên hệ (Tùy vào độ tuổi và chiều cao của bé)", "Giá lữ hành (áp dụng cho đoàn, công ty, gia đình lớn,…): Liên hệ để được giá tốt nhất", "Bảng so sánh giá nếu đặt lẻ dịch vụ và đặt tour trọn gói tại Rooty Trip Phú Quốc:", "Đặt Tour Phú Quốc 3N2D ở Vin của Rooty Trip giúp bạn tiết kiệm rất nhiều so với tự đi. Ngoài ra, khi đặt dịch vụ với Rooty Trip, đội ngũ tư vấn viên sẽ hỗ trợ nhiệt tình 24/7 các vấn đề trong suốt lịch trình của bạn. Đảm bảo cho bạn trải nghiệm trọn vẹn và hài lòng nhất.", "Đối với trẻ em, giá vé tùy thuộc vào chiều cao và độ tuổi của bé. Quý khách vui lòng để lại thông tin tại đây hoặc liên hệ với Rooty Trip để được tư vấn chi tiết nhất:", "Số điện thoại: +84 886 068 886 (hotline, Zalo, WhatsApp)", "Website: rootytrip.com", "Facebook: https://www.facebook.com/rootytripphuquoc"]}], "combo-du-lich-phu-quoc-3n2d-tu-tuc-gia-tot": [], "du-lich-phu-quoc-tu-tuc": []}
+RTCBNGAY
+		, true ) ?: array();
+	}
+	return $d;
+}
+
+/** ID sản phẩm combo giao diện mới (bản tiếng Việt): 12 combo có sẵn + sản phẩm bật ô rt_cb_moi. $lai = true: đọc lại (vừa đổi ô). */
+function rooty_cb_ids( $lai = false ) {
+	static $ds = null;
+	if ( null !== $ds && ! $lai ) {
+		return $ds;
+	}
+	global $wpdb;
+	$ds = array();
+	foreach ( rooty_cb_slugs() as $s ) {
+		$p = get_page_by_path( $s, OBJECT, 'product' );
+		if ( $p && 'trash' !== $p->post_status ) {
+			$ds[] = (int) $p->ID;
+		}
+	}
+	$moi = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'rt_cb_moi' AND m.meta_value = '1' WHERE p.post_type = 'product' AND p.post_status NOT IN ( 'trash', 'inherit', 'auto-draft' ) ORDER BY p.post_date ASC" );
+	foreach ( array_map( 'intval', $moi ) as $id ) {
+		$ng = apply_filters( 'wpml_element_language_code', null, array( 'element_id' => $id, 'element_type' => 'product' ) );
+		if ( ( ! $ng || 'vi' === $ng ) && ! in_array( $id, $ds, true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
+/** Sản phẩm có thuộc combo giao diện mới không. */
 function rooty_cb_la_combo( $id ) {
-	return in_array( (string) get_post_field( 'post_name', $id ), rooty_cb_slugs(), true );
+	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
+	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) );
+}
+
+/** Khoá dữ liệu của combo trong window.RT_CB_SP: slug; bản nháp chưa có slug → «sp-ID». */
+function rooty_cb_khoa( $id ) {
+	$s = (string) get_post_field( 'post_name', $id );
+	return '' !== $s ? $s : 'sp-' . (int) $id;
+}
+
+/** Lịch trình combo từ ô rt_cb_lt (đọc theo mã ô để ô chưa lưu lần nào vẫn lấy lịch trình điền sẵn): [{title: «Ngày N: …», lines: [...]}]. */
+function rooty_cb_lt( $id ) {
+	$out = array();
+	foreach ( (array) ( function_exists( 'get_field' ) ? get_field( 'field_rtcb_ct_lt', $id ) : array() ) as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$t    = trim( (string) ( $r['tieu_de'] ?? '' ) );
+		$dong = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) ( $r['dong'] ?? '' ) ) ) ) );
+		if ( '' === $t && ! $dong ) {
+			continue;
+		}
+		$out[] = array( 'title' => preg_match( '/^Ngày\s*\d/iu', $t ) ? $t : 'Ngày ' . ( count( $out ) + 1 ) . ': ' . $t, 'lines' => $dong );
+	}
+	return $out;
 }
 
 /** Trang danh mục đang xem: '' = tất cả, '3n2d', '4n3d'; null = không phải trang danh mục combo. */
@@ -68,11 +131,13 @@ function rooty_cb_sp() {
 	if ( ! function_exists( 'wc_get_product' ) ) {
 		return $out;
 	}
-	foreach ( rooty_cb_slugs() as $slug ) {
-		$p = get_page_by_path( $slug, OBJECT, 'product' );
-		if ( ! $p || 'publish' !== $p->post_status ) {
+	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
+	foreach ( rooty_cb_ids() as $pid ) {
+		$p = get_post( $pid );
+		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
 		}
+		$slug = rooty_cb_khoa( $pid );
 		$sp = wc_get_product( $p->ID );
 		if ( ! $sp ) {
 			continue;
@@ -91,6 +156,10 @@ function rooty_cb_sp() {
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_cb_ngung', $p->ID ),
+			'moi'   => ! in_array( $slug, rooty_cb_slugs(), true ), // combo thêm sau (không có trong bản mẫu)
+			'lt'    => rooty_cb_lt( $p->ID ),
+			'ks'    => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_ks', $p->ID ) : 0,
+			'dem'   => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_dem', $p->ID ) : 0,
 			'ct'    => rooty_cb_ct( $p->ID ),
 		);
 	}
@@ -246,8 +315,32 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rtcb_sp_bat', 'name' => 'rt_cb_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết combo theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rtcb_sp_moi', 'name' => 'rt_cb_moi', 'label' => 'Thuộc trang Combo giao diện mới', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Bật: combo có thẻ ở trang /combo-du-lich-phu-quoc/ mới và trang chi tiết dùng khung nhập mới (lưu xong tải lại trang để thấy khung «Chi tiết combo»). Combo mới tạo trong danh mục «Combo Phú Quốc» tự bật. 12 combo có sẵn luôn thuộc giao diện mới.' ),
 			array( 'key' => 'field_rtcb_sp_ngung', 'name' => 'rt_cb_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
 				'instructions' => 'Bật: thẻ combo ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
+		),
+	) );
+	acf_add_local_field_group( array(
+		'key'        => 'group_rtcb_ct',
+		'title'      => 'Rooty · Chi tiết combo (giao diện mới) — lịch trình, khách sạn, số đêm',
+		'position'   => 'acf_after_title',
+		'menu_order' => 1,
+		'location'   => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'fields'     => array(
+			array( 'key' => 'field_rtcb_ct_ghi', 'name' => '', 'label' => 'Nhập ở đâu', 'type' => 'message', 'new_lines' => '',
+				'message' => 'Tên, giá người lớn, ảnh: ô WooCommerce của sản phẩm. «Bao gồm / không bao gồm», chính sách trẻ em, nhãn trên thẻ: khung «Single Product». Vé tàu: trang Tour trọn gói (page 2496) tab «🚢 Vé tàu». Giá vé mua kèm (mục 4): tự lấy giá trang vé / tour. Danh sách khách sạn + «giá từ»: menu «Khách sạn (trang chi tiết)».' ),
+			array( 'key' => 'field_rtcb_ct_ks', 'name' => 'rt_cb_ks', 'label' => 'Khách sạn của combo (chọn sẵn ở mục 3)', 'type' => 'post_object', 'post_type' => array( 'khach_san' ), 'post_status' => array( 'publish', 'draft' ), 'return_format' => 'id', 'allow_null' => 1, 'ui' => 1, 'wrapper' => array( 'width' => 60 ),
+				'instructions' => 'Chọn trong danh sách «Khách sạn (trang chi tiết)». Trống = tự nhận theo tên khách sạn có trong tên combo.' ),
+			array( 'key' => 'field_rtcb_ct_dem', 'name' => 'rt_cb_dem', 'label' => 'Số đêm', 'type' => 'select', 'allow_null' => 1, 'wrapper' => array( 'width' => 40 ),
+				'choices' => array( '1' => '1 đêm (2N1Đ)', '2' => '2 đêm (3N2Đ)', '3' => '3 đêm (4N3Đ)' ),
+				'instructions' => 'Trống = theo tên combo (vd «3N2Đ» → 2 đêm).' ),
+			array( 'key' => 'field_rtcb_ct_lt', 'name' => 'rt_cb_lt', 'label' => 'Lịch trình (mục 5)', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm ngày',
+				'instructions' => 'Mỗi dòng một ngày. Ô chưa nhập lần nào → đã điền sẵn lịch trình đang hiện trên trang, sửa rồi bấm Cập nhật. Xoá hết các ngày = trang ghi «Rooty gửi lịch trình khi báo giá».',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtcb_lt_t', 'name' => 'tieu_de', 'label' => 'Tiêu đề ngày', 'type' => 'text', 'placeholder' => 'Ngày 1: Đón sân bay – nhận phòng – tự do' ),
+					array( 'key' => 'field_rtcb_lt_d', 'name' => 'dong', 'label' => 'Các ý trong ngày (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '' ),
+				) ),
 		),
 	) );
 	acf_add_local_field_group( array(
@@ -271,7 +364,89 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
-/* Ô công tắc ở sản phẩm chỉ hiện với 12 combo. */
+/* Khung «Chi tiết combo» chỉ hiện ở combo giao diện mới. */
+foreach ( array( 'field_rtcb_ct_ghi', 'field_rtcb_ct_ks', 'field_rtcb_ct_dem', 'field_rtcb_ct_lt' ) as $rtcb_k ) {
+	add_filter( 'acf/prepare_field/key=' . $rtcb_k, function ( $field ) {
+		global $post;
+		return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
+	} );
+}
+foreach ( array( 'admin_head-post.php', 'admin_head-post-new.php' ) as $rtcb_k ) {
+	add_action( $rtcb_k, function () {
+		global $post;
+		if ( $post && 'product' === $post->post_type && ! rooty_cb_la_combo( $post->ID ) ) {
+			echo '<style>#acf-group_rtcb_ct{display:none!important}</style>';
+		}
+	} );
+}
+/* Lịch trình chưa nhập lần nào → điền sẵn lịch trình bản mẫu đang hiện (12 combo có sẵn) */
+add_filter( 'acf/load_value/key=field_rtcb_ct_lt', function ( $v, $id ) {
+	if ( ! empty( $v ) || ! is_numeric( $id ) || metadata_exists( 'post', (int) $id, 'rt_cb_lt' ) ) {
+		return $v;
+	}
+	$mau = rooty_cb_ngay_mau()[ (string) get_post_field( 'post_name', (int) $id ) ] ?? array();
+	$out = array();
+	foreach ( $mau as $d ) {
+		if ( preg_match( '/^Ngày\s*\d/iu', (string) ( $d['title'] ?? '' ) ) ) {
+			$dong  = array_filter( array_map( function ( $l ) { return trim( preg_replace( '/^[–\-•]\s*/u', '', (string) $l ) ); }, (array) ( $d['lines'] ?? array() ) ), function ( $l ) { return '' !== $l && ! preg_match( '/^Lịch trình chi tiết/iu', $l ); } );
+			$out[] = array( 'field_rtcb_lt_t' => preg_replace( '/\s*\([^)]*\)\s*$/u', '', trim( (string) $d['title'] ) ), 'field_rtcb_lt_d' => implode( "\n", $dong ) );
+		}
+	}
+	return $out ?: $v;
+}, 20, 2 );
+
+/* ---------- Combo mới (chị Hân 30/12/2026: thêm combo mới là nhập khung mới luôn) ----------
+ * - «Thêm combo» (post-new.php?post_type=product&rt_loai=cb, nút ở menu Sản phẩm / bảng «Giao diện mới»): bản nháp tạo sẵn danh mục
+ *   «Combo Phú Quốc», loại «Combo», ô rt_cb_moi → mở ra là khung nhập mới.
+ * - Thêm sản phẩm kiểu thường, tích danh mục «Combo Phú Quốc» rồi lưu lần đầu → tự bật rt_cb_moi (một lần; tắt tay sau đó thì giữ tắt). */
+add_action( 'wp_insert_post', function ( $id, $p ) {
+	if ( 'product' !== $p->post_type || 'auto-draft' !== $p->post_status || ! is_admin() || 'cb' !== ( $_GET['rt_loai'] ?? '' ) || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	wp_set_object_terms( $id, array( 56 ), 'product_cat' );
+	update_post_meta( $id, 'type_single_product', 'combo' );
+	update_post_meta( $id, '_type_single_product', 'field_62f0cabddfcae' );
+	update_post_meta( $id, 'rt_cb_moi', 1 );
+	update_post_meta( $id, '_rt_cb_moi', 'field_rtcb_sp_moi' );
+	update_post_meta( $id, '_rt_cb_moi_tu', 1 );
+	rooty_cb_ids( true );
+}, 10, 2 );
+add_action( 'acf/save_post', function ( $id ) {
+	if ( ! is_numeric( $id ) || 'product' !== get_post_type( $id ) || get_post_meta( $id, '_rt_cb_moi_tu', true ) || get_post_field( 'post_date', $id ) < '2026-12-30' ) {
+		return;
+	}
+	$dm = get_term_children( 56, 'product_cat' );
+	$dm = is_array( $dm ) ? array_merge( array( 56 ), $dm ) : array( 56 );
+	if ( has_term( $dm, 'product_cat', $id ) ) {
+		update_post_meta( $id, '_rt_cb_moi_tu', 1 );
+		update_field( 'rt_cb_moi', 1, $id );
+	}
+}, 20 );
+
+/* Ô «Thuộc trang … giao diện mới»: ẩn ở sản phẩm có sẵn trong bản mẫu (luôn thuộc giao diện mới). */
+add_filter( 'acf/prepare_field/key=field_rtcb_sp_moi', function ( $field ) {
+	global $post;
+	if ( ! $post || ( in_array( (string) $post->post_name, rooty_cb_slugs(), true ) && '' !== (string) $post->post_name ) ) {
+		return false;
+	}
+	// chỉ hiện ở sản phẩm đã thuộc giao diện mới hoặc nằm trong danh mục này (vé, tour trong ngày… không thấy ô này)
+	$dm = get_term_children( 56, 'product_cat' );
+	return ( rooty_cb_la_combo( $post->ID ) || has_term( array_merge( array( 56 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) ? $field : false;
+} );
+/* Khung bên «… (giao diện mới)» ở sản phẩm không liên quan: ẩn (các ô đều trống) */
+foreach ( array( 'admin_head-post.php', 'admin_head-post-new.php' ) as $rt_h ) {
+	add_action( $rt_h, function () {
+		global $post;
+		if ( ! $post || 'product' !== $post->post_type || rooty_cb_la_combo( $post->ID ) ) {
+			return;
+		}
+		$dm = get_term_children( 56, 'product_cat' );
+		if ( ! has_term( array_merge( array( 56 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) {
+			echo '<style>#acf-group_rtcb_sp{display:none!important}</style>';
+		}
+	} );
+}
+/* Ô công tắc ở sản phẩm chỉ hiện với combo giao diện mới. */
 add_filter( 'acf/prepare_field/key=field_rtcb_sp_ngung', function ( $field ) {
 	global $post;
 	return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
@@ -334,7 +509,7 @@ add_action( 'template_redirect', function () {
 		$slug = '';
 	} elseif ( is_singular( 'product' ) && rooty_cb_la_combo( get_queried_object_id() ) ) {
 		$id   = get_queried_object_id();
-		$slug = (string) get_post_field( 'post_name', $id );
+		$slug = rooty_cb_khoa( $id );
 	} else {
 		return;
 	}
@@ -3641,6 +3816,7 @@ window.__tailwindConfig = {
 
     // INIT ON LOAD — trang danh mục: thẻ combo; trang sản phẩm: chi tiết combo đó (window.RT_CB_CHI_TIET = slug)
     window.addEventListener('DOMContentLoaded', () => {
+      rtCbCms();
       if (document.getElementById('comboCatalogGrid')) { rtCbDsCuoi(); renderComboCatalog(); }
       const ct = window.RT_CB_CHI_TIET && COMBOS.find(c => c.slug === window.RT_CB_CHI_TIET);
       if (ct && document.getElementById('page-combo-detail')) { openComboDetail(ct.id, false); rtCbMo(ct); }
@@ -5355,9 +5531,15 @@ window.__tailwindConfig = {
   /* Tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_CB_SP, theo slug); nội dung «bao gồm» / trẻ em từ Single Product */
   (function () {
     var S = window.RT_CB_SP || {};
+    /* Combo thêm sau trong quản trị (ô «Thuộc trang Combo giao diện mới», chị Hân 30/12/2026): thêm vào cuối danh sách, dữ liệu lấy từ sản phẩm */
+    Object.keys(S).forEach(function (k) {
+      if (!S[k].moi || TG.combos.some(function (p) { return p.slug === k; })) return;
+      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
+    });
     TG.combos.forEach(function (p) {
       var s = S[p.slug];
       if (!s) return;
+      if (Array.isArray(s.lt)) p.days = s.lt; /* lịch trình ở khung «Chi tiết combo» (chưa nhập = lịch trình bản mẫu; xoá hết = Rooty gửi khi báo giá) */
       if (s.name) p.name = s.name;
       p.price = s.price > 0 ? s.price : 0;
       if (s.url) p.url = s.url;
@@ -5716,16 +5898,28 @@ function rtCbE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, functio
   var co = {};
   PARTNER_HOTELS.forEach(function (h) {
     var x = K.filter(function (k) { return k.ma === h.name; })[0];
-    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; co[x.ma] = 1; }
+    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; h.rtCpt = x.id; co[x.ma] = 1; }
   });
   K.forEach(function (x) {
     var khu = khuCua(x.khu + ' ' + x.dc);
     if (co[x.ma] || !khu) return;
     PARTNER_HOTELS.push({ id: 'ks' + x.id, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
-      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url });
+      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url, rtCpt: x.id });
   });
 })();
 function rtCbKs(id) { return PARTNER_HOTELS.filter(function (h) { return h.id === id; })[0]; }
+/* Ô «Số đêm» + «Khách sạn của combo» của khung «Chi tiết combo» (chị Hân 30/12/2026) — trống thì giữ cách nhận theo tên combo */
+function rtCbCms() {
+  var S = window.RT_CB_SP || {};
+  COMBOS.forEach(function (c) {
+    var s = S[c.slug]; if (!s) return;
+    if (s.dem >= 1 && s.dem <= 3) { c.nights = s.dem; c.duration = (s.dem + 1) + 'N' + s.dem + 'Đ'; }
+    if (s.ks) {
+      var h = PARTNER_HOTELS.filter(function (x) { return x.rtCpt === s.ks; })[0];
+      if (h) { c.defaultHotelId = h.id; c.area = h.area; c.ksThat = true; }
+    }
+  });
+}
 (function () {
   if (typeof renderNightHotelCards !== 'function') return;
   var cuK = renderNightHotelCards;

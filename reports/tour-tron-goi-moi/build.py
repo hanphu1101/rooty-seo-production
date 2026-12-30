@@ -119,6 +119,11 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
   /* Tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_TG_SP, theo slug); giá CT7–CT10 theo số khách giữ như bản local (wiki 03.2) */
   (function () {
     var S = window.RT_TG_SP || {};
+    /* Tour thêm sau trong quản trị (ô «Thuộc trang Tour trọn gói giao diện mới», chị Hân 30/12/2026): thêm vào cuối danh sách, dữ liệu lấy từ sản phẩm */
+    Object.keys(S).forEach(function (k) {
+      if (!S[k].moi || TG.tours.some(function (p) { return p.slug === k; })) return;
+      TG.tours.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: '', items: [], imgs: (S[k].imgs || []).slice(), days: [], code: '', tiers: [] });
+    });
     TG.tours.forEach(function (p) {
       var s = S[p.slug];
       if (!s) return;

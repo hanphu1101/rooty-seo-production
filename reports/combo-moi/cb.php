@@ -5,7 +5,10 @@
  *   (#combo-catalog, #combo-detail). Header / footer của theme (get_header / get_footer); bỏ thanh 4 tab, phần tour trọn gói của mẫu.
  * - Trang danh mục: page 293 /combo-du-lich-phu-quoc/ và 2 trang con /3n2d/ (page 16205), /4n3d/ (page 16207) — giữ nguyên URL;
  *   chỉ phần «Danh mục combo»; trang con lọc sẵn theo số đêm. Bấm thẻ combo mở trang sản phẩm thật.
- * - Trang chi tiết: 12 sản phẩm combo (so slug, danh sách ở rooty_cb_slugs) — phần «Chi tiết combo» của mẫu với đúng combo đó.
+ * - Trang chi tiết: 12 combo có sẵn (so slug, rooty_cb_slugs) + sản phẩm bật ô «Thuộc trang Combo giao diện mới» (rt_cb_moi; combo mới tạo trong
+ *   danh mục Combo tự bật, chị Hân 30/12/2026) — phần «Chi tiết combo» của mẫu với đúng combo đó.
+ * - Lịch trình / khách sạn / số đêm của từng combo nhập ở khung «Rooty · Chi tiết combo (giao diện mới)» (rt_cb_lt, rt_cb_ks, rt_cb_dem);
+ *   lịch trình trống → điền sẵn lịch trình đang hiện của bản mẫu (rooty_cb_ngay_mau).
  * - URL / title / canonical / schema giữ của Rank Math (snippet không chèn schema). H1 danh mục mặc định = H1 đang chạy của từng URL.
  * - Dữ liệu: bản local (tron-goi.json) làm mặc định; tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_CB_SP).
  *   Giá trẻ em, đổi khách sạn / số đêm, vé máy bay / tàu / phà, vé vui chơi mua kèm: Rooty báo giá (không cộng vào tổng).
@@ -32,9 +35,69 @@ function rooty_cb_slugs() {
 	return array( /*SLUGS*/ );
 }
 
-/** Sản phẩm có thuộc danh sách combo không. */
+/** Lịch trình đang hiện của 12 combo bản mẫu (theo slug) — điền sẵn ô «Lịch trình» khi còn trống. */
+function rooty_cb_ngay_mau() {
+	static $d = null;
+	if ( null === $d ) {
+		$d = json_decode( <<<'RTCBNGAY'
+/*NGAY*/
+RTCBNGAY
+		, true ) ?: array();
+	}
+	return $d;
+}
+
+/** ID sản phẩm combo giao diện mới (bản tiếng Việt): 12 combo có sẵn + sản phẩm bật ô rt_cb_moi. $lai = true: đọc lại (vừa đổi ô). */
+function rooty_cb_ids( $lai = false ) {
+	static $ds = null;
+	if ( null !== $ds && ! $lai ) {
+		return $ds;
+	}
+	global $wpdb;
+	$ds = array();
+	foreach ( rooty_cb_slugs() as $s ) {
+		$p = get_page_by_path( $s, OBJECT, 'product' );
+		if ( $p && 'trash' !== $p->post_status ) {
+			$ds[] = (int) $p->ID;
+		}
+	}
+	$moi = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'rt_cb_moi' AND m.meta_value = '1' WHERE p.post_type = 'product' AND p.post_status NOT IN ( 'trash', 'inherit', 'auto-draft' ) ORDER BY p.post_date ASC" );
+	foreach ( array_map( 'intval', $moi ) as $id ) {
+		$ng = apply_filters( 'wpml_element_language_code', null, array( 'element_id' => $id, 'element_type' => 'product' ) );
+		if ( ( ! $ng || 'vi' === $ng ) && ! in_array( $id, $ds, true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
+/** Sản phẩm có thuộc combo giao diện mới không. */
 function rooty_cb_la_combo( $id ) {
-	return in_array( (string) get_post_field( 'post_name', $id ), rooty_cb_slugs(), true );
+	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
+	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) );
+}
+
+/** Khoá dữ liệu của combo trong window.RT_CB_SP: slug; bản nháp chưa có slug → «sp-ID». */
+function rooty_cb_khoa( $id ) {
+	$s = (string) get_post_field( 'post_name', $id );
+	return '' !== $s ? $s : 'sp-' . (int) $id;
+}
+
+/** Lịch trình combo từ ô rt_cb_lt (đọc theo mã ô để ô chưa lưu lần nào vẫn lấy lịch trình điền sẵn): [{title: «Ngày N: …», lines: [...]}]. */
+function rooty_cb_lt( $id ) {
+	$out = array();
+	foreach ( (array) ( function_exists( 'get_field' ) ? get_field( 'field_rtcb_ct_lt', $id ) : array() ) as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$t    = trim( (string) ( $r['tieu_de'] ?? '' ) );
+		$dong = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) ( $r['dong'] ?? '' ) ) ) ) );
+		if ( '' === $t && ! $dong ) {
+			continue;
+		}
+		$out[] = array( 'title' => preg_match( '/^Ngày\s*\d/iu', $t ) ? $t : 'Ngày ' . ( count( $out ) + 1 ) . ': ' . $t, 'lines' => $dong );
+	}
+	return $out;
 }
 
 /** Trang danh mục đang xem: '' = tất cả, '3n2d', '4n3d'; null = không phải trang danh mục combo. */
@@ -69,11 +132,13 @@ function rooty_cb_sp() {
 	if ( ! function_exists( 'wc_get_product' ) ) {
 		return $out;
 	}
-	foreach ( rooty_cb_slugs() as $slug ) {
-		$p = get_page_by_path( $slug, OBJECT, 'product' );
-		if ( ! $p || 'publish' !== $p->post_status ) {
+	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
+	foreach ( rooty_cb_ids() as $pid ) {
+		$p = get_post( $pid );
+		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
 		}
+		$slug = rooty_cb_khoa( $pid );
 		$sp = wc_get_product( $p->ID );
 		if ( ! $sp ) {
 			continue;
@@ -92,6 +157,10 @@ function rooty_cb_sp() {
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_cb_ngung', $p->ID ),
+			'moi'   => ! in_array( $slug, rooty_cb_slugs(), true ), // combo thêm sau (không có trong bản mẫu)
+			'lt'    => rooty_cb_lt( $p->ID ),
+			'ks'    => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_ks', $p->ID ) : 0,
+			'dem'   => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_dem', $p->ID ) : 0,
 			'ct'    => rooty_cb_ct( $p->ID ),
 		);
 	}
@@ -247,8 +316,32 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rtcb_sp_bat', 'name' => 'rt_cb_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết combo theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rtcb_sp_moi', 'name' => 'rt_cb_moi', 'label' => 'Thuộc trang Combo giao diện mới', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Bật: combo có thẻ ở trang /combo-du-lich-phu-quoc/ mới và trang chi tiết dùng khung nhập mới (lưu xong tải lại trang để thấy khung «Chi tiết combo»). Combo mới tạo trong danh mục «Combo Phú Quốc» tự bật. 12 combo có sẵn luôn thuộc giao diện mới.' ),
 			array( 'key' => 'field_rtcb_sp_ngung', 'name' => 'rt_cb_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
 				'instructions' => 'Bật: thẻ combo ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
+		),
+	) );
+	acf_add_local_field_group( array(
+		'key'        => 'group_rtcb_ct',
+		'title'      => 'Rooty · Chi tiết combo (giao diện mới) — lịch trình, khách sạn, số đêm',
+		'position'   => 'acf_after_title',
+		'menu_order' => 1,
+		'location'   => array( array( array( 'param' => 'post_type', 'operator' => '==', 'value' => 'product' ) ) ),
+		'fields'     => array(
+			array( 'key' => 'field_rtcb_ct_ghi', 'name' => '', 'label' => 'Nhập ở đâu', 'type' => 'message', 'new_lines' => '',
+				'message' => 'Tên, giá người lớn, ảnh: ô WooCommerce của sản phẩm. «Bao gồm / không bao gồm», chính sách trẻ em, nhãn trên thẻ: khung «Single Product». Vé tàu: trang Tour trọn gói (page 2496) tab «🚢 Vé tàu». Giá vé mua kèm (mục 4): tự lấy giá trang vé / tour. Danh sách khách sạn + «giá từ»: menu «Khách sạn (trang chi tiết)».' ),
+			array( 'key' => 'field_rtcb_ct_ks', 'name' => 'rt_cb_ks', 'label' => 'Khách sạn của combo (chọn sẵn ở mục 3)', 'type' => 'post_object', 'post_type' => array( 'khach_san' ), 'post_status' => array( 'publish', 'draft' ), 'return_format' => 'id', 'allow_null' => 1, 'ui' => 1, 'wrapper' => array( 'width' => 60 ),
+				'instructions' => 'Chọn trong danh sách «Khách sạn (trang chi tiết)». Trống = tự nhận theo tên khách sạn có trong tên combo.' ),
+			array( 'key' => 'field_rtcb_ct_dem', 'name' => 'rt_cb_dem', 'label' => 'Số đêm', 'type' => 'select', 'allow_null' => 1, 'wrapper' => array( 'width' => 40 ),
+				'choices' => array( '1' => '1 đêm (2N1Đ)', '2' => '2 đêm (3N2Đ)', '3' => '3 đêm (4N3Đ)' ),
+				'instructions' => 'Trống = theo tên combo (vd «3N2Đ» → 2 đêm).' ),
+			array( 'key' => 'field_rtcb_ct_lt', 'name' => 'rt_cb_lt', 'label' => 'Lịch trình (mục 5)', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm ngày',
+				'instructions' => 'Mỗi dòng một ngày. Ô chưa nhập lần nào → đã điền sẵn lịch trình đang hiện trên trang, sửa rồi bấm Cập nhật. Xoá hết các ngày = trang ghi «Rooty gửi lịch trình khi báo giá».',
+				'sub_fields' => array(
+					array( 'key' => 'field_rtcb_lt_t', 'name' => 'tieu_de', 'label' => 'Tiêu đề ngày', 'type' => 'text', 'placeholder' => 'Ngày 1: Đón sân bay – nhận phòng – tự do' ),
+					array( 'key' => 'field_rtcb_lt_d', 'name' => 'dong', 'label' => 'Các ý trong ngày (mỗi dòng một ý)', 'type' => 'textarea', 'rows' => 4, 'new_lines' => '' ),
+				) ),
 		),
 	) );
 	acf_add_local_field_group( array(
@@ -272,7 +365,89 @@ add_action( 'acf/init', function () {
 	) );
 } );
 
-/* Ô công tắc ở sản phẩm chỉ hiện với 12 combo. */
+/* Khung «Chi tiết combo» chỉ hiện ở combo giao diện mới. */
+foreach ( array( 'field_rtcb_ct_ghi', 'field_rtcb_ct_ks', 'field_rtcb_ct_dem', 'field_rtcb_ct_lt' ) as $rtcb_k ) {
+	add_filter( 'acf/prepare_field/key=' . $rtcb_k, function ( $field ) {
+		global $post;
+		return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
+	} );
+}
+foreach ( array( 'admin_head-post.php', 'admin_head-post-new.php' ) as $rtcb_k ) {
+	add_action( $rtcb_k, function () {
+		global $post;
+		if ( $post && 'product' === $post->post_type && ! rooty_cb_la_combo( $post->ID ) ) {
+			echo '<style>#acf-group_rtcb_ct{display:none!important}</style>';
+		}
+	} );
+}
+/* Lịch trình chưa nhập lần nào → điền sẵn lịch trình bản mẫu đang hiện (12 combo có sẵn) */
+add_filter( 'acf/load_value/key=field_rtcb_ct_lt', function ( $v, $id ) {
+	if ( ! empty( $v ) || ! is_numeric( $id ) || metadata_exists( 'post', (int) $id, 'rt_cb_lt' ) ) {
+		return $v;
+	}
+	$mau = rooty_cb_ngay_mau()[ (string) get_post_field( 'post_name', (int) $id ) ] ?? array();
+	$out = array();
+	foreach ( $mau as $d ) {
+		if ( preg_match( '/^Ngày\s*\d/iu', (string) ( $d['title'] ?? '' ) ) ) {
+			$dong  = array_filter( array_map( function ( $l ) { return trim( preg_replace( '/^[–\-•]\s*/u', '', (string) $l ) ); }, (array) ( $d['lines'] ?? array() ) ), function ( $l ) { return '' !== $l && ! preg_match( '/^Lịch trình chi tiết/iu', $l ); } );
+			$out[] = array( 'field_rtcb_lt_t' => preg_replace( '/\s*\([^)]*\)\s*$/u', '', trim( (string) $d['title'] ) ), 'field_rtcb_lt_d' => implode( "\n", $dong ) );
+		}
+	}
+	return $out ?: $v;
+}, 20, 2 );
+
+/* ---------- Combo mới (chị Hân 30/12/2026: thêm combo mới là nhập khung mới luôn) ----------
+ * - «Thêm combo» (post-new.php?post_type=product&rt_loai=cb, nút ở menu Sản phẩm / bảng «Giao diện mới»): bản nháp tạo sẵn danh mục
+ *   «Combo Phú Quốc», loại «Combo», ô rt_cb_moi → mở ra là khung nhập mới.
+ * - Thêm sản phẩm kiểu thường, tích danh mục «Combo Phú Quốc» rồi lưu lần đầu → tự bật rt_cb_moi (một lần; tắt tay sau đó thì giữ tắt). */
+add_action( 'wp_insert_post', function ( $id, $p ) {
+	if ( 'product' !== $p->post_type || 'auto-draft' !== $p->post_status || ! is_admin() || 'cb' !== ( $_GET['rt_loai'] ?? '' ) || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	wp_set_object_terms( $id, array( 56 ), 'product_cat' );
+	update_post_meta( $id, 'type_single_product', 'combo' );
+	update_post_meta( $id, '_type_single_product', 'field_62f0cabddfcae' );
+	update_post_meta( $id, 'rt_cb_moi', 1 );
+	update_post_meta( $id, '_rt_cb_moi', 'field_rtcb_sp_moi' );
+	update_post_meta( $id, '_rt_cb_moi_tu', 1 );
+	rooty_cb_ids( true );
+}, 10, 2 );
+add_action( 'acf/save_post', function ( $id ) {
+	if ( ! is_numeric( $id ) || 'product' !== get_post_type( $id ) || get_post_meta( $id, '_rt_cb_moi_tu', true ) || get_post_field( 'post_date', $id ) < '2026-12-30' ) {
+		return;
+	}
+	$dm = get_term_children( 56, 'product_cat' );
+	$dm = is_array( $dm ) ? array_merge( array( 56 ), $dm ) : array( 56 );
+	if ( has_term( $dm, 'product_cat', $id ) ) {
+		update_post_meta( $id, '_rt_cb_moi_tu', 1 );
+		update_field( 'rt_cb_moi', 1, $id );
+	}
+}, 20 );
+
+/* Ô «Thuộc trang … giao diện mới»: ẩn ở sản phẩm có sẵn trong bản mẫu (luôn thuộc giao diện mới). */
+add_filter( 'acf/prepare_field/key=field_rtcb_sp_moi', function ( $field ) {
+	global $post;
+	if ( ! $post || ( in_array( (string) $post->post_name, rooty_cb_slugs(), true ) && '' !== (string) $post->post_name ) ) {
+		return false;
+	}
+	// chỉ hiện ở sản phẩm đã thuộc giao diện mới hoặc nằm trong danh mục này (vé, tour trong ngày… không thấy ô này)
+	$dm = get_term_children( 56, 'product_cat' );
+	return ( rooty_cb_la_combo( $post->ID ) || has_term( array_merge( array( 56 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) ? $field : false;
+} );
+/* Khung bên «… (giao diện mới)» ở sản phẩm không liên quan: ẩn (các ô đều trống) */
+foreach ( array( 'admin_head-post.php', 'admin_head-post-new.php' ) as $rt_h ) {
+	add_action( $rt_h, function () {
+		global $post;
+		if ( ! $post || 'product' !== $post->post_type || rooty_cb_la_combo( $post->ID ) ) {
+			return;
+		}
+		$dm = get_term_children( 56, 'product_cat' );
+		if ( ! has_term( array_merge( array( 56 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) {
+			echo '<style>#acf-group_rtcb_sp{display:none!important}</style>';
+		}
+	} );
+}
+/* Ô công tắc ở sản phẩm chỉ hiện với combo giao diện mới. */
 add_filter( 'acf/prepare_field/key=field_rtcb_sp_ngung', function ( $field ) {
 	global $post;
 	return ( $post && rooty_cb_la_combo( $post->ID ) ) ? $field : false;
@@ -335,7 +510,7 @@ add_action( 'template_redirect', function () {
 		$slug = '';
 	} elseif ( is_singular( 'product' ) && rooty_cb_la_combo( get_queried_object_id() ) ) {
 		$id   = get_queried_object_id();
-		$slug = (string) get_post_field( 'post_name', $id );
+		$slug = rooty_cb_khoa( $id );
 	} else {
 		return;
 	}

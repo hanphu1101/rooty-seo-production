@@ -4,7 +4,8 @@
  * - Giao diện: bản local đã duyệt (reports/trang-moi-local/tour-phu-quoc-tron-goi/, theo mẫu rootyphuquoc.netlify.app/tour-phu-quoc-tron-goi/).
  *   Header / footer là của theme (get_header / get_footer); bỏ thanh 4 tab, danh mục combo, chi tiết combo của mẫu (combo có trang riêng).
  * - Trang danh sách: page 2496 /tour-phu-quoc-tron-goi/ — chỉ phần «Danh mục tour»; bấm thẻ tour mở trang sản phẩm thật.
- * - Trang chi tiết: 9 sản phẩm tour trọn gói (so slug, danh sách ở rooty_tg_slugs) — phần «Chi tiết tour» của mẫu với đúng tour đó.
+ * - Trang chi tiết: 9 tour trọn gói có sẵn (so slug, rooty_tg_slugs) + sản phẩm bật ô «Thuộc trang Tour trọn gói giao diện mới» (rt_tg_moi; tour mới tạo
+ *   trong danh mục Tour trọn gói tự bật, chị Hân 30/12/2026) — phần «Chi tiết tour» của mẫu với đúng tour đó.
  * - URL / title / canonical / schema giữ của Rank Math (snippet không chèn schema).
  * - Dữ liệu: bản local (tron-goi.json, giá CT7–CT10 theo wiki 03.2) làm mặc định; tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_TG_SP).
  * - Đặt tour = gửi yêu cầu qua Contact Form 7 #83196 (form ẩn, cùng hộp thư + Turnstile), chưa phải xác nhận — Rooty gọi / Zalo báo giá.
@@ -24,9 +25,40 @@ function rooty_tg_slugs() {
 	return array( /*SLUGS*/ );
 }
 
-/** Sản phẩm đang xem có thuộc danh sách tour trọn gói không. */
+/** ID sản phẩm tour trọn gói giao diện mới (bản tiếng Việt): 9 tour có sẵn + sản phẩm bật ô rt_tg_moi. $lai = true: đọc lại (vừa đổi ô). */
+function rooty_tg_ids( $lai = false ) {
+	static $ds = null;
+	if ( null !== $ds && ! $lai ) {
+		return $ds;
+	}
+	global $wpdb;
+	$ds = array();
+	foreach ( rooty_tg_slugs() as $s ) {
+		$p = get_page_by_path( $s, OBJECT, 'product' );
+		if ( $p && 'trash' !== $p->post_status ) {
+			$ds[] = (int) $p->ID;
+		}
+	}
+	$moi = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'rt_tg_moi' AND m.meta_value = '1' WHERE p.post_type = 'product' AND p.post_status NOT IN ( 'trash', 'inherit', 'auto-draft' ) ORDER BY p.post_date ASC" );
+	foreach ( array_map( 'intval', $moi ) as $id ) {
+		$ng = apply_filters( 'wpml_element_language_code', null, array( 'element_id' => $id, 'element_type' => 'product' ) );
+		if ( ( ! $ng || 'vi' === $ng ) && ! in_array( $id, $ds, true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
+/** Sản phẩm có thuộc tour trọn gói giao diện mới không. */
 function rooty_tg_la_tour( $id ) {
-	return in_array( (string) get_post_field( 'post_name', $id ), rooty_tg_slugs(), true );
+	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
+	return in_array( (int) $id, rooty_tg_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_tg_moi', true ) );
+}
+
+/** Khoá dữ liệu của tour trong window.RT_TG_SP: slug; bản nháp chưa có slug → «sp-ID». */
+function rooty_tg_khoa( $id ) {
+	$s = (string) get_post_field( 'post_name', $id );
+	return '' !== $s ? $s : 'sp-' . (int) $id;
 }
 
 /** false = giao diện cũ · 'bat' = đã bật cho khách · 'xem' = người có quyền sửa xem thử (?giao_dien=moi). */
@@ -47,11 +79,13 @@ function rooty_tg_sp() {
 	if ( ! function_exists( 'wc_get_product' ) ) {
 		return $out;
 	}
-	foreach ( rooty_tg_slugs() as $slug ) {
-		$p = get_page_by_path( $slug, OBJECT, 'product' );
-		if ( ! $p || 'publish' !== $p->post_status ) {
+	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
+	foreach ( rooty_tg_ids() as $pid ) {
+		$p = get_post( $pid );
+		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
 		}
+		$slug = rooty_tg_khoa( $pid );
 		$sp = wc_get_product( $p->ID );
 		if ( ! $sp ) {
 			continue;
@@ -70,6 +104,7 @@ function rooty_tg_sp() {
 			'url'   => get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_tg_ngung', $p->ID ),
+			'moi'   => ! in_array( $slug, rooty_tg_slugs(), true ), // tour thêm sau (không có trong bản mẫu)
 			'lt'    => rooty_tg_lt( $p->ID ),
 			'ct'    => rooty_tg_ct( $p->ID ),
 		);
@@ -100,6 +135,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rttg_sp_bat', 'name' => 'rt_tg_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Trang chi tiết tour theo mẫu mới. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link sản phẩm. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rttg_sp_moi', 'name' => 'rt_tg_moi', 'label' => 'Thuộc trang Tour trọn gói giao diện mới', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Bật: tour có thẻ ở trang /tour-phu-quoc-tron-goi/ mới và trang chi tiết dùng khung nhập mới (lưu xong tải lại trang để thấy các tab mới). Tour mới tạo trong danh mục «Tour trọn gói» tự bật. 9 tour có sẵn luôn thuộc giao diện mới.' ),
 			array( 'key' => 'field_rttg_sp_ngung', 'name' => 'rt_tg_ngung', 'label' => 'Ngưng bán', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0, 'ui_on_text' => 'Ngưng bán', 'ui_off_text' => 'Đang bán',
 				'instructions' => 'Bật: thẻ tour ở trang danh mục hiện «Ngưng bán», trang chi tiết ẩn nút giữ chỗ / tư vấn, hiện thông báo + nút gọi hotline (giao diện mới).' ),
 		),
@@ -539,7 +576,8 @@ function rooty_tg_dang_sua_tour() {
 	if ( ! is_admin() ) {
 		return false;
 	}
-	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0 );
+	global $post;
+	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : ( $post ? (int) $post->ID : 0 ) );
 	return $id && rooty_tg_la_tour( $id );
 }
 add_filter( 'acf/load_fields', function ( $fields, $parent ) {
@@ -595,6 +633,29 @@ add_action( 'acf/input/admin_footer', function () {
 	<?php
 } );
 
+/* Ô «Thuộc trang … giao diện mới»: ẩn ở sản phẩm có sẵn trong bản mẫu (luôn thuộc giao diện mới). */
+add_filter( 'acf/prepare_field/key=field_rttg_sp_moi', function ( $field ) {
+	global $post;
+	if ( ! $post || ( in_array( (string) $post->post_name, rooty_tg_slugs(), true ) && '' !== (string) $post->post_name ) ) {
+		return false;
+	}
+	// chỉ hiện ở sản phẩm đã thuộc giao diện mới hoặc nằm trong danh mục này (vé, tour trong ngày… không thấy ô này)
+	$dm = get_term_children( 54, 'product_cat' );
+	return ( rooty_tg_la_tour( $post->ID ) || has_term( array_merge( array( 54 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) ? $field : false;
+} );
+/* Khung bên «… (giao diện mới)» ở sản phẩm không liên quan: ẩn (các ô đều trống) */
+foreach ( array( 'admin_head-post.php', 'admin_head-post-new.php' ) as $rt_h ) {
+	add_action( $rt_h, function () {
+		global $post;
+		if ( ! $post || 'product' !== $post->post_type || rooty_tg_la_tour( $post->ID ) ) {
+			return;
+		}
+		$dm = get_term_children( 54, 'product_cat' );
+		if ( ! has_term( array_merge( array( 54 ), is_array( $dm ) ? $dm : array() ), 'product_cat', $post ) ) {
+			echo '<style>#acf-group_rttg_sp{display:none!important}</style>';
+		}
+	} );
+}
 /* Ô công tắc ở sản phẩm chỉ hiện với 9 tour trọn gói. */
 add_filter( 'acf/prepare_field/key=field_rttg_sp_ngung', function ( $field ) {
 	global $post;
@@ -670,6 +731,34 @@ add_action( 'admin_notices', function () {
 	echo '<style>.rt-tg-ghi{border-left-color:#1f6f68}.rt-tg-ghi.rt-canh{border-left-color:#dba617}.rt-tg-ghi ul{list-style:disc;margin-left:20px}.rt-tg-bgia{border-collapse:collapse;margin:6px 0 10px}.rt-tg-bgia th,.rt-tg-bgia td{border:1px solid #dcdcde;padding:5px 8px;text-align:left;vertical-align:top;font-size:13px}.rt-tg-bgia th{background:#f6f7f7;width:260px}</style>';
 } );
 
+/* ---------- Tour trọn gói mới (chị Hân 30/12/2026: thêm tour mới là nhập khung mới luôn) ----------
+ * - «Thêm tour trọn gói» (post-new.php?post_type=product&rt_loai=tg, nút ở menu Sản phẩm / bảng «Giao diện mới»): bản nháp tạo sẵn danh mục
+ *   «Tour trọn gói», loại «Tour», ô rt_tg_moi → mở ra là khung nhập mới.
+ * - Thêm sản phẩm kiểu thường, tích danh mục «Tour trọn gói» rồi lưu lần đầu → tự bật rt_tg_moi (một lần; tắt tay sau đó thì giữ tắt). */
+add_action( 'wp_insert_post', function ( $id, $p ) {
+	if ( 'product' !== $p->post_type || 'auto-draft' !== $p->post_status || ! is_admin() || 'tg' !== ( $_GET['rt_loai'] ?? '' ) || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	wp_set_object_terms( $id, array( 54 ), 'product_cat' );
+	update_post_meta( $id, 'type_single_product', 'tour' );
+	update_post_meta( $id, '_type_single_product', 'field_62f0cabddfcae' );
+	update_post_meta( $id, 'rt_tg_moi', 1 );
+	update_post_meta( $id, '_rt_tg_moi', 'field_rttg_sp_moi' );
+	update_post_meta( $id, '_rt_tg_moi_tu', 1 );
+	rooty_tg_ids( true );
+}, 10, 2 );
+add_action( 'acf/save_post', function ( $id ) {
+	if ( ! is_numeric( $id ) || 'product' !== get_post_type( $id ) || get_post_meta( $id, '_rt_tg_moi_tu', true ) || get_post_field( 'post_date', $id ) < '2026-12-30' ) {
+		return;
+	}
+	$dm = get_term_children( 54, 'product_cat' );
+	$dm = is_array( $dm ) ? array_merge( array( 54 ), $dm ) : array( 54 );
+	if ( has_term( $dm, 'product_cat', $id ) ) {
+		update_post_meta( $id, '_rt_tg_moi_tu', 1 );
+		update_field( 'rt_tg_moi', 1, $id );
+	}
+}, 20 );
+
 /* ---------- Dựng trang ---------- */
 add_action( 'template_redirect', function () {
 	if ( is_admin() ) {
@@ -680,7 +769,7 @@ add_action( 'template_redirect', function () {
 		$slug = '';
 	} elseif ( is_singular( 'product' ) && rooty_tg_la_tour( get_queried_object_id() ) ) {
 		$id   = get_queried_object_id();
-		$slug = (string) get_post_field( 'post_name', $id );
+		$slug = rooty_tg_khoa( $id );
 	} else {
 		return;
 	}

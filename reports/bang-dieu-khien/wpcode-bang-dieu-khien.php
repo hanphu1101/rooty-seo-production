@@ -60,20 +60,68 @@ function rooty_bdk_nhom() {
 	// Tour trọn gói
 	$tg = array();
 	if ( get_post( 2496 ) ) { $tg[] = $dong( 2496, 'rt_tg_bat' ) + array( 'ghi' => 'Danh mục /tour-phu-quoc-tron-goi/ · vé tàu, khách sạn, Cẩm nang, Câu hỏi: khung trên trang này' ); }
-	foreach ( function_exists( 'rooty_tg_slugs' ) ? rooty_tg_slugs() : array() as $s ) {
-		if ( $id = $tim( $s ) ) { $tg[] = $dong( $id, 'rt_tg_bat', 'rt_tg_ngung', $sp( $id ) ); }
+	foreach ( function_exists( 'rooty_tg_ids' ) ? rooty_tg_ids() : array() as $id ) {
+		$tg[] = $dong( $id, 'rt_tg_bat', 'rt_tg_ngung', $sp( $id ) );
 	}
 	$nhom['tg'] = array( 'ten' => 'Tour trọn gói', 'ds' => $tg );
 
 	// Combo
 	$cb = array();
 	if ( get_post( 293 ) ) { $cb[] = $dong( 293, 'rt_cb_bat' ) + array( 'ghi' => 'Danh mục /combo-du-lich-phu-quoc/ + 2 trang con /3n2d/ /4n3d/ (chung 1 công tắc)' ); }
-	foreach ( function_exists( 'rooty_cb_slugs' ) ? rooty_cb_slugs() : array() as $s ) {
-		if ( $id = $tim( $s ) ) { $cb[] = $dong( $id, 'rt_cb_bat', 'rt_cb_ngung', $sp( $id ) ); }
+	foreach ( function_exists( 'rooty_cb_ids' ) ? rooty_cb_ids() : array() as $id ) {
+		$cb[] = $dong( $id, 'rt_cb_bat', 'rt_cb_ngung', $sp( $id ) );
 	}
 	$nhom['cb'] = array( 'ten' => 'Combo', 'ds' => $cb );
 	return $nhom;
 }
+
+/* ---------- Thêm sản phẩm theo loại (chị Hân 30/12/2026: thêm tour mới là nhập khung mới luôn) ----------
+ * Nút «+ Thêm …» (menu Sản phẩm, bảng này, thông báo ở trang «Thêm sản phẩm»): post-new.php?post_type=product&rt_loai=…
+ * Bản nháp tạo sẵn danh mục + «Loại» của khung Single Product → mở ra là khung nhập mới của loại đó.
+ * tnd, ve: làm ở đây; tg, cb: snippet tour trọn gói #89496 / combo #89503 tự làm (bật thêm ô «Thuộc trang … giao diện mới»). */
+function rooty_bdk_loai() {
+	return array(
+		'tnd' => array( 'tour trong ngày', 55, 'tour' ),
+		've'  => array( 'vé tham quan', 59, 'ticket' ),
+		'tg'  => array( 'tour trọn gói', 54, 'tour' ),
+		'cb'  => array( 'combo', 56, 'combo' ),
+	);
+}
+function rooty_bdk_link_them( $k ) {
+	return admin_url( 'post-new.php?post_type=product&rt_loai=' . $k );
+}
+add_action( 'wp_insert_post', function ( $id, $p ) {
+	$k = isset( $_GET['rt_loai'] ) ? sanitize_key( wp_unslash( $_GET['rt_loai'] ) ) : '';
+	if ( 'product' !== $p->post_type || 'auto-draft' !== $p->post_status || ! in_array( $k, array( 'tnd', 've' ), true ) || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	$l = rooty_bdk_loai()[ $k ];
+	wp_set_object_terms( $id, array( $l[1] ), 'product_cat' );
+	update_post_meta( $id, 'type_single_product', $l[2] );
+	update_post_meta( $id, '_type_single_product', 'field_62f0cabddfcae' );
+}, 10, 2 );
+add_action( 'admin_menu', function () {
+	foreach ( rooty_bdk_loai() as $k => $l ) {
+		add_submenu_page( 'edit.php?post_type=product', 'Thêm ' . $l[0], '+ Thêm ' . $l[0], 'edit_products', 'post-new.php?post_type=product&rt_loai=' . $k );
+	}
+}, 20 );
+/* Trang «Thêm sản phẩm» kiểu thường: nhắc chọn loại để có khung nhập mới */
+add_action( 'admin_notices', function () {
+	global $pagenow, $post;
+	if ( 'post-new.php' !== $pagenow || ! $post || 'product' !== $post->post_type ) {
+		return;
+	}
+	$k = isset( $_GET['rt_loai'] ) ? sanitize_key( wp_unslash( $_GET['rt_loai'] ) ) : '';
+	if ( isset( rooty_bdk_loai()[ $k ] ) ) {
+		echo '<div class="notice notice-info"><p>Đang thêm <b>' . esc_html( rooty_bdk_loai()[ $k ][0] ) . '</b> — khung nhập giao diện mới đã mở sẵn. Nhập tên, giá, nội dung rồi bấm «Lưu nháp»; xem thử bằng nút «Xem thử» ở bảng «Giao diện mới». Muốn khách thấy: bật «Bật giao diện mới cho khách» và «Đăng».</p></div>';
+		return;
+	}
+	$nut = '';
+	foreach ( rooty_bdk_loai() as $k => $l ) {
+		$nut .= ' <a class="button button-primary" href="' . esc_url( rooty_bdk_link_them( $k ) ) . '">+ Thêm ' . esc_html( $l[0] ) . '</a>';
+	}
+	echo '<div class="notice notice-warning"><p><b>Đây là trang thêm sản phẩm kiểu cũ.</b> Muốn khung nhập giao diện mới, bấm đúng loại:' . $nut . '</p><p>Hoặc ở đây: tích danh mục + chọn «Loại» trong khung Single Product rồi bấm «Lưu nháp» — trang tải lại sẽ ra khung mới.</p></div>';
+} );
 
 add_action( 'admin_menu', function () {
 	add_menu_page( 'Giao diện mới · Bảng điều khiển', 'Giao diện mới', 'edit_pages', 'rooty-giao-dien-moi', 'rooty_bdk_trang', 'dashicons-layout', 3 );
@@ -108,6 +156,7 @@ function rooty_bdk_trang() {
 <h1>Giao diện mới · Bảng điều khiển</h1>
 <p class="rt-bdk-ghi">Bật / tắt giao diện mới cho khách và «Ngưng bán» ngay tại đây — lưu luôn, tự xoá cache trang. Nội dung, giá, ảnh: bấm <b>Sửa</b> để mở khung nhập của trang đó.
 <b>Xem thử</b> mở bản giao diện mới kể cả khi khách chưa thấy (chỉ người đăng nhập). Ô xám «—» = trang không có công tắc đó.</p>
+<p class="rt-bdk-them"><?php foreach ( rooty_bdk_loai() as $k => $l ) : ?><a class="button button-primary" href="<?php echo esc_url( rooty_bdk_link_them( $k ) ); ?>">+ Thêm <?php echo esc_html( $l[0] ); ?></a> <?php endforeach; ?></p>
 <p class="rt-bdk-loc"><input type="search" id="rt-bdk-tim" placeholder="Tìm tên trang / tour / vé…"> <label><input type="checkbox" id="rt-bdk-chua"> Chỉ hiện trang khách chưa thấy giao diện mới</label></p>
 <?php foreach ( $nhom as $k => $n ) : if ( ! $n['ds'] ) { continue; } $dem = count( array_filter( $n['ds'], function ( $d ) { return $d['bat_gt']; } ) ); ?>
 <h2><?php echo esc_html( $n['ten'] ); ?> <span class="rt-bdk-dem"><?php echo (int) $dem; ?> / <?php echo count( array_filter( $n['ds'], function ( $d ) { return null !== $d['bat_gt']; } ) ); ?> đang bật</span></h2>

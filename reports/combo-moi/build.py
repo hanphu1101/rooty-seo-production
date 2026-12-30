@@ -157,9 +157,15 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
   /* Tên, giá, link, ảnh lấy từ sản phẩm WooCommerce đang bán (window.RT_CB_SP, theo slug); nội dung «bao gồm» / trẻ em từ Single Product */
   (function () {
     var S = window.RT_CB_SP || {};
+    /* Combo thêm sau trong quản trị (ô «Thuộc trang Combo giao diện mới», chị Hân 30/12/2026): thêm vào cuối danh sách, dữ liệu lấy từ sản phẩm */
+    Object.keys(S).forEach(function (k) {
+      if (!S[k].moi || TG.combos.some(function (p) { return p.slug === k; })) return;
+      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
+    });
     TG.combos.forEach(function (p) {
       var s = S[p.slug];
       if (!s) return;
+      if (Array.isArray(s.lt)) p.days = s.lt; /* lịch trình ở khung «Chi tiết combo» (chưa nhập = lịch trình bản mẫu; xoá hết = Rooty gửi khi báo giá) */
       if (s.name) p.name = s.name;
       p.price = s.price > 0 ? s.price : 0;
       if (s.url) p.url = s.url;
@@ -221,6 +227,7 @@ js = thay(js, """    window.addEventListener('hashchange', showLinkedPage);
       showLinkedPage();
     });""", """    // INIT ON LOAD — trang danh mục: thẻ combo; trang sản phẩm: chi tiết combo đó (window.RT_CB_CHI_TIET = slug)
     window.addEventListener('DOMContentLoaded', () => {
+      rtCbCms();
       if (document.getElementById('comboCatalogGrid')) { rtCbDsCuoi(); renderComboCatalog(); }
       const ct = window.RT_CB_CHI_TIET && COMBOS.find(c => c.slug === window.RT_CB_CHI_TIET);
       if (ct && document.getElementById('page-combo-detail')) { openComboDetail(ct.id, false); rtCbMo(ct); }
@@ -251,16 +258,28 @@ function rtCbE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, functio
   var co = {};
   PARTNER_HOTELS.forEach(function (h) {
     var x = K.filter(function (k) { return k.ma === h.name; })[0];
-    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; co[x.ma] = 1; }
+    if (x) { h.rtGia = x.gia; h.rtUrl = x.url; h.rtCpt = x.id; co[x.ma] = 1; }
   });
   K.forEach(function (x) {
     var khu = khuCua(x.khu + ' ' + x.dc);
     if (co[x.ma] || !khu) return;
     PARTNER_HOTELS.push({ id: 'ks' + x.id, name: x.ma, area: khu, location: x.dc || x.khu || khu, stars: x.sao ? x.sao + ' Sao' : 'Khách sạn', room: 'Theo khách sạn', perk: 'Rooty báo giá theo ngày',
-      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url });
+      pricePerNight: 0, tourSurcharge: 0, img: '', rtGia: x.gia, rtUrl: x.url, rtCpt: x.id });
   });
 })();
 function rtCbKs(id) { return PARTNER_HOTELS.filter(function (h) { return h.id === id; })[0]; }
+/* Ô «Số đêm» + «Khách sạn của combo» của khung «Chi tiết combo» (chị Hân 30/12/2026) — trống thì giữ cách nhận theo tên combo */
+function rtCbCms() {
+  var S = window.RT_CB_SP || {};
+  COMBOS.forEach(function (c) {
+    var s = S[c.slug]; if (!s) return;
+    if (s.dem >= 1 && s.dem <= 3) { c.nights = s.dem; c.duration = (s.dem + 1) + 'N' + s.dem + 'Đ'; }
+    if (s.ks) {
+      var h = PARTNER_HOTELS.filter(function (x) { return x.rtCpt === s.ks; })[0];
+      if (h) { c.defaultHotelId = h.id; c.area = h.area; c.ksThat = true; }
+    }
+  });
+}
 (function () {
   if (typeof renderNightHotelCards !== 'function') return;
   var cuK = renderNightHotelCards;
@@ -582,7 +601,9 @@ assert len(slugs) == 12 and all(re.fullmatch(r'[a-z0-9-]+', s) for s in slugs)
 
 # ---------- Ghép ----------
 s = (D / 'cb.php').read_text(encoding='utf-8')
+ngay = {c['slug']: c.get('days') or [] for c in json.loads(dl)['tron_goi']['combos']}
 for k, v in {'/*SLUGS*/': ', '.join("'" + x + "'" for x in slugs),
+             '/*NGAY*/': json.dumps(ngay, ensure_ascii=False),
              '/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + (D / 'cb.css').read_text(encoding='utf-8').rstrip() + '\n' + (D.parent / 'mobile-chung' / 'dt.css').read_text(encoding='utf-8').rstrip(),
              '/*PHU*/': phu, '/*BODY_DS*/': body_ds, '/*BODY_CT*/': body_ct, '/*JS*/': js.strip() + '\n' + (D.parent / 'mobile-chung' / 'dt.js').read_text(encoding='utf-8').rstrip(),
              '/*GUI*/': (D / 'gui.js').read_text(encoding='utf-8').rstrip()}.items():
