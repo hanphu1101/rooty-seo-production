@@ -35,7 +35,7 @@
     tong.textContent = vnd(op ? goc * 1.03 : goc);
     chot.querySelector('strong').textContent = tong.textContent;
   };
-  [].forEach.call(f.elements.cach_tt, function (r) { r.addEventListener('change', tom); });
+  [].forEach.call(f.elements.cach_tt, function (r) { r.addEventListener('change', function () { msg.hidden = true; tom(); }); });
   new MutationObserver(function () { document.documentElement.classList.toggle('rtt-pm-mo', !pm.hidden); if (!pm.hidden) tom(); }).observe(pm, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('submit', function (e) {
     if (e.target !== f) return;

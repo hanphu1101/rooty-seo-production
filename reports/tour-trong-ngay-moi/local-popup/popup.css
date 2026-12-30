@@ -34,6 +34,17 @@
   .rtt-pm-box > * { grid-column: 2; }
   .rtt-pm-box > .rtt-pm-dau { grid-column: 1 / -1; }
   .rtt-pm-box > .rtt-pm-tom { grid-column: 1; grid-row: 2 / span 6; align-self: start; }
+  /* 2 cách thanh toán nằm cạnh nhau */
+  .rtt-tt { grid-template-columns: 1fr 1fr; }
+  .rtt-tt-t { grid-column: 1 / -1; }
+  .rtt-pm .rtt-tt-o { align-content: start; }
+  .rtt-tt-ten small { display: block; margin: 2px 0 0; }
+  .rtt-tt-the { gap: 4px; }
+  .rtt-tt-the span { height: 20px; padding: 0 5px; font-size: 9.5px; }
+  .rtt-tt-the .visa { font-size: 10.5px; }
+  .rtt-tt-the .amex { font-size: 8px; }
+  .rtt-tt-the .mc i { width: 10px; height: 10px; }
+  .rtt-tt-the .atm { font-size: 10px; }
 }
 /* Thanh chốt: máy tính chỉ là nút; điện thoại ghim đáy màn hình kèm tổng tiền */
 .rtt-pm-chot { display: grid; }
