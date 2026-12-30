@@ -619,3 +619,9 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 99 );
+
+/* Slogan đầu thư WooCommerce của theme (woocommerce/emails/email-header.php: «We don’t sell PRODUCT, we sell EXPERIENCES»)
+ * → «Your Trip. Our Passion | DMC Phu Quoc», cùng slogan các mail mới (chị Hân 30/12/2026). Đổi qua bộ dịch, không sửa file theme. */
+add_filter( 'gettext_monamedia', function ( $t, $goc ) {
+	return in_array( $goc, array( 'We don’t sell PRODUCT, we sell EXPERIENCES', "We don't sell PRODUCT, we sell EXPERIENCES" ), true ) ? 'Your Trip. Our Passion | DMC Phu Quoc' : $t;
+}, 20, 2 );
