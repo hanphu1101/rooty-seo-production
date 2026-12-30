@@ -724,5 +724,10 @@ for k, v in {'/*SLUGS*/': ', '.join("'" + x + "'" for x in slugs),
 assert '\r' not in s
 s = s.replace('<?php\n', '', 1)
 out = D / 'wpcode-tour-tron-goi.php'
+# Bộ màu chung giao diện mới (chị Hân 30/12/2026): giá đỏ hồng, cam → vàng nghệ — reports/mau-chung/mau.py
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'mau-chung'))
+from mau import doi_mau
+s = doi_mau(s)
 out.write_text(s, encoding='utf-8', newline='\n')
 print(out.name, len(s.encode('utf-8')), 'byte · body ds', len(body_ds), '· body ct', len(body_ct), '· js', len(js), '· slug', slugs)

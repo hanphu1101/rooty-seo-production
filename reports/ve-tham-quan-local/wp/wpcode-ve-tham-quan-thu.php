@@ -1346,9 +1346,9 @@ RTVTQ;
   --rt-dk-2: #122226;
   --rt-soft: #eef6f5;
   --rt-tint: #f3fbf9;
-  --rt-o: #f97316;   /* cam — giá & nút chốt đặt (bộ màu 11/12/2026) */
-  --rt-o-2: #ea580c;
-  --rt-gia: #e05a44;   /* giá: hồng cam / cam san hô (chị Hân 11/12/2026) */
+  --rt-o: #E0A100;   /* cam — giá & nút chốt đặt (bộ màu 11/12/2026) */
+  --rt-o-2: #C99000;
+  --rt-gia: #DC143C;   /* giá: hồng cam / cam san hô (chị Hân 11/12/2026) */
   --rt-ink: #122226;
   --rt-muted: #5b6b70;
   --rt-line: #dce9e6;
@@ -1935,7 +1935,7 @@ RTVTQ;
 
 .rt-ticket-detail .rt-date-note { font-size: 13px; color: var(--rt-muted); margin: 8px 0 0; }
 
-.rt-ticket-detail .rt-date-note.is-err { color: #ea580c; font-weight: 700; }
+.rt-ticket-detail .rt-date-note.is-err { color: #C99000; font-weight: 700; }
 
 .rt-ticket-detail .rt-pack-price .rt-lich { color: var(--rt-dk-2); font-weight: 700; font-size: 12.5px; }
 
@@ -2125,8 +2125,8 @@ RTVTQ;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%2331827b' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center; }
 .rt-ticket-catalog .rt-usb-o :is(select, input):focus { outline: none; border-color: #31827b; box-shadow: 0 0 0 3px rgba(49, 130, 123, .22); }
 .rt-ticket-catalog .rt-usb-nut {
-  height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #f97316; color: #fff; cursor: pointer;
-  font: 800 13.5px/1 'Be Vietnam Pro', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 8px 18px -8px #f97316; transition: filter .2s, transform .2s;
+  height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #E0A100; color: #fff; cursor: pointer;
+  font: 800 13.5px/1 'Be Vietnam Pro', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 8px 18px -8px #E0A100; transition: filter .2s, transform .2s;
 }
 .rt-ticket-catalog .rt-usb-nut:hover { filter: brightness(.92); transform: translateY(-1px); }
 .rt-ticket-catalog .rt-usb-nut:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
@@ -2190,7 +2190,7 @@ RTVTQ;
     background: #fff; border-top: 1px solid #e2e8f0; box-shadow: 0 -6px 18px rgba(15, 23, 42, .08); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); transition: transform .2s ease; }
   .rt-ve-mbar.an { transform: translateY(110%); }
   .rt-ve-mbar small { display: block; font-size: 11px; color: #64748b; }
-  .rt-ve-mbar strong { font-size: 17px; font-weight: 800; color: #e05a44; line-height: 1.2; }
+  .rt-ve-mbar strong { font-size: 17px; font-weight: 800; color: #DC143C; line-height: 1.2; }
   .rt-ve-mbar a { background: #31827b; color: #fff !important; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 10px; text-decoration: none; white-space: nowrap; }
   html.rt-co-mbar :is(.gsb-buttons, #pancake-chat-plugin-root, .back-to-top) { bottom: 84px !important; }
   html.rt-co-mbar .pc-contact-bar { bottom: 150px !important; }

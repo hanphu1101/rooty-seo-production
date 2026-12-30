@@ -110,5 +110,10 @@ for k, v in {'/*CSS*/': css.rstrip() + '\n' + them_css.rstrip() + '\n' + (D / 'd
     s = s.replace(k, v)
 s = s.replace('<?php\n', '', 1)
 out = D / 'wpcode-dich-vu.php'
+# Bộ màu chung giao diện mới (chị Hân 30/12/2026): giá đỏ hồng, cam → vàng nghệ — reports/mau-chung/mau.py
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'mau-chung'))
+from mau import doi_mau
+s = doi_mau(s)
 out.write_text(s, encoding='utf-8', newline='\n')
 print(out.name, len(s), 'ký tự · body', len(body), '· js', len(js))

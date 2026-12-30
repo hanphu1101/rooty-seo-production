@@ -336,8 +336,8 @@ add_action( 'template_redirect', function () {
       --brand-deep: #122226;
       --brand-soft: #eef6f5;
       --brand-border: #c9e1de;
-      --brand-accent: #f97316;
-      --brand-accent-hover: #ea580c;
+      --brand-accent: #E0A100;
+      --brand-accent-hover: #C99000;
       --brand-cream: #fff7ed;
       --brand-cream-border: #fed7aa;
       --ink-title: #0F172A;
@@ -1757,7 +1757,7 @@ add_action( 'template_redirect', function () {
 .rt-v2 .rt-q-phu { font-size: 11.5px; font-style: italic; color: #64748b; margin-top: 3px; }
 .rt-v2 .rt-q.vang { background: #fdf8e7; border-color: #fcd34d; }
 .rt-v2 .rt-q.vang .rt-q-nhan { color: #8a6a00; }
-.rt-v2 .rt-q.cam { background: #fdf1ee; border-color: #ee826c; }
+.rt-v2 .rt-q.cam { background: #fdf1ee; border-color: #DC143C; }
 .rt-v2 .rt-q.cam .rt-q-nhan { color: #c2503a; }
 /* Chi tiết Tour trọn gói / Combo: bỏ phần khách sạn trong khung đặt (tóm tắt khách sạn từng đêm) */
 .rt-v2 div:has(> #td-sb-nights-summary), .rt-v2 div:has(> #cd-sb-nights-summary) { display: none !important; }
@@ -1868,7 +1868,7 @@ RTTC;
 <script>window.RT_TC_D = <?php echo wp_json_encode( rooty_tc_d(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;</script>
 <script id="rt-tc-phu">
 <?php echo <<<'RTTC'
-/* Bộ màu 11/12/2026: nút / nhãn nền vàng #fcd34d là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #f97316 giữ chữ trắng).
+/* Bộ màu 11/12/2026: nút / nhãn nền vàng #fcd34d là màu sáng → chữ trắng khó đọc (nút xanh #31827b, cam #E0A100 giữ chữ trắng).
  * Chữ trắng (hoặc gần trắng) nằm trên nền vàng → đổi sang chữ tối #122226 (chị Hân chọn «giữ đúng màu, chữ nút tối»).
  * Chạy lúc tải trang, khi trang vẽ thêm nội dung (thẻ tour, khung đặt, popup…) và khi tab/nút đổi trạng thái. */
 (function () {
@@ -1894,9 +1894,9 @@ RTTC;
       if (el.closest('svg')) return;
       if (el.dataset.rtChuToi) { el.style.removeProperty('color'); delete el.dataset.rtChuToi; }  // đổi trạng thái (tab, nút) → xét lại
       var c = so(getComputedStyle(el).color);
-      // Giá tiền (chị Hân 11/12/2026): hồng cam đậm #e05a44 (đậm hơn #ee826c, chị Hân 11/12) — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
+      // Giá tiền (chị Hân 11/12/2026): hồng cam đậm #DC143C (đậm hơn #DC143C, chị Hân 11/12) — mọi chữ giá đang có màu (không tính giá gạch xám, chữ trắng trên nút)
       if (c && !el.children.length && (GIA.test(el.textContent) || el.hasAttribute('data-rt-goc') || /^Liên hệ( báo giá)?$/i.test(el.textContent.trim())) && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60 &&
-          !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#e05a44', 'important'); el.dataset.rtChuToi = '1'; return; }
+          !/line-through/.test(getComputedStyle(el).textDecorationLine)) { el.style.setProperty('color', '#DC143C', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Chữ màu cam (không phải giá) → vàng #fcd34d
       if (c && gan(c, CAM) && el.textContent.trim()) { el.style.setProperty('color', '#fcd34d', 'important'); el.dataset.rtChuToi = '1'; return; }
       // Tiêu đề chính H1, H2 chữ tối trên nền sáng → xanh ngọc trầm #31827b (không áp tiêu đề trong thẻ tour/vé)

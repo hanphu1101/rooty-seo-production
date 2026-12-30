@@ -20,5 +20,10 @@ for k, v in {'/*MAU*/': (D / 'noi-dung-mau.json').read_text(encoding='utf-8').st
     s = s.replace(k, v)
 s = s.replace('<?php\n', '', 1)  # WPCode tự thêm <?php
 out = D / 'wpcode-tour-doan.php'
+# Bộ màu chung giao diện mới (chị Hân 30/12/2026): giá đỏ hồng, cam → vàng nghệ — reports/mau-chung/mau.py
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'mau-chung'))
+from mau import doi_mau
+s = doi_mau(s)
 out.write_text(s, encoding='utf-8', newline='\n')
 print(out.name, len(s), 'ký tự')

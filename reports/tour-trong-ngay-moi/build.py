@@ -34,5 +34,10 @@ for k, v in {'/*I18N*/': i18n, '/*DANHMUC*/': (D / 'danh-muc.php').read_text(enc
     assert s.count(k) == 1 and 'RTTND' not in v, k
     s = s.replace(k, v)
 out = D / 'wpcode-tour-trong-ngay.php'
+# Bộ màu chung giao diện mới (chị Hân 30/12/2026): giá đỏ hồng, cam → vàng nghệ — reports/mau-chung/mau.py
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'mau-chung'))
+from mau import doi_mau
+s = doi_mau(s)
 out.write_text(s, encoding='utf-8', newline='\n')
 print(out.name, len(s), 'ký tự')

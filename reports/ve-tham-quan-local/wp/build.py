@@ -219,6 +219,11 @@ OUT2 = ROOT / 'wp' / 'wpcode-ve-tham-quan-nap.php'
 OUT2.write_text('<?php\n/**\n * Rooty · Nạp nội dung vé tham quan (WPCode PHP · Admin Only). Dựng bằng wp/build.py.\n */\n' + MOC + nap,
                 encoding='utf-8', newline='\n')
 print(OUT2.name, len(nap), 'ký tự')
+# Bộ màu chung giao diện mới (chị Hân 30/12/2026): giá đỏ hồng, cam → vàng nghệ — reports/mau-chung/mau.py
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2] / 'mau-chung'))
+from mau import doi_mau
+tpl = doi_mau(tpl)
 OUT.write_text(tpl, encoding='utf-8', newline='\n')
 print(OUT.name, len(tpl), 'ký tự ·', len(goi), 'gói Hòn Thơm ·', len(seed), 'bài nạp nội dung')
 
