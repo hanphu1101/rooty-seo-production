@@ -1,0 +1,10 @@
+/* Rooty · Màu chân trang: cam → vàng (chị Hân 30/12/2026, cùng bộ màu reports/mau-chung/mau.py).
+   Chân trang (footer.RT.o3c, CSS #rt-footer-css của theme) không sửa file theme: đè bằng bộ chọn mạnh hơn.
+   WPCode: CSS Snippet · Site Wide Header. */
+html body footer.RT.o3c { --o: #E0A100; }
+html body footer.RT.o3c .lb,
+html body footer.RT.o3c .L .ct .lb,
+html body footer.RT.o3c .addr b,
+html body footer.RT.o3c .support-hours b,
+html body footer.RT.o3c p > b:first-child,
+html body footer.RT.o3c a:hover { color: #C99000 !important; }
