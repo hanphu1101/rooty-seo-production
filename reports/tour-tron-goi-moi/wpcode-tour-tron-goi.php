@@ -24,6 +24,21 @@ function rooty_tg_slugs() {
 	return array( 'tour-phu-quoc-3n2d-vinwonders-cap-treo', 'tour-phu-quoc-3n2d-nam-bac-dao', 'tour-phu-quoc-3n2d-trai-nghiem-dao-ngoc', 'tour-phu-quoc-3n2d-bien-xanh-vinwonders', 'tour-phu-quoc-4n3d-hon-thom-vinwonders-safari', 'tour-phu-quoc-3n2d-tron-goi-o-vin', 'tour-phu-quoc-3n2d-cho-nguoi-lan-dau', 'tour-du-lich-phu-quoc-tron-goi-3-ngay-2-dem', 'tour-phu-quoc-3n2d-tron-goi-ve-tau-khu-hoi' );
 }
 
+/** Nhóm khách cho ô «Nhóm khách phù hợp» (danh sách chị Hân gửi 30/12/2026). */
+function rooty_tg_nhom_ds() {
+	return array(
+		'Gia đình (có trẻ em, người lớn tuổi)',
+		'Gia đình (chỉ người lớn)',
+		'Cặp đôi trải nghiệm chụp ảnh đẹp',
+		'Đoàn công ty (Team Building Gala)',
+		'Nghỉ dưỡng ít di chuyển (3-5 sao)',
+		'Tour khám phá, trải nghiệm',
+		'Tour riêng',
+		'Combo tự túc, tour tiết kiệm',
+		'Khách muốn trải nghiệm trọn vẹn, cao cấp (cặp đôi/gia đình/khách lẻ)',
+	);
+}
+
 /** ID sản phẩm tour trọn gói giao diện mới (bản tiếng Việt): 9 tour có sẵn + sản phẩm bật ô rt_tg_moi. $lai = true: đọc lại (vừa đổi ô). */
 function rooty_tg_ids( $lai = false ) {
 	static $ds = null;
@@ -333,6 +348,9 @@ function rooty_tg_ds_nd() {
 function rooty_tg_o_ct() {
 	return array(
 		array( 'key' => 'field_rttg_tab_chung', 'label' => '📋 4 ô đầu trang & trẻ em', 'type' => 'tab' ),
+		array( 'key' => 'field_rttg_nhom', 'name' => 'rt_tg_nhom_khach', 'label' => '👥 Nhóm khách phù hợp (nhãn vàng trên ảnh thẻ tour)', 'type' => 'select', 'allow_null' => 1, 'ui' => 0,
+			'choices' => array_combine( rooty_tg_nhom_ds(), rooty_tg_nhom_ds() ),
+			'instructions' => 'Hiện ở góc trái ảnh thẻ tour (trang danh sách) thay cho «Mã CT…». Trống = nhãn «Tour trọn gói».' ),
 		array( 'key' => 'field_rttg_q1', 'name' => 'rt_tg_q_luu_tru', 'label' => '⏱️ Ô «Lịch trình & lưu trú»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = tự ghép (vd 3N2Đ · Chưa gồm khách sạn · Rooty báo giá phòng).' ),
 		array( 'key' => 'field_rttg_q2', 'name' => 'rt_tg_q_trai_nghiem', 'label' => '✨ Ô «Trải nghiệm nổi bật»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = 2 điểm nổi bật đầu.' ),
 		array( 'key' => 'field_rttg_q3', 'name' => 'rt_tg_q_dac_quyen', 'label' => '🎁 Ô «Đặc quyền Rooty Trip»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Chỉ ghi quà / quyền lợi có thật trong tour.' ),
@@ -5882,7 +5900,7 @@ window.__tailwindConfig = {
   TG.tours.forEach(function (p, i) {
     var tau = /Vé Tàu/i.test(p.name);
     TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_TG_SP || {})[p.slug] || {}).ngung, code: p.code || ('RT-TG' + (i + 1)), url: p.url, tiers: p.tiers, basePrice: p.price,
-      title: p.name, badge: p.tag && p.tag !== p.code ? p.tag : (p.code ? 'Mã ' + p.code : 'Tour trọn gói'), badgeColor: 'bg-brand-accent',
+      title: p.name, badge: (p.ct && p.ct.nhom_khach) || (p.tag && p.tag !== p.code ? p.tag : 'Tour trọn gói'), badgeColor: 'bg-brand-accent',
       duration: /4N3Đ|4 ngày/i.test(p.name) ? '4N3Đ' : '3N2Đ', transport: tau ? 'Vé Tàu' : 'Land Tour', origin: tau ? 'Rạch Giá / Hà Tiên' : 'Phú Quốc',
       hotel: p.code ? 'Chưa gồm khách sạn · Rooty báo giá phòng' : 'Khách sạn theo chương trình', price: p.price,
       tags: p.items.slice(0, 3), img: p.imgs[0], subImgs: p.imgs.slice(1, 5),

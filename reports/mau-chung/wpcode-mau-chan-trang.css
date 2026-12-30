@@ -8,3 +8,9 @@ html body footer.RT.o3c .addr b,
 html body footer.RT.o3c .support-hours b,
 html body footer.RT.o3c p > b:first-child,
 html body footer.RT.o3c a:hover { color: #C99000 !important; }
+
+/* Nhãn trên ảnh thẻ: nền vàng nghệ hết (chị Hân 30/12/2026) — nhãn xanh «Nam Đảo · 1/2 ngày» ở trang chủ,
+   nhãn vàng nhạt (#fcd34d) «Mã CT… / nhóm khách / Tour mới…» ở tour trọn gói, combo và các nền màu nhấn của 2 trang đó. */
+html body .rt-v2 .card-badge,
+html body .rt-v2 .card-badge.green,
+html body .rt-v2 .bg-brand-accent { background-color: #E0A100 !important; color: #fff !important; }

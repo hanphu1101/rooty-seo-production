@@ -174,6 +174,9 @@ js += r'''
   };
 })();
 '''
+# Nhãn trái ảnh thẻ tour: «Nhóm khách phù hợp» (ô rt_tg_nhom_khach, chị Hân 30/12/2026) thay «Mã CT…»
+js = thay(js, "badge: p.tag && p.tag !== p.code ? p.tag : (p.code ? 'Mã ' + p.code : 'Tour trọn gói')",
+          "badge: (p.ct && p.ct.nhom_khach) || (p.tag && p.tag !== p.code ? p.tag : 'Tour trọn gói')")
 js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_TG_SP || {})[p.slug] || {}).ngung, code:")
 # Ô «Ngưng bán» (chị Hân 29/12/2026): thẻ danh mục ghi «Ngưng bán» thay giá; trang chi tiết khoá giữ chỗ / tư vấn
 js = thay(js, "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600\">${fmtVND(t.price)}</strong>",
