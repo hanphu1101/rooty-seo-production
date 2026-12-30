@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trang nhận đơn</title>
+<!-- Bản mẫu trang «Xác nhận yêu cầu» sau khi đặt (order-received) — chị Hân 30/12/2026. Chỉ xem trên máy, CHƯA lên web.
+     Dữ liệu mẫu theo đơn test DH89540. Số tài khoản không ghi trong mẫu: trang thật đọc từ WooCommerce › Chuyển khoản ngân hàng. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--t:#31827b;--t-dk:#1f5f59;--nen:#f6f4ee;--chu:#0f172a;--phu:#64748b;--do:#DC143C;--vang:#E0A100;--vien:#e7e2d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--chu)}
+.thanh{position:sticky;top:0;z-index:5;background:#122226;color:#fff;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.thanh b{margin-right:6px}.thanh a{color:#fff;text-decoration:none;background:var(--t);padding:6px 12px;border-radius:999px}
+.dau-web{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 16px;text-align:center;font-weight:800;color:var(--t);letter-spacing:.3px}
+.dau-web small{display:block;font-weight:500;color:var(--phu);font-size:11px;letter-spacing:0}
+.nhan-mau{max-width:1080px;margin:26px auto 6px;padding:0 16px;font-size:13px;color:#475569}.nhan-mau b{color:#122226;font-size:15px}
+.trang{max-width:1080px;margin:0 auto 40px;padding:0 16px}
+/* đầu trang */
+.tt{background:#fff;border:1px solid var(--vien);border-radius:18px;padding:22px 24px;display:grid;gap:14px}
+.tt-dong{display:flex;gap:14px;align-items:flex-start}
+.tt-icon{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:800}
+.tt-icon.cho{background:#fff7e0;color:#a87800;border:2px solid var(--vang)}.tt-icon.xong{background:#e8f7ef;color:#14633a;border:2px solid #1f9d55}
+.tt h1{margin:0;font-size:22px;line-height:1.3}.tt p{margin:4px 0 0;color:#475569;font-size:14px;line-height:1.55}
+.ma{display:inline-flex;align-items:center;gap:8px;background:#eef6f5;color:var(--t-dk);font-weight:800;border-radius:10px;padding:4px 10px;font-size:15px}
+.buoc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.buoc div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--phu);font-weight:600}
+.buoc i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#eef2f7;color:#94a3b8;flex:none}
+.buoc .xong i{background:var(--t);color:#fff}.buoc .xong{color:var(--chu)}
+.buoc .dang i{background:var(--vang);color:#fff}.buoc .dang{color:var(--chu)}
+/* 2 cột */
+.cot{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px;align-items:start}
+.the{background:#fff;border:1px solid var(--vien);border-radius:18px;padding:20px 22px}
+.the h2{margin:0 0 14px;font-size:16px}
+.qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.qr-anh{width:200px;height:200px;border:1px solid #e3e9e6;border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--phu);font-size:12px;background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 0 0/20px 20px}
+.qr-anh span{background:#fff;padding:6px 8px;border-radius:8px}
+.dl{display:grid;gap:10px}
+.dl div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed #e5e7eb;padding-bottom:9px;font-size:14px}
+.dl div:last-child{border-bottom:0}
+.dl span{color:var(--phu)}.dl b{text-align:right}
+.chep{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:3px 9px;font:600 11.5px 'Be Vietnam Pro',sans-serif;color:var(--t-dk);cursor:pointer;margin-left:6px}
+.tien{color:var(--do);font-size:18px}
+.luu-y{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid var(--vang);color:#7a5600;font-size:12.5px;line-height:1.55}
+.nut{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.nut a,.nut button{flex:1;min-width:180px;text-align:center;border-radius:12px;padding:12px 14px;font:700 14px 'Be Vietnam Pro',sans-serif;text-decoration:none;cursor:pointer}
+.nut .chinh{background:var(--t);color:#fff;border:0}.nut .phu{background:#fff;color:var(--t-dk);border:1px solid #cfe3e0}
+.tom .dong{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;border-bottom:1px solid #f1f5f9}
+.tom .dong span{color:var(--phu)}.tom .dong b{text-align:right}
+.tom .ten{font-weight:800;font-size:15px;line-height:1.4;margin:0 0 8px}.tom .ten a{color:var(--t-dk)}
+.tom .tong{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:4px;border-top:1px solid #e5e7eb;font-weight:800}
+.tom .tong b{color:var(--do);font-size:20px}
+.tiep{margin-top:18px}.tiep ol{margin:0;padding-left:18px;font-size:13.5px;line-height:1.75;color:#334155}
+.lh{margin-top:14px;font-size:12.5px;color:#475569;line-height:1.6}.lh a{color:var(--t-dk)}
+.xanh{background:#e8f7ef;border:1px solid #1f9d55;color:#14633a;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px}
+@media (max-width:819px){
+ .cot{grid-template-columns:1fr}
+ .qr{grid-template-columns:1fr;justify-items:center}
+ .qr-anh{width:220px;height:220px}
+ .dl{width:100%}
+ .tt{padding:18px}.tt h1{font-size:19px}
+ .buoc div{font-size:11.5px;flex-direction:column;text-align:center;gap:4px}
+ .the{padding:16px}
+ .nut a,.nut button{min-width:100%}
+}
+</style></head><body>
+<div class="thanh"><b>Mẫu trang nhận đơn</b><a href="#a">A · Chuyển khoản – chờ thanh toán</a><a href="#b">B · OnePay – đã thanh toán</a></div>
+
+<!-- ============ A. CHUYỂN KHOẢN – CHỜ THANH TOÁN ============ -->
+<p class="nhan-mau" id="a"><b>A · Khách chọn chuyển khoản (đơn chưa trả)</b><br>Thay cho «ĐẶT TOUR THÀNH CÔNG»: ghi rõ đã nhận booking, đang chờ chuyển khoản. Một khối chuyển khoản duy nhất (mã QR + nút chép), một nội dung «Rootytrip DH…».</p>
+<div class="dau-web">Rooty Trip<small>(đầu trang web giữ nguyên)</small></div>
+<div class="trang" style="margin-top:18px">
+ <div class="tt">
+  <div class="tt-dong"><div class="tt-icon cho">!</div>
+   <div><h1>Rooty Trip đã nhận booking của anh/chị</h1>
+    <p>Mã booking <span class="ma">DH89540</span> · Vui lòng chuyển khoản để hoàn tất booking — Rooty Trip xác nhận khi nhận được tiền.</p></div></div>
+  <div class="buoc"><div class="xong"><i>✓</i>Đã nhận booking</div><div class="dang"><i>2</i>Chuyển khoản</div><div><i>3</i>Rooty Trip xác nhận</div></div>
+ </div>
+ <div class="cot">
+  <div class="the">
+   <h2>Chuyển khoản để hoàn tất booking</h2>
+   <div class="qr">
+    <div class="qr-anh"><span>[Mã VietQR<br>đúng số tiền + nội dung]</span></div>
+    <div class="dl">
+     <div><span>Số tiền</span><b class="tien">950.000đ</b></div>
+     <div><span>Nội dung</span><b>Rootytrip DH89540<button class="chep">Chép</button></b></div>
+     <div><span>Ngân hàng</span><b>Vietcombank – CN Phú Quốc</b></div>
+     <div><span>Chủ tài khoản</span><b>CTY CP ROOTY TRIP PHU QUOC</b></div>
+     <div><span>Số tài khoản</span><b>[theo cài đặt]<button class="chep">Chép</button></b></div>
+    </div>
+   </div>
+   <p class="luu-y">Mở app ngân hàng → Quét QR (đang xem trên điện thoại: chụp màn hình rồi chọn quét từ ảnh). Mã đã có sẵn số tiền và nội dung — vui lòng giữ nguyên nội dung để Rooty Trip đối chiếu.</p>
+   <div class="nut"><button class="chinh">✅ Tôi đã chuyển khoản</button><a class="phu" href="#">Lưu ảnh mã QR</a></div>
+  </div>
+  <div>
+   <div class="the tom">
+    <h2>Thông tin booking</h2>
+    <p class="ten"><a href="#">Tour Rạch Vẹm khám phá Bắc đảo Phú Quốc 1 ngày</a></p>
+    <div class="dong"><span>Gói</span><b>Tour ghép</b></div>
+    <div class="dong"><span>Ngày khởi hành</span><b>Thứ Bảy 23/01/2027</b></div>
+    <div class="dong"><span>Điểm đón</span><b>Novotel Resort, Đường tỉnh 975, Phú Quốc</b></div>
+    <div class="dong"><span>Người lớn</span><b>1 × 950.000đ</b></div>
+    <div class="dong"><span>Người đặt</span><b>Anh Han Phu · 0945275755</b></div>
+    <div class="dong"><span>Email</span><b>hanpm@rootytrip.com</b></div>
+    <div class="dong"><span>Ngày đặt</span><b>30/12/2026</b></div>
+    <div class="tong"><span>Tổng thanh toán</span><b>950.000đ</b></div>
+   </div>
+   <div class="the tiep">
+    <h2>Tiếp theo</h2>
+    <ol><li>Chuyển khoản đúng số tiền và nội dung ở bên cạnh.</li><li>Rooty Trip gửi mail xác nhận khi nhận được tiền.</li><li>Trước ngày đi, Rooty Trip gọi / Zalo để chốt giờ và điểm đón.</li></ol>
+    <p class="lh">Mail booking đã gửi tới hanpm@rootytrip.com. Cần hỗ trợ: Hotline / Zalo / WhatsApp <a href="#">088.606.8886</a> · <a href="#">cskh@rootytrip.com</a> · <a href="#">Chính sách thanh toán &amp; hoàn huỷ</a></p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ============ B. ONEPAY – ĐÃ THANH TOÁN ============ -->
+<p class="nhan-mau" id="b"><b>B · Khách trả bằng OnePay (đã thanh toán)</b><br>Không có khối chuyển khoản. Ghi rõ đã thanh toán, tổng gồm phí OnePay 3%.</p>
+<div class="dau-web">Rooty Trip<small>(đầu trang web giữ nguyên)</small></div>
+<div class="trang" style="margin-top:18px">
+ <div class="tt">
+  <div class="tt-dong"><div class="tt-icon xong">✓</div>
+   <div><h1>Đặt tour thành công — đã thanh toán</h1>
+    <p>Mã booking <span class="ma">DH89541</span> · Rooty Trip đã nhận đủ 978.500đ qua OnePay. Mail xác nhận đã gửi tới hanpm@rootytrip.com.</p></div></div>
+  <div class="buoc"><div class="xong"><i>✓</i>Đã nhận booking</div><div class="xong"><i>✓</i>Đã thanh toán</div><div class="dang"><i>3</i>Rooty Trip chốt giờ đón</div></div>
+ </div>
+ <div class="cot">
+  <div class="the tom">
+   <h2>Thông tin booking</h2>
+   <p class="ten"><a href="#">Tour Rạch Vẹm khám phá Bắc đảo Phú Quốc 1 ngày</a></p>
+   <div class="dong"><span>Gói</span><b>Tour ghép</b></div>
+   <div class="dong"><span>Ngày khởi hành</span><b>Thứ Bảy 23/01/2027</b></div>
+   <div class="dong"><span>Điểm đón</span><b>Novotel Resort, Đường tỉnh 975, Phú Quốc</b></div>
+   <div class="dong"><span>Người lớn</span><b>1 × 950.000đ</b></div>
+   <div class="dong"><span>Phí thanh toán OnePay (3%)</span><b>28.500đ</b></div>
+   <div class="dong"><span>Người đặt</span><b>Anh Han Phu · 0945275755</b></div>
+   <div class="dong"><span>Mã giao dịch OnePay</span><b>[mã giao dịch]</b></div>
+   <div class="tong"><span>Đã thanh toán</span><b>978.500đ</b></div>
+  </div>
+  <div class="the tiep" style="margin-top:0">
+   <h2>Tiếp theo</h2>
+   <ol><li>Kiểm tra mail xác nhận booking.</li><li>Trước ngày đi, Rooty Trip gọi / Zalo để chốt giờ và điểm đón.</li><li>Đổi ngày, hoàn / huỷ theo chính sách bên dưới.</li></ol>
+   <p class="lh">Cần hỗ trợ: Hotline / Zalo / WhatsApp <a href="#">088.606.8886</a> · <a href="#">cskh@rootytrip.com</a> · <a href="#">Chính sách thanh toán &amp; hoàn huỷ</a></p>
+   <div class="nut"><a class="chinh" href="#">Xem thêm tour trong ngày</a></div>
+  </div>
+ </div>
+</div>
+</body></html>
