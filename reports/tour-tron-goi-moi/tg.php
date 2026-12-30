@@ -49,10 +49,39 @@ function rooty_tg_ids( $lai = false ) {
 	return $ds;
 }
 
+/** «Xem thêm tour» (chị Hân 30/12/2026): mọi tour đang đăng trong danh mục «Tour trọn gói» chưa thuộc giao diện mới — trang danh mục để sau nút
+ *  «Xem thêm … tour», bấm mới hiện. Khách chỉ thấy khi bật ô «Hiện nút Xem thêm tour cho khách» (rt_tgds_xem_them, page 2496);
+ *  chưa bật: chỉ người có quyền sửa mở ?giao_dien=moi thấy (thẻ ghi «Xem thử · khách chưa thấy»). */
+function rooty_tg_xem_them_khach() {
+	return function_exists( 'get_field' ) && (bool) get_field( 'rt_tgds_xem_them', ROOTY_TG_TRANG );
+}
+function rooty_tg_xem_thu() {
+	return ! is_admin() && 'moi' === ( $_GET['giao_dien'] ?? '' ) && current_user_can( 'edit_pages' );
+}
+function rooty_tg_xem_them() {
+	static $ds = null;
+	if ( null !== $ds ) {
+		return $ds;
+	}
+	$ds = array();
+	if ( is_admin() || ! ( rooty_tg_xem_thu() || rooty_tg_xem_them_khach() ) ) {
+		return $ds;
+	}
+	$q = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => false, 'orderby' => 'date', 'order' => 'DESC',
+		'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => 54, 'include_children' => true ) ) ) );
+	foreach ( array_map( 'intval', $q ) as $id ) {
+		if ( ! in_array( $id, rooty_tg_ids(), true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
 /** Sản phẩm có thuộc tour trọn gói giao diện mới không. */
 function rooty_tg_la_tour( $id ) {
 	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
-	return in_array( (int) $id, rooty_tg_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_tg_moi', true ) );
+	return in_array( (int) $id, rooty_tg_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_tg_moi', true ) )
+		|| in_array( (int) $id, rooty_tg_xem_them(), true );
 }
 
 /** Khoá dữ liệu của tour trong window.RT_TG_SP: slug; bản nháp chưa có slug → «sp-ID». */
@@ -80,7 +109,7 @@ function rooty_tg_sp() {
 		return $out;
 	}
 	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
-	foreach ( rooty_tg_ids() as $pid ) {
+	foreach ( array_merge( rooty_tg_ids(), rooty_tg_xem_them() ) as $pid ) {
 		$p = get_post( $pid );
 		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
@@ -101,7 +130,9 @@ function rooty_tg_sp() {
 		$out[ $slug ] = array(
 			'name'  => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
-			'url'   => get_permalink( $p ),
+			'url'   => in_array( $pid, rooty_tg_xem_them(), true ) && rooty_tg_xem_thu() ? add_query_arg( 'giao_dien', 'moi', get_permalink( $p ) ) : get_permalink( $p ),
+			'them'  => in_array( $pid, rooty_tg_xem_them(), true ), // để sau nút «Xem thêm tour»
+			'xem'   => in_array( $pid, rooty_tg_xem_them(), true ) && ! rooty_tg_xem_them_khach(), // khách chưa thấy (chỉ xem thử)
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_tg_ngung', $p->ID ),
 			'moi'   => ! in_array( $slug, rooty_tg_slugs(), true ), // tour thêm sau (không có trong bản mẫu)
@@ -125,6 +156,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rttg_bat', 'name' => 'rt_tg_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Tắt: khách thấy trang cũ. Xem thử giao diện mới (người có quyền sửa): thêm ?giao_dien=moi vào link trang. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rttgds_xem_them', 'name' => 'rt_tgds_xem_them', 'label' => 'Hiện nút «Xem thêm tour» cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Nút dưới danh sách tour: bấm mới hiện các tour còn lại trong danh mục «Tour trọn gói». Tắt: chỉ người có quyền sửa xem thử (?giao_dien=moi). Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
 	acf_add_local_field_group( array(

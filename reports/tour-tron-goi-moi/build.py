@@ -144,6 +144,36 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
     });
   })();
 ''')
+js = thay(js, '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full">\n          <div class="relative aspect-[16/10] bg-brand ',
+          '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full"${((window.RT_TG_SP || {})[t.slug] || {}).them ? \' data-rt-them="1"\' : \'\'}>\n          <div class="relative aspect-[16/10] bg-brand ')
+js = thay(js, '<span class="absolute top-3 left-3 ${t.badgeColor} text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${t.badge}</span>',
+          '<span class="absolute top-3 left-3 ${t.badgeColor} text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${((window.RT_TG_SP || {})[t.slug] || {}).xem ? \'Xem thử · khách chưa thấy\' : t.badge}</span>')
+js += r'''
+/* Nút «Xem thêm tour» (chị Hân 30/12/2026): tour còn lại trong danh mục «Tour trọn gói» ẩn sau nút, bấm mới hiện */
+(function () {
+  var cu = window.renderTourCatalog;
+  if (typeof cu !== 'function') return;
+  var mo = false;
+  window.renderTourCatalog = function () {
+    cu.apply(this, arguments);
+    var g = document.getElementById('tourCatalogGrid');
+    if (!g) return;
+    var an = g.querySelectorAll('[data-rt-them]'), nut = document.getElementById('rt-tg-xem-them');
+    if (!an.length) { if (nut) nut.remove(); return; }
+    if (!nut) {
+      nut = document.createElement('div'); nut.id = 'rt-tg-xem-them'; nut.className = 'rt-tg-xem-them';
+      g.insertAdjacentElement('afterend', nut);
+      nut.addEventListener('click', function (e) {
+        if (!e.target.closest('button')) return;
+        mo = !mo; window.renderTourCatalog();
+        if (!mo) g.scrollIntoView({ block: 'start' });
+      });
+    }
+    [].forEach.call(an, function (a) { a.style.display = mo ? '' : 'none'; });
+    nut.innerHTML = '<button type="button">' + (mo ? 'Thu gọn ▲' : 'Xem thêm ' + an.length + ' tour ▼') + '</button>';
+  };
+})();
+'''
 js = thay(js, "TOURS.push({ id: 't' + (i + 1), code:", "TOURS.push({ id: 't' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_TG_SP || {})[p.slug] || {}).ngung, code:")
 # Ô «Ngưng bán» (chị Hân 29/12/2026): thẻ danh mục ghi «Ngưng bán» thay giá; trang chi tiết khoá giữ chỗ / tư vấn
 js = thay(js, "<strong class=\"text-lg sm:text-xl font-extrabold text-rose-600\">${fmtVND(t.price)}</strong>",

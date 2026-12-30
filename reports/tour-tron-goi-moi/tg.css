@@ -43,3 +43,7 @@
 
 /* Khung «Bao gồm / Chưa bao gồm» (chị Hân 29/12/2026): phần «Bao gồm» giữ nền như cũ, chỉ phần «Chưa bao gồm» nền kem nhạt */
 .rt-v2 .rt-bg-hop > .border-t { background: #FFFAF3; border: 1px solid #F3E3CC !important; border-radius: 10px; padding: 10px 12px !important; margin-top: 10px; }
+/* Nút «Xem thêm tour» dưới danh sách tour (chị Hân 30/12/2026) */
+.rt-v2 .rt-tg-xem-them { text-align: center; margin: 22px 0 6px; }
+.rt-v2 .rt-tg-xem-them button { padding: 11px 26px; border-radius: 999px; border: 2px solid #1B4D3E; background: #fff; color: #1B4D3E; font-weight: 800; font-size: 14px; cursor: pointer; }
+.rt-v2 .rt-tg-xem-them button:hover { background: #1B4D3E; color: #fff; }
