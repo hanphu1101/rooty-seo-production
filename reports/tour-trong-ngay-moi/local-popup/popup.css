@@ -34,17 +34,6 @@
   .rtt-pm-box > * { grid-column: 2; }
   .rtt-pm-box > .rtt-pm-dau { grid-column: 1 / -1; }
   .rtt-pm-box > .rtt-pm-tom { grid-column: 1; grid-row: 2 / span 6; align-self: start; }
-  /* 2 cách thanh toán nằm cạnh nhau */
-  .rtt-tt { grid-template-columns: 1fr 1fr; }
-  .rtt-tt-t { grid-column: 1 / -1; }
-  .rtt-pm .rtt-tt-o { align-content: start; }
-  .rtt-tt-ten small { display: block; margin: 2px 0 0; }
-  .rtt-tt-the { gap: 4px; }
-  .rtt-tt-the span { height: 20px; padding: 0 5px; font-size: 9.5px; }
-  .rtt-tt-the .visa { font-size: 10.5px; }
-  .rtt-tt-the .amex { font-size: 8px; }
-  .rtt-tt-the .mc i { width: 10px; height: 10px; }
-  .rtt-tt-the .atm { font-size: 10px; }
 }
 /* Thanh chốt: máy tính chỉ là nút; điện thoại ghim đáy màn hình kèm tổng tiền */
 .rtt-pm-chot { display: grid; }
@@ -65,4 +54,21 @@ html.rtt-pm-mo .cmplz-manage-consent, html.rtt-pm-mo .rtt-mbar { display: none !
   .rtt-pm-chot-t small { font-size: 11px; color: #64748b; }
   .rtt-pm-chot-t strong { font-size: 17px; font-weight: 800; color: #DC143C; }
   .rtt-pm-chot .rtt-pay { padding-left: 10px; padding-right: 10px; }
+}
+/* Điện thoại: 2 cách thanh toán nằm cạnh nhau để thấy cả 2 trên màn hình (máy tính giữ xếp dọc) */
+@media (max-width: 819px) {
+  .rtt-tt { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .rtt-tt-t { grid-column: 1 / -1; font-size: 14px; }
+  .rtt-pm .rtt-tt-o { grid-template-columns: 16px 1fr; gap: 3px 7px; padding: 9px 9px; align-content: start; }
+  .rtt-pm .rtt-tt-o:has(input:checked) { padding: 8px 8px; }
+  .rtt-pm .rtt-tt-o input { width: 16px; height: 16px; }
+  .rtt-tt-ten { font-size: 13px; line-height: 1.3; }
+  .rtt-tt-ten small { display: block; margin: 2px 0 0; font-size: 11px; }
+  .rtt-tt-phu { font-size: 11px; }
+  .rtt-tt-the { gap: 3px; }
+  .rtt-tt-the span { height: 18px; padding: 0 4px; font-size: 8.5px; }
+  .rtt-tt-the .visa { font-size: 9.5px; }
+  .rtt-tt-the .amex { font-size: 7.5px; }
+  .rtt-tt-the .mc i { width: 9px; height: 9px; }
+  .rtt-tt-the .atm { font-size: 9px; }
 }
