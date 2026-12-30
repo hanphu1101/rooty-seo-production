@@ -27,6 +27,13 @@ def thay(s, a, b, n=1):
     return s.replace(a, b)
 
 
+# Bỏ nút «In / Lưu PDF tóm tắt» trong cửa sổ xác nhận, nút gửi chiếm cả hàng (chị Hân 30/12/2026)
+h = thay(h, """        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border-2 border-slate-300 text-slate-700 font-extrabold text-xs hover:bg-slate-50 transition">
+            🖨️ In / Lưu PDF tóm tắt
+          </button>
+""", """        <div class="grid grid-cols-1 gap-2.5 pt-1">
+""")
 # Ngày khởi hành trong khung đặt: tính thứ từ ngày (trước đây cắt «Thứ 5» thành «Thứ», chị Hân 30/12/2026)
 h = thay(h, "`${tourDateObj.label}/${tourMonth.slice(0, 4)} (${tourDateObj.weekday.split(' ')[0]})`",
          "`${tourDateObj.iso.slice(8, 10)}/${tourDateObj.iso.slice(5, 7)}/${tourDateObj.iso.slice(0, 4)} (${['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(tourDateObj.iso + 'T00:00:00').getDay()]})`")

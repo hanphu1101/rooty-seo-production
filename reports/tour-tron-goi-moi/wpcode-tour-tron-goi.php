@@ -2314,10 +2314,7 @@ RTTG;
 
         <div id="modalSummaryRows" class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-xs"></div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl border-2 border-slate-300 text-slate-700 font-extrabold text-xs hover:bg-slate-50 transition">
-            🖨️ In / Lưu PDF tóm tắt
-          </button>
+        <div class="grid grid-cols-1 gap-2.5 pt-1">
           <button type="button" id="modalSubmitBtn" onclick="submitBookingDemo()" class="py-2.5 px-3 rounded-xl bg-brand-accent text-white font-extrabold text-xs shadow-md hover:bg-amber-600 transition">
             ✓ Gửi giữ chỗ miễn phí
           </button>
