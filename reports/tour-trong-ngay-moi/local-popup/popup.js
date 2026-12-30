@@ -33,6 +33,24 @@
     }
     if (phi) { phi.hidden = !op; phi.innerHTML = '<span>Phí thanh toán OnePay (3%)</span><strong>+' + vnd(goc * 0.03) + '</strong>'; }
     tong.textContent = vnd(op ? goc * 1.03 : goc);
+    // Bỏ dòng «Điểm đón» lặp dưới tổng tiền (đã có trong phần tóm tắt phía trên)
+    if (box.querySelector('.rtt-tam-chon') && /Điểm đón/.test(box.querySelector('.rtt-tam-chon').textContent)) {
+      [].forEach.call(box.querySelectorAll('.rtt-pm-don'), function (d) { if (/^\s*Điểm đón/.test(d.textContent)) d.hidden = true; });
+    }
+    // Điện thoại: tóm tắt thu gọn 1 dòng (ngày · loại tour · số khách), bấm «Xem chi tiết» để mở
+    if (!box.querySelector('.rtt-pm-gon')) {
+      var gt = [].map.call(box.querySelectorAll('.rtt-tam-chon strong'), function (s) { return s.textContent.trim(); }).slice(0, 3);
+      var g = document.createElement('button');
+      g.type = 'button';
+      g.className = 'rtt-pm-gon';
+      g.innerHTML = '<span>' + gt.join(' · ') + '</span><em>Xem chi tiết ▾</em>';
+      g.addEventListener('click', function () {
+        var mo = box.classList.toggle('mo');
+        g.querySelector('em').textContent = mo ? 'Thu gọn ▴' : 'Xem chi tiết ▾';
+      });
+      box.insertBefore(g, box.firstChild);
+      box.classList.remove('mo');
+    }
     chot.querySelector('strong').textContent = tong.textContent;
   };
   [].forEach.call(f.elements.cach_tt, function (r) { r.addEventListener('change', function () { msg.hidden = true; tom(); }); });

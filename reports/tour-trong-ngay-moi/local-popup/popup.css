@@ -72,3 +72,20 @@ html.rtt-pm-mo .cmplz-manage-consent, html.rtt-pm-mo .rtt-mbar { display: none !
   .rtt-tt-the .mc i { width: 9px; height: 9px; }
   .rtt-tt-the .atm { font-size: 9px; }
 }
+/* Tóm tắt thu gọn: chỉ điện thoại */
+.rtt-pm-gon { display: none; }
+@media (max-width: 819px) {
+  .rtt-pm-tom { padding: 0; overflow: hidden; }
+  .rtt-pm-gon { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: none;
+    padding: 10px 12px; font: 700 12.5px/1.35 'Be Vietnam Pro', system-ui, sans-serif; color: #0f172a; text-align: left; cursor: pointer; }
+  .rtt-pm-gon em { font-style: normal; font-weight: 600; color: var(--t-dk, #31827b); white-space: nowrap; font-size: 12px; }
+  .rtt-pm-tom:not(.mo) > :not(.rtt-pm-gon) { display: none; }
+  .rtt-pm-tom.mo > :not(.rtt-pm-gon) { margin-left: 12px; margin-right: 12px; }
+  .rtt-pm-tom.mo { padding-bottom: 10px; }
+  .rtt-pm-tom.mo .rtt-pm-gon { border-bottom: 1px solid #e2e8f0; margin-bottom: 6px; }
+}
+/* Điện thoại: popup phủ kín màn hình, thanh tổng tiền + nút luôn ở đáy */
+@media (max-width: 819px) {
+  .rtt-pm-box { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; border-radius: 0; margin: 0; }
+  .rtt-pm-chot { margin-top: auto; }
+}
