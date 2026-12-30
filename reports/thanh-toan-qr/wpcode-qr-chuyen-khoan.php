@@ -231,17 +231,27 @@ add_action( 'wp_footer', function () {
 	var m1 = /(?:^|;\s*)rtt_tt=(onepay|bacs)\b/.exec(document.cookie);
 	if (!m1) return;
 	document.cookie = 'rtt_tt=;path=/;max-age=0'; // dùng một lần
-	var o = document.getElementById('payment_method_' + m1[1]), b = document.getElementById('place_order');
+	var c = m1[1], o = document.getElementById('payment_method_' + c), b = document.getElementById('place_order');
 	if (!o || !b) return;
 	o.checked = true;
-	if (window.jQuery) window.jQuery(o).trigger('click').trigger('change'); else o.dispatchEvent(new Event('change', { bubbles: true }));
+	// Plugin phí cổng (pgf) tính lại phí theo cách thanh toán bằng AJAX khi bấm chọn, trong lúc đó khoá «Book Now».
+	// Lần bấm đầu plugin lấy cách thanh toán đang ghi trong đơn → xoá để plugin lấy đúng cách vừa chọn (chuyển khoản thì bỏ phí 3%).
+	if (window.pgf_checkout_order_id) window.pgf_checkout_order_id.payment_method = '';
+	if (window.jQuery) window.jQuery(o).trigger('click'); else o.dispatchEvent(new Event('change', { bubbles: true }));
+	var thu = /[?&]rtt_thu=1/.test(location.search); // kiểm thử: làm hết trừ bấm thanh toán
 	var chu = { en: 'Redirecting to payment…', ru: 'Переход к оплате…', zh: '正在跳转付款…', ko: '결제 페이지로 이동 중…', ja: 'お支払いへ移動中…' }[(document.documentElement.lang || 'vi').slice(0, 2)] || 'Đang chuyển sang thanh toán…';
 	var m = document.createElement('div');
 	m.className = 'rtt-tt-cho';
 	m.innerHTML = '<div><span></span><p></p></div>';
 	m.querySelector('p').textContent = chu;
 	document.body.appendChild(m);
-	setTimeout(function () { b.click(); }, 900);
+	var bat = Date.now(), cho = setInterval(function () {
+		var xong = !b.disabled && !(window.jQuery && window.jQuery.active) && Date.now() - bat > 600;
+		if (!xong && Date.now() - bat < 12000) return;
+		clearInterval(cho);
+		if (thu) { m.querySelector('p').textContent = 'Kiểm thử: sẵn sàng bấm ' + b.textContent.trim() + ' (' + c + ')'; return; }
+		b.click();
+	}, 200);
 	setTimeout(function () { m.remove(); }, 15000); // cổng chậm / lỗi: trả lại trang cho khách tự bấm
 })();
 </script>
