@@ -17,9 +17,13 @@ Xoá cache WP Rocket «All languages» 30/12/2026 20:02. Kiểm trang khách c�
 - Điểm nổi bật (thẻ trên ảnh): «Công viên nước Aquatopia (đến 31/12/2026)» → «Tự do vui chơi Hòn Thơm» (6 tiếng); giờ tour 07:00 – 18:30 (trước 8:00 – 17:00).
 - Mô tả Google bản VI: «vui chơi công viên nước» → «tự do vui chơi Hòn Thơm và buffet trưa nhà hàng Mango».
 
-## 3. Tour trọn gói / combo có Hòn Thơm — chưa sửa
-- CT7 (80728 · 3N2Đ Nam & Bắc Đảo), CT8 (80794 · Trải Nghiệm Đảo Ngọc), CT10 (80976 · 4N3Đ Hòn Thơm, VinWonders & Safari): giao diện mới (#89496) đang hiện nội dung wiki 29/12, đã ghi «Tự túc từ 01/01/2027: vé Aquatopia và các trò … khách tự mua». Giờ cáp treo khớp thư (CT8 16:00 cáp + Cầu Hôn; CT7/CT10 15:00 cáp về).
-  - Lệch thư, cần chị chốt: tên trò ghi «Mộc Xà Thịnh Nộ, Cánh Cam Đại Chiến, Đu Quay» (wiki 22/12) — thư anh Thêm ghi «Mộc Xà, Vòng Xoay Thần Long, Cánh Cam Đại Chiến». CT8 ngày 2 ghi đảo «Hòn Mây Rút / Hòn Móng Tay; lặn Hòn Dừa / Hòn Rỏi / Bãi Nồm» (wiki CT8) — thư G2 ghi «Hòn Mây Rút Ngoài; lặn Hòn Rỏi / Hòn Nồm».
+## 3. Tour trọn gói có Hòn Thơm
+- CT7 (80728), CT8 (80794), CT10 (80976) — chị Hân chốt «đổi theo thư» 30/12/2026, đã sửa 20:17–20:21 (chỉ có bản tiếng Việt). Khách đang thấy giao diện cũ (nội dung Single Product); giao diện mới #89496 còn là bản xem thử — sửa cả hai:
+  - Tên trò «Mộc Xà Thịnh Nộ, Cánh Cam Đại Chiến, Đu Quay» → «Mộc Xà, Vòng Xoay Thần Long, Cánh Cam Đại Chiến» (cả 31293 «3N2Đ Cho Gia Đình Thích Vui Chơi», bản xem thử có cùng dòng).
+  - Giao diện cũ: dòng «Vui chơi (không giới hạn) tại Công viên nước Aquatopia (từ 01/01/2027 khách tự mua vé)» → «Công viên nước Aquatopia và các trò Mộc Xà, Vòng Xoay Thần Long, Cánh Cam Đại Chiến: khách tự túc chi phí (khách đi từ 01/01/2027)»; bỏ «Mộc Xà Thịnh Nộ» khỏi danh sách trò được chơi (CT8, CT10).
+  - CT8 ngày 2 theo thư G2: «Hòn Mây Rút Trong hoặc Hòn Móng Tay» → «Hòn Mây Rút Ngoài» (thêm chụp ảnh máy cơ, SUP); «Hòn Dừa / Hòn Rỏi / Bãi Nồm» → «Hòn Rỏi / Hòn Nồm».
+  - File nguồn `reports/tour-tron-goi-moi/noi-dung-wiki-*.json` sửa theo. Wiki 03.2 sheet CT8 / tên trò vẫn ghi cũ — nên báo đội Sale sửa wiki.
+  - Kiểm trang khách sau xoá cache 20:26: không còn «Đu Quay», «Hòn Móng Tay», «không giới hạn» ở 3 trang.
 - CT2: chưa rõ sản phẩm web nào; wiki 03.1 ghi CT2 ngừng nhận đơn mới từ 27/12/2026 → không sửa, chờ chị.
 - Sản phẩm khác (không phải CT2/7/8/10) vẫn ghi Aquatopia như đã gồm, chưa có mốc 01/01/2027: 13634, 13654, 13682, 13687, 31392, 61180, 61221, 61341, 61425, 61465, 63979, 64558 (tour trọn gói giao diện cũ), combo 64105, 64631, 86436 (PITO — vé Aquatopia theo gói phòng, cần hỏi gói khách sạn còn gồm không), 54234 đã có mốc. Snippet #89496 / #89503 còn dữ liệu mẫu «Cáp treo Hòn Thơm 2 chiều & Công viên Aquatopia» (khối mẫu, cần kiểm có hiện cho khách không).
 
