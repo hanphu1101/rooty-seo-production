@@ -13,6 +13,23 @@
     '<label class="rtt-tt-o"><input type="radio" name="cach_tt" value="bacs">' +
     '<span class="rtt-tt-ten">Chuyển khoản ngân hàng</span>' +
     '<span class="rtt-tt-phu">Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.</span></label></div>');
+  // Tóm tắt phía trên đổi theo cách thanh toán: OnePay thêm dòng phí 3% và tổng đã cộng phí
+  var vnd = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; };
+  var tom = function () {
+    var box = pm.querySelector('[data-pm-tom]'), tong = box.querySelector('.rtt-pm-tong strong');
+    if (!tong) return;
+    if (!tong.dataset.goc) tong.dataset.goc = tong.textContent.replace(/\D/g, '');
+    var goc = +tong.dataset.goc, op = f.elements.cach_tt.value === 'onepay', phi = box.querySelector('.rtt-pm-phi');
+    if (op && !phi) {
+      phi = document.createElement('p');
+      phi.className = 'rtt-pm-phi';
+      tong.closest('p').insertAdjacentElement('beforebegin', phi);
+    }
+    if (phi) { phi.hidden = !op; phi.innerHTML = '<span>Phí thanh toán OnePay (3%)</span><strong>+' + vnd(goc * 0.03) + '</strong>'; }
+    tong.textContent = vnd(op ? goc * 1.03 : goc);
+  };
+  [].forEach.call(f.elements.cach_tt, function (r) { r.addEventListener('change', tom); });
+  new MutationObserver(function () { if (!pm.hidden) tom(); }).observe(pm, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('submit', function (e) {
     if (e.target !== f) return;
     e.preventDefault();
