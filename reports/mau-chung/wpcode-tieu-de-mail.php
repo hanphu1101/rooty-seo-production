@@ -34,3 +34,50 @@ add_filter( 'wpcf7_mail_components', function ( $c, $form, $mail ) {
 	}
 	return $c;
 }, 10, 3 );
+
+/* ---------- Mail «Booking» (Đơn hàng mới WooCommerce) ghi rõ đã / chưa thanh toán (chị Hân 30/12/2026) ----------
+ * Đơn chuyển khoản sang «Tạm giữ» (on-hold) là WooCommerce đã gửi mail Đơn hàng mới dù khách CHƯA trả tiền;
+ * OnePay trả xong sang «Đang xử lý» (processing) = ĐÃ THANH TOÁN. */
+function rooty_mail_tt( $order ) {
+	if ( $order->is_paid() ) {
+		return 'ĐÃ THANH TOÁN';
+	}
+	$pm = trim( (string) $order->get_payment_method_title() );
+	return 'CHƯA THANH TOÁN' . ( '' !== $pm ? ' (' . $pm . ')' : '' );
+}
+add_filter( 'woocommerce_email_subject_new_order', function ( $s, $order ) {
+	return $order instanceof WC_Order ? $s . ' – ' . rooty_mail_tt( $order ) : $s;
+}, 20, 2 );
+add_action( 'woocommerce_email_before_order_table', function ( $order, $sent_to_admin, $plain, $email = null ) {
+	if ( ! $sent_to_admin || ! $order instanceof WC_Order || ( $email && 'new_order' !== $email->id ) ) {
+		return;
+	}
+	$da  = $order->is_paid();
+	$pm  = trim( (string) $order->get_payment_method_title() );
+	$luc = $order->get_date_paid() ? ' lúc ' . $order->get_date_paid()->date_i18n( 'H:i d/m/Y' ) : '';
+	$chu = $da ? 'ĐÃ THANH TOÁN' . ( $pm ? ' qua ' . $pm : '' ) . $luc . '. Có thể xác nhận dịch vụ cho khách.'
+		: 'CHƯA THANH TOÁN' . ( $pm ? ' – khách chọn ' . $pm : '' ) . '. Chưa nhận tiền: kiểm tra tài khoản / liên hệ khách trước khi xác nhận dịch vụ. Khi đã nhận tiền, chuyển đơn sang «Đang xử lý» → web gửi lại mail «ĐÃ THANH TOÁN».';
+	if ( $plain ) {
+		echo "\n*** " . $chu . " ***\n\n";
+		return;
+	}
+	echo '<div style="margin:0 0 16px;padding:12px 14px;border-radius:8px;font-weight:700;font-size:15px;line-height:1.5;'
+		. ( $da ? 'background:#e7f6ec;border:1px solid #34a853;color:#14532d' : 'background:#fdecec;border:1px solid #dc143c;color:#8a0f26' ) . '">'
+		. esc_html( $chu ) . '</div>';
+}, 5, 4 );
+/* Đơn chuyển khoản: tạm giữ → đang xử lý / hoàn thành (đã nhận tiền) → gửi lại mail Booking cho sales, tiêu đề «ĐÃ THANH TOÁN»
+ * (WooCommerce mặc định không gửi lại ở bước này). */
+function rooty_mail_bao_da_tt( $id ) {
+	if ( ! function_exists( 'WC' ) ) {
+		return;
+	}
+	$m = WC()->mailer()->get_emails();
+	if ( empty( $m['WC_Email_New_Order'] ) ) {
+		return;
+	}
+	add_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
+	$m['WC_Email_New_Order']->trigger( $id );
+	remove_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
+}
+add_action( 'woocommerce_order_status_on-hold_to_processing', 'rooty_mail_bao_da_tt', 20 );
+add_action( 'woocommerce_order_status_on-hold_to_completed', 'rooty_mail_bao_da_tt', 20 );
