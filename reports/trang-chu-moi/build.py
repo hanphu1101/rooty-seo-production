@@ -81,6 +81,9 @@ for k in ('day', 'package', 'combo', 'tickets', 'press_logos', 'partners', 'blog
 # Ô «Ngưng bán» của sản phẩm (chị Hân 29/12/2026)
 js = thay(js, "    return '<div>' + (p.old && p.old > p.price ?", "    if (p.ngung) return '<div><span class=\"price-now\"><span style=\"color:#b42318\">Ngưng bán</span></span></div>';\n    return '<div>' + (p.old && p.old > p.price ?")
 js = thay(js, "'<span class=\"price-now\"><span>' + vnd(v.price) + '</span></span></div>", "'<span class=\"price-now\"><span' + (v.ngung ? ' style=\"color:#b42318\">Ngưng bán' : '>' + vnd(v.price)) + '</span></span></div>")
+# Đơn vị giá trên thẻ trang chủ (chị Hân 30/12/2026): tour trong ngày /khách, vé /vé (trước đây tour trong ngày và vé không ghi)
+js = thay(js, "giaHtml(p, loai === 'day' ? '' : '/khách')", "giaHtml(p, '/khách')")
+js = thay(js, "'>' + vnd(v.price)) + '</span></span></div>", "'>' + vnd(v.price)) + '</span>' + (v.ngung ? '' : ' <span class=\"price-unit\">/vé</span>') + '</span></div>")
 js = thay(js, "esc(v.region.replace('📍 ', ''))", "esc((v.region || '').replace('📍 ', ''))")
 # Tên khối theo «Product Tour Home»
 js = thay(js, "var nut = { 'tab-btn-all': 'Tất cả (' + (D.day.length + D.package.length) + ')', 'tab-btn-day': 'Tour trong ngày (' + D.day.length + ')', 'tab-btn-package': 'Tour trọn gói (' + D.package.length + ')' };",
@@ -197,8 +200,8 @@ doi_tac = tc['partners']
 s = (D / 'tc.php').read_text(encoding='utf-8')
 CSS_THEM = '.rt-tg-cf7 { position: absolute; left: -10000px; top: 0; width: 320px; height: 90px; overflow: hidden; }\n' \
            '.rt-v2 h1.hero-subtitle-bold { margin: 0; }\n'
-for k, v in {'/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + CSS_THEM + '\n' + (D.parent / 'mobile-chung' / 'dt.css').read_text(encoding='utf-8').rstrip(),
-             '/*PHU*/': phu, '/*BODY*/': body, '/*JS*/': js.strip() + '\n' + (D.parent / 'mobile-chung' / 'dt.js').read_text(encoding='utf-8').rstrip(),
+for k, v in {'/*CSS*/': css.rstrip() + '\n' + css_trang.rstrip() + '\n' + CSS_THEM + '\n' + (D.parent / 'mobile-chung' / 'dt.css').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'dt-trang-chu.css').read_text(encoding='utf-8').rstrip(),  # điện thoại trang chủ (chị Hân 30/12/2026)
+             '/*PHU*/': phu, '/*BODY*/': body, '/*JS*/': js.strip() + '\n' + (D.parent / 'mobile-chung' / 'dt.js').read_text(encoding='utf-8').rstrip() + '\n' + (D / 'dt-trang-chu.js').read_text(encoding='utf-8').rstrip(),  # dải vé tự chạy (chị Hân 30/12/2026)
              '/*GOOGLE*/': json.dumps(gg, ensure_ascii=False), '/*DOITAC*/': json.dumps(doi_tac, ensure_ascii=False)}.items():
     assert s.count(k) == 1 and 'RTTC' not in v, k
     s = s.replace(k, v)

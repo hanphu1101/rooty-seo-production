@@ -1862,6 +1862,39 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
   html.rt-co-mbar :is(.gsb-buttons, #pancake-chat-plugin-root, .back-to-top) { bottom: 84px !important; }
   html.rt-co-mbar .pc-contact-bar { bottom: 150px !important; }
 }
+/* Trang chủ — điện thoại (chị Hân 30/12/2026) */
+@media (max-width: 767px) {
+  /* Bỏ nút «Xem tour» / «Xem combo» / «Đặt vé» trên thẻ: nút phủ trong suốt cả thẻ, bấm thẻ là vào trang sản phẩm */
+  .rt-v2 .product-card { position: relative; }
+  .rt-v2 .product-card .btn-card { position: absolute; inset: 0; z-index: 2; opacity: 0; font-size: 0; padding: 0; margin: 0; border: 0; background: transparent; }
+
+  /* Dải vé: thẻ nhỏ lại, thấy thẻ kế bên */
+  .rt-v2 #sec-tickets .tickets-grid > .product-card { flex: 0 0 72% !important; max-width: 72% !important; }
+  .rt-v2 #sec-tickets .card-thumb { aspect-ratio: 16 / 10; }
+  .rt-v2 #sec-tickets .card-body { padding: 12px 14px !important; }
+  .rt-v2 #sec-tickets .card-title { font-size: 15px !important; }
+  .rt-v2 #sec-tickets .card-text { font-size: 12.5px !important; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Đánh giá Google: thẻ hẹp hơn, chữ nhỏ, cắt 5 dòng */
+  .rt-v2 #sec-review .review-card { flex: 0 0 80% !important; max-width: 80% !important; padding: 16px !important; min-height: 0 !important; }
+  .rt-v2 #sec-review .review-card .card-text { font-size: 12.5px !important; line-height: 1.55 !important; margin-top: 8px !important;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-v2 #sec-review .review-author { padding-top: 10px !important; margin-top: 10px !important; }
+  .rt-v2 #sec-review .avatar-circle { width: 30px !important; height: 30px !important; font-size: 11px !important; }
+  .rt-v2 #sec-review .cards-grid-3 { align-items: stretch; }
+
+  /* Bài viết: dạng danh sách gọn — ảnh nhỏ bên trái, tiêu đề bên phải, bấm cả thẻ để đọc */
+  .rt-v2 #sec-blog .cards-grid-3 { gap: 10px !important; }
+  .rt-v2 #sec-blog .product-card { display: grid; grid-template-columns: 112px 1fr; align-items: center; border-radius: 14px; }
+  .rt-v2 #sec-blog .card-thumb { width: 112px; height: 84px; aspect-ratio: auto; }
+  .rt-v2 #sec-blog .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .rt-v2 #sec-blog .card-body { padding: 8px 12px !important; }
+  .rt-v2 #sec-blog .card-meta { font-size: 10px !important; margin-bottom: 2px !important; }
+  .rt-v2 #sec-blog .card-title { font-size: 13.5px !important; line-height: 1.35 !important; margin: 0 !important;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-v2 #sec-blog .card-text { display: none !important; }
+  .rt-v2 #sec-blog .card-body .group-link { position: absolute; inset: 0; z-index: 2; opacity: 0; font-size: 0; }
+}
 RTTC;
 ?>
 </style>
@@ -3580,7 +3613,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       '<div class="card-body"><div><div class="card-meta">' + esc(ds.slice(0, 3).join(' · ')) + '</div>' +
       '<h4 class="card-title">' + esc(p.name) + '</h4>' +
       (ds.length > 3 ? '<p class="card-text">' + esc(ds.slice(3).join(' · ')) + '</p>' : '') + '</div>' +
-      '<div class="card-footer">' + giaHtml(p, loai === 'day' ? '' : '/khách') +
+      '<div class="card-footer">' + giaHtml(p, '/khách') +
       '<a class="btn-card" href="' + esc(p.url) + '">' + (loai === 'combo' ? 'Xem combo' : 'Xem tour') + '</a></div></div></article>';
   }
 
@@ -3589,7 +3622,7 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
       '<span class="card-badge green">' + esc((v.region || '').replace('📍 ', '')) + '</span></div>' +
       '<div class="card-body"><div><div class="card-meta accent">' + esc(v.cat) + '</div><h3 class="card-title">' + esc(v.name) + '</h3>' +
       '<p class="card-text">' + esc(v.perk) + '</p></div><div class="card-footer"><div><span style="display:block;font-size:11px;color:#64748b;">Chỉ từ</span>' +
-      '<span class="price-now"><span' + (v.ngung ? ' style="color:#b42318">Ngưng bán' : '>' + vnd(v.price)) + '</span></span></div><a class="btn-card warm" href="' + esc(v.url) + '">Đặt vé →</a></div></div></article>';
+      '<span class="price-now"><span' + (v.ngung ? ' style="color:#b42318">Ngưng bán' : '>' + vnd(v.price)) + '</span>' + (v.ngung ? '' : ' <span class="price-unit">/vé</span>') + '</span></div><a class="btn-card warm" href="' + esc(v.url) + '">Đặt vé →</a></div></div></article>';
   }
 
   function luoi(sel, html) { var el = $(sel); if (el) el.innerHTML = html; }
@@ -3816,6 +3849,29 @@ window.RootyLocale = window.RootyLocale || { currency: 'VND', setCurrency: funct
   };
   document.addEventListener('DOMContentLoaded', function () { lam(); setTimeout(lam, 1500); });
   window.addEventListener('resize', function () { lam(); });
+})();
+/* Trang chủ — điện thoại (chị Hân 30/12/2026): dải vé tự chạy qua lại (mỗi 3 giây trượt 1 thẻ, tới cuối thì chạy ngược về).
+ * Khách chạm / kéo dải vé thì dừng, 6 giây sau chạy tiếp. Máy tính giữ nguyên. */
+(function () {
+  if (!matchMedia('(max-width: 767px)').matches) return;
+  var dai = document.querySelector('.rt-v2 #sec-tickets .tickets-grid');
+  if (!dai || dai.children.length < 2) return;
+  var chieu = 1, nghiDen = 0;
+  var buoc = function () {
+    var the = dai.children[0];
+    return the.getBoundingClientRect().width + (parseFloat(getComputedStyle(dai).columnGap) || 12);
+  };
+  var dung = function () { nghiDen = Date.now() + 6000; };
+  ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { dai.addEventListener(ev, dung, { passive: true }); });
+  setInterval(function () {
+    if (Date.now() < nghiDen || document.hidden) return;
+    var r = dai.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return; // chỉ chạy khi đang thấy dải vé
+    var cuoi = dai.scrollWidth - dai.clientWidth - 2;
+    if (chieu > 0 && dai.scrollLeft >= cuoi) chieu = -1;
+    else if (chieu < 0 && dai.scrollLeft <= 2) chieu = 1;
+    dai.scrollBy({ left: chieu * buoc(), behavior: 'smooth' });
+  }, 3000);
 })();
 RTTC;
 ?>
