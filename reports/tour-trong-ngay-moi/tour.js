@@ -574,15 +574,44 @@
     if (!r.ok || r.loi) { bao(r.loi || T('Gói này cần liên hệ Rooty Trip để báo giá.')); return; }
     var don = form.elements.address;
     if (!don.value.trim() && st.don !== -2) { bao(T('Vui lòng nhập điểm đón.')); don.focus(); return; }
-    pm.querySelector('[data-pm-tom]').innerHTML = '<div class="rtt-tam-chon">' + $('[data-chon-tom]').innerHTML + '</div>' + $('[data-dong]').innerHTML + T('<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>') + tt(r.tong) + '</strong></p>'
-      + (st.tt !== 'VND' ? T('<p class="rtt-pm-don">Thanh toán bằng VNĐ: ') + tien(r.tong) + '</p>' : '')
-      + T('<p class="rtt-pm-don">Điểm đón: ') + esc(st.don === -2 ? T('Tự túc đến điểm tập trung') : don.value.trim() || T('Tự túc')) + '</p>';
+    var chon = $('[data-chon-tom]'), gt = [].map.call(chon.querySelectorAll('strong'), function (x) { return x.textContent.trim(); }).slice(0, 3);
+    pm.querySelector('[data-pm-tom]').innerHTML = '<button type="button" class="rtt-pm-gon"><span>' + esc(gt.join(' · ')) + '</span><em>' + T('Xem chi tiết ▾') + '</em></button>'
+      + '<div class="rtt-tam-chon">' + chon.innerHTML + '</div>' + $('[data-dong]').innerHTML
+      + '<p class="rtt-pm-phi" hidden><span>' + T('Phí thanh toán OnePay (3%)') + '</span><strong></strong></p>'
+      + T('<p class="rtt-pm-tong"><span>Tổng thanh toán</span><strong>') + tt(r.tong) + '</strong></p>'
+      + (st.tt !== 'VND' ? T('<p class="rtt-pm-don">Thanh toán bằng VNĐ: ') + '<span data-pm-vnd>' + tien(r.tong) + '</span></p>' : '')
+      // điểm đón đã có trong tóm tắt phía trên → không ghi lại lần nữa
+      + (/Điểm đón|Pick-?up|Место|接送|픽업|送迎/i.test(chon.textContent) ? '' : T('<p class="rtt-pm-don">Điểm đón: ') + esc(st.don === -2 ? T('Tự túc đến điểm tập trung') : don.value.trim() || T('Tự túc')) + '</p>');
+    pm.dataset.tong = r.tong;
+    pmTong();
     bao('', pmMsg);
     pay.disabled = false;
     pm.hidden = false;
     pmf.elements.name.focus();
   });
   pm.querySelector('.rtt-pm-x').addEventListener('click', function () { pm.hidden = true; });
+  /* Popup xác nhận (chị Hân duyệt 30/12/2026): chọn cách thanh toán như trang Routine — OnePay cộng 3% phí vào tóm tắt + thanh đáy;
+   * điện thoại: tóm tắt thu gọn 1 dòng (Xem chi tiết), tổng tiền + nút ghim đáy; popup mở thì ẩn chat / nút nổi. */
+  var pmChot = pm.querySelector('[data-pm-chot]'), payChu = pay.textContent;
+  var pmTong = function () {
+    var box = pm.querySelector('[data-pm-tom]'), goc = Number(pm.dataset.tong || 0), op = (pmf.elements.cach_tt || {}).value === 'onepay';
+    var phi = op ? Math.round(goc * 0.03) : 0, p = box.querySelector('.rtt-pm-phi'), s = box.querySelector('.rtt-pm-tong strong'), v = box.querySelector('[data-pm-vnd]');
+    if (p) { p.hidden = !op; p.querySelector('strong').textContent = '+' + tt(phi); }
+    if (s) s.textContent = tt(goc + phi);
+    if (v) v.textContent = tien(goc + phi);
+    pmChot.textContent = tt(goc + phi);
+  };
+  [].forEach.call(pmf.elements.cach_tt, function (o) { o.addEventListener('change', function () { bao('', pmMsg); pmTong(); }); });
+  pm.querySelector('[data-pm-tom]').addEventListener('click', function (e) {
+    var g = e.target.closest('.rtt-pm-gon');
+    if (!g) return;
+    var mo = this.classList.toggle('mo');
+    g.querySelector('em').textContent = mo ? T('Thu gọn ▴') : T('Xem chi tiết ▾');
+  });
+  if ('MutationObserver' in window) new MutationObserver(function () {
+    document.documentElement.classList.toggle('rtt-pm-mo', !pm.hidden);
+    if (!pm.hidden) pm.querySelector('[data-pm-tom]').classList.remove('mo');
+  }).observe(pm, { attributes: true, attributeFilter: ['hidden'] });
   pm.addEventListener('click', function (e) { if (e.target === pm) pm.hidden = true; });
 
   /* ---- Xác nhận: nối vào luồng đặt tour của theme (default.js · .m-contact-product) ---- */
@@ -612,7 +641,7 @@
     var cf = popup && popup.querySelector('form.wpcf7-form');
     var human = pm.querySelector('.rtt-human'), lan = 0;
     // Gửi lỗi: giữ popup, báo lỗi kèm hotline — không mở khung cũ của theme (chị Hân 30/12/2026)
-    var mo_khung = function () { pay.disabled = false; popup.classList.remove('open'); human.hidden = true; bao(T('Chưa chuyển được sang trang thanh toán. Vui lòng bấm lại «Xác nhận & thanh toán» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.'), pmMsg); };
+    var mo_khung = function () { pay.disabled = false; pay.classList.remove('dang'); pay.textContent = payChu; popup.classList.remove('open'); human.hidden = true; bao(T('Chưa chuyển được sang trang thanh toán. Vui lòng bấm lại «Xác nhận & thanh toán» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.'), pmMsg); };
     var gui = function () {
       var nghe = function (ev) {
         if (!cf.contains(ev.target)) return;
@@ -657,6 +686,10 @@
       jq("[data-name='your-address'] input").val(d.address);
       jq("[data-name='your-message'] textarea").val(d.note);
       pay.disabled = true;
+      pay.classList.add('dang');
+      pay.textContent = matchMedia('(max-width: 819px)').matches ? T('Đang chuyển…') : T('Đang chuyển sang trang thanh toán…');
+      // Cách thanh toán khách chọn → trang thanh toán của đơn tự chọn đúng cách và chuyển tiếp (WPCode #89528), giữ 10 phút
+      try { sessionStorage.setItem('rtt_tt', JSON.stringify({ v: pmf.elements.cach_tt.value, t: Date.now() })); } catch (x) { /* trình duyệt chặn: khách tự chọn ở trang thanh toán */ }
       bao(T('Đang chuyển sang trang thanh toán…'), pmMsg);
       popup.classList.remove('open');
       jq(bridge).trigger('click');

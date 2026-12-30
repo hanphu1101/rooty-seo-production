@@ -753,8 +753,12 @@ function rooty_tnd_trang( $pid ) {
         <label>Số điện thoại / Zalo *<input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label>
       </div>
       <label>Email nhận xác nhận *<input type="email" name="email" autocomplete="email" required></label>
-      <button type="submit" class="rtt-pay">Xác nhận &amp; thanh toán</button>
+      <div class="rtt-tt"><p class="rtt-tt-t">Chọn cách thanh toán</p>
+        <label class="rtt-tt-o"><input type="radio" name="cach_tt" value="onepay" checked><span class="rtt-tt-ten">Thẻ qua OnePay<small>+3% phí thanh toán</small></span>
+          <span class="rtt-tt-the"><span class="visa">VISA</span><span class="mc"><i></i><i></i></span><span class="jcb">JCB</span><span class="amex">AMEX</span><span class="atm">ATM nội địa</span></span></label>
+        <label class="rtt-tt-o"><input type="radio" name="cach_tt" value="bacs"><span class="rtt-tt-ten">Chuyển khoản ngân hàng</span><span class="rtt-tt-phu">Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.</span></label></div>
       <div class="rtt-human" hidden></div><p class="rtt-msg" role="status" aria-live="polite" hidden></p>
+      <div class="rtt-pm-chot"><span class="rtt-pm-chot-t"><small>Tổng thanh toán</small><strong data-pm-chot></strong></span><button type="submit" class="rtt-pay">Xác nhận &amp; thanh toán</button></div>
     </form>
   </div>
   <?php if ( $bt && $bt['cfg']['rieng_bat'] ) : $co_te = (bool) array_filter( array_column( $bt['cfg']['rieng_bac'], 'te' ), 'is_int' ); $pt = rtrim( rtrim( number_format( (float) $bt['cfg']['rieng_giam_pt'], 1, ',', '' ), '0' ), ',' ); ?>

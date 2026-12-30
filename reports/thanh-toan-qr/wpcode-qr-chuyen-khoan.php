@@ -213,3 +213,37 @@ function rooty_qr_bao_ajax() {
 }
 add_action( 'wp_ajax_rooty_qr_bao', 'rooty_qr_bao_ajax' );
 add_action( 'wp_ajax_nopriv_rooty_qr_bao', 'rooty_qr_bao_ajax' );
+
+/* ---------- Trang thanh toán của đơn (order-pay) tự chọn cách thanh toán (chị Hân duyệt 30/12/2026) ----------
+ * Khách đã chọn «Thẻ qua OnePay» / «Chuyển khoản ngân hàng» trong popup đặt tour (tour trong ngày, WPCode #88097 ghi sessionStorage
+ * «rtt_tt», giữ 10 phút) → trang này chọn đúng cách và bấm thanh toán luôn: OnePay sang cổng thẻ, chuyển khoản sang trang mã QR.
+ * Không có lựa chọn (vào thẳng trang, trình duyệt chặn sessionStorage) → giữ trang như cũ cho khách tự chọn. */
+add_action( 'wp_footer', function () {
+	if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
+		return;
+	}
+	?>
+<style>.rtt-tt-cho{position:fixed;inset:0;z-index:2147483647;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font:600 15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:#0f172a;text-align:center}
+.rtt-tt-cho span{display:block;width:34px;height:34px;margin:0 auto 12px;border:3px solid #cfe3e0;border-top-color:#31827b;border-radius:50%;animation:rtt-tt-xoay .8s linear infinite}
+@keyframes rtt-tt-xoay{to{transform:rotate(360deg)}}</style>
+<script>
+(function () {
+	var c = null;
+	try { c = JSON.parse(sessionStorage.getItem('rtt_tt') || 'null'); sessionStorage.removeItem('rtt_tt'); } catch (e) { return; }
+	if (!c || !c.v || Date.now() - c.t > 600000) return;
+	var o = document.getElementById('payment_method_' + c.v), b = document.getElementById('place_order');
+	if (!o || !b) return;
+	o.checked = true;
+	if (window.jQuery) window.jQuery(o).trigger('click').trigger('change'); else o.dispatchEvent(new Event('change', { bubbles: true }));
+	var chu = { en: 'Redirecting to payment…', ru: 'Переход к оплате…', zh: '正在跳转付款…', ko: '결제 페이지로 이동 중…', ja: 'お支払いへ移動中…' }[(document.documentElement.lang || 'vi').slice(0, 2)] || 'Đang chuyển sang thanh toán…';
+	var m = document.createElement('div');
+	m.className = 'rtt-tt-cho';
+	m.innerHTML = '<div><span></span><p></p></div>';
+	m.querySelector('p').textContent = chu;
+	document.body.appendChild(m);
+	setTimeout(function () { b.click(); }, 900);
+	setTimeout(function () { m.remove(); }, 15000); // cổng chậm / lỗi: trả lại trang cho khách tự bấm
+})();
+</script>
+	<?php
+}, 99 );
