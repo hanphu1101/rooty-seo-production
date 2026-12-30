@@ -32,6 +32,11 @@ def thay(s, a, b, n=1):
     return s.replace(a, b)
 
 
+# Ngày khởi hành trong khung đặt: tính thứ từ ngày (trước đây cắt «Thứ 5» thành «Thứ», chị Hân 30/12/2026)
+h = thay(h, "`${tourDateObj.label}/${tourMonth.slice(0, 4)} (${tourDateObj.weekday.split(' ')[0]})`",
+         "`${tourDateObj.iso.slice(8, 10)}/${tourDateObj.iso.slice(5, 7)}/${tourDateObj.iso.slice(0, 4)} (${['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(tourDateObj.iso + 'T00:00:00').getDay()]})`")
+
+
 def khoi(s, mo, dong_the='div'):
     """Cắt một phần tử từ vị trí chuỗi mở đến thẻ đóng cùng cấp."""
     i = s.index(mo)

@@ -3562,7 +3562,7 @@ window.__tailwindConfig = {
 
       document.getElementById('td-sb-unit').textContent = fmtVND(adultUnit);
       document.getElementById('td-sb-breakdown-mini').textContent = `Land Tour: ${fmtVND(landUnit)} + Vé bay/tàu/phà: ${fmtVND(flightUnit)} + Phụ thu KS: ${fmtVND(hotelAdd)}`;
-      document.getElementById('td-sb-date').textContent = `${tourDateObj.label}/${tourMonth.slice(0, 4)} (${tourDateObj.weekday.split(' ')[0]})`;
+      document.getElementById('td-sb-date').textContent = `${tourDateObj.iso.slice(8, 10)}/${tourDateObj.iso.slice(5, 7)}/${tourDateObj.iso.slice(0, 4)} (${['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(tourDateObj.iso + 'T00:00:00').getDay()]})`;
       document.getElementById('td-sb-dur-label').textContent = `${nightsCount + 1}N${nightsCount}Đ (${nightsCount} đêm KS)`;
 
       if (tourRouteKey === 'land') {
