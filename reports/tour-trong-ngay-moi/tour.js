@@ -611,7 +611,8 @@
     var popup = document.querySelector('.m-buy-product-popup');
     var cf = popup && popup.querySelector('form.wpcf7-form');
     var human = pm.querySelector('.rtt-human'), lan = 0;
-    var mo_khung = function () { pay.disabled = false; pm.hidden = true; bao(T('Chưa gửi được thông tin đặt tour. Vui lòng kiểm tra lại các ô trong khung vừa mở.')); popup.classList.add('open'); };
+    // Gửi lỗi: giữ popup, báo lỗi kèm hotline — không mở khung cũ của theme (chị Hân 30/12/2026)
+    var mo_khung = function () { pay.disabled = false; popup.classList.remove('open'); human.hidden = true; bao(T('Chưa chuyển được sang trang thanh toán. Vui lòng bấm lại «Xác nhận & thanh toán» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.'), pmMsg); };
     var gui = function () {
       var nghe = function (ev) {
         if (!cf.contains(ev.target)) return;
