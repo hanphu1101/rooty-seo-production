@@ -6,7 +6,7 @@
  * - Dữ liệu (CMS) theo trang chủ cũ — page 15651, khung «Home Field new» của theme, sửa ở đó là trang cũ lẫn trang mới cùng đổi:
  *   «Product Tour Home» (3 dòng: Tour trong ngày · Tour trọn gói · Combo — tên + danh mục sản phẩm), «Product Hot» (tiêu đề khối tour),
  *   «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm). Vé: danh sách vé của trang Vé tham quan (page 286).
- *   Bổ sung (tab 🆕 gộp vào khung «Home Field new»): banner 3 slide của mẫu, logo đối tác, đánh giá Google (nguyên văn Google Maps).
+ *   Thêm (khung «Rooty · Trang chủ (giao diện mới)»): banner 3 slide của mẫu, logo đối tác. Đánh giá Google: nguyên văn trên Google Maps (11/12/2026).
  * - Form «Tư vấn» = gửi yêu cầu qua Contact Form 7 #83196 (cùng form tour trọn gói), chưa phải xác nhận — Rooty gọi / Zalo.
  * - Bật cho khách: ô «Bật giao diện mới cho khách» (rt_tc_bat) ở page 15651. Chưa bật: người có quyền sửa xem thử /?giao_dien=moi (noindex).
  * =================================================================================================== */
@@ -45,23 +45,16 @@ add_action( 'acf/init', function () {
 				'instructions' => 'Tắt: khách thấy trang chủ cũ. Xem thử (người có quyền sửa): https://rootytrip.com/?giao_dien=moi. Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
-	// Các ô bổ sung: gộp vào khung «Home Field new» của trang chủ cũ thành tab riêng (acf/load_fields bên dưới); nhóm này không tự hiện (vị trí không khớp)
 	acf_add_local_field_group( array(
 		'key'        => 'group_rttc_nd',
-		'title'      => 'Rooty · Trang chủ (giao diện mới) — bổ sung',
+		'title'      => 'Rooty · Trang chủ (giao diện mới) — banner & đối tác',
 		'position'   => 'normal',
 		'menu_order' => 99,
-		'location'   => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => '-1' ) ) ),
-		'fields'     => rooty_tc_o(),
-	) );
-} );
-
-/** Ô bổ sung của trang chủ mới (phần trang cũ không có): banner 3 slide, logo đối tác, đánh giá Google. */
-function rooty_tc_o() {
-	return array(
-			array( 'key' => 'field_rttc_tab1', 'label' => '🆕 Banner giao diện mới (3 slide)', 'type' => 'tab' ),
+		'location'   => $o,
+		'fields'     => array(
 			array( 'key' => 'field_rttc_ghi', 'label' => '', 'name' => '', 'type' => 'message',
-				'message' => 'Các tab có biểu tượng 🆕 chỉ dùng cho <strong>trang chủ giao diện mới</strong> (phần trang cũ không có). Các ô còn lại của khung này dùng chung trang cũ + mới: «Product Hot» (tiêu đề khối tour), «Product Tour Home» (Tour trong ngày · Tour trọn gói · Combo — tên khối + danh mục, 6 sản phẩm đầu), «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm). Vé tham quan: 6 vé đầu ở «Danh sách vé» của trang Vé tham quan.' ),
+				'message' => 'Trang chủ mới lấy dữ liệu ở khung <strong>Home Field new</strong> (của trang chủ cũ): «Product Tour Home» (Tour trong ngày · Tour trọn gói · Combo nghỉ dưỡng — tên khối + danh mục sản phẩm, 6 sản phẩm đầu danh mục), «Product Hot» (tiêu đề + mô tả khối tour), «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm, 3 bài mới nhất). Vé tham quan: 6 vé đầu ở «Danh sách vé» của trang Vé tham quan. Ở đây chỉ nhập phần trang cũ không có.' ),
+			array( 'key' => 'field_rttc_tab1', 'label' => 'Banner (3 slide)', 'type' => 'tab' ),
 			array( 'key' => 'field_rttc_hero', 'name' => 'rt_tc_hero', 'label' => 'Slide banner', 'type' => 'repeater', 'layout' => 'block', 'max' => 3, 'button_label' => '+ Thêm slide',
 				'instructions' => 'Theo thứ tự slide 1–3 của mẫu. Ô trống = giữ chữ của mẫu; ảnh trống = ảnh Rooty mặc định (ảnh vé Hòn Thơm, Seawalker, Symphony). Ảnh nền không có chữ in sẵn, ngang, ≥ 1800px.',
 				'sub_fields' => array(
@@ -75,70 +68,96 @@ function rooty_tc_o() {
 					array( 'key' => 'field_rttc_h_link', 'name' => 'link', 'label' => 'Link nút', 'type' => 'text', 'wrapper' => array( 'width' => 70 ), 'placeholder' => '#sec-tours hoặc https://rootytrip.com/…' ),
 				),
 			),
-			array( 'key' => 'field_rttc_tab2', 'label' => '🆕 Logo đối tác', 'type' => 'tab' ),
+			array( 'key' => 'field_rttc_tab2', 'label' => 'Logo đối tác', 'type' => 'tab' ),
 			array( 'key' => 'field_rttc_dt', 'name' => 'rt_tc_doi_tac', 'label' => 'Logo đối tác (chạy ngang)', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'insert' => 'append',
 				'instructions' => 'Ảnh logo nền trong; chữ thay thế (alt) của ảnh = tên đối tác. Trống = 6 logo đối tác đang có trên trang chủ cũ.' ),
-			array( 'key' => 'field_rttc_tab3', 'label' => '🆕 Đánh giá Google', 'type' => 'tab' ),
-			array( 'key' => 'field_rttc_gg_diem', 'name' => 'rt_tc_gg_diem', 'label' => 'Điểm Google Maps', 'type' => 'text', 'wrapper' => array( 'width' => 20 ), 'placeholder' => '4,8' ),
-			array( 'key' => 'field_rttc_gg_so', 'name' => 'rt_tc_gg_so', 'label' => 'Số đánh giá', 'type' => 'text', 'wrapper' => array( 'width' => 20 ), 'placeholder' => '1.078' ),
-			array( 'key' => 'field_rttc_gg_url', 'name' => 'rt_tc_gg_url', 'label' => 'Link trang Google Maps', 'type' => 'url', 'wrapper' => array( 'width' => 60 ) ),
-			array( 'key' => 'field_rttc_gg', 'name' => 'rt_tc_gg', 'label' => 'Đánh giá (kéo ngang trên trang)', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm đánh giá', 'collapsed' => 'field_rttc_gg_ten',
-				'instructions' => 'Chép nguyên văn từ Google Maps (không sửa chữ, không tự viết lời khách). Sắp xếp kéo thả. Đã điền sẵn các đánh giá đang hiện — bấm «Cập nhật» để lưu.',
-				'sub_fields' => array(
-					array( 'key' => 'field_rttc_gg_ten', 'name' => 'ten', 'label' => 'Tên trên Google', 'type' => 'text', 'wrapper' => array( 'width' => 30 ) ),
-					array( 'key' => 'field_rttc_gg_sao', 'name' => 'sao', 'label' => 'Số sao', 'type' => 'number', 'min' => 1, 'max' => 5, 'default_value' => 5, 'wrapper' => array( 'width' => 10 ) ),
-					array( 'key' => 'field_rttc_gg_tour', 'name' => 'tour', 'label' => 'Tour (nếu có)', 'type' => 'text', 'wrapper' => array( 'width' => 30 ) ),
-					array( 'key' => 'field_rttc_gg_tg', 'name' => 'thoi_gian', 'label' => 'Thời gian (như Google ghi)', 'type' => 'text', 'wrapper' => array( 'width' => 30 ), 'placeholder' => '2 tháng trước' ),
-					array( 'key' => 'field_rttc_gg_nd', 'name' => 'noi_dung', 'label' => 'Nội dung (nguyên văn)', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
-				),
-			),
+		),
+	) );
+} );
+
+/* ---------- Ghi chú tiếng Việt cho từng ô của khung «Home Field new» (theme) — chị Hân 30/12/2026 ----------
+ * Chỉ đổi chữ hiển thị trong trang sửa Trang chủ (nhãn tiếng Việt + tên gốc, ghi chú «dùng ở trang cũ / trang mới»); không đổi tên ô, không đổi dữ liệu. */
+function rooty_tc_ghi_o() {
+	$cu  = '🔸 Chỉ trang chủ CŨ. Trang chủ mới không dùng ô này.';
+	$hai = '✅ Dùng cho CẢ trang chủ cũ và trang chủ mới.';
+	return array(
+		'home_banner_top'                   => array( 'Banner đầu trang (1 ảnh)', $cu ),
+		'home_banner_top_image'             => array( 'Ảnh banner – máy tính', $cu ),
+		'home_banner_mobile_top_image'      => array( 'Ảnh banner – điện thoại', $cu ),
+		'btn_home_banner'                   => array( 'Nút trên banner', $cu ),
+		'title_btn_home_banner'             => array( 'Chữ nút', '' ),
+		'link_btn_home_banner'              => array( 'Link nút', '' ),
+		'home_banner_top_content'           => array( 'Chữ trên banner', $cu ),
+		'link_home_banner_top_content'      => array( 'Link khi bấm banner', $cu ),
+		'home_banner_slides'                => array( 'Banner trượt (nhiều ảnh)', $cu . ' Banner trang mới nhập ở khung «Rooty · Trang chủ (giao diện mới)» › tab Banner (ảnh nền trơn, không in chữ).' ),
+		'banner_image'                      => array( 'Ảnh – máy tính', '' ),
+		'banner_mobile_image'               => array( 'Ảnh – điện thoại', '' ),
+		'banner_content'                    => array( 'Chữ trên ảnh', '' ),
+		'banner_link'                       => array( 'Link khi bấm ảnh', '' ),
+		'button_text'                       => array( 'Chữ nút', '' ),
+		'button_link'                       => array( 'Link nút', '' ),
+		'product_hot'                       => array( 'Khối sản phẩm nổi bật', '✅ Trang chủ MỚI lấy «Tiêu đề» + «Mô tả» của dòng ĐẦU TIÊN đang bật làm tiêu đề khối tour (vd «Khám Phá Phú Quốc Cuối Năm»). 🔸 Danh sách sản phẩm chọn tay chỉ hiện ở trang cũ.' ),
+		'title_produce_hot'                 => array( 'Tiêu đề khối', $hai ),
+		'desc_produce_hot'                  => array( 'Mô tả ngắn dưới tiêu đề', $hai ),
+		'list_product_hot'                  => array( 'Sản phẩm chọn tay', $cu ),
+		'active_product_hot'                => array( 'Bật dòng này', 'Tắt = không hiện. Trang mới lấy dòng đầu tiên đang bật.' ),
+		'home_service_below_banner'         => array( '4 ô cam kết dưới banner', $cu ),
+		'home_service_below_banner_icon'    => array( 'Biểu tượng', '' ),
+		'home_service_below_banner_content' => array( 'Nội dung ô', '' ),
+		'home_paper_title'                  => array( 'Tiêu đề khối Báo chí', $cu ),
+		'home_paper_slider'                 => array( 'Báo chí viết về Rooty Trip', '✅ Trang chủ MỚI chỉ lấy LOGO báo (dải logo chạy ngang). 🔸 Ảnh, tiêu đề, mô tả, link bài báo chỉ hiện ở trang cũ.' ),
+		'home_paper_slider_logo'            => array( 'Logo báo', $hai ),
+		'home_paper_slider_banner'          => array( 'Ảnh bài báo', $cu ),
+		'home_paper_slider_content'         => array( 'Tiêu đề bài báo', $cu ),
+		'home_paper_slider_cap'             => array( 'Mô tả bài báo', $cu ),
+		'home_paper_slider_text'            => array( 'Link bài báo gốc', $cu ),
+		'product_tour_home'                 => array( 'Khối sản phẩm theo danh mục', '✅ Trang chủ MỚI dùng 3 dòng ĐẦU: dòng 1 = Tour trong ngày · dòng 2 = Tour trọn gói · dòng 3 = Combo. Lấy «Tên khối» + «Danh mục sản phẩm», hiện 6 sản phẩm đầu của danh mục (thứ tự sắp xếp của sản phẩm). Không đổi thứ tự 3 dòng này.' ),
+		'title_product_tour_home'           => array( 'Tên khối', $hai ),
+		'desc_product_tour_home'            => array( 'Mô tả khối', $cu ),
+		'btn_product_tour_home'             => array( 'Nút của khối', $cu ),
+		'title_btn_product_tour_home'       => array( 'Chữ nút', '' ),
+		'link_btn_product_tour_home'        => array( 'Link nút', '' ),
+		'select_type_product_tour_home'     => array( 'Loại sản phẩm', $cu ),
+		'category_product_tour_home'        => array( 'Danh mục sản phẩm', $hai . ' Đổi danh mục là đổi sản phẩm hiện trong khối.' ),
+		'hintro_home_page'                  => array( 'Giới thiệu & địa điểm', $cu ),
+		'home_hintro_title'                 => array( 'Tiêu đề', '' ),
+		'home_hintro_desc'                  => array( 'Mô tả', '' ),
+		'home_hintro'                       => array( 'Danh sách địa điểm', '' ),
+		'home_hintro_image'                 => array( 'Ảnh', '' ),
+		'link_home_hintro_image'            => array( 'Link', '' ),
+		'home_why_pick_me'                  => array( 'Vì sao chọn Rooty Trip', $cu ),
+		'home_why_pick_me_title'            => array( 'Tiêu đề', '' ),
+		'home_why_pick_me_list'             => array( 'Danh sách lý do', '' ),
+		'home_why_pick_me_list_icon'        => array( 'Biểu tượng', '' ),
+		'home_why_pick_me_list_title'       => array( 'Tiêu đề lý do', '' ),
+		'home_why_pick_me_list_cap'         => array( 'Mô tả lý do', '' ),
+		'home_why_pick_me_background'       => array( 'Ảnh nền khối «Vì sao chọn»', $cu ),
+		'exp_travel_home'                   => array( 'Khối Kinh nghiệm du lịch (bài viết)', '✅ Trang chủ MỚI lấy «Danh mục bài» của dòng đầu, hiện 3 bài mới nhất (ảnh đại diện, tiêu đề, đoạn trích).' ),
+		'title_exp_travel_home'             => array( 'Tiêu đề khối', $cu ),
+		'list_exp_trvavel_home'             => array( 'Danh mục bài', $hai ),
 	);
 }
-
-/** Đánh giá Google mặc định (nguyên văn Google Maps, lấy 11/12/2026) — dùng khi ô trong quản trị chưa lưu. */
-function rooty_tc_gg_mac() {
-	static $g = null;
-	if ( null === $g ) {
-		$g = (array) json_decode( <<<'RTTC'
-{"nguon": "Google Maps · Rooty Trip Phú Quốc (191 Trần Hưng Đạo) · lấy ngày 09/12/2026 — chép nguyên văn, đoạn lược ghi «…»", "url": "https://maps.google.com/?cid=5099710776259024009", "diem": "4,8", "so_danh_gia": "1.078", "reviews": [{"name": "Nguyet Pham", "stars": 5, "time": "6 tháng trước", "tour": "Tour 3 đảo", "text": "Mình book tour 3 đảo và đi với bạn Minh. Lúc đầu mình cũng không hy vọng nhiều nhưng ai ngờ thích quá trời. Nhà mình đi có 3 bạn nhỏ nên bạn tour cũng rất để ý giúp mình. Xe đón tận ks mình ở, rất đúng giờ nha. … các bạn photo bên Rooty thì siêu nhiệt tình, quay chụp fancam đủ hết."}, {"name": "Thị Kim Anh Bùi", "stars": 5, "time": "một tháng trước", "tour": "Tour 3 đảo", "text": "… trải nghiệm lần này với Root Trip mình khá hài lòng. Các bạn tour guide cực kỳ nhiệt tình, chu đáo và chăm sóc khách rất tốt. … Đặc biệt lúc lặn ngắm san hô, các bạn còn lặn xuống mò ốc lên cho mình xem, rất đáng yêu."}, {"name": "Tâm Thanh", "stars": 5, "time": "một tháng trước", "tour": "", "text": "Rcm mn book tour bên này nhé, uy tín, nhân viên hỗ trợ nhiệt tình, tour đi ok không bị dồn dập lại còn chill 🫶🏻🫶🏻"}, {"name": "Pe Gau", "stars": 5, "time": "5 tháng trước", "tour": "tour 4ngày 3 đêm", "text": "Gia đình book tour 4ngày 3 đêm . Bên cty rooty rất tuyệt vời. Hdv Phi rất nhiệt tình và vui vẻ. Có dịp quay lại phú quốc sẽ ủng hộ Rooty tiếp."}, {"name": "Khánh Trâm Nguyễn", "stars": 5, "time": "6 tháng trước", "tour": "", "text": "Lần đầu tiên đến với Rooty thật sự không làm mình thất vọng. Rooty sắp xếp chu đáo mọi thứ , các bạn admin và hdv thân thiện, dễ thương, chiều khách vô cùng và đặc biệt làm mình ấn tượng nhất là Rooty rất có tâm khi lo bữa ăn rất đầy đủ và không phải nói là nhiều luôn ấy chứ. Hi vọng trong tương lai không xa sẽ tái ngộ lại Rooty nhiều lần nữa."}, {"name": "Kimha Tran", "stars": 5, "time": "Thời gian chỉnh sửa: 2 tuần trước", "tour": "", "text": "Tổ chức tour chuyên nghiệp, đúng giờ. HDV nhiệt tình."}, {"name": "Amelie Nguyen", "stars": 5, "time": "Thời gian chỉnh sửa: 2 tuần trước", "tour": "", "text": "Tour cùng a HDV 7 baby nhiệt tình, uy tín. Vui và chụp ảnh có tâm hết sức luôn.\nTour đi các rặng san hô rất đẹp, ăn uống cơ bản no nhé cả nhà\nHighly recommend!!!"}, {"name": "Xuyên Mỹ", "stars": 5, "time": "2 tháng trước", "tour": "Tour 3 đảo", "text": "Tour 3 đảo rất vui và cảnh đẹp. Có hdv, thợ chụp ảnh rất chu đáo."}, {"name": "Hồng Hậu Phạm", "stars": 5, "time": "2 tháng trước", "tour": "4n3đ", "text": "GĐ mình vua có chuyến du lich 4n3đ tại Phú Quoc cùng với HDV Phi Cty rooty trip HDV phục vụ gia đình nguo già va trẻ em rat chu đáo, cham sóc tận tình, huong dẩn tham quan rat chi tiet, chuyến di cua gia đình rat vui và ý nghĩa , cảm ơn Cty rooty trip và HDV Phi , sẻ gioi thieu them nhiều bạn bè biết đến Rooty trip"}, {"name": "Vu Long Banh", "stars": 5, "time": "3 tháng trước", "tour": "Tour đảo", "text": "Tour đảo xuất sắc hdv Tracy siêu dễ thương"}, {"name": "Ngọc Bích", "stars": 5, "time": "9 tháng trước", "tour": "tour cano đảo cáp treo", "text": "Bên tour rất nice luôn mọi người ơi. Mình book tour cano đảo cáp treo. Tour sắp xếp được nhiều điểm đẹp, chi phí quá hợp lý. Các bạn nhân viên cực kì nhiệt tình và takecare khách cực tốt. Làm việc rất chuyên nghiệp. Quan tâm khách và nhân viên vui tính, chủ động chụp ảnh hộ mình lun. Bạn Mạnh và Chiêm 100 điểm nha sốp ơii"}, {"name": "Yuu Ly", "stars": 5, "time": "một năm trước", "tour": "4 đảo + cáp treo Hòn Thơm", "text": "Chuyến đi tham quan 4 đảo + cáp treo Hòn Thơm rất thú vị, bạn hdv Tèo rất nhiệt tình, thân thiện và hài hước."}, {"name": "MyLinh Tran", "stars": 5, "time": "một năm trước", "tour": "tour cano đảo và cáp treo Hòn Thơm", "text": "Mình đi tour cano đảo và cáp treo Hòn Thơm của cty Roty Trip rất vui , hướng dẫn viên là bạn Minh dễ thương , nhiệt tình lắm luôn ạ."}]}
-RTTC
-		, true );
+add_filter( 'acf/prepare_field', function ( $field ) {
+	if ( empty( $field['name'] ) || ! is_admin() ) {
+		return $field;
 	}
-	return $g;
-}
-
-// Gộp ô bổ sung vào khung «Home Field new» (theme) khi sửa trang chủ: một khung duy nhất, tab 🆕 ở cuối
-add_filter( 'acf/load_fields', function ( $fields, $parent ) {
-	if ( empty( $parent['key'] ) || 'group_64afb6f1edc7a' !== $parent['key'] || ! is_admin() ) {
-		return $fields;
+	global $post;
+	if ( ! $post || ROOTY_TC_TRANG !== (int) $post->ID ) {
+		return $field;
 	}
-	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0 );
-	if ( ROOTY_TC_TRANG !== $id ) {
-		return $fields;
+	$m = rooty_tc_ghi_o();
+	// ô con của repeater có name dạng acf[...][row][key] khi hiển thị → so theo _name (tên gốc)
+	$ten = ! empty( $field['_name'] ) ? $field['_name'] : $field['name'];
+	if ( ! isset( $m[ $ten ] ) ) {
+		return $field;
 	}
-	array_unshift( $fields, array( 'key' => 'field_rttc_tab0', 'label' => 'Trang chủ (dùng chung trang cũ + mới)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
-	foreach ( rooty_tc_o() as $o ) {
-		$fields[] = acf_get_field( $o['key'] ) ?: $o;
+	$goc = trim( (string) $field['label'] );
+	$field['label'] = $m[ $ten ][0] . ( $goc && $goc !== $m[ $ten ][0] ? ' (' . $goc . ')' : '' );
+	if ( '' !== $m[ $ten ][1] ) {
+		$field['instructions'] = $m[ $ten ][1] . ( ! empty( $field['instructions'] ) ? ' ' . $field['instructions'] : '' );
 	}
-	return $fields;
-}, 20, 2 );
-
-// Ô đánh giá chưa lưu lần nào → hiện sẵn đánh giá đang dùng trên trang (lưu là thành dữ liệu quản trị)
-add_filter( 'acf/load_value/key=field_rttc_gg', function ( $v, $post_id ) {
-	if ( ! empty( $v ) || ( (int) $post_id !== ROOTY_TC_TRANG ) || '' !== (string) get_post_meta( ROOTY_TC_TRANG, 'rt_tc_gg', true ) ) {
-		return $v;
-	}
-	$rows = array();
-	foreach ( (array) ( rooty_tc_gg_mac()['reviews'] ?? array() ) as $r ) {
-		$rows[] = array( 'field_rttc_gg_ten' => $r['name'] ?? '', 'field_rttc_gg_sao' => (int) ( $r['stars'] ?? 5 ), 'field_rttc_gg_tour' => $r['tour'] ?? '', 'field_rttc_gg_tg' => $r['time'] ?? '', 'field_rttc_gg_nd' => $r['text'] ?? '' );
-	}
-	return $rows;
-}, 10, 2 );
-foreach ( array( 'diem' => 'diem', 'so' => 'so_danh_gia', 'url' => 'url' ) as $o => $k ) {
-	add_filter( 'acf/load_value/key=field_rttc_gg_' . $o, function ( $v, $post_id ) use ( $k ) {
-		return ( '' === (string) $v && (int) $post_id === ROOTY_TC_TRANG ) ? (string) ( rooty_tc_gg_mac()[ $k ] ?? '' ) : $v;
-	}, 10, 2 );
-}
+	return $field;
+} );
 
 /* ---------- Dữ liệu ---------- */
 function rooty_tc_anh( $id, $co = 'large' ) {
@@ -291,23 +310,10 @@ RTTC
 			);
 		}
 	}
-	// Đánh giá Google: tab «🆕 Đánh giá Google» (chưa lưu thì hiện sẵn bản nguyên văn 11/12/2026)
-	$mac = rooty_tc_gg_mac();
-	$rv  = array();
-	foreach ( (array) get_field( 'rt_tc_gg', $p ) as $r ) {
-		if ( is_array( $r ) && '' !== trim( (string) ( $r['noi_dung'] ?? '' ) ) ) {
-			$rv[] = array( 'name' => trim( (string) $r['ten'] ), 'stars' => max( 1, min( 5, (int) ( $r['sao'] ?: 5 ) ) ), 'text' => trim( (string) $r['noi_dung'] ), 'tour' => trim( (string) $r['tour'] ), 'time' => trim( (string) $r['thoi_gian'] ) );
-		}
-	}
-	if ( ! $rv && '' === (string) get_post_meta( $p, 'rt_tc_gg', true ) ) { // ô chưa lưu lần nào → bản nguyên văn đang dùng
-		$rv = array_values( (array) ( $mac['reviews'] ?? array() ) );
-	}
-	$d['google'] = array(
-		'url'         => (string) ( get_field( 'rt_tc_gg_url', $p ) ?: ( $mac['url'] ?? '' ) ),
-		'diem'        => (string) ( get_field( 'rt_tc_gg_diem', $p ) ?: ( $mac['diem'] ?? '' ) ),
-		'so_danh_gia' => (string) ( get_field( 'rt_tc_gg_so', $p ) ?: ( $mac['so_danh_gia'] ?? '' ) ),
-		'reviews'     => $rv,
-	);
+	$d['google'] = json_decode( <<<'RTTC'
+{"nguon": "Google Maps · Rooty Trip Phú Quốc (191 Trần Hưng Đạo) · lấy ngày 09/12/2026 — chép nguyên văn, đoạn lược ghi «…»", "url": "https://maps.google.com/?cid=5099710776259024009", "diem": "4,8", "so_danh_gia": "1.078", "reviews": [{"name": "Nguyet Pham", "stars": 5, "time": "6 tháng trước", "tour": "Tour 3 đảo", "text": "Mình book tour 3 đảo và đi với bạn Minh. Lúc đầu mình cũng không hy vọng nhiều nhưng ai ngờ thích quá trời. Nhà mình đi có 3 bạn nhỏ nên bạn tour cũng rất để ý giúp mình. Xe đón tận ks mình ở, rất đúng giờ nha. … các bạn photo bên Rooty thì siêu nhiệt tình, quay chụp fancam đủ hết."}, {"name": "Thị Kim Anh Bùi", "stars": 5, "time": "một tháng trước", "tour": "Tour 3 đảo", "text": "… trải nghiệm lần này với Root Trip mình khá hài lòng. Các bạn tour guide cực kỳ nhiệt tình, chu đáo và chăm sóc khách rất tốt. … Đặc biệt lúc lặn ngắm san hô, các bạn còn lặn xuống mò ốc lên cho mình xem, rất đáng yêu."}, {"name": "Tâm Thanh", "stars": 5, "time": "một tháng trước", "tour": "", "text": "Rcm mn book tour bên này nhé, uy tín, nhân viên hỗ trợ nhiệt tình, tour đi ok không bị dồn dập lại còn chill 🫶🏻🫶🏻"}, {"name": "Pe Gau", "stars": 5, "time": "5 tháng trước", "tour": "tour 4ngày 3 đêm", "text": "Gia đình book tour 4ngày 3 đêm . Bên cty rooty rất tuyệt vời. Hdv Phi rất nhiệt tình và vui vẻ. Có dịp quay lại phú quốc sẽ ủng hộ Rooty tiếp."}, {"name": "Khánh Trâm Nguyễn", "stars": 5, "time": "6 tháng trước", "tour": "", "text": "Lần đầu tiên đến với Rooty thật sự không làm mình thất vọng. Rooty sắp xếp chu đáo mọi thứ , các bạn admin và hdv thân thiện, dễ thương, chiều khách vô cùng và đặc biệt làm mình ấn tượng nhất là Rooty rất có tâm khi lo bữa ăn rất đầy đủ và không phải nói là nhiều luôn ấy chứ. Hi vọng trong tương lai không xa sẽ tái ngộ lại Rooty nhiều lần nữa."}, {"name": "Kimha Tran", "stars": 5, "time": "Thời gian chỉnh sửa: 2 tuần trước", "tour": "", "text": "Tổ chức tour chuyên nghiệp, đúng giờ. HDV nhiệt tình."}, {"name": "Amelie Nguyen", "stars": 5, "time": "Thời gian chỉnh sửa: 2 tuần trước", "tour": "", "text": "Tour cùng a HDV 7 baby nhiệt tình, uy tín. Vui và chụp ảnh có tâm hết sức luôn.\nTour đi các rặng san hô rất đẹp, ăn uống cơ bản no nhé cả nhà\nHighly recommend!!!"}, {"name": "Xuyên Mỹ", "stars": 5, "time": "2 tháng trước", "tour": "Tour 3 đảo", "text": "Tour 3 đảo rất vui và cảnh đẹp. Có hdv, thợ chụp ảnh rất chu đáo."}, {"name": "Hồng Hậu Phạm", "stars": 5, "time": "2 tháng trước", "tour": "4n3đ", "text": "GĐ mình vua có chuyến du lich 4n3đ tại Phú Quoc cùng với HDV Phi Cty rooty trip HDV phục vụ gia đình nguo già va trẻ em rat chu đáo, cham sóc tận tình, huong dẩn tham quan rat chi tiet, chuyến di cua gia đình rat vui và ý nghĩa , cảm ơn Cty rooty trip và HDV Phi , sẻ gioi thieu them nhiều bạn bè biết đến Rooty trip"}, {"name": "Vu Long Banh", "stars": 5, "time": "3 tháng trước", "tour": "Tour đảo", "text": "Tour đảo xuất sắc hdv Tracy siêu dễ thương"}, {"name": "Ngọc Bích", "stars": 5, "time": "9 tháng trước", "tour": "tour cano đảo cáp treo", "text": "Bên tour rất nice luôn mọi người ơi. Mình book tour cano đảo cáp treo. Tour sắp xếp được nhiều điểm đẹp, chi phí quá hợp lý. Các bạn nhân viên cực kì nhiệt tình và takecare khách cực tốt. Làm việc rất chuyên nghiệp. Quan tâm khách và nhân viên vui tính, chủ động chụp ảnh hộ mình lun. Bạn Mạnh và Chiêm 100 điểm nha sốp ơii"}, {"name": "Yuu Ly", "stars": 5, "time": "một năm trước", "tour": "4 đảo + cáp treo Hòn Thơm", "text": "Chuyến đi tham quan 4 đảo + cáp treo Hòn Thơm rất thú vị, bạn hdv Tèo rất nhiệt tình, thân thiện và hài hước."}, {"name": "MyLinh Tran", "stars": 5, "time": "một năm trước", "tour": "tour cano đảo và cáp treo Hòn Thơm", "text": "Mình đi tour cano đảo và cáp treo Hòn Thơm của cty Roty Trip rất vui , hướng dẫn viên là bạn Minh dễ thương , nhiệt tình lắm luôn ạ."}]}
+RTTC
+	, true );
 	return $d;
 }
 
@@ -328,14 +334,14 @@ add_action( 'admin_notices', function () {
 	if ( ! $d['tickets'] ) { $canh[] = 'Khối vé trống — kiểm «Danh sách vé» ở trang Vé tham quan.'; }
 	if ( ! $d['blog'] ) { $canh[] = 'Khối «Kinh nghiệm» trống — kiểm «Exp Travel Home» (danh mục bài).'; }
 	$rows = array(
-		array( 'Banner 3 slide', 'Khung Home Field new › tab 🆕 Banner giao diện mới (ô trống = chữ mẫu)', count( (array) ( $d['hero'] ?? array() ) ) . ' slide đã nhập' ),
+		array( 'Banner 3 slide', 'Khung «Rooty · Trang chủ (giao diện mới) — banner & đối tác» › tab Banner (ô trống = chữ mẫu)', count( (array) ( $d['hero'] ?? array() ) ) . ' slide đã nhập' ),
 		array( 'Tiêu đề khối tour', 'Home Field new › Product Hot (dòng đầu đang bật)', esc_html( $d['tieu_de']['title'] ?? '—' ) ),
 		array( 'Tour trong ngày · Tour trọn gói · Combo', 'Home Field new › Product Tour Home (tên khối + danh mục, 6 sản phẩm đầu)', count( $d['day'] ) . ' · ' . count( $d['package'] ) . ' · ' . count( $d['combo'] ) . ' sản phẩm' ),
 		array( 'Vé tham quan', 'Trang Vé tham quan › «Danh sách vé» (6 vé đầu)', count( $d['tickets'] ) . ' vé' ),
 		array( 'Logo báo chí', 'Home Field new › Home Paper Slider (logo)', count( $d['press_logos'] ) . ' logo' ),
-		array( 'Logo đối tác', 'Khung Home Field new › tab 🆕 Logo đối tác (trống = 6 logo cũ)', count( $d['partners'] ) . ' logo' ),
+		array( 'Logo đối tác', 'Khung trang chủ mới › tab Logo đối tác (trống = 6 logo cũ)', count( $d['partners'] ) . ' logo' ),
 		array( 'Kinh nghiệm đi Phú Quốc', 'Home Field new › Exp Travel Home (danh mục bài, 3 bài mới nhất)', count( $d['blog'] ) . ' bài' ),
-		array( 'Đánh giá Google', 'Khung Home Field new › tab 🆕 Đánh giá Google', count( (array) ( $d['google']['reviews'] ?? array() ) ) . ' đánh giá' ),
+		array( 'Đánh giá Google', 'Cố định trong code (nguyên văn Google Maps 11/12/2026) — nhờ cập nhật khi cần', count( (array) ( $d['google']['reviews'] ?? array() ) ) . ' đánh giá' ),
 	);
 	$hang = implode( '', array_map( function ( $r ) { return '<tr><th>' . esc_html( $r[0] ) . '</th><td>' . esc_html( $r[1] ) . '</td><td>' . $r[2] . '</td></tr>'; }, $rows ) );
 	echo '<div class="notice rt-tg-ghi' . ( $canh ? ' rt-canh' : '' ) . '"><p>' . ( $bat ? '<b style="color:#1f6f68">Khách đang thấy trang chủ mới</b>' : '<b>Khách đang thấy trang chủ cũ</b>' )
