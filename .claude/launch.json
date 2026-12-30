@@ -94,6 +94,18 @@
         "reports/tour-trong-ngay-moi/local-gon"
       ],
       "port": 8030
+    },
+    {
+      "name": "dat-tour-popup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8031",
+        "--directory",
+        "reports/tour-trong-ngay-moi/local-popup"
+      ],
+      "port": 8031
     }
   ]
 }

@@ -292,10 +292,7 @@ add_filter( 'wpcf7_mail_components', function ( $c, $form, $mail ) {
 		}
 	} elseif ( in_array( $id, $dat, true ) ) {
 		$c['subject'] = '[Rootytrip.com] Đặt chỗ – ' . $cu;
-		$c['body']    = rooty_mail_cu( $c['body'] );
-		if ( ! $mail->get( 'use_html' ) ) { // form cũ gửi chữ thường → khai HTML để khung hiện đúng
-			$c['additional_headers'] = trim( $c['additional_headers'] . "\nContent-Type: text/html; charset=UTF-8" );
-		}
+		// Chỉ đổi tiêu đề: form #66867 là bước gửi tự động của trang tour trong ngày — đổi khung mail làm form không gửi được (30/12/2026)
 	} elseif ( in_array( $id, $tu_van, true ) ) {
 		$c['subject'] = '[Rootytrip.com] Tư vấn – ' . $cu;
 	}
@@ -554,6 +551,10 @@ foreach ( array( 'customer_on_hold_order', 'customer_processing_order', 'custome
 add_action( 'admin_init', function () {
 	if ( empty( $_GET['rooty_xem_mail'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
 		return;
+	}
+	if ( 'cu' === $_GET['rooty_xem_mail'] ) { // thử khung form Đặt dịch vụ cũ + lỗi gần nhất
+		echo esc_html( (string) get_option( 'rooty_mail_loi', 'Không có lỗi' ) ) . rooty_mail_cu( "Họ tên: Han Phu\nNgày khởi hành: 2027/01/02\nĐiểm đón: Dương Đông\nGhi chú: test" ); // phpcs:ignore
+		exit;
 	}
 	$o = wc_get_order( absint( $_GET['rooty_xem_mail'] ) );
 	if ( ! $o ) {
