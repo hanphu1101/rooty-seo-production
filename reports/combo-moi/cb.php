@@ -71,10 +71,39 @@ function rooty_cb_ids( $lai = false ) {
 	return $ds;
 }
 
+/** «Xem thêm combo» (chị Hân 30/12/2026, như tour trọn gói): mọi combo đang đăng trong danh mục «Combo Phú Quốc» chưa thuộc giao diện mới — trang
+ *  danh mục để sau nút «Xem thêm … combo», bấm mới hiện. Khách thấy khi bật ô «Hiện nút Xem thêm combo cho khách» (rt_cbds_xem_them, page 293);
+ *  chưa bật: chỉ người có quyền sửa mở ?giao_dien=moi thấy. */
+function rooty_cb_xem_them_khach() {
+	return function_exists( 'get_field' ) && (bool) get_field( 'rt_cbds_xem_them', ROOTY_CB_TRANG );
+}
+function rooty_cb_xem_thu() {
+	return ! is_admin() && 'moi' === ( $_GET['giao_dien'] ?? '' ) && current_user_can( 'edit_pages' );
+}
+function rooty_cb_xem_them() {
+	static $ds = null;
+	if ( null !== $ds ) {
+		return $ds;
+	}
+	$ds = array();
+	if ( is_admin() || ! ( rooty_cb_xem_thu() || rooty_cb_xem_them_khach() ) ) {
+		return $ds;
+	}
+	$q = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => false, 'orderby' => 'date', 'order' => 'DESC',
+		'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => 56, 'include_children' => true ) ) ) );
+	foreach ( array_map( 'intval', $q ) as $id ) {
+		if ( ! in_array( $id, rooty_cb_ids(), true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
 /** Sản phẩm có thuộc combo giao diện mới không. */
 function rooty_cb_la_combo( $id ) {
 	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
-	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) );
+	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) )
+		|| in_array( (int) $id, rooty_cb_xem_them(), true );
 }
 
 /** Khoá dữ liệu của combo trong window.RT_CB_SP: slug; bản nháp chưa có slug → «sp-ID». */
@@ -133,7 +162,7 @@ function rooty_cb_sp() {
 		return $out;
 	}
 	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
-	foreach ( rooty_cb_ids() as $pid ) {
+	foreach ( array_merge( rooty_cb_ids(), rooty_cb_xem_them() ) as $pid ) {
 		$p = get_post( $pid );
 		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
@@ -154,9 +183,11 @@ function rooty_cb_sp() {
 		$out[ $slug ] = array(
 			'name'  => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
-			'url'   => get_permalink( $p ),
+			'url'   => in_array( $pid, rooty_cb_xem_them(), true ) && rooty_cb_xem_thu() ? add_query_arg( 'giao_dien', 'moi', get_permalink( $p ) ) : get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_cb_ngung', $p->ID ),
+			'them'  => in_array( $pid, rooty_cb_xem_them(), true ), // để sau nút «Xem thêm combo»
+			'xem'   => in_array( $pid, rooty_cb_xem_them(), true ) && ! rooty_cb_xem_them_khach(), // khách chưa thấy (chỉ xem thử)
 			'moi'   => ! in_array( $slug, rooty_cb_slugs(), true ), // combo thêm sau (không có trong bản mẫu)
 			'lt'    => rooty_cb_lt( $p->ID ),
 			'ks'    => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_ks', $p->ID ) : 0,
@@ -306,6 +337,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rtcb_bat', 'name' => 'rt_cb_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Áp cho /combo-du-lich-phu-quoc/ và 2 trang con /3n2d/, /4n3d/. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link trang. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rtcbds_xem_them', 'name' => 'rt_cbds_xem_them', 'label' => 'Hiện nút «Xem thêm combo» cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Nút dưới danh sách combo: bấm mới hiện các combo còn lại trong danh mục «Combo Phú Quốc». Tắt: chỉ người có quyền sửa xem thử (?giao_dien=moi). Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
 	acf_add_local_field_group( array(

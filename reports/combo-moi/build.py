@@ -160,7 +160,7 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
     /* Combo thêm sau trong quản trị (ô «Thuộc trang Combo giao diện mới», chị Hân 30/12/2026): thêm vào cuối danh sách, dữ liệu lấy từ sản phẩm */
     Object.keys(S).forEach(function (k) {
       if (!S[k].moi || TG.combos.some(function (p) { return p.slug === k; })) return;
-      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
+      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: S[k].xem ? 'Xem thử · khách chưa thấy' : '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
     });
     TG.combos.forEach(function (p) {
       var s = S[p.slug];
@@ -175,6 +175,8 @@ js = thay(js, '  var TG = D.tron_goi;\n', '''  var TG = D.tron_goi;
     });
   })();
 ''')
+js = thay(js, '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full">\n          <div class="relative aspect-[16/10] bg-slate-900 ',
+          '<article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full"${((window.RT_CB_SP || {})[c.slug] || {}).them ? \' data-rt-them="1"\' : \'\'}>\n          <div class="relative aspect-[16/10] bg-slate-900 ')
 js = thay(js, "COMBOS.push({ id: 'cb' + (i + 1), code: 'RT-CB' + (i + 1), url: p.url,",
           "COMBOS.push({ id: 'cb' + (i + 1), slug: p.slug, ct: p.ct || {}, ngung: !!((window.RT_CB_SP || {})[p.slug] || {}).ngung, days: p.days || [], ksThat: !!ks, code: 'RT-CB' + (i + 1), url: p.url,")
 # Ô «Ngưng bán» (chị Hân 29/12/2026): thẻ danh mục ghi «Ngưng bán» thay giá; trang chi tiết khoá giữ chỗ / tư vấn
@@ -247,6 +249,31 @@ js = thay(js, "  banner1(document.querySelector('#page-combo-catalog .rt-banner-
           "  rtCbDsChu(document.querySelector('#page-combo-catalog .rt-banner-3'));\n  banner1(document.querySelector('#page-combo-catalog .rt-banner-3'),")
 
 js += r"""
+/* Nút «Xem thêm combo» (chị Hân 30/12/2026, như tour trọn gói): combo còn lại trong danh mục ẩn sau nút, bấm mới hiện */
+(function () {
+  var cu = window.renderComboCatalog;
+  if (typeof cu !== 'function') return;
+  var mo = false;
+  window.renderComboCatalog = function () {
+    cu.apply(this, arguments);
+    var g = document.getElementById('comboCatalogGrid');
+    if (!g) return;
+    var an = g.querySelectorAll('[data-rt-them]'), nut = document.getElementById('rt-cb-xem-them');
+    if (!an.length) { if (nut) nut.remove(); return; }
+    if (!nut) {
+      nut = document.createElement('div'); nut.id = 'rt-cb-xem-them'; nut.className = 'rt-cb-xem-them';
+      g.insertAdjacentElement('afterend', nut);
+      nut.addEventListener('click', function (e) {
+        if (!e.target.closest('button')) return;
+        mo = !mo; window.renderComboCatalog();
+        if (!mo) g.scrollIntoView({ block: 'start' });
+      });
+    }
+    [].forEach.call(an, function (a) { a.style.display = mo ? '' : 'none'; });
+    nut.innerHTML = '<button type="button">' + (mo ? 'Thu gọn ▲' : 'Xem thêm ' + an.length + ' combo ▼') + '</button>';
+  };
+})();
+
 /* ================= Rooty · Combo giao diện mới trên rootytrip.com ================= */
 function rtCbE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 

@@ -70,10 +70,39 @@ function rooty_cb_ids( $lai = false ) {
 	return $ds;
 }
 
+/** «Xem thêm combo» (chị Hân 30/12/2026, như tour trọn gói): mọi combo đang đăng trong danh mục «Combo Phú Quốc» chưa thuộc giao diện mới — trang
+ *  danh mục để sau nút «Xem thêm … combo», bấm mới hiện. Khách thấy khi bật ô «Hiện nút Xem thêm combo cho khách» (rt_cbds_xem_them, page 293);
+ *  chưa bật: chỉ người có quyền sửa mở ?giao_dien=moi thấy. */
+function rooty_cb_xem_them_khach() {
+	return function_exists( 'get_field' ) && (bool) get_field( 'rt_cbds_xem_them', ROOTY_CB_TRANG );
+}
+function rooty_cb_xem_thu() {
+	return ! is_admin() && 'moi' === ( $_GET['giao_dien'] ?? '' ) && current_user_can( 'edit_pages' );
+}
+function rooty_cb_xem_them() {
+	static $ds = null;
+	if ( null !== $ds ) {
+		return $ds;
+	}
+	$ds = array();
+	if ( is_admin() || ! ( rooty_cb_xem_thu() || rooty_cb_xem_them_khach() ) ) {
+		return $ds;
+	}
+	$q = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => false, 'orderby' => 'date', 'order' => 'DESC',
+		'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => 56, 'include_children' => true ) ) ) );
+	foreach ( array_map( 'intval', $q ) as $id ) {
+		if ( ! in_array( $id, rooty_cb_ids(), true ) ) {
+			$ds[] = $id;
+		}
+	}
+	return $ds;
+}
+
 /** Sản phẩm có thuộc combo giao diện mới không. */
 function rooty_cb_la_combo( $id ) {
 	// bản nháp vừa tạo bằng nút «+ Thêm …» (chưa lưu lần nào) cũng tính, để trang «Thêm» mở ra là khung mới
-	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) );
+	return in_array( (int) $id, rooty_cb_ids(), true ) || ( 'auto-draft' === get_post_status( $id ) && get_post_meta( (int) $id, 'rt_cb_moi', true ) )
+		|| in_array( (int) $id, rooty_cb_xem_them(), true );
 }
 
 /** Khoá dữ liệu của combo trong window.RT_CB_SP: slug; bản nháp chưa có slug → «sp-ID». */
@@ -132,7 +161,7 @@ function rooty_cb_sp() {
 		return $out;
 	}
 	$xem = is_singular( 'product' ) ? (int) get_queried_object_id() : 0; // trang chi tiết đang xem (kể cả bản nháp xem thử)
-	foreach ( rooty_cb_ids() as $pid ) {
+	foreach ( array_merge( rooty_cb_ids(), rooty_cb_xem_them() ) as $pid ) {
 		$p = get_post( $pid );
 		if ( ! $p || ( 'publish' !== $p->post_status && $pid !== $xem ) ) {
 			continue;
@@ -153,9 +182,11 @@ function rooty_cb_sp() {
 		$out[ $slug ] = array(
 			'name'  => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 			'price' => $gia > 0 ? (int) round( $gia ) : 0,
-			'url'   => get_permalink( $p ),
+			'url'   => in_array( $pid, rooty_cb_xem_them(), true ) && rooty_cb_xem_thu() ? add_query_arg( 'giao_dien', 'moi', get_permalink( $p ) ) : get_permalink( $p ),
 			'imgs'  => array_values( array_unique( $anh ) ),
 			'ngung' => function_exists( 'get_field' ) && (bool) get_field( 'rt_cb_ngung', $p->ID ),
+			'them'  => in_array( $pid, rooty_cb_xem_them(), true ), // để sau nút «Xem thêm combo»
+			'xem'   => in_array( $pid, rooty_cb_xem_them(), true ) && ! rooty_cb_xem_them_khach(), // khách chưa thấy (chỉ xem thử)
 			'moi'   => ! in_array( $slug, rooty_cb_slugs(), true ), // combo thêm sau (không có trong bản mẫu)
 			'lt'    => rooty_cb_lt( $p->ID ),
 			'ks'    => function_exists( 'get_field' ) ? (int) get_field( 'rt_cb_ks', $p->ID ) : 0,
@@ -305,6 +336,8 @@ add_action( 'acf/init', function () {
 		'fields'   => array(
 			array( 'key' => 'field_rtcb_bat', 'name' => 'rt_cb_bat', 'label' => 'Bật giao diện mới cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
 				'instructions' => 'Áp cho /combo-du-lich-phu-quoc/ và 2 trang con /3n2d/, /4n3d/. Tắt: khách thấy trang cũ. Xem thử (người có quyền sửa): thêm ?giao_dien=moi vào link trang. Bật xong nhớ xoá cache WP Rocket.' ),
+			array( 'key' => 'field_rtcbds_xem_them', 'name' => 'rt_cbds_xem_them', 'label' => 'Hiện nút «Xem thêm combo» cho khách', 'type' => 'true_false', 'ui' => 1, 'default_value' => 0,
+				'instructions' => 'Nút dưới danh sách combo: bấm mới hiện các combo còn lại trong danh mục «Combo Phú Quốc». Tắt: chỉ người có quyền sửa xem thử (?giao_dien=moi). Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
 	acf_add_local_field_group( array(
@@ -862,6 +895,10 @@ input[type="date"][data-rt-dd-mo] { border-color: #31827b !important; box-shadow
 .rt-v2 .rt-ngung-tin{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;font-size:13px;line-height:1.5;font-weight:600}
 .rt-v2 .rt-ngung-goi{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#0f766e;color:#fff!important;font-weight:800;font-size:13px;text-decoration:none}
 .rt-v2 .rt-ngung-gia{color:#b42318!important}
+/* Nút «Xem thêm combo» dưới danh sách combo (chị Hân 30/12/2026) */
+.rt-v2 .rt-cb-xem-them { text-align: center; margin: 22px 0 6px; }
+.rt-v2 .rt-cb-xem-them button { padding: 11px 26px; border-radius: 999px; border: 2px solid #1B4D3E; background: #fff; color: #1B4D3E; font-weight: 800; font-size: 14px; cursor: pointer; }
+.rt-v2 .rt-cb-xem-them button:hover { background: #1B4D3E; color: #fff; }
 /* Điện thoại — gọn như trang Tour trong ngày (chị Hân 29/12/2026): thẻ 2 cột kiểu Klook, thanh mục dính ở trang chi tiết,
    nút chat nổi trên thanh đặt. Dùng chung: trang chủ, Tour trọn gói, Combo (reports/mobile-chung, các build.py chèn vào CSS trang). */
 .rt-mnav { display: none; }
@@ -2818,7 +2855,7 @@ window.__tailwindConfig = {
         return;
       }
       grid.innerHTML = list.map(c => `
-        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full">
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full"${((window.RT_CB_SP || {})[c.slug] || {}).them ? ' data-rt-them="1"' : ''}>
           <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer group" data-href="${c.url}" onclick="location.href=this.dataset.href">
             <img src="${c.img}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x500/1B4D3E/FFFFFF?text=Combo+Phu+Quoc'" />
             <span class="absolute top-3 left-3 bg-brand-accent text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${c.badge}</span>
@@ -5534,7 +5571,7 @@ window.__tailwindConfig = {
     /* Combo thêm sau trong quản trị (ô «Thuộc trang Combo giao diện mới», chị Hân 30/12/2026): thêm vào cuối danh sách, dữ liệu lấy từ sản phẩm */
     Object.keys(S).forEach(function (k) {
       if (!S[k].moi || TG.combos.some(function (p) { return p.slug === k; })) return;
-      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
+      TG.combos.push({ url: S[k].url, slug: k, name: S[k].name, price: S[k].price, old: '0', tag: S[k].xem ? 'Xem thử · khách chưa thấy' : '', items: [], imgs: (S[k].imgs || []).slice(), days: [] });
     });
     TG.combos.forEach(function (p) {
       var s = S[p.slug];
@@ -5886,6 +5923,31 @@ window.addEventListener('DOMContentLoaded', function () {
   var m = document.getElementById('mob-btn-hold');
   if (m && !m.parentNode.querySelector('.rt-ngung-goi')) m.insertAdjacentHTML('afterend', '<a class="rt-ngung-goi" href="tel:0886068886">📞 Ngưng bán · Gọi Rooty</a>');
 });
+
+/* Nút «Xem thêm combo» (chị Hân 30/12/2026, như tour trọn gói): combo còn lại trong danh mục ẩn sau nút, bấm mới hiện */
+(function () {
+  var cu = window.renderComboCatalog;
+  if (typeof cu !== 'function') return;
+  var mo = false;
+  window.renderComboCatalog = function () {
+    cu.apply(this, arguments);
+    var g = document.getElementById('comboCatalogGrid');
+    if (!g) return;
+    var an = g.querySelectorAll('[data-rt-them]'), nut = document.getElementById('rt-cb-xem-them');
+    if (!an.length) { if (nut) nut.remove(); return; }
+    if (!nut) {
+      nut = document.createElement('div'); nut.id = 'rt-cb-xem-them'; nut.className = 'rt-cb-xem-them';
+      g.insertAdjacentElement('afterend', nut);
+      nut.addEventListener('click', function (e) {
+        if (!e.target.closest('button')) return;
+        mo = !mo; window.renderComboCatalog();
+        if (!mo) g.scrollIntoView({ block: 'start' });
+      });
+    }
+    [].forEach.call(an, function (a) { a.style.display = mo ? '' : 'none'; });
+    nut.innerHTML = '<button type="button">' + (mo ? 'Thu gọn ▲' : 'Xem thêm ' + an.length + ' combo ▼') + '</button>';
+  };
+})();
 
 /* ================= Rooty · Combo giao diện mới trên rootytrip.com ================= */
 function rtCbE(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
