@@ -62,18 +62,40 @@ Nội dung mới:
 
 Chưa thử đặt đơn ngày 2027 trên trang.
 
-## Chưa làm (chờ chị Hân quyết)
+## Ngưng bán 3 gói chưa có giá 2027 (chị Hân chốt 30/12/2026)
 
-1. **Gói đang bán nhưng wiki 2027 ghi «chờ Hiển báo»:**
-   - 68718: vé lẻ Kiss of the Sea, 800.000.
-   - 58845: Combo «Chèo thuyền Venice + Bảo Tàng Gấu» và «Daily Tour Grand World – Phú Quốc Trọn Vị».
+Wiki ghi «chờ Hiển báo» nên chị Hân cho ngưng bán ngay, không chờ đến 01/01/2027.
 
-   Hiện khách chọn ngày đi năm 2027 vẫn đặt được theo giá 2026.
-2. **Sản phẩm mới chưa có trên web:**
+Ô «Ngưng bán» của CMS áp cho cả sản phẩm, nên không dùng: bật ô này sẽ ngưng luôn combo Kiss 2 vé và các vé Grand World còn giá. Cách làm là gỡ riêng từng gói khỏi «Danh sách gói vé», ở bản VI và các bản dịch, tổng 17 dòng gói.
+
+Khách gửi đơn có tên gói không còn trong danh sách thì máy chủ trả lỗi «Không tìm thấy gói vé», không tạo đơn.
+
+Bản sao nội dung từng gói đã gỡ: `goi-ngung-ban-sao-luu.json` (tên, giá, ngày bán, ảnh, chữ 6 ngôn ngữ). Muốn bán lại thì nhập lại từ file này.
+
+| Sản phẩm | Gói đã gỡ | Bản |
+|---|---|---|
+| Vé Kiss of the Sea (68718) | Vé lẻ «Kiss of the sea», 800.000 | VI, EN 68719, ZH 68720, JA 82067, KO 68722, RU 68721. Còn lại 1 gói: Combo 2 vé |
+| Vé Grand World (58845) | Combo «Chèo thuyền Venice + Bảo Tàng Gấu», 300.000 / 225.000 | VI, EN 58846, ZH 66498, JA 82071, KO 58847, RU 66516 |
+| Vé Grand World (58845) | «Daily Tour Grand World – Phú Quốc Trọn Vị» | EN, ZH, JA, KO, RU. Bản VI đã không có gói này từ trước |
+
+Grand World còn 3 gói: Tinh Hoa Việt Nam, gondola, Bảo tàng Gấu.
+
+Đã bỏ câu nhắc «combo Venice + Bảo tàng Gấu 300.000» trong câu trả lời nhanh và hỏi đáp của trang Grand World ở 6 ngôn ngữ.
+
+Kiểm trang thật sau khi xoá cache, 12 URL:
+- Trang Kiss còn 1 nút chọn gói; trang Grand World còn 3.
+- Không còn gói Trọn Vị.
+- Không còn giá combo 300.000.
+
+Câu trả lời nhanh của trang Kiss vẫn ghi «800.000 đ một khách». Câu này vẫn đúng vì combo 2 vé tính 800.000 đ một khách, nên giữ nguyên.
+
+## Chưa làm
+
+1. **Sản phẩm mới chưa có trên web:**
    - Vé Aquatopia lẻ.
    - 4 gói Bavaria Premium.
    - Set Deep Sea 1.000K (trang VinWonders 1524 hiện không có gói ẩm thực).
-3. **Ô của giao diện cũ:** trong trang sửa 558, các ô của giao diện cũ (nhóm field_62f0…) và nội dung mô tả cũ vẫn ghi «gồm Aquatopia», «tặng bia Sun KraftBeer». Khách không thấy các ô này vì giao diện vé mới đang bật.
-4. **Bài viết và tour có nhắc Aquatopia hoặc Combo 2 show:** quét REST thấy «Aquatopia» ở 39 bài / trang / sản phẩm, «Combo 2 show» ở 47. Chưa rà từng bài. Phần lịch trình tour Hòn Thơm do phiên khác sửa.
-5. **Nhật ký thay đổi (app SEO · B11):** chưa ghi dòng kèm Phép kiểm.
-6. **Câu dịch:** các câu tiếng Trung, Nhật, Hàn, Nga do AI dịch, cần người thạo tiếng xem lại.
+2. **Ô của giao diện cũ:** trong trang sửa 558, các ô của giao diện cũ (nhóm field_62f0…) và nội dung mô tả cũ vẫn ghi «gồm Aquatopia», «tặng bia Sun KraftBeer». Khách không thấy các ô này vì giao diện vé mới đang bật.
+3. **Bài viết và tour có nhắc Aquatopia hoặc Combo 2 show:** quét REST thấy «Aquatopia» ở 39 bài / trang / sản phẩm, «Combo 2 show» ở 47. Chưa rà từng bài. Phần lịch trình tour Hòn Thơm do phiên khác sửa.
+4. **Nhật ký thay đổi (app SEO · B11):** chưa ghi dòng kèm Phép kiểm.
+5. **Câu dịch:** các câu tiếng Trung, Nhật, Hàn, Nga do AI dịch, cần người thạo tiếng xem lại.
