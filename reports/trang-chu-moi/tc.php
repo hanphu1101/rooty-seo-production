@@ -7,7 +7,7 @@
  * - Dữ liệu (CMS) theo trang chủ cũ — page 15651, khung «Home Field new» của theme, sửa ở đó là trang cũ lẫn trang mới cùng đổi:
  *   «Product Tour Home» (3 dòng: Tour trong ngày · Tour trọn gói · Combo — tên + danh mục sản phẩm), «Product Hot» (tiêu đề khối tour),
  *   «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm). Vé: danh sách vé của trang Vé tham quan (page 286).
- *   Thêm (khung «Rooty · Trang chủ (giao diện mới)»): banner 3 slide của mẫu, logo đối tác. Đánh giá Google: nguyên văn trên Google Maps (11/12/2026).
+ *   Bổ sung (tab 🆕 gộp vào khung «Home Field new»): banner 3 slide của mẫu, logo đối tác, đánh giá Google (nguyên văn Google Maps).
  * - Form «Tư vấn» = gửi yêu cầu qua Contact Form 7 #83196 (cùng form tour trọn gói), chưa phải xác nhận — Rooty gọi / Zalo.
  * - Bật cho khách: ô «Bật giao diện mới cho khách» (rt_tc_bat) ở page 15651. Chưa bật: người có quyền sửa xem thử /?giao_dien=moi (noindex).
  * =================================================================================================== */
@@ -46,16 +46,23 @@ add_action( 'acf/init', function () {
 				'instructions' => 'Tắt: khách thấy trang chủ cũ. Xem thử (người có quyền sửa): https://rootytrip.com/?giao_dien=moi. Bật xong nhớ xoá cache WP Rocket.' ),
 		),
 	) );
+	// Các ô bổ sung: gộp vào khung «Home Field new» của trang chủ cũ thành tab riêng (acf/load_fields bên dưới); nhóm này không tự hiện (vị trí không khớp)
 	acf_add_local_field_group( array(
 		'key'        => 'group_rttc_nd',
-		'title'      => 'Rooty · Trang chủ (giao diện mới) — banner & đối tác',
+		'title'      => 'Rooty · Trang chủ (giao diện mới) — bổ sung',
 		'position'   => 'normal',
 		'menu_order' => 99,
-		'location'   => $o,
-		'fields'     => array(
+		'location'   => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => '-1' ) ) ),
+		'fields'     => rooty_tc_o(),
+	) );
+} );
+
+/** Ô bổ sung của trang chủ mới (phần trang cũ không có): banner 3 slide, logo đối tác, đánh giá Google. */
+function rooty_tc_o() {
+	return array(
+			array( 'key' => 'field_rttc_tab1', 'label' => '🆕 Banner giao diện mới (3 slide)', 'type' => 'tab' ),
 			array( 'key' => 'field_rttc_ghi', 'label' => '', 'name' => '', 'type' => 'message',
-				'message' => 'Trang chủ mới lấy dữ liệu ở khung <strong>Home Field new</strong> (của trang chủ cũ): «Product Tour Home» (Tour trong ngày · Tour trọn gói · Combo nghỉ dưỡng — tên khối + danh mục sản phẩm, 6 sản phẩm đầu danh mục), «Product Hot» (tiêu đề + mô tả khối tour), «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm, 3 bài mới nhất). Vé tham quan: 6 vé đầu ở «Danh sách vé» của trang Vé tham quan. Ở đây chỉ nhập phần trang cũ không có.' ),
-			array( 'key' => 'field_rttc_tab1', 'label' => 'Banner (3 slide)', 'type' => 'tab' ),
+				'message' => 'Các tab có biểu tượng 🆕 chỉ dùng cho <strong>trang chủ giao diện mới</strong> (phần trang cũ không có). Các ô còn lại của khung này dùng chung trang cũ + mới: «Product Hot» (tiêu đề khối tour), «Product Tour Home» (Tour trong ngày · Tour trọn gói · Combo — tên khối + danh mục, 6 sản phẩm đầu), «Home Paper Slider» (logo báo), «Exp Travel Home» (danh mục bài Kinh nghiệm). Vé tham quan: 6 vé đầu ở «Danh sách vé» của trang Vé tham quan.' ),
 			array( 'key' => 'field_rttc_hero', 'name' => 'rt_tc_hero', 'label' => 'Slide banner', 'type' => 'repeater', 'layout' => 'block', 'max' => 3, 'button_label' => '+ Thêm slide',
 				'instructions' => 'Theo thứ tự slide 1–3 của mẫu. Ô trống = giữ chữ của mẫu; ảnh trống = ảnh Rooty mặc định (ảnh vé Hòn Thơm, Seawalker, Symphony). Ảnh nền không có chữ in sẵn, ngang, ≥ 1800px.',
 				'sub_fields' => array(
@@ -69,12 +76,70 @@ add_action( 'acf/init', function () {
 					array( 'key' => 'field_rttc_h_link', 'name' => 'link', 'label' => 'Link nút', 'type' => 'text', 'wrapper' => array( 'width' => 70 ), 'placeholder' => '#sec-tours hoặc https://rootytrip.com/…' ),
 				),
 			),
-			array( 'key' => 'field_rttc_tab2', 'label' => 'Logo đối tác', 'type' => 'tab' ),
+			array( 'key' => 'field_rttc_tab2', 'label' => '🆕 Logo đối tác', 'type' => 'tab' ),
 			array( 'key' => 'field_rttc_dt', 'name' => 'rt_tc_doi_tac', 'label' => 'Logo đối tác (chạy ngang)', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'insert' => 'append',
 				'instructions' => 'Ảnh logo nền trong; chữ thay thế (alt) của ảnh = tên đối tác. Trống = 6 logo đối tác đang có trên trang chủ cũ.' ),
-		),
-	) );
-} );
+			array( 'key' => 'field_rttc_tab3', 'label' => '🆕 Đánh giá Google', 'type' => 'tab' ),
+			array( 'key' => 'field_rttc_gg_diem', 'name' => 'rt_tc_gg_diem', 'label' => 'Điểm Google Maps', 'type' => 'text', 'wrapper' => array( 'width' => 20 ), 'placeholder' => '4,8' ),
+			array( 'key' => 'field_rttc_gg_so', 'name' => 'rt_tc_gg_so', 'label' => 'Số đánh giá', 'type' => 'text', 'wrapper' => array( 'width' => 20 ), 'placeholder' => '1.078' ),
+			array( 'key' => 'field_rttc_gg_url', 'name' => 'rt_tc_gg_url', 'label' => 'Link trang Google Maps', 'type' => 'url', 'wrapper' => array( 'width' => 60 ) ),
+			array( 'key' => 'field_rttc_gg', 'name' => 'rt_tc_gg', 'label' => 'Đánh giá (kéo ngang trên trang)', 'type' => 'repeater', 'layout' => 'block', 'button_label' => '+ Thêm đánh giá', 'collapsed' => 'field_rttc_gg_ten',
+				'instructions' => 'Chép nguyên văn từ Google Maps (không sửa chữ, không tự viết lời khách). Sắp xếp kéo thả. Đã điền sẵn các đánh giá đang hiện — bấm «Cập nhật» để lưu.',
+				'sub_fields' => array(
+					array( 'key' => 'field_rttc_gg_ten', 'name' => 'ten', 'label' => 'Tên trên Google', 'type' => 'text', 'wrapper' => array( 'width' => 30 ) ),
+					array( 'key' => 'field_rttc_gg_sao', 'name' => 'sao', 'label' => 'Số sao', 'type' => 'number', 'min' => 1, 'max' => 5, 'default_value' => 5, 'wrapper' => array( 'width' => 10 ) ),
+					array( 'key' => 'field_rttc_gg_tour', 'name' => 'tour', 'label' => 'Tour (nếu có)', 'type' => 'text', 'wrapper' => array( 'width' => 30 ) ),
+					array( 'key' => 'field_rttc_gg_tg', 'name' => 'thoi_gian', 'label' => 'Thời gian (như Google ghi)', 'type' => 'text', 'wrapper' => array( 'width' => 30 ), 'placeholder' => '2 tháng trước' ),
+					array( 'key' => 'field_rttc_gg_nd', 'name' => 'noi_dung', 'label' => 'Nội dung (nguyên văn)', 'type' => 'textarea', 'rows' => 3, 'new_lines' => '' ),
+				),
+			),
+	);
+}
+
+/** Đánh giá Google mặc định (nguyên văn Google Maps, lấy 11/12/2026) — dùng khi ô trong quản trị chưa lưu. */
+function rooty_tc_gg_mac() {
+	static $g = null;
+	if ( null === $g ) {
+		$g = (array) json_decode( <<<'RTTC'
+/*GOOGLE*/
+RTTC
+		, true );
+	}
+	return $g;
+}
+
+// Gộp ô bổ sung vào khung «Home Field new» (theme) khi sửa trang chủ: một khung duy nhất, tab 🆕 ở cuối
+add_filter( 'acf/load_fields', function ( $fields, $parent ) {
+	if ( empty( $parent['key'] ) || 'group_64afb6f1edc7a' !== $parent['key'] || ! is_admin() ) {
+		return $fields;
+	}
+	$id = isset( $_GET['post'] ) ? (int) $_GET['post'] : ( isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0 );
+	if ( ROOTY_TC_TRANG !== $id ) {
+		return $fields;
+	}
+	array_unshift( $fields, array( 'key' => 'field_rttc_tab0', 'label' => 'Trang chủ (dùng chung trang cũ + mới)', 'name' => '', 'type' => 'tab', 'parent' => $parent['key'] ) );
+	foreach ( rooty_tc_o() as $o ) {
+		$fields[] = acf_get_field( $o['key'] ) ?: $o;
+	}
+	return $fields;
+}, 20, 2 );
+
+// Ô đánh giá chưa lưu lần nào → hiện sẵn đánh giá đang dùng trên trang (lưu là thành dữ liệu quản trị)
+add_filter( 'acf/load_value/key=field_rttc_gg', function ( $v, $post_id ) {
+	if ( ! empty( $v ) || ( (int) $post_id !== ROOTY_TC_TRANG ) || '' !== (string) get_post_meta( ROOTY_TC_TRANG, 'rt_tc_gg', true ) ) {
+		return $v;
+	}
+	$rows = array();
+	foreach ( (array) ( rooty_tc_gg_mac()['reviews'] ?? array() ) as $r ) {
+		$rows[] = array( 'field_rttc_gg_ten' => $r['name'] ?? '', 'field_rttc_gg_sao' => (int) ( $r['stars'] ?? 5 ), 'field_rttc_gg_tour' => $r['tour'] ?? '', 'field_rttc_gg_tg' => $r['time'] ?? '', 'field_rttc_gg_nd' => $r['text'] ?? '' );
+	}
+	return $rows;
+}, 10, 2 );
+foreach ( array( 'diem' => 'diem', 'so' => 'so_danh_gia', 'url' => 'url' ) as $o => $k ) {
+	add_filter( 'acf/load_value/key=field_rttc_gg_' . $o, function ( $v, $post_id ) use ( $k ) {
+		return ( '' === (string) $v && (int) $post_id === ROOTY_TC_TRANG ) ? (string) ( rooty_tc_gg_mac()[ $k ] ?? '' ) : $v;
+	}, 10, 2 );
+}
 
 /* ---------- Dữ liệu ---------- */
 function rooty_tc_anh( $id, $co = 'large' ) {
@@ -227,10 +292,23 @@ RTTC
 			);
 		}
 	}
-	$d['google'] = json_decode( <<<'RTTC'
-/*GOOGLE*/
-RTTC
-	, true );
+	// Đánh giá Google: tab «🆕 Đánh giá Google» (chưa lưu thì hiện sẵn bản nguyên văn 11/12/2026)
+	$mac = rooty_tc_gg_mac();
+	$rv  = array();
+	foreach ( (array) get_field( 'rt_tc_gg', $p ) as $r ) {
+		if ( is_array( $r ) && '' !== trim( (string) ( $r['noi_dung'] ?? '' ) ) ) {
+			$rv[] = array( 'name' => trim( (string) $r['ten'] ), 'stars' => max( 1, min( 5, (int) ( $r['sao'] ?: 5 ) ) ), 'text' => trim( (string) $r['noi_dung'] ), 'tour' => trim( (string) $r['tour'] ), 'time' => trim( (string) $r['thoi_gian'] ) );
+		}
+	}
+	if ( ! $rv && '' === (string) get_post_meta( $p, 'rt_tc_gg', true ) ) { // ô chưa lưu lần nào → bản nguyên văn đang dùng
+		$rv = array_values( (array) ( $mac['reviews'] ?? array() ) );
+	}
+	$d['google'] = array(
+		'url'         => (string) ( get_field( 'rt_tc_gg_url', $p ) ?: ( $mac['url'] ?? '' ) ),
+		'diem'        => (string) ( get_field( 'rt_tc_gg_diem', $p ) ?: ( $mac['diem'] ?? '' ) ),
+		'so_danh_gia' => (string) ( get_field( 'rt_tc_gg_so', $p ) ?: ( $mac['so_danh_gia'] ?? '' ) ),
+		'reviews'     => $rv,
+	);
 	return $d;
 }
 
@@ -251,14 +329,14 @@ add_action( 'admin_notices', function () {
 	if ( ! $d['tickets'] ) { $canh[] = 'Khối vé trống — kiểm «Danh sách vé» ở trang Vé tham quan.'; }
 	if ( ! $d['blog'] ) { $canh[] = 'Khối «Kinh nghiệm» trống — kiểm «Exp Travel Home» (danh mục bài).'; }
 	$rows = array(
-		array( 'Banner 3 slide', 'Khung «Rooty · Trang chủ (giao diện mới) — banner & đối tác» › tab Banner (ô trống = chữ mẫu)', count( (array) ( $d['hero'] ?? array() ) ) . ' slide đã nhập' ),
+		array( 'Banner 3 slide', 'Khung Home Field new › tab 🆕 Banner giao diện mới (ô trống = chữ mẫu)', count( (array) ( $d['hero'] ?? array() ) ) . ' slide đã nhập' ),
 		array( 'Tiêu đề khối tour', 'Home Field new › Product Hot (dòng đầu đang bật)', esc_html( $d['tieu_de']['title'] ?? '—' ) ),
 		array( 'Tour trong ngày · Tour trọn gói · Combo', 'Home Field new › Product Tour Home (tên khối + danh mục, 6 sản phẩm đầu)', count( $d['day'] ) . ' · ' . count( $d['package'] ) . ' · ' . count( $d['combo'] ) . ' sản phẩm' ),
 		array( 'Vé tham quan', 'Trang Vé tham quan › «Danh sách vé» (6 vé đầu)', count( $d['tickets'] ) . ' vé' ),
 		array( 'Logo báo chí', 'Home Field new › Home Paper Slider (logo)', count( $d['press_logos'] ) . ' logo' ),
-		array( 'Logo đối tác', 'Khung trang chủ mới › tab Logo đối tác (trống = 6 logo cũ)', count( $d['partners'] ) . ' logo' ),
+		array( 'Logo đối tác', 'Khung Home Field new › tab 🆕 Logo đối tác (trống = 6 logo cũ)', count( $d['partners'] ) . ' logo' ),
 		array( 'Kinh nghiệm đi Phú Quốc', 'Home Field new › Exp Travel Home (danh mục bài, 3 bài mới nhất)', count( $d['blog'] ) . ' bài' ),
-		array( 'Đánh giá Google', 'Cố định trong code (nguyên văn Google Maps 11/12/2026) — nhờ cập nhật khi cần', count( (array) ( $d['google']['reviews'] ?? array() ) ) . ' đánh giá' ),
+		array( 'Đánh giá Google', 'Khung Home Field new › tab 🆕 Đánh giá Google', count( (array) ( $d['google']['reviews'] ?? array() ) ) . ' đánh giá' ),
 	);
 	$hang = implode( '', array_map( function ( $r ) { return '<tr><th>' . esc_html( $r[0] ) . '</th><td>' . esc_html( $r[1] ) . '</td><td>' . $r[2] . '</td></tr>'; }, $rows ) );
 	echo '<div class="notice rt-tg-ghi' . ( $canh ? ' rt-canh' : '' ) . '"><p>' . ( $bat ? '<b style="color:#1f6f68">Khách đang thấy trang chủ mới</b>' : '<b>Khách đang thấy trang chủ cũ</b>' )
