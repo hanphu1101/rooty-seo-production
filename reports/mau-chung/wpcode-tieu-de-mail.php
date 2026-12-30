@@ -43,6 +43,10 @@ function rooty_mail_83196( $sub, $loai ) {
 	$ten = preg_replace( '/^\[[^\]]*\]\s*(Tư vấn|Giữ chỗ)?\s*[–-]?\s*/u', '', $dau );
 	$nhom = preg_match( '/^\[([^\]]+)\]/u', $dau, $m ) ? $m[1] : '';
 	$dong = array();
+	$ma   = $g( 'ma-yeu-cau' );
+	if ( '' !== $ma ) {
+		$dong[] = array( 'Mã yêu cầu', esc_html( $ma ) );
+	}
 	if ( '' !== $ten ) {
 		$dong[] = array( '' !== $nhom ? $nhom : 'Yêu cầu', esc_html( $ten ) );
 	}
@@ -68,12 +72,33 @@ function rooty_mail_83196( $sub, $loai ) {
 			continue;
 		}
 		if ( preg_match( '/^([^:]{2,40}):\s*(.*)$/u', $l, $m ) ) {
-			$dong[] = array( trim( $m[1] ), esc_html( trim( $m[2] ) ) );
+			$nhan = trim( $m[1] );
+			if ( preg_match( '/^(Vé bay|Vé máy bay|Vé tàu)/iu', $nhan ) ) {
+				$nhan = 'Vé tàu / bay';
+			} elseif ( preg_match( '/^(Phân bổ lưu trú|Lưu trú|Khách sạn)/iu', $nhan ) ) {
+				$nhan = 'Khách sạn';
+			} elseif ( preg_match( '/^(Mã yêu cầu|Họ tên|Điện thoại)/iu', $nhan ) ) {
+				continue;
+			}
+			$dong[] = array( $nhan, esc_html( trim( $m[2] ) ) );
 			$truoc  = count( $dong ) - 1;
+			continue;
+		}
+		if ( $truoc >= 0 && '' === $dong[ $truoc ][1] ) { // «Nhãn:» một dòng, giá trị ở dòng sau
+			$dong[ $truoc ][1] = esc_html( $l );
 			continue;
 		}
 		$dong[] = array( 'Thông tin', esc_html( $l ) );
 		$truoc  = count( $dong ) - 1;
+	}
+	// Tour trọn gói / combo: luôn có dòng «Vé tàu / bay» và «Khách sạn» (khách chưa chọn → «Chưa chọn»)
+	if ( preg_match( '/Tour trọn gói|Combo/iu', $nhom ) ) {
+		$co = array_column( $dong, 0 );
+		foreach ( array( 'Vé tàu / bay', 'Khách sạn' ) as $nhan ) {
+			if ( ! in_array( $nhan, $co, true ) ) {
+				$dong[] = array( $nhan, 'Chưa chọn' );
+			}
+		}
 	}
 	foreach ( array( 'loai-doan' => 'Loại đoàn', 'so-khach' => 'Số khách', 'ngay-du-kien' => 'Ngày dự kiến' ) as $k => $nhan ) {
 		$v = $g( $k );
@@ -109,7 +134,8 @@ add_filter( 'wpcf7_mail_components', function ( $c, $form, $mail ) {
 		$ten  = preg_replace( '/^\[[^\]]*\]\s*(Tư vấn|Giữ chỗ)?\s*[–-]?\s*/u', '', $dau );
 		$ho   = $sub ? trim( (string) $sub->get_posted_data( 'ho-ten' ) ) : '';
 		$sdt  = $sub ? trim( (string) $sub->get_posted_data( 'dien-thoai' ) ) : '';
-		$c['subject'] = '[Rootytrip.com] ' . $loai . ' – ' . implode( ' – ', array_filter( array( mb_substr( $ten, 0, 90 ), $ho, $sdt ) ) );
+		$ma           = $sub ? trim( (string) $sub->get_posted_data( 'ma-yeu-cau' ) ) : '';
+		$c['subject'] = '[Rootytrip.com] ' . $loai . ( '' !== $ma ? ' ' . $ma : '' ) . ' – ' . implode( ' – ', array_filter( array( mb_substr( $ten, 0, 90 ), $ho, $sdt ) ) );
 		if ( $sub ) { // khung mail HTML (form #83196 bật «Use HTML content type»)
 			$c['body'] = rooty_mail_83196( $sub, $loai );
 			$em        = trim( (string) $sub->get_posted_data( 'email-kh' ) );
@@ -171,3 +197,59 @@ function rooty_mail_bao_da_tt( $id ) {
 }
 add_action( 'woocommerce_order_status_on-hold_to_processing', 'rooty_mail_bao_da_tt', 20 );
 add_action( 'woocommerce_order_status_on-hold_to_completed', 'rooty_mail_bao_da_tt', 20 );
+
+/* ---------- Mã yêu cầu + email khách cho form ẩn #83196 (chị Hân 30/12/2026) ----------
+ * Mã: TV-yymmdd-XXXX (tư vấn) / DC-yymmdd-XXXX (đặt chỗ) — tạo lúc khách gửi, ghi vào dữ liệu gửi (ô «ma-yeu-cau» + dòng đầu nội dung)
+ * để mail, tiêu đề và Google Sheet (nếu form có nối) cùng một mã; tìm lại yêu cầu bằng mã này trong hộp thư sales@.
+ * Email: ô «Email (không bắt buộc)» tự chèn dưới ô số điện thoại của các form trang mới (script bên dưới) → ô «email-kh». */
+add_filter( 'wpcf7_posted_data', function ( $d ) {
+	if ( 83196 !== (int) ( $_POST['_wpcf7'] ?? 0 ) || ! is_array( $d ) ) {
+		return $d;
+	}
+	$nd   = (string) ( $d['noi-dung'] ?? '' );
+	$dau  = trim( strtok( $nd . "\n", "\n" ) );
+	$tv   = preg_match( '/tư vấn|báo giá tour đoàn/iu', $dau ) || '' === $dau;
+	$chu  = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+	$ngau = '';
+	for ( $i = 0; $i < 4; $i++ ) {
+		$ngau .= $chu[ wp_rand( 0, strlen( $chu ) - 1 ) ];
+	}
+	$d['ma-yeu-cau'] = ( $tv ? 'TV' : 'DC' ) . '-' . wp_date( 'ymd' ) . '-' . $ngau;
+	$d['noi-dung']   = $nd . "\nMã yêu cầu: " . $d['ma-yeu-cau'];
+	return $d;
+} );
+add_action( 'wp_footer', function () {
+	?>
+<script>
+/* Ô «Email (không bắt buộc)» dưới ô số điện thoại của form trang mới; khi gửi form ẩn #83196 kèm email vào ô email-kh */
+(function () {
+	var cf = document.querySelector('.wpcf7 form input[name="_wpcf7"][value="83196"]');
+	if (!cf) return;
+	var emailKh = '';
+	var chen = function () {
+		[].forEach.call(document.querySelectorAll('input[type="tel"]'), function (tel) {
+			if (tel.closest('.wpcf7') || tel.dataset.rtEmail) return;
+			var o = tel.parentElement;
+			if (!o || o.querySelectorAll('input, select, textarea').length !== 1) return;
+			tel.dataset.rtEmail = '1';
+			var moi = o.cloneNode(true), inp = moi.querySelector('input');
+			inp.type = 'email'; inp.value = ''; inp.removeAttribute('required'); inp.removeAttribute('pattern'); inp.removeAttribute('name');
+			inp.setAttribute('autocomplete', 'email'); inp.placeholder = 'email@gmail.com';
+			inp.id = (tel.id || 'rt-tel') + '-email'; inp.removeAttribute('data-rt-email');
+			var lb = moi.querySelector('label');
+			if (lb) { lb.textContent = 'Email (không bắt buộc)'; lb.setAttribute('for', inp.id); }
+			inp.addEventListener('input', function () { emailKh = inp.value.trim(); });
+			o.insertAdjacentElement('afterend', moi);
+		});
+	};
+	chen();
+	var hen; // popup / form vẽ sau: quét lại (gom 300 ms)
+	new MutationObserver(function () { clearTimeout(hen); hen = setTimeout(chen, 300); }).observe(document.body, { childList: true, subtree: true });
+	document.addEventListener('wpcf7beforesubmit', function (e) {
+		var f = e.detail && e.detail.formData;
+		if (f && String(f.get('_wpcf7')) === '83196' && /@/.test(emailKh)) f.set('email-kh', emailKh);
+	});
+})();
+</script>
+	<?php
+}, 99 );
