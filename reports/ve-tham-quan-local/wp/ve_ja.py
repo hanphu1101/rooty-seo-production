@@ -612,5 +612,6 @@ UI = {
     'Đang chuyển sang trang thanh toán…': 'お支払いページへ移動しています…',
     'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.': '下の認証を完了してください。自動的にお支払いページへ移動します。',
     'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.': '予約情報を送信できませんでした。開いたフォームの各項目をご確認ください。',
+    'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.': '予約を作成できませんでした。「今すぐ支払う」をもう一度押すか、+84 886 068 886 にお電話 / WhatsApp ください。Rooty Trip がお席を確保します。',
     'Gói không bán vào ngày đã chọn': '選択した日には販売していません',
 }

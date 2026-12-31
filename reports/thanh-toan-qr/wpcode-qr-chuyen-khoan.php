@@ -248,14 +248,16 @@ add_action( 'wp_footer', function () {
 	m.innerHTML = '<div><span></span><p></p></div>';
 	m.querySelector('p').textContent = chu;
 	document.body.appendChild(m);
+	// Web chậm (31/12/2026): plugin tính phí có lúc quá 12 giây, bấm lúc nút còn khoá thì không ăn → chờ nút mở khoá, tối đa 90 giây
 	var bat = Date.now(), cho = setInterval(function () {
-		var xong = !b.disabled && !(window.jQuery && window.jQuery.active) && Date.now() - bat > 600;
-		if (!xong && Date.now() - bat < 12000) return;
+		var lau = Date.now() - bat, xong = !b.disabled && lau > 600 && (lau > 12000 || !(window.jQuery && window.jQuery.active));
+		if (!xong && lau < 90000) return;
 		clearInterval(cho);
-		if (thu) { m.querySelector('p').textContent = 'Kiểm thử: sẵn sàng bấm ' + b.textContent.trim() + ' (' + c + ')'; return; }
+		if (b.disabled) { m.remove(); return; } // quá lâu: trả lại trang cho khách tự bấm
+		if (thu) { m.querySelector('p').textContent = 'Kiểm thử: sẵn sàng bấm ' + b.textContent.trim() + ' (' + c + ', ' + Math.round(lau / 1000) + ' giây)'; return; }
 		b.click();
+		setTimeout(function () { m.remove(); }, 30000); // cổng chậm / lỗi: trả lại trang cho khách tự bấm
 	}, 200);
-	setTimeout(function () { m.remove(); }, 15000); // cổng chậm / lỗi: trả lại trang cho khách tự bấm
 })();
 </script>
 	<?php

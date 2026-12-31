@@ -108,7 +108,8 @@ function rooty_vtq_bang( $ngu ) {
 			'Chọn ngày sử dụng trước' => 'Choose a date first',
 			'Đang chuyển sang trang thanh toán…' => 'Taking you to payment…',
 			'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.' => 'Please complete the check below; you will be taken to payment automatically.',
-			'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' => 'Your booking details could not be sent. Please check the fields in the form that just opened.', 'Gói không bán vào ngày đã chọn' => 'Not available on the selected date',
+			'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' => 'Your booking details could not be sent. Please check the fields in the form that just opened.',
+			'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.' => 'We could not create your booking. Please tap «Pay now» again or call / WhatsApp +84 886 068 886 so Rooty Trip can hold your spot.', 'Gói không bán vào ngày đã chọn' => 'Not available on the selected date',
 		),
 	);
 	static $them = null;
@@ -1244,12 +1245,15 @@ document.addEventListener('rt:checkout', function (e) {
 	var pay = book.querySelector('.rt-pay'), msg = book.querySelector('.rt-pay-msg'), human = book.querySelector('.rt-human');
 	var chu = { di: '<?php echo esc_js( rooty_vtq_t( 'Đang chuyển sang trang thanh toán…' ) ); ?>',
 		xm: '<?php echo esc_js( rooty_vtq_t( 'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.' ) ); ?>',
-		loi: '<?php echo esc_js( rooty_vtq_t( 'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' ) ); ?>' };
+		loi: '<?php echo esc_js( rooty_vtq_t( 'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' ) ); ?>',
+		het: '<?php echo esc_js( rooty_vtq_t( 'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.' ) ); ?>' };
 	var bao = function (t) { msg.textContent = t; msg.hidden = !t; };
 	var popup = document.querySelector('.m-buy-product-popup');
 	var form = popup && popup.querySelector('form.wpcf7-form');
 	// Lỗi → mở lại khung của theme để khách tự sửa (đường dự phòng)
 	var mo_khung = function () { pay.disabled = false; bao(chu.loi); popup.classList.add('open'); };
+	// Chưa tạo được đơn (máy chủ chậm / lỗi): không mở khung CF7 cũ — khung đó chỉ gửi email «Service Booking Request», không có đơn (chị Hân 31/12/2026)
+	var khong_don = function () { pay.disabled = false; human.hidden = true; popup.classList.remove('open'); bao(chu.het); };
 	// Gửi form CF7 ẩn; theme nghe «wpcf7submit / mail_sent» rồi chuyển sang trang thanh toán
 	var gui = function () {
 		var nghe = function (ev) {
@@ -1303,10 +1307,10 @@ document.addEventListener('rt:checkout', function (e) {
 		// Theme tạo đơn tạm (created_order_fake) xong thì mở khung → đóng ngay, tự gửi form
 		var cho = 0;
 		var doi = setInterval(function () {
-			if (popup.classList.contains('open') || ++cho > 75) {
+			if (popup.classList.contains('open') || ++cho > 300) { // chờ tới 60 giây: web chậm thì tạo đơn có lúc quá 15 giây
 				clearInterval(doi);
 				popup.classList.remove('open');
-				if (!form || !document.querySelector('.m-tour-class').getAttribute('data-payment-url')) { mo_khung(); return; }
+				if (!form || !document.querySelector('.m-tour-class').getAttribute('data-payment-url')) { khong_don(); return; }
 				xac_minh();
 			}
 		}, 200);
