@@ -83,3 +83,23 @@ Quy định: ngày lễ chỉ cộng 20% vào phần tour (sau ưu đãi), vé g
    - Trang «Tour 3N2Đ cho người lần đầu» bán theo CT mấy?
    - Mail ghi Tết 05/02–10/02, còn web đang cộng 20% đến 15/02: có thu hẹp lại không?
    - Gói PITO Hòn Thơm 2027: chờ khách sạn xác nhận.
+
+## Chữ trên trang tour / combo (agent sửa ngày 31/12/2026, đã lưu 29/30 trang)
+
+**VAT:** «VAT 8%» → «VAT 10% (khách đi từ 01/01/2027)» ở 16 trang:
+combo Wyndham, tàu gỗ 4N3Đ, Địa Trung Hải, khách thích bản địa, 5★ Bắc Nam Đảo, Sài Gòn, Đà Nẵng, Hà Nội, Hồ Chí Minh, Nam Bắc Đảo 4N3Đ, teambuilding 4N3Đ, MICE 3N2Đ, Vinpearl 3N2Đ, Đông Nam Đảo, Cần Thơ, tàu cao tốc.
+
+**Vé cáp treo Hòn Thơm:** đã sửa 16 trang chưa ghi và 5 trang còn sót (danh sách theo mail).
+- Thêm dòng «Từ 01/01/2027: vé cáp treo không gồm công viên nước Aquatopia và công viên chủ đề (3 trò tính phí), không còn tặng đồ uống.»
+- Ghi chú cạnh các chữ Aquatopia / Mộc Xà Thịnh Nộ.
+- Trang tour cáp treo ngắm san hô: bỏ khối «DRINK COUPON / 01 lít bia».
+- Trang chưa có phần «Không bao gồm» thì thêm «Lưu ý» ở ngày đi Hòn Thơm.
+
+**Định dạng:** lần lưu đầu của 21 trang bị gộp xuống dòng. Agent đã ghi lại bản gốc cộng phần sửa, kiểm lại khớp. Đã mở thử trang MICE 3N2Đ: định dạng đúng.
+
+**Còn lại:**
+- Trang 4N3Đ gia đình (tour-phu-quoc-4-ngay-3-dem-vinpearl): ô lịch trình ngày 4 do agent tự tách dòng, cần xem lại.
+- Trang 3N2Đ gia đình thích vui chơi (31293): câu «Giá tour đã gồm VAT 8%» chưa đổi, chờ chị quyết.
+- Trang MICE 3N2Đ: ngày 2 có «vui chơi tại công viên nước» Hòn Thơm, không nằm trong danh sách mail nên chưa sửa.
+- Không sửa bản dịch EN / RU… của các trang này.
+
