@@ -68,9 +68,7 @@ Quy định: ngày lễ chỉ cộng 20% vào phần tour (sau ưu đãi), vé g
 
 - Tour riêng: code chỉ nhân % vào bậc giá tour, vé cộng riêng, nên đã đúng quy định, không phải sửa.
 - Lúc sửa Symphony, em lỡ đổi luôn dòng giá thường «từ 01/01/2027» thành giá lễ, đã trả lại 1.400.000 / 1.025.000 ngay sau đó.
-- Còn cần xem:
-  - Nam đảo (509): giá gồm vé Cầu Hôn, dòng lễ đang nhân cả vé.
-  - Combo CT3, CT7–CT10: +20% đang tính trên giá trọn gói, có cả khách sạn và vé.
+- Nam đảo (509) và combo CT3, CT7–CT10: chị Hân chốt để nguyên cách cộng 20% đang có (31/12/2026).
 
 ## Chưa làm, kèm lý do (cập nhật)
 
