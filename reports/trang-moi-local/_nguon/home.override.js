@@ -25,7 +25,7 @@
       (nhan ? '<span class="card-badge">' + esc(nhan) + '</span>' : '') +
       (p.time ? '<span class="card-time-pill">🕒 ' + esc(p.time.replace('-', ' – ')) + '</span>' : '') + '</div>' +
       '<div class="card-body"><div><div class="card-meta">' + esc(ds.slice(0, 3).join(' · ')) + '</div>' +
-      '<h4 class="card-title">' + esc(p.name) + '</h4>' +
+      '<h4 class="card-title"><a href="' + esc(p.url) + '" style="color:inherit;text-decoration:none">' + esc(p.name) + '</a></h4>' + // tiêu đề bấm được (chị Hân 31/12/2026)
       (ds.length > 3 ? '<p class="card-text">' + esc(ds.slice(3).join(' · ')) + '</p>' : '') + '</div>' +
       '<div class="card-footer">' + giaHtml(p, loai === 'day' ? '' : '/khách') +
       '<a class="btn-card" href="' + esc(p.url) + '">' + (loai === 'combo' ? 'Xem combo' : 'Xem tour') + '</a></div></div></article>';
@@ -34,7 +34,7 @@
   function theVe(v) {
     return '<article class="product-card"><div class="card-thumb ticket-ratio"><img src="' + esc(v.img) + '" alt="' + esc(v.name) + '" loading="lazy" />' +
       '<span class="card-badge green">' + esc(v.region.replace('📍 ', '')) + '</span></div>' +
-      '<div class="card-body"><div><div class="card-meta accent">' + esc(v.cat) + '</div><h3 class="card-title">' + esc(v.name) + '</h3>' +
+      '<div class="card-body"><div><div class="card-meta accent">' + esc(v.cat) + '</div><h3 class="card-title"><a href="' + esc(v.url) + '" style="color:inherit;text-decoration:none">' + esc(v.name) + '</a></h3>' +
       '<p class="card-text">' + esc(v.perk) + '</p></div><div class="card-footer"><div><span style="display:block;font-size:11px;color:#64748b;">Chỉ từ</span>' +
       '<span class="price-now"><span>' + vnd(v.price) + '</span></span></div><a class="btn-card warm" href="' + esc(v.url) + '">Đặt vé →</a></div></div></article>';
   }
@@ -107,7 +107,7 @@
   /* Cùng đọc: 3 bài thật */
   luoi('#sec-blog .cards-grid-3', D.blog.slice(0, 3).map(function (b) {
     return '<article class="product-card"><div class="card-thumb ticket-ratio"><img src="' + esc(b.img) + '" alt="' + esc(b.title) + '" loading="lazy" /></div>' +
-      '<div class="card-body"><div><div class="card-meta accent">Cùng đọc</div><h3 class="card-title">' + esc(b.title) + '</h3>' +
+      '<div class="card-body"><div><div class="card-meta accent">Cùng đọc</div><h3 class="card-title"><a href="' + esc(b.url) + '" style="color:inherit;text-decoration:none">' + esc(b.title) + '</a></h3>' +
       '<p class="card-text">' + esc(b.desc.slice(0, 160)) + (b.desc.length > 160 ? '…' : '') + '</p></div>' +
       '<a class="group-link" style="text-align:left;" href="' + esc(b.url) + '">Đọc chi tiết →</a></div></article>';
   }).join(''));

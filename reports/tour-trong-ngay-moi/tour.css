@@ -410,6 +410,10 @@
 /* Popup mở: ẩn chat / nút nổi để không đè lên popup */
 html.rtt-pm-mo #pancake-chat-plugin-root, html.rtt-pm-mo .gsb-buttons, html.rtt-pm-mo .back-to-top, html.rtt-pm-mo .pc-contact-bar,
 html.rtt-pm-mo .cmplz-manage-consent, html.rtt-pm-mo .rtt-mbar { display: none !important; }
+/* Popup mở: khoá cuộn trang phía sau. iPhone cuộn lan ra trang sau → thanh địa chỉ thu lại, lộ chữ trang dưới thanh tổng tiền (chị Hân 31/12/2026) */
+html.rtt-pm-mo, html.rtt-pm-mo body { overflow: hidden !important; }
+.rtt-pm { overscroll-behavior: contain; }
+@media (max-width: 819px) { .rtt-pm { background: #fff; } }
 @media (max-width: 819px) {
   .rtt-pm { padding: 0; }
   .rtt-pm-box { border-radius: 18px 18px 0 0; margin: auto 0 0; padding-bottom: 0; min-height: 100%; align-content: start; }
