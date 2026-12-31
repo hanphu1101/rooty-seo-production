@@ -2962,7 +2962,7 @@ window.__tailwindConfig = {
       document.getElementById('tourCatalogGrid').innerHTML = list.map(t => `
         <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full"${((window.RT_TG_SP || {})[t.slug] || {}).them ? ' data-rt-them="1"' : ''}>
           <div class="relative aspect-[16/10] bg-brand overflow-hidden cursor-pointer group" data-href="${t.url}" onclick="location.href=this.dataset.href">
-            <img src="${t.img}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x500/1B4D3E/FFFFFF?text=Rooty+Trip'" />
+            <img src="${t.img}" alt="${t.title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x500/1B4D3E/FFFFFF?text=Rooty+Trip'" />
             <span class="absolute top-3 left-3 ${t.badgeColor} text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${((window.RT_TG_SP || {})[t.slug] || {}).xem ? 'Xem thử · khách chưa thấy' : t.badge}</span>
             <span class="absolute top-3 right-3 bg-white/95 text-brand text-[11px] font-extrabold px-2 py-0.5 rounded-md">${t.code.split('-').pop()}</span>
             <span class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">⏱️ ${t.duration} · ${t.transport}</span>
@@ -3069,7 +3069,7 @@ window.__tailwindConfig = {
       grid.innerHTML = list.map(c => `
         <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 flex flex-col h-full">
           <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer group" onclick="openComboDetail('${c.id}')">
-            <img src="${c.img}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x500/1B4D3E/FFFFFF?text=Combo+Phu+Quoc'" />
+            <img src="${c.img}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/800x500/1B4D3E/FFFFFF?text=Combo+Phu+Quoc'" />
             <span class="absolute top-3 left-3 bg-brand-accent text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${c.badge}</span>
             <span class="absolute top-3 right-3 bg-white/95 text-slate-800 text-[11px] font-extrabold px-2 py-0.5 rounded-md">${c.area}</span>
             <span class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🏨 ${c.duration} · Đón tiễn sân bay</span>

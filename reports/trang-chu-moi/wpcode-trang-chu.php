@@ -154,6 +154,26 @@ function rooty_tc_the( $pid ) {
 	);
 }
 
+/* Điện thoại tải chậm (chị Hân 31/12/2026): khung mẫu có ảnh Unsplash + video stock, JS thay bằng ảnh thật sau khi tải
+   → máy chủ đặt sẵn ảnh banner thật, bỏ video, ảnh mẫu trong các lưới thẻ (JS thay cả lưới) không tải nữa (~3 MB / lượt). */
+function rooty_tc_gon( $h ) {
+	$d   = rooty_tc_d();
+	$t   = (array) ( $d['tickets'] ?? array() );
+	$hr  = (array) ( $d['hero'] ?? array() );
+	$mau = array( 'photo-1589394815804-964ed0be2eb5', 'photo-1544551763-46a013bb70d5', 'photo-1514525253161-7a46d19cd819' );
+	$du  = array( $t[0]['img'] ?? '', $t[5]['img'] ?? '', $t[3]['img'] ?? '' ); // như JS: Hòn Thơm · san hô · Symphony
+	$h   = preg_replace( '#<video class="hero-media".*?</video>#s', '', $h );
+	// khung video ẩn (chỉ mở khi bấm «xem video»): không tải ảnh bìa 350 KB + video từ đầu
+	$h   = str_replace( ' poster="https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=1400&q=85"', ' preload="none"', $h );
+	foreach ( $mau as $i => $m ) {
+		$anh = ( $hr[ $i ]['img'] ?? '' ) ?: $du[ $i ];
+		if ( $anh ) {
+			$h = str_replace( 'https://images.unsplash.com/' . $m . '?auto=format&fit=crop&w=1800&q=85', esc_url( $anh ), $h );
+		}
+	}
+	return preg_replace( '#src="https://images\.unsplash\.com/photo-(?!1529156069898)[^"]*&w=(?:800|900)&q=80"#', 'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"', $h );
+}
+
 function rooty_tc_d() {
 	$d = array( 'day' => array(), 'package' => array(), 'combo' => array(), 'tickets' => array(), 'press_logos' => array(), 'partners' => array(), 'blog' => array(), 'tab' => array() );
 	if ( ! function_exists( 'get_field' ) ) {
@@ -2129,7 +2149,7 @@ RTTC;
 RTTC;
 ?>
 </script>
-<?php echo <<<'RTTC'
+<?php echo rooty_tc_gon( <<<'RTTC'
 <div class="rt-v2">
 
 
@@ -3238,7 +3258,8 @@ RTTC;
   
 
 </div>
-RTTC;
+RTTC
+); // ảnh mẫu → ảnh thật / bỏ ảnh mẫu (chị Hân 31/12/2026)
 ?>
 <div class="rt-tg-cf7" aria-hidden="true"><?php echo do_shortcode( '[contact-form-7 id="' . (int) ROOTY_TC_CF7 . '"]' ); ?></div>
 <script id="rt-tc-js">
