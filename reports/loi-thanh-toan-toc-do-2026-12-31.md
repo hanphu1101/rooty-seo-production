@@ -48,3 +48,15 @@
 - **Chọn cách thanh toán (giống popup Tour trong ngày):** trong khung đặt vé có thêm «Chọn cách thanh toán», gồm OnePay (+3% phí) và Chuyển khoản ngân hàng (VietQR). Chọn OnePay thì tóm tắt có dòng «Phí thanh toán OnePay (3%)» và tổng tiền cộng phí. Chọn chuyển khoản thì không có phí. Khi bấm «Thanh toán ngay», lựa chọn ghi vào cookie `rtt_tt` (10 phút) → trang thanh toán của đơn (#89528) tự chọn đúng cách và chuyển tiếp. Tiền gửi lên máy chủ vẫn là tiền vé chưa có phí; phí 3% do plugin phí cộng ở trang thanh toán.
 - **Kiểm:** cả 6 trang vé cáp treo (VI / EN / KO / ZH / RU / JA) đều có khối chọn thanh toán đúng ngôn ngữ và có lệnh ghi cookie. Trên trang VI: OnePay 390.000đ → +11.700đ; chuyển khoản → không phí.
 - **NOT TESTED:** chưa bấm «Thanh toán ngay» thật, vì bấm sẽ tạo đơn và gửi email cho sales.
+
+## 6. Tốc độ trên điện thoại — **PASS phần snippet** (đo khung 375px, 31/12/2026)
+
+| Trang | Trước | Sau |
+|---|---|---|
+| Trang chủ (#89504) | ~6,5 MB · ảnh 4,8 MB | ~4,0 MB · ảnh 2,4 MB |
+| Tour trọn gói (#89496) | 6,6 MB · ảnh 5,0 MB | 2,4 MB · ảnh 1,0 MB |
+| Combo (#89503) | 4,2 MB · ảnh 2,7 MB | 3,0 MB · ảnh 1,3 MB |
+
+- **Trang chủ:** khung mẫu còn ảnh Unsplash và video stock (mixkit), JS thay bằng ảnh thật sau khi tải, nhưng điện thoại vẫn tải hết (~3 MB). Nay máy chủ đặt sẵn ảnh banner thật, bỏ video và ảnh bìa của khung video ẩn, các ảnh mẫu trong lưới thẻ không còn được tải.
+- **Tour trọn gói, combo:** ảnh thẻ danh mục (ảnh gốc 800×800, hiện ở khung 157px) chuyển sang `loading="lazy"`, chỉ tải khi khách cuộn tới gần.
+- **Còn lại, cần chị duyệt** (hosting, plugin, ảnh gốc): bật OPcache; nén logo báo chí PNG 160–264 KB và ảnh popup «Ra mắt tour mới» 386 KB; bớt JS theme (jQuery nạp 2 lần, slick / isotope / moment / sweetalert…), ContentSquare 185 KB, font ~0,8 MB.
