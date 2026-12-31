@@ -34,3 +34,9 @@
 - **Sửa (#87722, áp cho cả 6 ngôn ngữ):** chờ tạo đơn tới 60 giây. Không tạo được đơn thì **không mở khung CF7 cũ**, mà giữ trang, báo «Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886…» (đã dịch EN / KO / ZH / RU / JA). Cách này giống tour trong ngày (chị Hân 30/12/2026). Nếu đã có đơn mà form CF7 ẩn báo thiếu ô, trang vẫn mở khung để khách sửa; gửi xong khách vẫn sang trang thanh toán của đơn.
 - **Kiểm:** sau khi xoá cache, cả 6 trang vé cáp treo (VI / EN / KO / ZH / RU / JA) đều có code mới và câu báo đúng ngôn ngữ. Trang EN không có lỗi JS.
 - **Chưa làm (cần chị quyết):** trang vé chưa có bước chọn OnePay / chuyển khoản trong popup như tour trong ngày. Bước này mới duyệt cho tour trong ngày (30/12/2026). Nếu chị muốn trang vé cũng vậy thì đó là một việc riêng.
+
+## 4. Trang danh mục Tour trong ngày lỗi font tên tour — **PASS**
+
+- **Nguyên nhân:** CSS trang danh mục (#88097, `rt-dm-css`) khai font `'Be Vietnam Pro'` nhưng không nạp font này. Chỉ CSS của trang chi tiết tour có `@import` Google Fonts. Vì vậy tên tour (`.sp-title`, chữ đậm 700) hiện bằng font dự phòng của máy. Lỗi này không liên quan WP Rocket hay việc web chậm.
+- **Sửa:** thêm `<link id="rt-dm-font">` nạp Be Vietnam Pro 400–800 ngay trước CSS trang danh mục.
+- **Kiểm:** sau khi xoá cache, cả 6 trang danh mục (VI / EN / KO / ZH / RU / JA) đều có thẻ nạp font. Trên trang VI, trình duyệt đã tải đủ các độ đậm 400–800, và tên tour hiện đúng Be Vietnam Pro.

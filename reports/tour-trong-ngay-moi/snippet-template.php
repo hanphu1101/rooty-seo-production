@@ -848,6 +848,7 @@ add_action( 'template_redirect', function () {
 	get_header();
 	echo rooty_tnd_dich_html( rooty_tnd_dm_trang( $id ) ); // phpcs:ignore — bản dịch: chữ khung dịch theo bảng
 	?>
+<link rel="stylesheet" id="rt-dm-font" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"><!-- font giao diện: trang danh mục chưa nạp, tên tour hiện font dự phòng (chị Hân 31/12/2026) -->
 <style id="rt-dm-css">
 <?php echo <<<'RTTND'
 /*DMCSS*/
