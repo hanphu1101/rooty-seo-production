@@ -41,6 +41,37 @@ Tour Kiss of the Sea (25025): đã có người khác cập nhật trước, g�
   - Snippet #88097: thêm bản dịch «Đã gồm VAT» cho 5 ngôn ngữ.
   - Ô «Ghi chú VAT» của 9 tour (514, 30393, 64237, 12496, 31893, 85570, 31814, 79728, 509) đổi từ «Đã gồm VAT 8%» sang «Đã gồm VAT».
 
+## Khoá ngày (snippet #87722 + #88097, lên web 31/12/2026)
+
+- Khung «Giá theo ngày đi» có thêm cột «Khoá ngày».
+  - Khi khách chọn ngày bị khoá, trang báo «Ngày này không nhận đặt online…» và chặn nút đặt.
+  - Máy chủ cũng không tạo đơn cho ngày bị khoá.
+- Đã khoá tour ghép ngày 05–06/02/2027 ở 12 tour: 514, 30393, 31814, 64237, 62618, 509, 79728, 25025, 12496, 31893, 85570.
+- Đã khoá du thuyền Nemo (64244) ngày 01/01/2027, cả 3 gói.
+- Thử trang thật tour 3 đảo:
+  - 05/02 bị chặn;
+  - 01/01 hiện 800.000;
+  - 08/02 hiện 1.080.000.
+
+## Giá ngày lễ tour có vé: tính lại theo quy định mới (chị Hân 31/12/2026)
+
+Quy định: ngày lễ chỉ cộng 20% vào phần tour (sau ưu đãi), vé giữ nguyên. Áp cho các dòng +20% (01/01, Tết, 30/04–01/05, 01–03/09) của tour ghép:
+
+| Tour | Trước | Sau | Cách tính |
+|---|---|---|---|
+| G2 (30393) | 1.980.000 / 1.254.000 | 1.680.000 / 1.060.000 | phần tour 650 / 325 × 1,2 + vé 900 / 670 (wiki 02.2). Ngày 01/01 vẫn không phụ thu |
+| Cáp treo Hòn Thơm (31814) | 1.608.000 / 1.134.000 | 1.410.000 / 980.000 | phần tour 350 / 175 × 1,2 + vé 990 / 770 (wiki 02.8) |
+| Symphony (64237) | 1.680.000 / 1.230.000 | 1.550.000 / 1.100.000 | phần tour 750 / 375 × 1,2 + vé show 650 (wiki 02.5) |
+| Kiss (25025) | 1.680.000 / 1.230.000 | 1.550.000 / 1.100.000 | coi như cùng cách tách với Symphony (800 / 400 + vé 650). Chưa có wiki riêng cho tour Kiss |
+| VinWonders (31893) | 2.112.000 / 1.350.000 | 1.866.000 / 1.178.000 | giá bán + 20% × phần tour 530 / 265 (wiki 02.7) |
+| Safari + VinWonders (85570) | 2.580.000 / 1.656.000 | 2.256.000 / 1.433.000 | như trên |
+
+- Tour riêng: code chỉ nhân % vào bậc giá tour, vé cộng riêng, nên đã đúng quy định, không phải sửa.
+- Lúc sửa Symphony, em lỡ đổi luôn dòng giá thường «từ 01/01/2027» thành giá lễ, đã trả lại 1.400.000 / 1.025.000 ngay sau đó.
+- Còn cần xem:
+  - Nam đảo (509): giá gồm vé Cầu Hôn, dòng lễ đang nhân cả vé.
+  - Combo CT3, CT7–CT10: +20% đang tính trên giá trọn gói, có cả khách sạn và vé.
+
 ## Chưa làm, kèm lý do (cập nhật)
 
 1. **Khoá 05–06/02/2027 cho tour ghép:** CMS chưa có ô khoá ngày cho tour ghép, cần thêm code vào snippet #87722 / #88097.
