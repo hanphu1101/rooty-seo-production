@@ -1465,7 +1465,7 @@ jQuery(function ($) {
 			var $r = $(this), tu = f8($r.find('[data-key="field_rtgnd_tu"] input[type=hidden]').val());
 			if (!tu) return;
 			out.push({ $r: $r, goi: $.trim($r.find('[data-key="field_rtgnd_goi"] input').val() || ''), tu: tu, den: f8($r.find('[data-key="field_rtgnd_den"] input[type=hidden]').val()),
-				nl: so($r.find('[data-key="field_rtgnd_nl"] input')), te: so($r.find('[data-key="field_rtgnd_te"] input')), ghi: $.trim($r.find('[data-key="field_rtgnd_ghi"] input').val() || '') });
+				nl: so($r.find('[data-key="field_rtgnd_nl"] input')), te: so($r.find('[data-key="field_rtgnd_te"] input')), ghi: $.trim($r.find('[data-key="field_rtgnd_ghi"] input').val() || ''), khoa: $r.find('[data-key="field_rtgnd_khoa"] input[type=checkbox]').is(':checked') });
 		});
 		return out;
 	}
@@ -1473,7 +1473,7 @@ jQuery(function ($) {
 	function giaNgay(d, g, rows) {
 		for (var i = 0; i < rows.length; i++) {
 			var r = rows[i];
-			if (chuan(r.goi) === chuan(g.ten) && r.tu <= d && d <= (r.den || '9999-12-31')) return { nl: r.nl || g.nl, te: r.te || g.te, ghi: r.ghi, le: /[+-]\d+%$|đ\/khách$/.test(r.ghi) };
+			if (!r.khoa && chuan(r.goi) === chuan(g.ten) && r.tu <= d && d <= (r.den || '9999-12-31')) return { nl: r.nl || g.nl, te: r.te || g.te, ghi: r.ghi, le: /[+-]\d+%$|đ\/khách$/.test(r.ghi) };
 		}
 		return { nl: g.nl, te: g.te, ghi: '' };
 	}
@@ -1511,7 +1511,7 @@ jQuery(function ($) {
 		var gs = dsGoi(), g = gs[st.g], rows = dong(), field = acf.getField($l), map = {}, giu = [];
 		if (!g) return;
 		$.each(rows, function (i, r) {
-			if (chuan(r.goi) !== chuan(g.ten) || !r.den) { giu.push(r); return; }
+			if (chuan(r.goi) !== chuan(g.ten) || !r.den || r.khoa) { giu.push(r); return; } // dòng «Khoá ngày» giữ nguyên (chị Hân 31/12/2026)
 			for (var d = r.tu; d <= r.den; d = sau(d)) if (!map[d]) map[d] = { nl: r.nl, te: r.te, ghi: r.ghi };
 		});
 		$.each(st.chon, function (d) { if (gia) map[d] = typeof gia === 'function' ? gia(d) : gia; else delete map[d]; });

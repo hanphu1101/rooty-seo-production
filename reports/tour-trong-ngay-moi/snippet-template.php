@@ -133,7 +133,12 @@ function rooty_tnd_goi( $pid ) {
 			continue;
 		}
 		$lich = array();
+		$khoa = array(); // dòng «Khoá ngày» (chị Hân 31/12/2026): không vào lịch giá, chỉ để trang chặn đặt online
 		foreach ( (array) ( $gnd[ $j ] ?? array() ) as $l ) {
+			if ( ! empty( $l['khoa'] ) ) {
+				$khoa[] = array( 'tu' => $l['tu'], 'den' => $l['den'] );
+				continue;
+			}
 			$lich[] = array( 'tu' => $l['tu'], 'den' => $l['den'], 'nl' => (int) $l['nl'], 'te' => (int) $l['te'], 'ghi' => (string) $l['ghi'] );
 		}
 		$out[] = array(
@@ -144,6 +149,7 @@ function rooty_tnd_goi( $pid ) {
 			'ghi'  => trim( wp_strip_all_tags( (string) ( $r[ 'note_' . $k ] ?? '' ) ) ),
 			'giam' => $udn && rooty_udn_la_tour_ghep( $ten ) ? 50000 : 0,
 			'lich' => $lich,
+			'khoa' => $khoa,
 			'ghep' => rooty_tnd_la_ghep( $ten ),
 		);
 	}

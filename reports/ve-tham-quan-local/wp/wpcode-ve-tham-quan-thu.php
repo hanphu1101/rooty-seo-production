@@ -2840,6 +2840,10 @@ function rooty_vtq_tao_don_ajax() {
 	if ( ( $data['submitType'] ?? '' ) === 'checkout' && rooty_sp_ngung( $pid ) ) {
 		wp_send_json_error( array( 'status' => rooty_vtq_t( 'Dịch vụ này hiện ngưng bán. Vui lòng chọn dịch vụ khác hoặc liên hệ Rooty Trip (088.606.8886) để được tư vấn.' ) ) );
 	}
+	// Ngày khoá trong «Giá theo ngày đi» (chị Hân 31/12/2026): không tạo đơn, kể cả khi ai đó vẫn gửi ngày đó lên
+	if ( ( $data['submitType'] ?? '' ) === 'checkout' && rooty_gnd_khoa( $pid, $data['typeCombo'] ?? '', $data['dateStart'] ?? '' ) ) {
+		wp_send_json_error( array( 'status' => rooty_vtq_t( 'Ngày này không nhận đặt online, vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.' ) ) );
+	}
 	if ( ( $data['submitType'] ?? '' ) !== 'checkout' || 'product' !== get_post_type( $pid ) || ! rooty_vtq_goi( $pid ) ) {
 		rooty_vtq_chan_0d( $data, $pid ); // tour / combo / vé cũ: theme tính giá, chỉ chặn đơn 0 đ
 		return; // không phải vé giao diện mới → theme xử lý
@@ -2978,6 +2982,8 @@ add_action( 'acf/init', function () {
 					array( 'key' => 'field_rtgnd_nl', 'label' => 'Người lớn (đ)', 'name' => 'nl', 'type' => 'number' ),
 					array( 'key' => 'field_rtgnd_te', 'label' => 'Trẻ em (đ)', 'name' => 'te', 'type' => 'number' ),
 					array( 'key' => 'field_rtgnd_ghi', 'label' => 'Ghi chú', 'name' => 'ghi', 'type' => 'text', 'placeholder' => 'vd: Giá mới từ 02/01/2027' ),
+					// chị Hân 31/12/2026: dòng khoá = gói này không nhận đặt online các ngày trong khoảng (bỏ qua ô giá)
+					array( 'key' => 'field_rtgnd_khoa', 'label' => 'Khoá ngày (không nhận đặt online)', 'name' => 'khoa', 'type' => 'true_false', 'ui' => 1 ),
 				) ),
 		),
 	) );
@@ -3019,9 +3025,31 @@ function rooty_gnd_theo_goi( $pid ) {
 		if ( ! $c || empty( $r['tu'] ) || ! isset( $idx[ $c ] ) ) {
 			continue;
 		}
-		$out[ $idx[ $c ] ][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'nl' => (int) $r['nl'], 'te' => (int) $r['te'], 'ghi' => trim( (string) $r['ghi'] ) );
+		$out[ $idx[ $c ] ][] = array( 'tu' => $r['tu'], 'den' => $r['den'] ?: '9999-12-31', 'nl' => (int) $r['nl'], 'te' => (int) $r['te'], 'ghi' => trim( (string) $r['ghi'] ), 'khoa' => ! empty( $r['khoa'] ) );
 	}
 	return $out;
+}
+
+/** Ngày đi (formData của theme) rơi vào dòng «Khoá ngày» của gói khách chọn → không nhận đặt online (chị Hân 31/12/2026). */
+function rooty_gnd_khoa( $pid, $combo, $ds ) {
+	$theo = $pid ? rooty_gnd_theo_goi( $pid ) : array();
+	$ds   = trim( (string) $ds );
+	$ngay = preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $ds, $x ) ? "$x[1]-$x[2]-$x[3]" : ( preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $ds, $x ) ? "$x[3]-$x[2]-$x[1]" : '' );
+	if ( ! $theo || ! $ngay ) {
+		return false;
+	}
+	$c = rooty_vtq_chuan( $combo );
+	foreach ( rooty_gnd_goi_theme( $pid ) as $i => $g ) {
+		if ( rooty_vtq_chuan( $g['ten'] ) !== $c ) {
+			continue;
+		}
+		foreach ( (array) ( $theo[ $i ] ?? array() ) as $r ) {
+			if ( $r['khoa'] && $r['tu'] <= $ngay && $ngay <= $r['den'] ) {
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 // Đơn do theme tạo (created_order_fake) → sửa tiền theo ngày đi ở shutdown, ưu tiên 5 (trước ưu đãi nhóm #87044 ưu tiên 10)
@@ -3057,7 +3085,7 @@ add_action( 'shutdown', function () {
 	$ngay = preg_match( '#^(\d{4})/(\d{2})/(\d{2})$#', $ds, $x ) ? "$x[1]-$x[2]-$x[3]" : ( preg_match( '#^(\d{2})/(\d{2})/(\d{4})$#', $ds, $x ) ? "$x[3]-$x[2]-$x[1]" : '' );
 	$ky   = null;
 	foreach ( $theo[ $i ] as $r ) {
-		if ( $ngay && $r['tu'] <= $ngay && $ngay <= $r['den'] ) {
+		if ( $ngay && ! $r['khoa'] && $r['tu'] <= $ngay && $ngay <= $r['den'] ) {
 			$ky = $r;
 			break;
 		}
@@ -3126,10 +3154,12 @@ window.addEventListener('load', function () {
 		cu = k;
 		ds.each(function (i) {
 			var t = $(this), ky = null;
-			(G[i] || []).forEach(function (r) { if (!ky && d && r.tu <= d && d <= r.den) ky = r; });
+			(G[i] || []).forEach(function (r) { if (!ky && !r.khoa && d && r.tu <= d && d <= r.den) ky = r; });
 			var nl = ky && ky.nl ? ky.nl : t.data('rt-nl'), te = ky && ky.te ? ky.te : t.data('rt-te');
 			t.attr('data-price', nl).data('price', nl === '' ? '' : Number(nl)).attr('data-price-child', te).data('price-child', te === '' ? '' : Number(te));
 			if (ky && this === act) ghi = (VI ? 'Giá ngày đi ' : 'Price for ') + d.split('-').reverse().join('/') + ': ' + (VI ? 'người lớn ' : 'adult ') + tien(nl) + (te ? (VI ? ', trẻ em ' : ', child ') + tien(te) : '') + (ky.ghi ? ' · ' + ky.ghi : '');
+			// ngày khoá của gói đang chọn (chị Hân 31/12/2026) — máy chủ cũng không tạo đơn
+			if (this === act && d && (G[i] || []).some(function (r) { return r.khoa && r.tu <= d && d <= r.den; })) ghi = VI ? 'Ngày này không nhận đặt online, vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.' : 'Online booking is not available for this date. Please choose another date or call our hotline 088.606.8886.';
 		});
 		note.text(ghi).toggle(!!ghi);
 		$('.m-tour-class .count-input').first().trigger('change');

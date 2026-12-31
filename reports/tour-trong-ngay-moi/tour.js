@@ -95,6 +95,9 @@
   };
   if (BT) ngay.min = ngaySom();
   var KHOA = T('Ngày này không còn nhận đặt online. Vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.');
+  // Ngày khoá của gói đang chọn (dòng «Khoá ngày» trong «Giá theo ngày đi», chị Hân 31/12/2026) — máy chủ cũng không tạo đơn
+  var KHOA_NGAY = T('Ngày này không nhận đặt online, vui lòng chọn ngày khác hoặc gọi hotline 088.606.8886.');
+  var khoaNgay = function () { return !!st.ngay && ((goi[st.i] || {}).khoa || []).some(function (l) { return st.ngay >= l.tu && st.ngay <= l.den; }); };
   var pm = main.querySelector('.rtt-pm'), pmf = pm.querySelector('form'), pmMsg = pm.querySelector('.rtt-msg'), pay = pm.querySelector('.rtt-pay');
   var bao = function (t, el) { el = el || msg; el.textContent = t; el.hidden = !t; };
   var laGhep = function (t) { return /gh[eé]p|join|shared|group/i.test(t || ''); };
@@ -508,7 +511,7 @@
   };
 
   Array.prototype.forEach.call(form.querySelectorAll('.rtt-goi button'), function (b) {
-    b.addEventListener('click', function () { st.i = Number(b.dataset.i); st.don = -1; st.hdv = -1; bao(''); ve(); });
+    b.addEventListener('click', function () { st.i = Number(b.dataset.i); st.don = -1; st.hdv = -1; bao(khoaNgay() ? KHOA_NGAY : ''); ve(); });
   });
   Array.prototype.forEach.call(form.querySelectorAll('.rtt-sl-i'), function (row) {
     Array.prototype.forEach.call(row.querySelectorAll('[data-b]'), function (b) {
@@ -559,7 +562,7 @@
   ngay.addEventListener('change', function () {
     if (BT) ngay.min = ngaySom();
     if (ngay.value && ngay.value < ngay.min) { st.ngay = ''; ngay.value = ''; bao(KHOA); ve(); return; }
-    st.ngay = ngay.value; bao(''); ve();
+    st.ngay = ngay.value; bao(khoaNgay() ? KHOA_NGAY : ''); ve();
   });
   ve();
 
@@ -569,6 +572,7 @@
     bao('');
     if (BT) ngay.min = ngaySom();
     if (st.ngay && st.ngay < ngay.min) { bao(KHOA); ngay.focus(); return; }
+    if (khoaNgay()) { bao(KHOA_NGAY); ngay.focus(); return; }
     if (!st.ngay) { bao(T('Vui lòng chọn ngày khởi hành.')); ngay.focus(); return; }
     var r = ve();
     if (!r.ok || r.loi) { bao(r.loi || T('Gói này cần liên hệ Rooty Trip để báo giá.')); return; }
