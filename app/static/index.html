@@ -774,6 +774,7 @@ VIEWS.tongquan = async v => {
   const card = (go, stp, big, line, p) => `<button class="kcard" data-go="${go}"><span class="stp">${stp}</span><b class="big">${big}</b><span class="meta">${line}</span>${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</button>`;
   v.innerHTML = `
     <h3 class="ph" id="kpiH0">Chỉ số SEO tháng gần nhất</h3><div id="wk0"></div><div class="cards4" id="kpi0"></div>
+    <h3 class="ph" id="smH">📬 Khách & đơn qua mail sales@</h3><div id="sm0"><div class="meta">Đang tải…</div></div>
     <div class="ph">1 · Discovery</div><div class="cards4">
       ${card('khach','B1 · Khách hàng', `${kh.length} chân dung`, `${cnt(kh,f=>f['Xác nhận']==='Đã xác nhận')} đã xác nhận · ${cnt(D('nguondl'),f=>f['Trạng thái']==='Đã phân tích')}/${D('nguondl').length} nguồn dữ liệu đã phân tích · ${ht.length} ghi nhận hành trình`, pct(cnt(kh,f=>f['Xác nhận']==='Đã xác nhận'), Math.max(kh.length,3)))}
       ${card('tukhoa','B2 · Từ khoá', `${tk.length} từ khoá`, `${cnt(tk,f=>f['Trang đích'])} đã có trang đích · ${cnt(tk,f=>f['Vị trí']>=8&&f['Vị trí']<=30)} cơ hội nhanh`, pct(cnt(tk,f=>f['Trang đích']), tk.length))}
@@ -802,11 +803,38 @@ VIEWS.tongquan = async v => {
     <pre id="nhOut" style="white-space:pre-wrap;display:none"></pre>
     <section class="logs"><h2>Nhật ký</h2><div class="loglist" id="logs"></div></section>`;
   api('GET','/api/log').then(renderLogs).catch(()=>{});  drawKPI($('#wk0'), $('#kpi0'), $('#kpiH0'));
+  drawSalesMail($('#sm0'), $('#smH'));
   $('#nhXem').onclick = async ()=>{ try{ toast('Đang soạn bản tin (đọc GSC, mất ~1 phút)…'); const r = await api('GET','/api/nhac/preview');
     $('#nhMeta').textContent = `Gửi cho ${r.email} lúc ${r.gio}:00 mỗi sáng · hẹn giờ ${r.bat?'đang bật':'đang tắt (bật bằng NHAC_BAT=1 trên Render)'}`;
     const o=$('#nhOut'); o.style.display='block'; o.textContent = r.text.replace(/\*\*/g,''); }catch(e){ toast(e.message, true); } };
   $('#nhGui').onclick = async ()=>{ try{ toast('Đang soạn và gửi…'); const r = await api('POST','/api/nhac/send'); toast(r.message); }catch(e){ toast(e.message, true); } };
 };
+/* Khách & đơn qua mail sales@ — đọc bảng «Mail khách sales@ — So sánh T…» (việc thống kê cuối tháng ghi vào) */
+async function drawSalesMail(el, head){
+  let d; try{ d = await api('GET','/api/sales-mail'); }catch(e){ el.innerHTML = `<div class="meta">${esc(e.message)}</div>`; return; }
+  if(!d.ok){ el.innerHTML = `<div class="meta">${esc(d.message)}</div>`; return; }
+  const R = d.rows, M = d.months, m = M[M.length-1], p = M[M.length-2];
+  const v = (k, mo) => Number((R[k]||{})['Tháng '+mo] || 0);
+  const n = x => Math.round(x).toLocaleString('vi-VN'), tr = x => (x/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr ₫';
+  const chg = k => p && v(k,p) ? ` · ${v(k,m)>=v(k,p)?'+':''}${Math.round((v(k,m)/v(k,p)-1)*100)}% so T${p}` : '';
+  const hoi = v('Khách hỏi qua form/mail (để tính chốt)',m), chot = v('Khách đã chốt (form/mail)',m);
+  const card = (stp, big, line) => `<div class="kcard" style="cursor:default"><span class="stp">${stp}</span><b class="big">${big}</b><span class="meta">${line}</span></div>`;
+  head.textContent = `📬 Khách & đơn qua mail sales@ · tháng ${m}`;
+  const money = k => /₫/.test(k);
+  el.innerHTML = `<div class="cards4">
+      ${card('Liên hệ', `${n(v('Lượt liên hệ',m))} lượt`, `${n(v('Khách khác nhau',m))} khách khác nhau${chg('Lượt liên hệ')}`)}
+      ${card('Đơn đặt online', `${n(v('Đơn đặt online thành công',m))} đơn`, `${tr(v('Tiền đơn online (₫)',m))}${chg('Tiền đơn online (₫)')}`)}
+      ${card('Khách Việt / nước ngoài', `${n(v('Khách Việt (khách khác nhau)',m))} / ${n(v('Khách nước ngoài (khách khác nhau)',m))}`,
+        `đơn online ${n(v('Đơn online — khách Việt',m))} / ${n(v('Đơn online — khách nước ngoài',m))} · ${tr(v('Tiền đơn online — khách Việt (₫)',m))} / ${tr(v('Tiền đơn online — khách nước ngoài (₫)',m))}`)}
+      ${card('Tỷ lệ chốt form/mail', hoi?`${(chot/hoi*100).toLocaleString('vi-VN',{maximumFractionDigits:1})}%`:'—',
+        `${n(chot)}/${n(hoi)} khách hỏi đã chốt · ${tr(v('Giá trị chốt từ form/mail (₫)',m))} · sales đánh dấu ở cột «Kết quả»`)}
+      ${card('Form & mail', `${n(v('Form đặt dịch vụ',m))} form đặt`, `${n(v('Form tư vấn',m))} form tư vấn · ${n(v('Mail khách + đại lý',m))} mail khách + đại lý gửi thẳng · ${n(v('Đơn thanh toán lỗi',m))} đơn lỗi`)}
+    </div>
+    <details class="gwrap" style="padding:0"><summary style="padding:10px 14px;cursor:pointer;font-weight:600">Số liệu từng tháng (bảng «${esc(d.table)}»)</summary>
+      <div class="tscroll"><table class="g"><thead><tr><th>Chỉ số</th>${M.map(x=>`<th class="num">T${x}</th>`).join('')}${d.year?`<th class="num">${esc(d.year)}</th>`:''}</tr></thead><tbody>
+      ${Object.keys(R).map(k=>`<tr><td>${esc(k)}</td>${M.map(x=>`<td class="num">${money(k)?tr(v(k,x)):n(v(k,x))}</td>`).join('')}${d.year?`<td class="num">${money(k)?tr(Number(R[k][d.year]||0)):n(Number(R[k][d.year]||0))}</td>`:''}</tr>`).join('')}
+      </tbody></table></div></details>`;
+}
 function renderLogs(logs){
   const el = $('#logs'); if(!el) return;
   el.innerHTML = logs.map(l=>`<div><time>${fmtTime(l.fields['Thời gian'])}</time><span>${esc(l.fields['Nội dung'])}${l.fields['Slug']?` · <span class="meta">${esc(l.fields['Slug'])}</span>`:''}</span></div>`).join('') || '<div class="empty">Chưa có nhật ký</div>';

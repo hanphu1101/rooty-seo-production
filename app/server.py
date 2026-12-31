@@ -4487,6 +4487,26 @@ def sales_leads():
     return _month_upsert(by, f"Mail sales@ ({names[0]})")
 
 
+def sales_mail_summary():
+    """Bảng «Mail khách sales@ — So sánh T…» (mỗi dòng một chỉ số, mỗi cột một tháng) cho trang Tổng quan (chỉ đọc).
+    Bảng do việc thống kê mail sales@ cuối tháng ghi (thư mục thong-ke-mail-sales của chị Hân)."""
+    if STORE.mode != "lark":
+        return {"ok": False, "message": "Mail sales@: chỉ có khi nối Lark"}
+    names = [n for n in STORE._list_tables() if n.startswith("Mail khách sales@") and "So sánh" in n]
+    if not names:
+        return {"ok": False, "message": "Không thấy bảng «Mail khách sales@ — So sánh …» trong Base của web này"}
+    rows = {}
+    for r in STORE.list(names[0]):
+        f = r["fields"]
+        name = f.get("Chỉ số")
+        name = name[0]["text"] if isinstance(name, list) and name and isinstance(name[0], dict) else name
+        if name:
+            rows[str(name)] = {k: v for k, v in f.items() if k != "Chỉ số" and v is not None}
+    months = sorted({int(m.group(1)) for v in rows.values() for k in v for m in [re.match(r"Tháng (\d+)$", k)] if m})
+    year = next((k for v in rows.values() for k in v if k.startswith("Cả năm")), "")
+    return {"ok": True, "table": names[0], "months": months, "year": year, "rows": rows}
+
+
 def google_sync(body=None):
     gsc, ga4 = google_ready()
     body = body or {}
@@ -5291,6 +5311,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(index_summary)
         if path == "/api/nhac/preview":
             return self._guard(nhac_preview)
+        if path == "/api/sales-mail":
+            return self._guard(sales_mail_summary)
         if path == "/api/loi/summary":
             return self._guard(loi_summary)
         if path == "/api/audit/export":
