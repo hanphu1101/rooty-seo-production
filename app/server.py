@@ -4512,6 +4512,24 @@ def sales_mail_summary():
     return {"ok": True, "table": names[0], "months": months, "year": year, "rows": rows}
 
 
+def _google_token():
+    key = ENV.get("GOOGLE_SA_JSON") or ENV["GOOGLE_SA_KEY"]  # nội dung JSON (Render) hoặc đường dẫn file (máy)
+    if not key.lstrip().startswith("{") and not os.path.isabs(key):
+        key = str(ROOT / key)
+    return GAPI.access_token(key)
+
+
+def ga4_auto_sync():
+    """Phần GA4 của «Đồng bộ Google» (theo tháng, phiên từ AI, khách sales@) — không gọi GSC. Chạy mỗi ngày (ga4_auto_loop)."""
+    _, ga4 = google_ready()
+    if not ga4 or STORE.mode != "lark":
+        return "bỏ qua: chưa cấu hình GA4 hoặc chưa nối Lark"
+    token, _ = _google_token()
+    STORE.setup()  # bảo đảm đủ cột của bảng Đánh giá tháng (chỉ thêm cột còn thiếu)
+    return " · ".join([_month_upsert(GAPI.ga4_months(token, cur_site()["ga4"]), "GA4 API"),
+                       _month_upsert(GAPI.ga4_ai_months(token, cur_site()["ga4"]), "GA4 AI"), sales_leads()])
+
+
 def google_sync(body=None):
     gsc, ga4 = google_ready()
     body = body or {}
@@ -4524,11 +4542,8 @@ def google_sync(body=None):
         raise StoreError("Chưa cấu hình — điền GOOGLE_SA_KEY (hoặc GOOGLE_SA_JSON) và GSC_SITE / GA4_PROPERTY vào .env rồi chạy lại server (xem app/README.md)")
 
     def job(say):
-        key = ENV.get("GOOGLE_SA_JSON") or ENV["GOOGLE_SA_KEY"]  # nội dung JSON (Render) hoặc đường dẫn file (máy)
-        if not key.lstrip().startswith("{") and not os.path.isabs(key):
-            key = str(ROOT / key)
         say("Đăng nhập Google bằng service account…")
-        token, email = GAPI.access_token(key)
+        token, email = _google_token()
         done = []
         if gsc:
             say("Lấy Search Console: theo ngày (16 tháng), trang, truy vấn, truy vấn × trang (khoảng đã chọn)…")
@@ -5937,6 +5952,22 @@ def nhac_loop():
         time.sleep(300)
 
 
+def ga4_auto_loop():
+    """Số GA4 trên thẻ Tổng quan / B10 không còn đứng yên ở ngày bấm «Đồng bộ Google» gần nhất (chị Hân 31/12/2026:
+    tháng 12 kẹt số ngày 02/12). Chạy một lần sau khi mở app, rồi mỗi ngày lúc GA4_TU_GIO giờ (giờ VN, mặc định 7). Tắt: GA4_TU_DONG=0."""
+    gio, last = int(os.environ.get("GA4_TU_GIO") or ENV.get("GA4_TU_GIO") or 7), None
+    time.sleep(60)  # để app mở xong, bộ nhớ tạm nạp xong
+    while True:
+        now = _dt.datetime.now(VN)
+        if last is None or (now.hour == gio and last != now.date()):
+            last = now.date()
+            try:
+                log("Tự đồng bộ GA4: " + ga4_auto_sync())
+            except Exception as e:
+                print("Tự đồng bộ GA4 lỗi:", e)
+        time.sleep(600)
+
+
 def main():
     try:
         n = sync_hoso()
@@ -5965,6 +5996,8 @@ def main():
     except StoreError as e:
         print("Bỏ qua điền «Cần sửa gì»:", e)
     threading.Thread(target=algo_auto_refresh, daemon=True).start()   # tin thuật toán Google: tự lấy lại mỗi 24 giờ
+    if (os.environ.get("GA4_TU_DONG") or ENV.get("GA4_TU_DONG") or "1") != "0":
+        threading.Thread(target=in_site(ga4_auto_loop), daemon=True).start()   # số GA4 theo tháng: tự lấy lại mỗi ngày
     if _nhac_cfg()["bat"]:
         threading.Thread(target=nhac_loop, daemon=True).start()       # bản tin sáng qua Lark (chỉ bật trên Render)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
