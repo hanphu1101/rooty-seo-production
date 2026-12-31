@@ -25,7 +25,23 @@ Cách sửa: CMS bản tiếng Việt, gồm ô «Giá theo ngày đi» (tour gh
 
 Tour Kiss of the Sea (25025): đã có người khác cập nhật trước, gồm giá ghép 1.400.000 và dòng +20% cho 01/01, Tết, 30/04, 01/09. Em lỡ thêm 3 dòng trùng rồi đã gỡ lại.
 
-## Chưa làm, kèm lý do
+## Làm thêm chiều 31/12/2026 (chị Hân trả lời: CT3 = trang người lần đầu; Tết 05/02–10/02)
+
+- **Tết, 11 tour trong ngày:** cả dòng tour ghép và tour riêng nay kết thúc ngày 10/02/2027 (trước là 15/02). Dòng tour riêng bắt đầu 05/02. Đã kiểm lại: không còn ngày 15/02.
+- **Giá gạch:** Symphony (64237) và Kiss (25025) đã là 1.450.000 từ trước, Cáp treo Hòn Thơm (31814) đã là 1.440.000.
+- **CT3, trang «Tour 3N2Đ cho người lần đầu» (18332):**
+  - 2 gói cũ không có giá → 4 bậc ghép: 1–5 khách 4.500.000 · 6–10 khách 4.300.000 · 11–15 khách 4.200.000 · trên 15 khách 4.100.000. Giữ gói VIP.
+  - Giá «từ» 3.699.000 → 4.100.000.
+  - Trẻ em 75%, bật tính lũy tiến (ô CMS ghi «vd CT3»).
+  - Thêm Tết 05–10/02 +20%. Ngày 01/01 +20% đã có từ trước.
+  - Bản dịch của trang này vẫn có 3 tên gói cũ, cần xem lại.
+- **CT7–CT10 (80728, 80794, 80975, 80976):** giá đã đúng bảng mail. Ghi chú gói «Ghép (01/10 - 31/12)» → «Ghép · khởi hành từ 01/01/2027». Thêm Tết 05–10/02 +20%. Ngày 01/01 +20% đã có từ trước.
+- **CT1, CT2, CT4, CT5, CT6:** chính là 2 gói cũ «Gói (1)», «Gói (2)» trên trang 18332, đã thay bằng CT3.
+- **VAT ở khung đặt tour:**
+  - Snippet #88097: thêm bản dịch «Đã gồm VAT» cho 5 ngôn ngữ.
+  - Ô «Ghi chú VAT» của 9 tour (514, 30393, 64237, 12496, 31893, 85570, 31814, 79728, 509) đổi từ «Đã gồm VAT 8%» sang «Đã gồm VAT».
+
+## Chưa làm, kèm lý do (cập nhật)
 
 1. **Khoá 05–06/02/2027 cho tour ghép:** CMS chưa có ô khoá ngày cho tour ghép, cần thêm code vào snippet #87722 / #88097.
 2. **Nemo ngày 01/01/2027 «Liên hệ, không nhận đặt»:** cũng cần ô khoá ngày. Hiện ngày 01/01 vẫn tính giá 2026: 1.900.000 / 2.000.000 / 26.000.000.
