@@ -1098,10 +1098,12 @@ function rooty_tnd_form() {
 /* Tour riêng: theme tạo đơn theo giá ô «Loại gói dịch vụ» (gói riêng để trống = 0đ, bị chốt chặn đơn 0đ) →
    trong lúc tạo đơn, gói riêng mang đơn giá tạm theo bảng giá; shutdown sửa lại số tiền chính xác. */
 add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id ) {
+	static $dang = false; // bản dịch: rooty_tnd_la_ghep → rooty_tnd_goi đọc lại ô này → gọi lại bộ lọc, lặp vô tận → 503 khi đặt tour bản dịch (31/12/2026)
 	$d = rooty_tnd_form();
-	if ( ! $d || ! is_array( $v ) || (int) ( $d['proId'] ?? 0 ) !== (int) $post_id || ! rooty_tnd_la( $post_id ) ) {
+	if ( $dang || ! $d || ! is_array( $v ) || (int) ( $d['proId'] ?? 0 ) !== (int) $post_id || ! rooty_tnd_la( $post_id ) ) {
 		return $v;
 	}
+	$dang = true;
 	$k = 'type_product_tour';
 	foreach ( $v as $i => $r ) {
 		if ( ! is_array( $r ) || rooty_tnd_la_ghep( $r[ 'title_' . $k ] ?? '', $post_id ) || rooty_vtq_chuan_tnd( $r[ 'title_' . $k ] ?? '' ) !== rooty_vtq_chuan_tnd( $d['typeCombo'] ?? '' ) ) {
@@ -1115,6 +1117,7 @@ add_filter( 'acf/format_value/name=type_product_tour', function ( $v, $post_id )
 			$v[ $i ][ 'price_surcharge_' . $k ] = 0;
 		}
 	}
+	$dang = false;
 	return $v;
 }, 20, 2 );
 
