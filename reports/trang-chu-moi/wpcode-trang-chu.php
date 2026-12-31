@@ -239,7 +239,7 @@ function rooty_tc_d() {
 	foreach ( (array) get_field( 'home_paper_slider', $p ) as $r ) {
 		$id = is_array( $r ) ? ( $r['home_paper_slider_logo'] ?? 0 ) : 0;
 		$id = is_array( $id ) ? (int) ( $id['ID'] ?? 0 ) : (int) $id;
-		$u  = rooty_tc_anh( $id, 'medium' );
+		$u  = rooty_tc_anh( $id, '282x282' ); // logo hiện cao 34px; ảnh gốc PNG 160–270 KB, bản 282px 9–30 KB (chị Hân 31/12/2026)
 		if ( $u && ! in_array( $u, array_column( $d['press_logos'], 'img' ), true ) ) {
 			$d['press_logos'][] = array( 'img' => $u, 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
 		}
