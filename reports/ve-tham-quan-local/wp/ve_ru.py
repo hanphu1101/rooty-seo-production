@@ -713,4 +713,12 @@ UI = {
         'Не удалось отправить данные бронирования. Проверьте поля в открывшейся форме.',
     'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.': 'Не удалось создать бронирование. Нажмите «Оплатить» ещё раз или позвоните / WhatsApp +84 886 068 886 — Rooty Trip забронирует место.',
     'Gói không bán vào ngày đã chọn': 'Пакет недоступен в выбранную дату',
+    "Chọn cách thanh toán": "Выберите способ оплаты",
+    "Thẻ qua OnePay": "Карта через OnePay",
+    "+3% phí thanh toán": "+3% комиссия",
+    "ATM nội địa": "Вьетнамская карта ATM",
+    "Chuyển khoản ngân hàng": "Банковский перевод",
+    "Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.": "Сканируйте VietQR. Подтверждение после поступления оплаты в Rooty Trip.",
+    "Phí thanh toán OnePay (3%)": "Комиссия OnePay (3%)",
+    "Chọn ngày từ {a} đến {b}.": "Выберите дату с {a} по {b}.",
 }

@@ -818,6 +818,25 @@
 .rt-ticket-detail .rt-tom-ngay { color: #31827b; }
 .rt-ticket-detail .rt-tom p { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0; font-size: 14px; color: #122226; }
 .rt-ticket-detail .rt-tom p strong { font-weight: 700; white-space: nowrap; }
+/* Chọn cách thanh toán (như popup Tour trong ngày, chị Hân 31/12/2026) */
+.rt-ticket-detail .rt-tom-phi { color: #64748b; }
+.rt-ticket-detail .rt-tt { border: 1px solid #ece7dc; background: #fffdf8; border-radius: 14px; padding: 12px; display: grid; gap: 8px; margin: 4px 0 0; }
+.rt-ticket-detail .rt-tt-t { margin: 0; font-size: 14.5px; font-weight: 800; color: #0f172a; }
+.rt-ticket-detail .rt-tt-o { display: grid; grid-template-columns: 18px 1fr; gap: 4px 10px; align-items: start; border: 1px solid #d6d3cc; border-radius: 12px; padding: 10px 12px; background: #fff; cursor: pointer; margin: 0; }
+.rt-ticket-detail .rt-tt-o:has(input:checked) { border: 2px solid #1e293b; padding: 9px 11px; }
+.rt-ticket-detail .rt-tt-o input { width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: #1e293b; grid-row: span 2; min-height: 0; box-shadow: none; }
+.rt-ticket-detail .rt-tt-ten { font-size: 14px; font-weight: 700; color: #0f172a; }
+.rt-ticket-detail .rt-tt-ten small { font-weight: 500; color: #64748b; font-size: 11.5px; margin-left: 4px; }
+.rt-ticket-detail .rt-tt-phu { font-size: 12px; color: #64748b; line-height: 1.45; }
+.rt-ticket-detail .rt-tt-the { display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-ticket-detail .rt-tt-the span { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; font: 800 10.5px/1 system-ui, sans-serif; color: #0f172a; }
+.rt-ticket-detail .rt-tt-the .visa { color: #1a1f71; font-style: italic; font-size: 11.5px; }
+.rt-ticket-detail .rt-tt-the .jcb { color: #0b7a3e; }
+.rt-ticket-detail .rt-tt-the .amex { background: #2e77bb; color: #fff; border-color: #2e77bb; font-size: 9px; }
+.rt-ticket-detail .rt-tt-the .mc { gap: 0; padding: 0 7px; }
+.rt-ticket-detail .rt-tt-the .mc i { width: 12px; height: 12px; border-radius: 50%; background: #eb001b; display: block; }
+.rt-ticket-detail .rt-tt-the .mc i + i { background: #f79e1b; margin-left: -5px; opacity: .9; }
+.rt-ticket-detail .rt-tt-the .atm { font: 600 11px/1 'Be Vietnam Pro', system-ui, sans-serif; }
 
 /* Ngưng bán (ô CMS tab ①) */
 .rt-ticket-v2 .rt-ngung{color:#b42318}

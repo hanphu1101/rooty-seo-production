@@ -106,6 +106,7 @@ function rooty_vtq_bang( $ngu ) {
 			'{w} gói này không bán (chỉ bán {t}). Vui lòng chọn ngày khác.' => 'This package is not available on {w} (only {t}). Please choose another date.',
 			'Ngày sử dụng: {w}, {d}' => 'Date of visit: {w}, {d}', ' · giá áp dụng {k}' => ' · price valid {k}', 'từ {d}' => 'from {d}',
 			'Chọn ngày sử dụng trước' => 'Choose a date first',
+			'Chọn cách thanh toán' => 'Choose a payment method', 'Thẻ qua OnePay' => 'Card via OnePay', '+3% phí thanh toán' => '+3% payment fee', 'ATM nội địa' => 'Vietnam ATM card', 'Chuyển khoản ngân hàng' => 'Bank transfer', 'Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.' => 'Scan VietQR. Confirmed once Rooty Trip receives the payment.', 'Phí thanh toán OnePay (3%)' => 'OnePay payment fee (3%)', 'Chọn ngày từ {a} đến {b}.' => 'Please choose a date from {a} to {b}.',
 			'Đang chuyển sang trang thanh toán…' => 'Taking you to payment…',
 			'Vui lòng bấm xác minh bên dưới, hệ thống sẽ tự chuyển sang thanh toán.' => 'Please complete the check below; you will be taken to payment automatically.',
 			'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.' => 'Your booking details could not be sent. Please check the fields in the form that just opened.',
@@ -1083,6 +1084,11 @@ function rooty_vtq_chi_tiet( $pid, $goi ) {
 			. '<label><span class="rt-sr">' . rooty_vtq_t( 'Họ và tên khách đặt' ) . '</span><input type="text" name="name" placeholder="' . esc_attr( rooty_vtq_chu( 'ten', 'Họ và tên khách đặt *' ) ) . '" autocomplete="name" required></label>'
 			. '<label><span class="rt-sr">' . rooty_vtq_t( 'Số điện thoại nhận vé' ) . '</span><input type="tel" name="phone" placeholder="' . esc_attr( rooty_vtq_chu( 'sdt', 'Số điện thoại / Zalo *' ) ) . '" autocomplete="tel" inputmode="tel" pattern="[0-9 +.()-]{9,}" required></label></div>'
 			. '<label><span class="rt-sr">' . rooty_vtq_t( 'Email nhận vé điện tử QR' ) . '</span><input type="email" name="email" placeholder="' . esc_attr( rooty_vtq_chu( 'email', 'Email nhận vé QR *' ) ) . '" autocomplete="email" required></label>'
+			// Chọn cách thanh toán như popup Tour trong ngày (chị Hân 31/12/2026)
+			. '<div class="rt-tt"><p class="rt-tt-t">' . rooty_vtq_t( 'Chọn cách thanh toán' ) . '</p>'
+			. '<label class="rt-tt-o"><input type="radio" name="cach_tt" value="onepay" checked><span class="rt-tt-ten">' . rooty_vtq_t( 'Thẻ qua OnePay' ) . '<small>' . rooty_vtq_t( '+3% phí thanh toán' ) . '</small></span>'
+			. '<span class="rt-tt-the"><span class="visa">VISA</span><span class="mc"><i></i><i></i></span><span class="jcb">JCB</span><span class="amex">AMEX</span><span class="atm">' . rooty_vtq_t( 'ATM nội địa' ) . '</span></span></label>'
+			. '<label class="rt-tt-o"><input type="radio" name="cach_tt" value="bacs"><span class="rt-tt-ten">' . rooty_vtq_t( 'Chuyển khoản ngân hàng' ) . '</span><span class="rt-tt-phu">' . rooty_vtq_t( 'Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.' ) . '</span></label></div>'
 			. '<div class="rt-total"><span>' . esc_html( rooty_vtq_chu( 'tong', 'Tổng tiền thanh toán:' ) ) . '</span><output aria-live="polite">' . rooty_vtq_tien( $r['nl'] ) . '</output></div>'
 			. '<button type="submit" class="rt-btn rt-pay">' . esc_html( rooty_vtq_chu( 'tt', 'Thanh toán ngay' ) ) . '</button>'
 			. '<div class="rt-human" hidden></div><p class="rt-pay-msg" role="status" aria-live="polite" hidden></p>'
@@ -1301,6 +1307,8 @@ document.addEventListener('rt:checkout', function (e) {
 		$("[data-name='your-tel'] input").val(d.phone);
 		$("[data-name='your-email'] input").val(d.email);
 		pay.disabled = true;
+		// Cách thanh toán khách chọn → trang thanh toán của đơn tự chọn đúng cách và chuyển tiếp (WPCode #89528), giữ 10 phút
+		if (book.elements.cach_tt) document.cookie = 'rtt_tt=' + book.elements.cach_tt.value + ';path=/;max-age=600;SameSite=Lax';
 		bao(chu.di);
 		popup.classList.remove('open');
 		$(bridge).trigger('click');

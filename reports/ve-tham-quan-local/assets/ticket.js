@@ -314,15 +314,15 @@
       });
       return ky;
     };
-    var setDate = function (iso, fromInput) {
+    var setDate = function (iso, fromInput, giuO) {
       date = iso;
       Array.prototype.forEach.call(pills, function (p) { p.setAttribute('aria-pressed', !fromInput && p.dataset.date === iso ? 'true' : 'false'); });
       input.classList.toggle('is-on', !!iso);
-      input.value = iso || '';
+      if (!giuO) input.value = iso || ''; // đang gõ tay ngày chưa hợp lệ: giữ chữ khách đang gõ
       blocked = !!(iso && thu && thu.indexOf(new Date(iso + 'T00:00:00Z').getUTCDay()) < 0);
       var ky = applyPrices(iso);
       dateNote.classList.toggle('is-err', blocked);
-      dateNote.textContent = !iso ? (hanDat || T('Chưa chọn ngày sử dụng.'))
+      dateNote.textContent = !iso ? (giuO ? T('Chọn ngày từ {a} đến {b}.', { a: vnDate(earliest), b: vnDate(input.max) }) : hanDat || T('Chưa chọn ngày sử dụng.'))
         : blocked ? T('{w} gói này không bán (chỉ bán {t}). Vui lòng chọn ngày khác.', { w: weekday(iso), t: pack.dataset.thuChu })
         : T('Ngày sử dụng: {w}, {d}', { w: weekday(iso), d: vnDate(iso) })
           + (ky ? T(' · giá áp dụng {k}', { k: ky.den === '9999-12-31' ? T('từ {d}', { d: vnDate(ky.tu) }) : vnDate(ky.tu) + '–' + vnDate(ky.den) }) + (ky.ghi ? ' (' + ky.ghi + ')' : '') : '');
@@ -331,10 +331,12 @@
     Array.prototype.forEach.call(pills, function (p) {
       p.addEventListener('click', function () { setDate(p.dataset.date, false); });
     });
+    // Gõ tay: trình duyệt báo «đổi» cả lúc năm còn gõ dở (0002…) → trước đây ô bị xoá trắng, không gõ được ngày (chị Hân 31/12/2026)
     input.addEventListener('change', function () {
-      if (input.value && input.value >= earliest) setDate(input.value, true);
-      else setDate(null, false);
+      if (input.value && input.value >= earliest && input.value <= input.max) setDate(input.value, true);
+      else setDate(null, true, !!input.value);
     });
+    input.addEventListener('blur', function () { if (!date && input.value) input.value = ''; });
 
     // Bộ tăng giảm số lượng
     var rows = Array.prototype.slice.call(book.querySelectorAll('.rt-qty'));
@@ -382,13 +384,16 @@
     };
     function update() {
       var people = rows.reduce(function (s, row) { return s + qty[row.dataset.type]; }, 0);
-      total.textContent = dong(sum());
+      // Chọn cách thanh toán (chị Hân 31/12/2026): OnePay cộng 3% phí vào tóm tắt + tổng; trang thanh toán của đơn tự chọn đúng cách (#89528)
+      var op = book.elements.cach_tt && book.elements.cach_tt.value === 'onepay', phi = op ? Math.round(sum() * 0.03) : 0;
+      total.textContent = dong(sum() + phi);
       var dong_tom = rows.filter(function (row) { return row.dataset.price !== '' && qty[row.dataset.type] > 0; }).map(function (row) {
         var k = row.dataset.type, n = qty[k];
         return '<p><span>' + n + 'x ' + (TEN_KHACH[k] || k) + '</span><strong>' + dong(n * Number(row.dataset.price)) + '</strong></p>';
       });
       tom.innerHTML = '<div class="rt-tom-dau"><span>' + T('Tóm tắt đơn hàng') + '</span><span class="rt-tom-ngay">'
-        + (date ? T('Ngày: {d}', { d: vnDate(date) }) : T('Chưa chọn ngày')) + '</span></div>' + dong_tom.join('');
+        + (date ? T('Ngày: {d}', { d: vnDate(date) }) : T('Chưa chọn ngày')) + '</span></div>' + dong_tom.join('')
+        + (phi ? '<p class="rt-tom-phi"><span>' + T('Phí thanh toán OnePay (3%)') + '</span><strong>+' + dong(phi) + '</strong></p>' : '');
       tom.hidden = !dong_tom.length;
       pay.disabled = !date || blocked || people < 1;
       pay.title = !date ? T('Chọn ngày sử dụng trước') : blocked ? T('Gói không bán vào ngày đã chọn') : '';
@@ -428,6 +433,7 @@
       preview.hidden = false;
     });
 
+    [].forEach.call(book.querySelectorAll('input[name="cach_tt"]'), function (o) { o.addEventListener('change', update); });
     update();
   });
 

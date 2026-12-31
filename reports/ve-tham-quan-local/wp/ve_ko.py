@@ -703,4 +703,12 @@ UI = {
     'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.': '예약 정보를 보내지 못했습니다. 방금 열린 창의 입력란을 다시 확인해 주세요.',
     'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.': '예약을 생성하지 못했습니다. «지금 결제»를 다시 누르시거나 +84 886 068 886 으로 전화 / WhatsApp 주시면 Rooty Trip이 자리를 잡아 드립니다.',
     'Gói không bán vào ngày đã chọn': '선택한 날짜에는 판매하지 않는 패키지입니다',
+    "Chọn cách thanh toán": "결제 방법 선택",
+    "Thẻ qua OnePay": "OnePay 카드 결제",
+    "+3% phí thanh toán": "+3% 결제 수수료",
+    "ATM nội địa": "베트남 ATM 카드",
+    "Chuyển khoản ngân hàng": "계좌 이체",
+    "Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.": "VietQR을 스캔하세요. Rooty Trip이 입금을 확인하면 확정됩니다.",
+    "Phí thanh toán OnePay (3%)": "OnePay 결제 수수료 (3%)",
+    "Chọn ngày từ {a} đến {b}.": "{a}부터 {b}까지의 날짜를 선택해 주세요.",
 }

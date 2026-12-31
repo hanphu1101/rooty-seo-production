@@ -614,4 +614,12 @@ UI = {
     'Chưa gửi được thông tin đặt vé. Vui lòng kiểm tra lại các ô trong khung vừa mở.': '予約情報を送信できませんでした。開いたフォームの各項目をご確認ください。',
     'Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886 để Rooty Trip giữ chỗ.': '予約を作成できませんでした。「今すぐ支払う」をもう一度押すか、+84 886 068 886 にお電話 / WhatsApp ください。Rooty Trip がお席を確保します。',
     'Gói không bán vào ngày đã chọn': '選択した日には販売していません',
+    "Chọn cách thanh toán": "お支払い方法を選択",
+    "Thẻ qua OnePay": "OnePay カード決済",
+    "+3% phí thanh toán": "+3% 決済手数料",
+    "ATM nội địa": "ベトナム ATM カード",
+    "Chuyển khoản ngân hàng": "銀行振込",
+    "Quét VietQR. Xác nhận khi Rooty Trip nhận được tiền.": "VietQR をスキャン。Rooty Trip が入金を確認後に確定します。",
+    "Phí thanh toán OnePay (3%)": "OnePay 決済手数料 (3%)",
+    "Chọn ngày từ {a} đến {b}.": "{a}〜{b} の日付を選択してください。",
 }

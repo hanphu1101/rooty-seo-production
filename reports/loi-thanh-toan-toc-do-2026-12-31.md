@@ -33,10 +33,18 @@
 - **Vì sao email đặt vé cáp treo bản EN lúc 04:51 không có đơn:** không có đơn WooCommerce nào trong khoảng 30/12 22:01 – 31/12 09:55. Trang vé chỉ chờ máy chủ tạo đơn **15 giây**. Quá thời gian đó (web chậm) hoặc máy chủ lỗi thì trang **mở lại khung CF7 cũ của theme** để khách tự điền. Khách điền và gửi (lời nhắn «please contact me via email» do khách tự gõ) → chỉ có email, không có đơn, không sang thanh toán. Thử gọi bước tạo đơn của bản EN với đúng dữ liệu đó (3 × 1.170.000, 02/01/2027): máy chủ tạo đơn bình thường (#89549, 3.510.000đ). Đơn thử đã vào thùng rác.
 - **Sửa (#87722, áp cho cả 6 ngôn ngữ):** chờ tạo đơn tới 60 giây. Không tạo được đơn thì **không mở khung CF7 cũ**, mà giữ trang, báo «Chưa tạo được đơn đặt vé. Vui lòng bấm lại «Thanh toán ngay» hoặc gọi / Zalo 088.606.8886…» (đã dịch EN / KO / ZH / RU / JA). Cách này giống tour trong ngày (chị Hân 30/12/2026). Nếu đã có đơn mà form CF7 ẩn báo thiếu ô, trang vẫn mở khung để khách sửa; gửi xong khách vẫn sang trang thanh toán của đơn.
 - **Kiểm:** sau khi xoá cache, cả 6 trang vé cáp treo (VI / EN / KO / ZH / RU / JA) đều có code mới và câu báo đúng ngôn ngữ. Trang EN không có lỗi JS.
-- **Chưa làm (cần chị quyết):** trang vé chưa có bước chọn OnePay / chuyển khoản trong popup như tour trong ngày. Bước này mới duyệt cho tour trong ngày (30/12/2026). Nếu chị muốn trang vé cũng vậy thì đó là một việc riêng.
+- Bước chọn OnePay / chuyển khoản cho trang vé: đã làm theo yêu cầu chị Hân, xem mục 5.
 
 ## 4. Trang danh mục Tour trong ngày lỗi font tên tour — **PASS**
 
 - **Nguyên nhân:** CSS trang danh mục (#88097, `rt-dm-css`) khai font `'Be Vietnam Pro'` nhưng không nạp font này. Chỉ CSS của trang chi tiết tour có `@import` Google Fonts. Vì vậy tên tour (`.sp-title`, chữ đậm 700) hiện bằng font dự phòng của máy. Lỗi này không liên quan WP Rocket hay việc web chậm.
 - **Sửa:** thêm `<link id="rt-dm-font">` nạp Be Vietnam Pro 400–800 ngay trước CSS trang danh mục.
 - **Kiểm:** sau khi xoá cache, cả 6 trang danh mục (VI / EN / KO / ZH / RU / JA) đều có thẻ nạp font. Trên trang VI, trình duyệt đã tải đủ các độ đậm 400–800, và tên tour hiện đúng Be Vietnam Pro.
+
+## 5. Trang vé: chọn cách thanh toán + lỗi chọn ngày — **PASS (đã kiểm trên trang thật, chưa đặt thật)**
+
+- **Lỗi chọn ngày (đã tái hiện):** gõ tay ngày vào ô (vd 05/02/2027) thì trình duyệt báo «đổi» cả lúc năm còn gõ dở (0002…). Code thấy ngày nhỏ hơn hôm nay nên **xoá trắng ô**, ô hiện «dd/mm/0027» và không chọn được ngày. Chọn bằng nút «Hôm nay / Ngày mai» thì vẫn bình thường.
+- **Sửa (#87722):** lúc ngày chưa hợp lệ thì giữ nguyên chữ khách đang gõ, chỉ bỏ chọn ngày và báo «Chọn ngày từ … đến …». Rời ô mà ngày vẫn sai thì mới xoá. Đã kiểm trên trang vé cáp treo: gõ 05/02/2027 → nhận đúng ngày, giá 2027 áp đúng.
+- **Chọn cách thanh toán (giống popup Tour trong ngày):** trong khung đặt vé có thêm «Chọn cách thanh toán», gồm OnePay (+3% phí) và Chuyển khoản ngân hàng (VietQR). Chọn OnePay thì tóm tắt có dòng «Phí thanh toán OnePay (3%)» và tổng tiền cộng phí. Chọn chuyển khoản thì không có phí. Khi bấm «Thanh toán ngay», lựa chọn ghi vào cookie  (10 phút) → trang thanh toán của đơn (#89528) tự chọn đúng cách và chuyển tiếp. Tiền gửi lên máy chủ vẫn là tiền vé chưa có phí; phí 3% do plugin phí cộng ở trang thanh toán.
+- **Kiểm:** cả 6 trang vé cáp treo (VI / EN / KO / ZH / RU / JA) đều có khối chọn thanh toán đúng ngôn ngữ và có lệnh ghi cookie. Trên trang VI: OnePay 390.000đ → +11.700đ; chuyển khoản → không phí.
+- **NOT TESTED:** chưa bấm «Thanh toán ngay» thật, vì bấm sẽ tạo đơn và gửi email cho sales.
