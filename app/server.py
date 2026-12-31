@@ -4469,20 +4469,25 @@ def sales_leads():
     names = [n for n in STORE._list_tables() if n.startswith("Mail khách sales@") and "So sánh" not in n]
     if not names:
         return "Mail sales@: không thấy bảng «Mail khách sales@ — …» trong Base"
-    cnt = {}
+    cnt, vn = {}, {}
     for r in STORE.list(names[0]):
         f = r["fields"]
-        kind, ts = f.get("Nguồn"), f.get("Ngày gửi")
+        kind, ts, nhom = f.get("Nguồn"), f.get("Ngày gửi"), f.get("Khách Việt / nước ngoài")
         kind = kind[0] if isinstance(kind, list) else kind
+        nhom = nhom[0] if isinstance(nhom, list) else nhom
         if kind not in SALES_KINDS or not ts:
             continue
         m = time.strftime("%Y-%m", time.localtime(int(ts) / 1000))
         cnt.setdefault(m, {k: 0 for k in SALES_KINDS})[kind] += 1
+        vn.setdefault(m, {"Việt Nam": 0, "Nước ngoài": 0})
+        if nhom in vn[m]:
+            vn[m][nhom] += 1
     phien = {r["fields"].get("Tháng"): r["fields"].get("Phiên (mọi kênh)") for r in STORE.list(_tname("danhgia"))}
     by = {}
     for m, c in cnt.items():
         total = sum(c.values())
         by[m] = {"Khách đăng ký sales@": total, "Đặt dịch vụ / tư vấn / đơn online / email khách": " / ".join(str(c[k]) for k in SALES_KINDS),
+                 "Khách Việt / nước ngoài (sales@)": f"Khách Việt {vn[m]['Việt Nam']} · nước ngoài {vn[m]['Nước ngoài']}" if any(vn[m].values()) else None,
                  "Tỷ lệ đăng ký %": round(total / phien[m] * 100, 2) if phien.get(m) else None}
     return _month_upsert(by, f"Mail sales@ ({names[0]})")
 
