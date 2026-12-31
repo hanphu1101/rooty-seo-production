@@ -5,7 +5,7 @@
   var X = window.RT_DV_XE || {}, N = X.nhom || [];
   if (!N.length || typeof VEHICLE_PRICING === 'undefined') return;
   var XE = [{ id: '7', label: 'Xe 7 chỗ (Xpander)' }, { id: '16', label: 'Xe 16 chỗ (Hyundai Solati / Ford)' }, { id: '29', label: 'Xe 29 chỗ (Thaco)' }, { id: '45', label: 'Xe 45 chỗ (Thaco)' }];
-  var ICON = ['plane-landing', 'ship', 'map', 'map-pin', 'ferris-wheel', 'map-pin', 'mountain', 'map-pin', 'gauge'];
+  var ICON = ['plane-landing', 'ship', 'ship', 'map', 'map-pin', 'ferris-wheel', 'map-pin', 'mountain', 'map-pin', 'gauge'];
   Object.keys(VEHICLE_PRICING).forEach(function (k) { delete VEHICLE_PRICING[k]; });
   N.forEach(function (n, i) {
     var routes = {};

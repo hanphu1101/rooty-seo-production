@@ -1822,9 +1822,9 @@ function rooty_dv_xe_mau() {
 	if ( null === $m ) {
 		$m = json_decode( <<<'RTDV'
 {
- "_nguon": "wiki NCC.4 · sheet «Giá xe Cty từ 1.1.2027» (Giá xe Công ty – 1 giá duy nhất, khách đi từ 01/01/2027), đọc 26/12/2026",
+ "_nguon": "wiki NCC.4 · sheet «Giá xe Cty từ 1.1.2027» (Giá xe Công ty – 1 giá duy nhất, khách đi từ 01/01/2027), đọc 26/12/2026, cập nhật theo bảng sửa 30/12/2026 (đọc 31/12/2026)",
  "ap_dung_tu": "2027-01-01",
- "ghi_chung": "Cước tạm tính theo bảng giá xe công ty, áp dụng ngày đi từ 01/01/2027. Chưa gồm tip tài xế và phụ thu đón trước 6h / sau 22h (xe 7–16 chỗ 100.000đ/giờ, xe 29–45 chỗ 200.000đ/giờ). Khu đón ngoài bảng hoặc hết xe công ty: Rooty báo giá lại. Đặt xe là gửi yêu cầu — Rooty xác nhận giá và giờ đón.",
+ "ghi_chung": "Cước tạm tính theo bảng giá xe công ty, áp dụng ngày đi từ 01/01/2027. Chưa gồm tip tài xế và phụ thu đón trước 6h (xe 7–16 chỗ 100.000đ/giờ, xe 29–45 chỗ 200.000đ/giờ) hoặc sau 22h (mọi loại xe 200.000đ/giờ). Một ngày xe đi nhiều chặng: tổng cước không quá giá trần 1 ngày — xe 7 chỗ 1.550.000đ · 16 chỗ 1.700.000đ · 29 chỗ 3.200.000đ · 45 chỗ 4.500.000đ. Tour đảo có chờ xem pháo hoa, xe 34 / 35 chỗ, khu đón ngoài bảng hoặc hết xe công ty: Rooty báo giá riêng. Đặt xe là gửi yêu cầu — Rooty xác nhận giá và giờ đón.",
  "nhom": [
   {
    "ten": "Đón / tiễn sân bay, bến tàu (1 lượt)",
@@ -1939,6 +1939,62 @@ function rooty_dv_xe_mau() {
    ]
   },
   {
+   "ten": "Nam Đảo · đi cano / cáp treo (1 chiều)",
+   "don_vi": "chuyến",
+   "ghi": "1 chiều = đưa đi, không chờ.",
+   "dong": [
+    {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 550000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 1850000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 550000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 1850000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 650000,
+     "g16": 800000,
+     "g29": 1550000,
+     "g45": 2400000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 750000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 2400000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 850000,
+     "g16": 1100000,
+     "g29": 1950000,
+     "g45": 3000000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 550000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 1850000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 700000,
+     "g16": 1000000,
+     "g29": 1600000,
+     "g45": 2400000
+    }
+   ]
+  },
+  {
    "ten": "Nam Đảo · land tour đường bộ (2 chiều)",
    "don_vi": "chuyến",
    "ghi": "",
@@ -2000,32 +2056,53 @@ function rooty_dv_xe_mau() {
    "ghi": "1 chiều = đưa đi, không chờ.",
    "dong": [
     {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 750000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Bãi Trường",
+     "g7": 750000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 2050000
+    },
+    {
      "khu": "Ông Lang",
      "g7": 750000,
      "g16": 800000,
      "g29": 1550000,
-     "g45": 0
+     "g45": 2400000
     },
     {
      "khu": "Cửa Cạn",
      "g7": 750000,
      "g16": 1000000,
      "g29": 1600000,
-     "g45": 0
+     "g45": 2400000
     },
     {
      "khu": "Bắc đảo (Vinpearl)",
      "g7": 850000,
      "g16": 1150000,
      "g29": 1950000,
-     "g45": 0
+     "g45": 3000000
+    },
+    {
+     "khu": "Nam Đảo",
+     "g7": 750000,
+     "g16": 800000,
+     "g29": 1300000,
+     "g45": 2050000
     },
     {
      "khu": "Hàm Ninh, Cây Sao",
      "g7": 850000,
      "g16": 1000000,
      "g29": 1600000,
-     "g45": 0
+     "g45": 2400000
     }
    ]
   },
@@ -2091,10 +2168,38 @@ function rooty_dv_xe_mau() {
    "ghi": "",
    "dong": [
     {
+     "khu": "Dương Đông (trung tâm)",
+     "g7": 650000,
+     "g16": 850000,
+     "g29": 1450000,
+     "g45": 2050000
+    },
+    {
      "khu": "Bãi Trường",
      "g7": 750000,
      "g16": 1050000,
      "g29": 1600000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Ông Lang",
+     "g7": 650000,
+     "g16": 850000,
+     "g29": 1450000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Cửa Cạn",
+     "g7": 650000,
+     "g16": 800000,
+     "g29": 1450000,
+     "g45": 2050000
+    },
+    {
+     "khu": "Bắc đảo (Vinpearl)",
+     "g7": 650000,
+     "g16": 800000,
+     "g29": 1450000,
      "g45": 2050000
     },
     {
@@ -2103,6 +2208,13 @@ function rooty_dv_xe_mau() {
      "g16": 1150000,
      "g29": 2100000,
      "g45": 3000000
+    },
+    {
+     "khu": "Hàm Ninh, Cây Sao",
+     "g7": 900000,
+     "g16": 1000000,
+     "g29": 1700000,
+     "g45": 2050000
     }
    ]
   },
@@ -2156,7 +2268,7 @@ function rooty_dv_xe_mau() {
     {
      "khu": "Hàm Ninh, Cây Sao",
      "g7": 1550000,
-     "g16": 0,
+     "g16": 1650000,
      "g29": 2650000,
      "g45": 3100000
     }
@@ -2212,7 +2324,7 @@ function rooty_dv_xe_mau() {
     {
      "khu": "Hàm Ninh, Cây Sao",
      "g7": 1100000,
-     "g16": 0,
+     "g16": 1150000,
      "g29": 1850000,
      "g45": 2200000
     }
@@ -2221,7 +2333,7 @@ function rooty_dv_xe_mau() {
   {
    "ten": "Thuê xe theo km (gói 100 km)",
    "don_vi": "gói",
-   "ghi": "Mỗi km vượt: xe 7 chỗ 10.000đ · 16 chỗ 12.000đ · 29 chỗ 20.000đ · 45 chỗ 30.000đ.",
+   "ghi": "Chỉ áp dụng khi lịch trình không có tuyến nào trong bảng. Mỗi km vượt: xe 7 chỗ 10.000đ · 16 chỗ 12.000đ · 29 chỗ 20.000đ · 45 chỗ 30.000đ.",
    "dong": [
     {
      "khu": "Gói 100 km",
@@ -5411,7 +5523,7 @@ window.renderFlightsPage = function () {
   var X = window.RT_DV_XE || {}, N = X.nhom || [];
   if (!N.length || typeof VEHICLE_PRICING === 'undefined') return;
   var XE = [{ id: '7', label: 'Xe 7 chỗ (Xpander)' }, { id: '16', label: 'Xe 16 chỗ (Hyundai Solati / Ford)' }, { id: '29', label: 'Xe 29 chỗ (Thaco)' }, { id: '45', label: 'Xe 45 chỗ (Thaco)' }];
-  var ICON = ['plane-landing', 'ship', 'map', 'map-pin', 'ferris-wheel', 'map-pin', 'mountain', 'map-pin', 'gauge'];
+  var ICON = ['plane-landing', 'ship', 'ship', 'map', 'map-pin', 'ferris-wheel', 'map-pin', 'mountain', 'map-pin', 'gauge'];
   Object.keys(VEHICLE_PRICING).forEach(function (k) { delete VEHICLE_PRICING[k]; });
   N.forEach(function (n, i) {
     var routes = {};
