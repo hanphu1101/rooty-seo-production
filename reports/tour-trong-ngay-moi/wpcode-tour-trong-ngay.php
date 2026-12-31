@@ -4494,6 +4494,8 @@ html.rtt-pm-mo, html.rtt-pm-mo body { overflow: hidden !important; }
   .rtt-pm { background: #fff; }
   /* Lớp trắng cố định tràn quá mép trên / dưới, nằm ngay dưới popup: iPhone xê dịch khung nhìn (bàn phím đóng, thanh địa chỉ thu) thì chỗ hở vẫn trắng, không lộ trang (chị Hân 31/12/2026) */
   html.rtt-pm-mo::after { content: ""; position: fixed; left: 0; right: 0; top: -50vh; bottom: -50vh; background: #fff; z-index: 99997; pointer-events: none; }
+  /* Ẩn hẳn nội dung trang phía sau khi popup mở (giữ vị trí cuộn): Safari iPhone vẫn lộ chữ ở bản EN (chị Hân 31/12/2026) */
+  html.rtt-pm-mo body > *:not(.rt-tour-v2), html.rtt-pm-mo .rt-tour-v2 > *:not(.rtt-pm) { visibility: hidden !important; }
 }
 @media (max-width: 819px) {
   .rtt-pm { padding: 0; }
