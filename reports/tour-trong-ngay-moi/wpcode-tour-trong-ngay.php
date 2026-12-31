@@ -4490,7 +4490,11 @@ html.rtt-pm-mo .cmplz-manage-consent, html.rtt-pm-mo .rtt-mbar { display: none !
 /* Popup mở: khoá cuộn trang phía sau. iPhone cuộn lan ra trang sau → thanh địa chỉ thu lại, lộ chữ trang dưới thanh tổng tiền (chị Hân 31/12/2026) */
 html.rtt-pm-mo, html.rtt-pm-mo body { overflow: hidden !important; }
 .rtt-pm { overscroll-behavior: contain; }
-@media (max-width: 819px) { .rtt-pm { background: #fff; } }
+@media (max-width: 819px) {
+  .rtt-pm { background: #fff; }
+  /* Lớp trắng cố định tràn quá mép trên / dưới, nằm ngay dưới popup: iPhone xê dịch khung nhìn (bàn phím đóng, thanh địa chỉ thu) thì chỗ hở vẫn trắng, không lộ trang (chị Hân 31/12/2026) */
+  html.rtt-pm-mo::after { content: ""; position: fixed; left: 0; right: 0; top: -50vh; bottom: -50vh; background: #fff; z-index: 99997; pointer-events: none; }
+}
 @media (max-width: 819px) {
   .rtt-pm { padding: 0; }
   .rtt-pm-box { border-radius: 18px 18px 0 0; margin: auto 0 0; padding-bottom: 0; min-height: 100%; align-content: start; }

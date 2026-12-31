@@ -11,11 +11,16 @@
  */
 
 /* ---------- Khung mail chung ---------- */
+/** Dòng đầu thư: slogan + dòng tiếng Việt (chị Hân 31/12/2026). */
+function rooty_dau_thu() {
+	return 'YOUR TRIP. OUR PASSION <span style="color:#cbd5e1;font-weight:400">|</span> DMC PHU QUOC'
+		. '<div style="margin-top:4px;font-size:13px;font-weight:600;color:#475569;letter-spacing:0">Dẫn Đầu Du Lịch Phú Quốc - Trải Nghiệm Đẳng Cấp!</div>';
+}
 function rooty_the( $goc, $than, $chan = 'sales' ) {
 	$h  = '<div style="background:#f6f4ee;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#1f2937"><div style="max-width:600px;margin:0 auto">';
 	$h .= '<div style="background:#fff;border-radius:14px;padding:22px 28px 26px">';
 	$h .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-bottom:1px solid #e5e7eb"><tr>'
-		. '<td style="padding:0 0 12px;font-size:15px;font-weight:700;color:#31827b;letter-spacing:.2px">Your Trip. Our Passion <span style="color:#cbd5e1;font-weight:400">|</span> DMC Phu Quoc</td>'
+		. '<td style="padding:0 0 12px;font-size:15px;font-weight:700;color:#31827b;letter-spacing:.2px">' . rooty_dau_thu() . '</td>'
 		. '<td align="right" style="padding:0 0 12px;font-size:13px;color:#64748b">' . esc_html( $goc ) . '</td></tr></table>';
 	$h .= $than . '</div>';
 	$h .= 'khach' === $chan
@@ -619,6 +624,16 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 99 );
+
+/* Các mail WooCommerce còn lại (đơn thất bại, huỷ, ngôn ngữ khác…) dùng khung của theme: ô logo (ảnh hỏng) + slogan canh phải trong ô hẹp,
+ * chữ gãy dòng → thay cả khối đầu thư bằng dòng đầu thư chung (chị Hân 31/12/2026). */
+add_filter( 'woocommerce_mail_callback_params', function ( $p ) {
+	if ( isset( $p[2] ) && is_string( $p[2] ) && false !== strpos( $p[2], 'class="header"' ) ) {
+		$dau  = '<div class="header" style="padding:0 0 12px;margin:0 0 16px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#31827b;letter-spacing:.2px;text-align:left">' . rooty_dau_thu() . '</div>';
+		$p[2] = preg_replace( '#<div class="header"[^>]*>\s*<table.*?</table>\s*</div>#s', $dau, $p[2], 1 );
+	}
+	return $p;
+}, 30 );
 
 /* Slogan đầu thư WooCommerce của theme (woocommerce/emails/email-header.php: «We don’t sell PRODUCT, we sell EXPERIENCES»)
  * → «Your Trip. Our Passion | DMC Phu Quoc», cùng slogan các mail mới (chị Hân 30/12/2026). Đổi qua bộ dịch, không sửa file theme. */
