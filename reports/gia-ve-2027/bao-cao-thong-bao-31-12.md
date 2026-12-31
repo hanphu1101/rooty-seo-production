@@ -69,6 +69,7 @@ Quy định: ngày lễ chỉ cộng 20% vào phần tour (sau ưu đãi), vé g
 - Tour riêng: code chỉ nhân % vào bậc giá tour, vé cộng riêng, nên đã đúng quy định, không phải sửa.
 - Lúc sửa Symphony, em lỡ đổi luôn dòng giá thường «từ 01/01/2027» thành giá lễ, đã trả lại 1.400.000 / 1.025.000 ngay sau đó.
 - Nam đảo (509) và combo CT3, CT7–CT10: chị Hân chốt để nguyên cách cộng 20% đang có (31/12/2026).
+- Tour Kiss of the Sea (25025): chị Hân cho **ngưng bán** vì chưa có giá 2027. Đã bật ô «Ngưng bán» ở bản tiếng Việt (áp mọi ngôn ngữ, máy chủ không tạo đơn), đã xoá cache, trang thật hiện «Ngưng bán». Giá lễ 1.550.000 / 1.100.000 ở trên không còn dùng.
 
 ## Chưa làm, kèm lý do (cập nhật)
 
