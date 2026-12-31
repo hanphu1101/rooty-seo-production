@@ -356,7 +356,7 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_q2', 'name' => 'rt_tg_q_trai_nghiem', 'label' => '✨ Ô «Trải nghiệm nổi bật»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = 2 điểm nổi bật đầu.' ),
 		array( 'key' => 'field_rttg_q3', 'name' => 'rt_tg_q_dac_quyen', 'label' => '🎁 Ô «Đặc quyền Rooty Trip»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Chỉ ghi quà / quyền lợi có thật trong tour.' ),
 		array( 'key' => 'field_rttg_q4', 'name' => 'rt_tg_q_dua_don', 'label' => '🚐 Ô «Đưa đón & hỗ trợ»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ) ),
-		array( 'key' => 'field_rttg_gia_ghi', 'name' => 'rt_tg_gia_ghi_chu', 'label' => 'Dòng ghi chú dưới đơn giá', 'type' => 'text', 'instructions' => 'Trống = «Giá tour đã gồm VAT 8% (, chưa gồm khách sạn) · Phòng, vé bay/tàu/phà: Rooty báo giá».' ),
+		array( 'key' => 'field_rttg_gia_ghi', 'name' => 'rt_tg_gia_ghi_chu', 'label' => 'Dòng ghi chú dưới đơn giá', 'type' => 'text', 'instructions' => 'Trống = «Giá tour đã gồm VAT (, chưa gồm khách sạn) · Phòng, vé bay/tàu/phà: Rooty báo giá».' ),
 		array( 'key' => 'field_rttg_nl', 'name' => 'rt_tg_nhan_nl', 'label' => 'Nhãn người lớn (hộp đặt tour)', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Người lớn (≥ 1.4m). Ghi theo «Chính sách trẻ em».' ),
 		array( 'key' => 'field_rttg_te', 'name' => 'rt_tg_nhan_te', 'label' => 'Nhãn trẻ em', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Trẻ em (1m – < 1.4m)' ),
 		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),

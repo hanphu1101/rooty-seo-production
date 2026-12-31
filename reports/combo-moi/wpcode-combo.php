@@ -5792,7 +5792,7 @@ window.__tailwindConfig = {
     var tong = tourPax.adult * nl + tourPax.child * te;
     function g(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
     g('td-sb-unit', fmtVND(nl));
-    g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT 8%' + (t.tiers && t.tiers.length ? ', chưa gồm khách sạn' : '') + ' · Phòng, vé bay/tàu/phà: Rooty báo giá');
+    g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT' + (t.tiers && t.tiers.length ? ', chưa gồm khách sạn' : '') + ' · Phòng, vé bay/tàu/phà: Rooty báo giá');
     g('td-sb-seats', tourDateObj.seats);
     g('td-sb-adult-sub', fmtVND(nl) + ' / khách');
     g('td-sb-child-sub', te ? fmtVND(te) + ' / bé (75%)' : 'Rooty báo giá');

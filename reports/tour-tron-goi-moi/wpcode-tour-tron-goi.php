@@ -355,7 +355,7 @@ function rooty_tg_o_ct() {
 		array( 'key' => 'field_rttg_q2', 'name' => 'rt_tg_q_trai_nghiem', 'label' => '✨ Ô «Trải nghiệm nổi bật»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Trống = 2 điểm nổi bật đầu.' ),
 		array( 'key' => 'field_rttg_q3', 'name' => 'rt_tg_q_dac_quyen', 'label' => '🎁 Ô «Đặc quyền Rooty Trip»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ), 'instructions' => 'Chỉ ghi quà / quyền lợi có thật trong tour.' ),
 		array( 'key' => 'field_rttg_q4', 'name' => 'rt_tg_q_dua_don', 'label' => '🚐 Ô «Đưa đón & hỗ trợ»', 'type' => 'text', 'wrapper' => array( 'width' => 50 ) ),
-		array( 'key' => 'field_rttg_gia_ghi', 'name' => 'rt_tg_gia_ghi_chu', 'label' => 'Dòng ghi chú dưới đơn giá', 'type' => 'text', 'instructions' => 'Trống = «Giá tour đã gồm VAT 8% (, chưa gồm khách sạn) · Phòng, vé bay/tàu/phà: Rooty báo giá».' ),
+		array( 'key' => 'field_rttg_gia_ghi', 'name' => 'rt_tg_gia_ghi_chu', 'label' => 'Dòng ghi chú dưới đơn giá', 'type' => 'text', 'instructions' => 'Trống = «Giá tour đã gồm VAT (, chưa gồm khách sạn) · Phòng, vé bay/tàu/phà: Rooty báo giá».' ),
 		array( 'key' => 'field_rttg_nl', 'name' => 'rt_tg_nhan_nl', 'label' => 'Nhãn người lớn (hộp đặt tour)', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Người lớn (≥ 1.4m). Ghi theo «Chính sách trẻ em».' ),
 		array( 'key' => 'field_rttg_te', 'name' => 'rt_tg_nhan_te', 'label' => 'Nhãn trẻ em', 'type' => 'text', 'wrapper' => array( 'width' => 33 ), 'instructions' => 'Trống = Trẻ em (1m – < 1.4m)' ),
 		array( 'key' => 'field_rttg_eb', 'name' => 'rt_tg_nhan_eb', 'label' => 'Nhãn em bé', 'type' => 'text', 'wrapper' => array( 'width' => 34 ), 'instructions' => 'Trống = Em bé (< 1m) · miễn phí tour' ),
@@ -2136,7 +2136,7 @@ RTTG;
                   <li>• Vé máy bay / vé tàu cao tốc / vé phà Hà Tiên (trừ khi quý khách tích chọn ở Mục 2).</li>
                   <li>• Chi phí cá nhân, giặt ủi, đồ uống gọi thêm ngoài thực đơn.</li>
                   <li>• Phụ thu phòng đơn (nếu có): Rooty báo theo khách sạn.</li>
-                  <li>• Thuế VAT 8% (nếu quý khách cần xuất hóa đơn công ty).</li>
+                  <li>• Thuế VAT 10% (khách đi từ 01/01/2027, nếu quý khách cần xuất hóa đơn công ty).</li>
                 </ul>
               </div>
             </div>
@@ -6017,7 +6017,7 @@ window.__tailwindConfig = {
     var tong = tourPax.adult * nl + tourPax.child * te;
     function g(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
     g('td-sb-unit', fmtVND(nl));
-    g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT 8%' + (t.tiers && t.tiers.length ? ', chưa gồm khách sạn' : '') + ' · Phòng, vé bay/tàu/phà: Rooty báo giá');
+    g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT' + (t.tiers && t.tiers.length ? ', chưa gồm khách sạn' : '') + ' · Phòng, vé bay/tàu/phà: Rooty báo giá');
     g('td-sb-seats', tourDateObj.seats);
     g('td-sb-adult-sub', fmtVND(nl) + ' / khách');
     g('td-sb-child-sub', te ? fmtVND(te) + ' / bé (' + pt + '%)' : 'Rooty báo giá');

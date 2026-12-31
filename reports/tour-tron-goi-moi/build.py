@@ -262,7 +262,7 @@ js = thay(js, "te = t.tiers && t.tiers.length ? Math.round(t.price * 0.75) : 0;"
           "pt = rtPT(t), te = pt ? Math.round(t.price * pt / 100) : 0;")
 js = thay(js, "te ? fmtVND(te) + ' / bé (75%)'", "te ? fmtVND(te) + ' / bé (' + pt + '%)'")
 js = thay(js, "g('td-sb-infant-sub', 'Dưới 1m: miễn phí tour')", "g('td-sb-infant-sub', 'Miễn phí tour')")
-js = thay(js, "g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT 8%'", "g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT 8%'")
+js = thay(js, "g('td-sb-breakdown-mini', 'Giá tour đã gồm VAT'", "g('td-sb-breakdown-mini', (t.ct && t.ct.gia_ghi_chu) || 'Giá tour đã gồm VAT'")
 js = thay(js, "document.getElementById('td-itinerary-list').innerHTML = activeTour.itinerary.map(d => `",
           "document.getElementById('td-itinerary-list').innerHTML = ((typeof rtLT === 'function' && rtLT(activeTour)) || activeTour.itinerary).map(d => `")
 # Lịch ẩn của mẫu chỉ có dữ liệu vài tháng: ngày đi ngoài các tháng đó thì không vẽ lịch (tránh lỗi)
