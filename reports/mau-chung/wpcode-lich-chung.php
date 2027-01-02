@@ -109,7 +109,8 @@ add_action( 'wp_footer', function () {
   }
   function laNgay(t) { return t && t.tagName === 'INPUT' && t.type === 'date' && !t.disabled && !t.readOnly; }
   // lịch riêng của trang (lich-dep.js) đã mở cho lần bấm này → nhường
-  function lichKhac() { return [].some.call(document.querySelectorAll('.rt-lich'), function (x) { return !x.classList.contains('rt-lich-chung'); }); }
+  // chỉ bảng lịch thật (div.rt-dd.rt-lich của lich-dep.js); chữ «Bán: T2…» ở thẻ gói vé cũng có class rt-lich (chị Hân 02/01/2027)
+  function lichKhac() { return [].some.call(document.querySelectorAll('.rt-dd.rt-lich'), function (x) { return !x.classList.contains('rt-lich-chung'); }); }
   document.addEventListener('mousedown', function (e) {
     if (lich && !e.target.closest('.rt-lich-chung')) { var cu = oNgay; dong(); if (e.target === cu) { e.preventDefault(); return; } }
     if (!laNgay(e.target) || lichKhac()) return;
