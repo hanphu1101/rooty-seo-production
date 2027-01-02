@@ -14,4 +14,7 @@ Giá mới theo tin anh trong nhóm: tour 4 đảo + cáp treo 1.550.000đ, tour
 
 - ~~Bản EN của bài 14367 còn «… price: 700,000 VND/person»~~ → **đã sửa** (chị Hân duyệt): bài 23953 `/en/coral-snorkeling-locations-in-phu-quoc/` (không phải Elementor, nội dung tiếng Anh) «speedboat tour to 3 islands of Phu Quoc price: 800,000 VND/person». Sửa qua REST `content`, đã xoá cache; trang thật 0 chỗ 700,000 · PASS.
 - Bản EN của bài 15093 có «Wooden Boat Tour … đ 700,000»: đây là tour Tàu gỗ, giá 700.000 vẫn đúng, không sửa.
-- 2 bài VI viết như tour 4 đảo + cáp treo «vui chơi tại Aquatopia». Theo thông báo 02/01/2027, vé Aquatopia mua riêng, tour không gồm. Chưa sửa câu này.
+- ~~2 bài VI viết như tour 4 đảo + cáp treo «vui chơi tại Aquatopia»~~ → **đã sửa** (chị Hân: «tránh khách hiểu nhầm»). Cách ghi theo trang tour 30393: «công viên nước Aquatopia khách tự túc».
+  - 14367: «vui chơi tại Aquatopia» → «tự do vui chơi trên đảo (vé công viên nước Aquatopia mua riêng, không gồm trong tour)»; bỏ «Aquatopia» khỏi 2 câu «kết hợp thêm Hòn Thơm, buffet, … cáp treo». Câu mở đoạn «du khách nghĩ ngay đến cáp treo và Aquatopia» giữ nguyên, vì không nói tour có gồm.
+  - 15093 (Elementor, widget `eac5722`): «và vui chơi tại công viên nước Aquatopia.» → «và tự do vui chơi trên đảo Hòn Thơm (vé công viên nước Aquatopia khách tự túc, không gồm trong giá tour).»; dòng lịch trình «Vui chơi công viên nước Aquatopia» → «Tự do vui chơi trên đảo (vé công viên nước Aquatopia khách tự túc)». Chú thích ảnh «Công viên nước Aquatopia và công viên chủ đề Hòn Thơm» giữ nguyên.
+  - Đã xoá cache 2 bài, trang thật đúng chữ mới · PASS.
