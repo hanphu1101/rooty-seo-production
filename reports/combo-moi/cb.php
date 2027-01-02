@@ -324,6 +324,21 @@ function rooty_cb_ds_nd( $loc ) {
 	return (object) $out;
 }
 
+/** Chữ mục 3, 4 trang chi tiết combo (ô nhập ở page 293, tab «Chi tiết combo»): chỉ ô có nhập, chỉ bản tiếng Việt. */
+function rooty_cb_chu() {
+	$out = array();
+	if ( ! function_exists( 'get_field' ) || ( defined( 'ICL_LANGUAGE_CODE' ) && 'vi' !== ICL_LANGUAGE_CODE ) ) {
+		return $out;
+	}
+	foreach ( array( 'm3_mo_ta', 'm3_nhan', 'm4_mo_ta', 'm4_nhan' ) as $x ) {
+		$v = trim( (string) get_field( 'rt_cbds_' . $x, ROOTY_CB_TRANG ) );
+		if ( '' !== $v ) {
+			$out[ $x ] = $v;
+		}
+	}
+	return $out;
+}
+
 /* ---------- Công tắc + nội dung danh mục trong trang quản trị ---------- */
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -394,6 +409,12 @@ add_action( 'acf/init', function () {
 			array( 'key' => 'field_rtcbds_cn_nhan', 'name' => 'rt_cbds_cn_nhan', 'label' => 'Nhãn góc phải', 'type' => 'text', 'wrapper' => array( 'width' => 40 ), 'placeholder' => 'Cẩm nang thực tế 2026' ),
 			array( 'key' => 'field_rtcbds_cn_bai', 'name' => 'rt_cbds_cn_bai', 'label' => 'Bài viết (3 bài)', 'type' => 'relationship', 'post_type' => array( 'post' ), 'filters' => array( 'search' ), 'return_format' => 'id', 'max' => 3,
 				'instructions' => 'Thẻ lấy ảnh đại diện, chuyên mục, tiêu đề, đoạn tóm tắt và link của bài. Không chọn bài nào = ẩn khối Cẩm nang.' ),
+			array( 'key' => 'field_rtcbds_tab3', 'label' => 'Chi tiết combo · chữ mục 3, 4', 'type' => 'tab' ),
+			array( 'key' => 'field_rtcbds_ct_ghi', 'label' => '', 'type' => 'message', 'message' => 'Chữ hiện ở trang chi tiết mọi combo giao diện mới (bản tiếng Việt). Ô trống = giữ chữ đang chạy (chữ mờ trong ô).' ),
+			array( 'key' => 'field_rtcbds_m3_mota', 'name' => 'rt_cbds_m3_mo_ta', 'label' => 'Mục 3 (Phân bổ khách sạn) · dòng hướng dẫn', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Chọn nhanh mẫu phân bổ (VD: 1 Bắc + 1 Nam, 2 Bắc + 2 Nam, 3 đêm Nam...) hoặc chọn riêng khách sạn cho từng đêm:' ),
+			array( 'key' => 'field_rtcbds_m3_nhan', 'name' => 'rt_cbds_m3_nhan', 'label' => 'Mục 3 · nhãn góc phải', 'type' => 'text', 'placeholder' => 'Nam Đảo (23 KS) · Bắc Đảo (13 KS)', 'instructions' => 'Trống = trang tự đếm số khách sạn Nam Đảo / Bắc Đảo.' ),
+			array( 'key' => 'field_rtcbds_m4_mota', 'name' => 'rt_cbds_m4_mo_ta', 'label' => 'Mục 4 (Vé máy bay / tàu / phà) · dòng hướng dẫn', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '', 'placeholder' => 'Chọn trực tiếp chuyến bay (SGN/HAN), tàu cao tốc Rạch Giá hoặc phà Thạnh Thới Hà Tiên ⇄ Phú Quốc:' ),
+			array( 'key' => 'field_rtcbds_m4_nhan', 'name' => 'rt_cbds_m4_nhan', 'label' => 'Mục 4 · nhãn góc phải', 'type' => 'text', 'placeholder' => 'Vé máy bay & tàu/phà · Rooty báo giá' ),
 		),
 	) );
 } );
@@ -571,6 +592,7 @@ RTCB;
 </style>
 <script>window.RT_CB_SP = <?php echo wp_json_encode( rooty_cb_sp(), $j ); ?>;
 window.RT_CB_CHI_TIET = <?php echo wp_json_encode( $slug ); ?>;
+window.RT_CB_CHU = <?php echo wp_json_encode( (object) rooty_cb_chu(), $j ); ?>;
 <?php if ( '' !== $slug ) : ?>window.RT_CB_KS = <?php echo wp_json_encode( rooty_cb_ks(), $j ); ?>;
 window.RT_CB_MUA = <?php echo wp_json_encode( rooty_cb_mua(), $j ); ?>;
 <?php if ( function_exists( 'rooty_tg_tau' ) ) : // giá + giờ tàu nhập ở page 2496 tab «Vé tàu (dùng cho mọi tour)» — snippet tour trọn gói #89496 ?>window.RT_TG_TAU = <?php echo wp_json_encode( rooty_tg_tau(), $j ); ?>;<?php endif; ?><?php else : ?>window.RT_CB_DS = <?php echo wp_json_encode( rooty_cb_ds_nd( (string) $loc ), $j ); ?>;<?php endif; ?></script>

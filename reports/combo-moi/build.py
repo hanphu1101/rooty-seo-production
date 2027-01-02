@@ -421,10 +421,18 @@ function rtCbMo(c) {
   // số khách sạn thật trong tiêu đề mục 3
   var nam = PARTNER_HOTELS.filter(function (x) { return x.area === 'Nam Đảo'; }).length, bac = PARTNER_HOTELS.filter(function (x) { return x.area === 'Bắc Đảo'; }).length;
   var h3 = [].filter.call(document.querySelectorAll('#page-combo-detail section h2'), function (x) { return /Phân Bổ Khách Sạn/i.test(x.textContent); })[0];
+  var chu = window.RT_CB_CHU || {}; // chữ mục 3, 4 nhập ở trang Combo (tab «Chi tiết combo»), ô trống = giữ chữ mẫu
   if (h3) {
     h3.textContent = '3. Phân Bổ Khách Sạn Lưu Trú Theo Từng Đêm (' + (nam + bac) + ' KS)';
-    var nh = h3.closest('section').querySelector('span[class*="bg-brand-light"]');
-    if (nh) nh.textContent = 'Nam Đảo (' + nam + ' KS) · Bắc Đảo (' + bac + ' KS)';
+    var nh = h3.closest('section').querySelector('span[class*="bg-brand-light"]'), m3 = h3.parentElement.querySelector('p');
+    if (nh) nh.textContent = chu.m3_nhan || ('Nam Đảo (' + nam + ' KS) · Bắc Đảo (' + bac + ' KS)');
+    if (m3 && chu.m3_mo_ta) m3.textContent = chu.m3_mo_ta;
+  }
+  var h4 = [].filter.call(document.querySelectorAll('#page-combo-detail section h2'), function (x) { return /Vé Máy Bay/i.test(x.textContent); })[0];
+  if (h4) {
+    var m4 = h4.parentElement.querySelector('p'), n4 = h4.closest('section').querySelector('span[class*="bg-sky-50"]');
+    if (m4 && chu.m4_mo_ta) m4.textContent = chu.m4_mo_ta;
+    if (n4 && chu.m4_nhan) n4.textContent = chu.m4_nhan;
   }
   rtCbBaoGom(c);
   rtCbLichTrinh(c);
