@@ -63,3 +63,19 @@ Trang quản trị → **Trang (Pages) → «Khám Phá Combo Du Lịch Phú Qu�
 | Tour Vinpearl 3N2Đ 28769 · Tour 4N3Đ tặng vé VinWonders 30735 · Vinpearl 3N2Đ 32151 · Du lịch 3N2Đ tự túc 54202 · Tour trọn gói gia đình 3N2Đ 54234 · Combo 4N3Đ nghỉ dưỡng 71161 | Khách đang xem **giao diện cũ**, vẫn thấy lịch trình cũ. 54234 là tour trọn gói, có khung lịch trình riêng của giao diện tour trọn gói (banner báo «Tab Lịch trình trống»); 71161 chưa thuộc combo giao diện mới. Chép sang khung combo sẽ thành 2 chỗ nhập cho một trang → chờ chị quyết khi bật giao diện mới |
 
 - Lịch trình cũ chép nguyên văn, có thể có thông tin đã cũ. Ví dụ tour trọn gói 54234 ngày 3 ghi «Aquatopia Water Park», trong khi vé Aquatopia nay khách tự túc. Cần rà khi đưa các trang này lên giao diện mới.
+
+### Sửa chỗ cũ trong lịch trình (chị Hân: «nào cũ em sửa», 02/01/2027)
+
+| Trang | Sửa | Lý do |
+|---|---|---|
+| Combo Wyndham Garden 3N2Đ (70594), ô «Lịch trình (mục 5)» | «Lặn ngắm san hô tại vùng biển đẹp nhất Nam đảo» → «Lặn ngắm san hô ở Nam đảo» | so sánh nhất chưa có nguồn |
+| | «Tự do đi VinWonders / Safari / nghỉ dưỡng» → «Tự do nghỉ dưỡng hoặc đi VinWonders / Safari (vé tham quan chưa gồm trong combo)» | khớp mục «Combo đã bao gồm»: «Chưa bao gồm vé tham quan VinWonders & Safari» |
+| | Giữ «bữa trưa hải sản trên đảo» | trang tour cano 3 đảo ghi bữa trưa hải sản (lẩu cá…) |
+| Tour trọn gói 3N2Đ gia đình (54234), ô theme lịch trình (trang khách đang xem) | «Check-in Cầu Hôn ngắm hoàng hôn Nam đảo» → «Check-in Cầu Hôn (giờ đẹp 16:00–17:30), ngắm hoàng hôn trên bãi biển Sunset Town» | luật 28/11/2026: vé thường bị mời ra 17:30, không khuyên xem mặt trời lặn trên cầu |
+| | bỏ «– công viên chủ đề hoành tráng nhất Việt Nam» (sau VinWonders Phú Quốc) | so sánh nhất chưa có nguồn |
+| | «buffet rưa» → «buffet trưa» | lỗi chính tả |
+| | Giữ câu Aquatopia | đã ghi «từ 01/01/2027 khách tự mua vé» |
+
+Đã lưu, xoá cache, trang thật đúng chữ mới · PASS.
+
+Chưa làm: quét toàn web câu «Cầu Hôn … ngắm hoàng hôn» ở các tour / combo khác, và các bản dịch của 54234.
