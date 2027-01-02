@@ -13,11 +13,11 @@ Cách sửa theo luật 02/01/2027 (giá đổi từ mốc đã qua → vào gi�
 |---|---|---|---|
 | Tour 4 đảo + cáp treo Hòn Thơm (30393, G2) | gói Tour ghép 1.450.000 / TE 945.000 / gạch 1.550.000; Woo 1.450.000 / 1.550.000 | 1.550.000 / TE 995.000 / gạch 1.650.000; Woo 1.550.000 / 1.650.000; xoá dòng lịch «từ 02/01/2027» | **PASS** — 6 ngôn ngữ: schema Offer 1.550.000, trang JA đầu trang «1.550.000đ ~~1.650.000đ~~» (ảnh chụp) |
 | Tour 3 đảo (514, G4) | 700.000 / TE 350.000 / gạch 800.000; Woo 700.000 / 800.000 | 800.000 / TE 400.000 / gạch 900.000; Woo 800.000 / 900.000; xoá dòng lịch «từ 02/01/2027» | **PASS** — 6 ngôn ngữ: Offer 800.000, giá đầu tiên trên trang 800.000đ |
-| Du thuyền hoàng hôn (64244) EN/KO/ZH/RU | ô «giá riêng theo tiền tệ» WCML VND_EN/KO/ZH/RU = 1.900.000 (trang in 2.300.000 theo gói, nhưng Woo / schema / og:price / twitter «Price» = 1.900.000) | 2.300.000 cả 4 ô | ZH, RU, JA **PASS**. EN, KO **NEED VERIFICATION** — xem dưới |
+| Du thuyền hoàng hôn (64244) EN/KO/ZH/RU | ô «giá riêng theo tiền tệ» WCML VND_EN/KO/ZH/RU = 1.900.000 (trang in 2.300.000 theo gói, nhưng Woo / schema / og:price / twitter «Price» = 1.900.000) | 2.300.000 cả 4 ô | **PASS** EN, KO, ZH, RU, JA (Offer + og:price 2.300.000) |
 
 Giữ nguyên: dòng lễ Tết (+20%: 4 đảo 1.680.000 / 1.060.000; 3 đảo 1.080.000 / 540.000), dòng 01/01/2027 (đã qua), dòng khoá 05–06/02/2027. Trang trùng G2 17774 đang **nháp** — không sửa.
 
-**EN / KO du thuyền — NEED VERIFICATION:** bản đã lưu đúng (tải trang có tham số chống cache: Offer 2.300.000). Nhưng file cache WP Rocket của `/en/product/phu-quoc-sunset-cruise/` (tạo 31/12/2026) và `/ko/product/phu-quoc-sunset-cruise/` (tạo 01/01/2027) **không xoá được** bằng «All languages», «English/Korean», «Clear this post» → khách vẫn nhận bản cũ với schema/og 1.900.000 (giá hiện trên trang vẫn 2.300.000đ). Nghi quyền file trên hosting (trang quản trị cũng báo Popup Maker không ghi được file cache). **Cần chị xoá thư mục cache 2 trang này trên hosting** (`wp-content/cache/wp-rocket/rootytrip.com/en/product/phu-quoc-sunset-cruise/`, `…/ko/product/phu-quoc-sunset-cruise/`).
+**EN / KO du thuyền:** lần đo đầu em thấy schema/og 1.900.000 và tưởng file cache WP Rocket không xoá được — **sai**: đó là bản trình duyệt tự lưu (fetch mặc định). Phiên chính xoá cache theo ngôn ngữ English / Korean; em đo lại với `cache: 'no-store'` 02/01/2027: EN và KO đều Offer 2.300.000, og:price 2.300.000 → **PASS**, không cần xoá trên hosting. Báo cáo Việc B của phiên chính: `reports/gia-dau-trang-3-tour-2027-01-02.md`.
 
 **«Còn 5 chỗ» nhưng tin nhắn chỉ có 3 mục — NEED APPROVAL:** đã hỏi chị Hân 2 chỗ còn lại là gì, chưa có trả lời.
 
