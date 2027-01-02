@@ -4,7 +4,12 @@ Yêu cầu: tour 4 đảo + cáp treo 1.550.000 (giá gạch 1.650.000) và tour
 
 ## Kết quả
 
-Bản tiếng Việt của cả 3 sản phẩm đã được lưu lúc 12:04–12:11 ngày 02/01/2027, trước khi phiên này kiểm. Nhiều khả năng do phiên «Sửa Exotica + giá tour» làm trước khi nhận tin dừng phần giá; chưa xác minh ai lưu. Phiên này **không sửa giá**, chỉ kiểm và xoá cache WP Rocket bản EN, KO (nút «English», «Korean» trên thanh quản trị).
+Bản tiếng Việt của cả 3 sản phẩm đã được lưu lúc 12:04–12:11 ngày 02/01/2027, trước khi phiên này kiểm. Phiên «Sửa Exotica + giá tour» xác nhận đã làm (commit d576012):
+- gói «Tour ghép» + giá Woo của 514 và 30393;
+- xoá dòng «Giá theo ngày đi» từ 02/01/2027;
+- du thuyền: đổi ô giá WCML `_custom_regular_price` VND của EN/KO/ZH/RU.
+
+Phiên đó báo file cache EN/KO du thuyền cũ không xoá được. Sau khi phiên này xoá cache theo ngôn ngữ, máy chủ đã trả 2.300.000 cho EN và KO (đo `no-store`). Phiên này **không sửa giá**, chỉ kiểm và xoá cache WP Rocket bản EN, KO (nút «English», «Korean» trên thanh quản trị).
 
 | Tour | Ngôn ngữ | Giá đầu trang | Giá gạch | Schema / og | Trạng thái |
 |---|---|---|---|---|---|
