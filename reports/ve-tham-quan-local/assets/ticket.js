@@ -334,7 +334,8 @@
     // Gõ tay: trình duyệt báo «đổi» cả lúc năm còn gõ dở (0002…) → trước đây ô bị xoá trắng, không gõ được ngày (chị Hân 31/12/2026)
     input.addEventListener('change', function () {
       if (input.value && input.value >= earliest && input.value <= input.max) setDate(input.value, true);
-      else setDate(null, true, !!input.value);
+      // ngày / tháng gõ dở (gõ «0» của «05») trình duyệt báo rỗng → không ghi đè ô, giữ chữ khách đang gõ (chị Hân 02/01/2027)
+      else setDate(null, true, true);
     });
     input.addEventListener('blur', function () { if (!date && input.value) input.value = ''; });
 
