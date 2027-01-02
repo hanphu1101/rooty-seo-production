@@ -2046,9 +2046,9 @@ RTTG;
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                  <span>✈️</span> 2. Vé Máy Bay / Tàu Cao Tốc / Phà Hà Tiên (Giá từng chuyến)
+                  <span>✈️</span> 2. Vé Máy Bay / Vé Tàu Cao Tốc (Giá từng chuyến)
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Chọn chặng khởi hành và bấm chọn trực tiếp chuyến đi &amp; chuyến về (Vietnam Airlines, Vietjet, Bamboo, Tàu Rạch Giá hoặc Phà Hà Tiên):</p>
+                
               </div>
               <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">Vé máy bay &amp; tàu/phà · Rooty báo giá</span>
             </div>
@@ -2081,9 +2081,9 @@ RTTG;
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                  <span>🏨</span> 3. Phân Bổ Khách Sạn Lưu Trú Theo Từng Đêm (khách sạn Nam &amp; Bắc Đảo)
+                  <span>🏨</span> 3. Khách Sạn Lưu Trú Theo Từng Đêm (khách sạn Nam &amp; Bắc Đảo)
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Chuyển đổi 3N2Đ ↔ 4N3Đ, bấm chọn nhanh mẫu phân bổ Bắc/Nam Đảo hoặc tự chỉnh từng đêm:</p>
+                
               </div>
               <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
                 <button type="button" id="td-nights-2" onclick="setTourNights(2)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-brand text-white transition">3N2Đ (2 đêm)</button>

@@ -50,3 +50,26 @@ Sau khi bật, mục «4. Lịch trình chi tiết từng ngày» chỉ hiện d
    - Khung đặt bên phải chọn sẵn «Đêm 1 Wyndham Garden · Đêm 2 Venice Hotel», ghi «Giá phòng: Rooty báo giá».
    - Nhưng mục «Bao gồm» của 54234 ghi 1 đêm VinHolidays + 1 đêm Địa Trung Hải.
    - Đây là cách bản mẫu chọn khách sạn (31293 đã bật từ trước cũng vậy). Em chưa đổi.
+
+---
+
+## Sửa chữ mục 1, 2 trang chi tiết tour trọn gói (chị Hân, 02/01/2027)
+
+| Chỗ | Trước | Sau |
+|---|---|---|
+| Tiêu đề mục 1 | Vé Máy Bay / Tàu Cao Tốc / Phà Hà Tiên (Giá từng chuyến) | Vé Máy Bay / Vé Tàu Cao Tốc (Giá từng chuyến) |
+| Dòng dưới tiêu đề mục 1 | «Chọn chặng khởi hành và bấm chọn trực tiếp chuyến đi & chuyến về (Vietnam Airlines, Vietjet, Bamboo, Tàu Rạch Giá hoặc Phà Hà Tiên):» | bỏ |
+| Tiêu đề mục 2 | Phân Bổ Khách Sạn Lưu Trú Theo Từng Đêm (khách sạn Nam & Bắc Đảo) | Khách Sạn Lưu Trú Theo Từng Đêm (khách sạn Nam & Bắc Đảo) |
+| Dòng dưới tiêu đề mục 2 | «Chuyển đổi 3N2Đ ↔ 4N3Đ, bấm chọn nhanh mẫu phân bổ Bắc/Nam Đảo hoặc tự chỉnh từng đêm:» | bỏ |
+
+Code:
+- Sửa thẳng 4 chỗ trong `tour-tron-goi-moi/wpcode-tour-tron-goi.php`.
+- Trên web, sửa đúng 4 chỗ đó trong WPCode #89496, không dán đè cả khối. Đã bấm Update, snippet vẫn bật.
+- Số thứ tự «1.», «2.» do JS tự đánh lại theo chữ số, không phụ thuộc tên tiêu đề.
+
+Lưu ý: ô «Mục 1 · dòng mô tả dưới tiêu đề» (page 2496, tab «Đi lại & khách sạn») nếu có nhập chữ sẽ không còn chỗ hiện, vì dòng này đã bỏ. Hiện ô đang trống.
+
+Kiểm (đã xoá cache):
+- 9/9 trang chi tiết, không đăng nhập: có 2 tiêu đề mới, không còn 2 dòng hướng dẫn · PASS
+- Tour 61129 mở trên trình duyệt: mục 1, 2 đúng chữ, không lỗi JS · PASS
+- Combo (#89503) không đổi · NOT TESTED (không sửa)
