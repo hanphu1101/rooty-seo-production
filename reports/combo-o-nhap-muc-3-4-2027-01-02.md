@@ -37,3 +37,29 @@ Trang quản trị → **Trang (Pages) → «Khám Phá Combo Du Lịch Phú Qu�
 | Giả lập trên trình duyệt (không lưu web) 4 ô có chữ → mục 3, 4 đổi đúng cả 4 chỗ | PASS |
 | Xoá ô thử → trang về `RT_CB_CHU = {}`, chữ mặc định, không lỗi JS / PHP | PASS |
 | Bản dịch combo | NOT TESTED (hàm chỉ trả chữ ở bản tiếng Việt) |
+
+---
+
+## Lịch trình combo (mục 5) — chị Hân: «combo có lịch trình mà sao không thấy» (02/01/2027)
+
+**Nguyên nhân (FACT):**
+- Khung «Rooty · Chi tiết combo (giao diện mới)», nơi có ô «Lịch trình (mục 5)», và khung «Rooty · Combo» bị **tắt trong Tùy chọn hiển thị (Screen Options)** của tài khoản ở trang sửa sản phẩm. Em đã tick lại cả hai.
+- Combo Wyndham Garden 3N2Đ (70594) có ô lịch trình mới **trống**: bản mẫu lúc dựng giao diện mới cũng không có lịch trình cho combo này → trang hiện «Rooty Trip gửi lịch trình chi tiết khi báo giá».
+- Lịch trình cũ vẫn nằm trong ô theme «Normal List Desc Single Product».
+
+**Đã làm:**
+- Combo **70594** (Wyndham Garden 3N2Đ, đang hiện giao diện mới cho khách): chép nguyên văn 3 ngày từ ô theme sang ô «Lịch trình (mục 5)».
+  - Ngày 1: Đến Phú Quốc – Nghỉ dưỡng (3 ý)
+  - Ngày 2: Khám phá 3 đảo thiên đường (4 ý)
+  - Ngày 3: Tự do vui chơi – Kết thúc hành trình (3 ý)
+  - Đã lưu, xoá cache; trang thật hiện đủ 3 ngày · PASS.
+
+**Không chép (kèm lý do):**
+
+| Sản phẩm | Lý do |
+|---|---|
+| Căn hộ Hillside 54059 · Vinpearl Resort & Spa buffet 3 bữa 62248 · Combo 3N2Đ tự túc giá tốt 34706 · PITO Hòn Thơm 4N3Đ 86436 · Khách sạn 3 sao Bãi Khem 62311 · VinHoliday Wyndham Garden 3N2Đ 62277 | Không có lịch trình theo ngày ở đâu trong sản phẩm → không tự viết |
+| Trăng mật 34787 · Du lịch 2N1Đ 54121 · Du lịch tự túc 34663 | Chỉ có mô tả gói / bài viết, không có lịch trình theo ngày |
+| Tour Vinpearl 3N2Đ 28769 · Tour 4N3Đ tặng vé VinWonders 30735 · Vinpearl 3N2Đ 32151 · Du lịch 3N2Đ tự túc 54202 · Tour trọn gói gia đình 3N2Đ 54234 · Combo 4N3Đ nghỉ dưỡng 71161 | Khách đang xem **giao diện cũ**, vẫn thấy lịch trình cũ. 54234 là tour trọn gói, có khung lịch trình riêng của giao diện tour trọn gói (banner báo «Tab Lịch trình trống»); 71161 chưa thuộc combo giao diện mới. Chép sang khung combo sẽ thành 2 chỗ nhập cho một trang → chờ chị quyết khi bật giao diện mới |
+
+- Lịch trình cũ chép nguyên văn, có thể có thông tin đã cũ. Ví dụ tour trọn gói 54234 ngày 3 ghi «Aquatopia Water Park», trong khi vé Aquatopia nay khách tự túc. Cần rà khi đưa các trang này lên giao diện mới.
