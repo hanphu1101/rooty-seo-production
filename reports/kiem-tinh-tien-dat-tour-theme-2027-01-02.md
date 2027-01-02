@@ -109,3 +109,35 @@ Rooty Trip Marketing
 Phát hiện thêm (lỗi có sẵn của theme, chưa sửa): gửi **trẻ em để trống** (`qtyChild=`) thì theme lỗi 500 giữa chừng và để lại một đơn dở. Đơn thử #89607 700.000đ, không có gói / ngày / số khách, đã vào Thùng rác. Trang thật gửi số 0 nên khách thường không gặp. Nếu muốn chặn luôn thì đổi bước chặn thành «trẻ em bỏ trống → từ chối», nhưng cần kiểm trước xem có trang nào gửi ô trẻ em trống không.
 
 Mục 2–4 chưa làm, chờ duyệt.
+
+---
+
+## Kiểm bổ sung chiều 02/01/2027 (chị Hân: «phần chưa kiểm em làm luôn»)
+
+### Giá lúc tạo đơn sau khi đổi giá (đơn thử, ngày đi 10/01/2027, gửi giá giả 1đ)
+
+| Sản phẩm / gói | Khách | Tiền đơn | Kỳ vọng | Kết quả |
+|---|---|---|---|---|
+| 4 đảo + cáp treo 30393 · Tour ghép | 2 NL + 1 TE | 4.095.000 (1.550.000 / 995.000) | 2 × 1.550.000 + 995.000 | PASS |
+| 3 đảo 514 · Tour ghép | 2 NL | 1.600.000 | 2 × 800.000 | PASS |
+| 3 đảo 514 · Tour ghép | 5 NL | 3.950.000 | 4.000.000 − ưu đãi nhóm 50.000 | PASS |
+| Tàu gỗ 79728 · Tour ghép | 2 NL | 1.400.000 | 2 × 700.000 | PASS |
+| Du thuyền 64244 · «Tour hoàng hôn» | 1 NL | 2.400.000 | giá gói hoàng hôn (giá đầu trang 2.300.000 là gói bình minh) | PASS |
+| Vé Symphony 64149 · Combo 2 Show | 1 NL | 1.500.000 | giá 2027 | PASS |
+| Vé cáp treo 558 · Cáp treo 2 chiều + Buffet trưa | 1 NL | 1.170.000 | giá 2027 | PASS |
+| Vé cáp treo 558 · Buffet Mango | 1 NL + 1 TE | 720.000 | 420.000 + 300.000 | PASS |
+| Số âm (−1 TE) | — | không tạo đơn | chặn | PASS |
+
+14 đơn thử (#89619–#89632) đã vào Thùng rác. Từ 13:00 không có đơn khách thật nào được tạo.
+
+### Lỗi ô trẻ em trống — thử sửa, đã HOÀN LẠI (FAIL, chưa sửa)
+
+- Theme lấy số trẻ em từ `$(".m-quantity-child").val()`. Ô trống → gửi chuỗi rỗng; trang không có ô trẻ em → gửi «undefined». Theme nhân thẳng chuỗi đó với giá → lỗi 500 giữa chừng, để lại đơn dở.
+- Đã thử bản 2 của #89605 (13:35): đổi chuỗi rỗng / «undefined» thành 0 và ghi lại `formData`. Kết quả: **mọi đơn tour đi đường theme ra 0đ**, kể cả đơn không cần ghi lại (Tàu gỗ 2 NL + 0 TE). Vé (đường #87722) vẫn đúng.
+- Tắt #89605 → Tàu gỗ 1.400.000 đúng. Đưa về bản 1 (code như bản sáng, 1995 ký tự), bật lại → 1.400.000 đúng, số âm vẫn bị chặn. **Đang chạy bản 1** (13:40).
+- Chưa rõ vì sao bản 2 làm tiền về 0 (code đã lưu khớp file, nhánh ghi lại không chạy với «0»). Cần tìm trên máy thử trước khi sửa lại. Trong lúc bản 2 bật (~13:35–13:39) chỉ có đơn thử của em, không có đơn khách.
+- Khách đặt bình thường không gặp lỗi ô trẻ em trống (trang gửi số 0). Giữ nguyên, chờ làm cùng mục 2–4.
+
+### Blog bản tiếng Anh
+
+- `/en/coral-snorkeling-locations-in-phu-quoc/`, `/en/phu-quoc-daily-tours-review/`: không có câu Aquatopia → không cần sửa. PASS.
