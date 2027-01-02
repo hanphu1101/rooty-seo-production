@@ -12,6 +12,6 @@ Giá mới theo tin anh trong nhóm: tour 4 đảo + cáp treo 1.550.000đ, tour
 
 ## Còn lại (chưa sửa, chờ chị quyết)
 
-- Bản EN của bài 14367 (`/en/coral-snorkeling-locations-in-phu-quoc/`) còn «speedboat tour to 3 islands … price: 700,000 VND/person».
+- ~~Bản EN của bài 14367 còn «… price: 700,000 VND/person»~~ → **đã sửa** (chị Hân duyệt): bài 23953 `/en/coral-snorkeling-locations-in-phu-quoc/` (không phải Elementor, nội dung tiếng Anh) «speedboat tour to 3 islands of Phu Quoc price: 800,000 VND/person». Sửa qua REST `content`, đã xoá cache; trang thật 0 chỗ 700,000 · PASS.
 - Bản EN của bài 15093 có «Wooden Boat Tour … đ 700,000»: đây là tour Tàu gỗ, giá 700.000 vẫn đúng, không sửa.
 - 2 bài VI viết như tour 4 đảo + cáp treo «vui chơi tại Aquatopia». Theo thông báo 02/01/2027, vé Aquatopia mua riêng, tour không gồm. Chưa sửa câu này.
