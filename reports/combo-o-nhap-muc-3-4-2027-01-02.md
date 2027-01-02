@@ -78,4 +78,4 @@ Trang quản trị → **Trang (Pages) → «Khám Phá Combo Du Lịch Phú Qu�
 
 Đã lưu, xoá cache, trang thật đúng chữ mới · PASS.
 
-Chưa làm: quét toàn web câu «Cầu Hôn … ngắm hoàng hôn» ở các tour / combo khác, và các bản dịch của 54234.
+Quét toàn web câu «Cầu Hôn … ngắm hoàng hôn» ở các tour / combo khác: đã làm, xem `cau-hon-hoang-hon-2027-01-02.md`.
