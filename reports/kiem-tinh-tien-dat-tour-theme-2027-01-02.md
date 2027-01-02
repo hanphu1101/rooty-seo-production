@@ -141,3 +141,65 @@ Mục 2–4 chưa làm, chờ duyệt.
 ### Blog bản tiếng Anh
 
 - `/en/coral-snorkeling-locations-in-phu-quoc/`, `/en/phu-quoc-daily-tours-review/`: không có câu Aquatopia → không cần sửa. PASS.
+
+---
+
+## Chiều 02/01/2027 (lần 2) — chị Hân duyệt «sửa trên rootytrip.com»: chữ cũ vé Symphony, mục 2–3, ô trẻ em trống, kiểm trang còn lại
+
+### Đính chính: đơn 0đ lúc 13:35 KHÔNG do bản 2 của #89605
+
+- Nguyên nhân thật (FACT, tái hiện 14:51–14:58): đơn thử gửi từ **tài khoản quản trị** lấy ngôn ngữ **trang quản trị** của WPML. Em vừa mở trang sửa bản dịch (EN / JA) nên ngôn ngữ quản trị đổi theo. Theme đổi `proId` sang sản phẩm bản dịch (vd Tàu gỗ 79728 → 81823 bản Nhật), mà ô giá gói bản dịch trống → 0đ.
+- Mở một trang quản trị có `&lang=vi` → cùng đơn ra đúng 1.400.000đ.
+- Khách chưa đăng nhập dùng ngôn ngữ của trang đang xem → không gặp (đơn thật bản Nhật 11:22: 1.442.000đ).
+- Người đăng nhập quản trị mà đặt tour ở trang khách thì **có thể** gặp 0đ nếu vừa mở trang sửa bản dịch khác ngôn ngữ. Đơn kiểu này giờ bị #89633 khoá thanh toán (bên dưới).
+
+### Ô trẻ em trống — ĐÃ SỬA (#89605 bản 2, đang chạy)
+
+- Ô trẻ em trống / «undefined» → máy chủ đổi thành 0 rồi ghi lại `formData` trước khi theme tính.
+- Quét 242 trang: mọi trang có «Thanh toán ngay» đều có ô trẻ em. Chỉ 70594, 31293 thiếu ô nhưng không có nút thanh toán.
+
+| Thử (ngôn ngữ quản trị = VI) | Kết quả |
+|---|---|
+| Tàu gỗ 2 NL + TE `""` | 1.400.000đ, hết lỗi 500 · PASS |
+| Tàu gỗ 2 NL + TE `undefined` | 1.400.000đ · PASS |
+| 4 đảo + cáp 2 NL + 1 TE | 4.095.000đ · PASS |
+| 3 đảo 5 NL | 3.950.000đ (trừ ưu đãi nhóm 50.000) · PASS |
+| 3 đảo 2 NL + TE `-1` | chặn «Số khách không hợp lệ» · PASS |
+| Tên gói tiếng Việt sau khi ghi lại `formData` | giữ «Tour ghép» · PASS |
+
+### Mục 2–3 — đối chiếu tiền đơn: WPCode #89633 (mới, đang chạy)
+
+Nguồn: `reports/chot-so-khach/wpcode-doi-chieu-tien.php`.
+
+- Sau khi mọi snippet giá làm xong đơn (shutdown, ưu tiên 99), máy chủ tính lại tiền tour:
+  - tour trong ngày có «Bảng giá đặt tour» → `rooty_tnd_tinh()`, cả gói ghép lẫn gói riêng (mục 3, không sửa #88097);
+  - sản phẩm khác đi đường theme → giá gói theme × khách + phụ thu gói, giá theo ngày đi, trừ ưu đãi nhóm;
+  - vé giao diện mới → bỏ qua (đã tính từ CMS).
+- So với dòng tour trên đơn:
+  - lệch ≤ 1.000đ → bỏ qua;
+  - đơn thấp hơn quá 10% hoặc 0đ → khoá thanh toán online (`woocommerce_order_needs_payment` = false) + ghi chú cho CSKH;
+  - lệch khác → chỉ ghi chú.
+- Không gửi mail, không đổi trạng thái đơn.
+
+| Thử | Kết quả |
+|---|---|
+| Đơn đúng tiền: Tàu gỗ 1.400.000 · Tàu gỗ ngày lễ 01/09/2027 1.680.000 · 3 đảo 5 khách 3.950.000 · 4 đảo 4.095.000 · du thuyền hoàng hôn 2.400.000 | khớp, không ghi chú, không khoá · PASS |
+| Đơn sai 0đ (ngôn ngữ quản trị JA, 6 đơn) | ghi chú «ĐỐI CHIẾU TIỀN…» + khoá thanh toán · PASS |
+
+### Vé Symphony — chữ cũ: ĐÃ SỬA
+
+- Gói Combo 2 Show bản VI + EN: bỏ «Tặng vé Cầu Hôn cho khách đi đến 31/12/2026…» ở 3 chỗ (mô tả, Bao gồm, Cách sử dụng).
+- Mô tả mới: «Xem Symphony of the Sea lúc 19:30 và Kiss of the Sea lúc 21:00. Không gồm vé Cầu Hôn.» / «… Kiss Bridge ticket not included.»
+- KO / ZH / RU / JA không có câu này. Giá gói giữ nguyên. Tên sản phẩm (SEO lock) giữ nguyên.
+
+### Kiểm trang còn lại
+
+| Trang | Kết quả |
+|---|---|
+| Dịch vụ: tab Khách sạn, lịch chọn ngày, «Xem khách sạn» | PASS, không lỗi JS |
+| Dịch vụ › Thuê xe: bảng cước, «Tính Cước Ngay» | PASS (không gửi form) |
+| Trang chi tiết khách sạn | 42 trang khách sạn đang **Nháp (Draft)**: người đăng nhập thấy link xem thử, khách không có trang chi tiết. Đúng thiết kế, chờ chị duyệt đăng |
+| Vé máy bay | NOT TESTED (chỉ mở tab, không gửi form) |
+| Đơn thử #89650 Tàu gỗ 2 NL → trang thanh toán (1.442.000 gồm phí 3%) → «Book Now» → cổng OnePay | merchant ROOTY TRIP PHU QUOC, mã 89650, 1,442,000 VND · PASS (dừng ở OnePay, không thanh toán) |
+
+22 đơn thử chiều nay (#89634–#89650, gồm đơn dở #89645) đã vào Thùng rác.

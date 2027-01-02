@@ -14,10 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const ROOTY_CSK_TOI_DA = 50; // số khách tối đa mỗi loại đặt online; đoàn đông hơn liên hệ hotline
 
-/** Số khách hợp lệ (chuỗi số nguyên trong khoảng) → int; sai → null. Trẻ em bỏ trống = 0. */
+/** Số khách hợp lệ (chuỗi số nguyên trong khoảng) → int; sai → null. Trẻ em bỏ trống / «undefined» (trang không có ô trẻ em) = 0. */
 function rooty_csk_so( $d, $k, $min ) {
 	$v = isset( $d[ $k ] ) && is_scalar( $d[ $k ] ) ? trim( (string) $d[ $k ] ) : '';
-	if ( '' === $v && 'qtyChild' === $k ) {
+	if ( ( '' === $v || 'undefined' === $v ) && 'qtyChild' === $k ) {
 		return 0;
 	}
 	return preg_match( '/^\d{1,4}$/', $v ) && (int) $v >= $min ? (int) $v : null;
@@ -39,6 +39,11 @@ function rooty_csk_chan() {
 	}
 	if ( $nl > ROOTY_CSK_TOI_DA || $te > ROOTY_CSK_TOI_DA ) {
 		wp_send_json_error( array( 'status' => $t( 'Đoàn đông vui lòng gọi hotline 088.606.8886 để Rooty Trip báo giá.' ) ) );
+	}
+	// Theme nhân thẳng chuỗi trẻ em với giá: chuỗi rỗng / «undefined» → lỗi 500 giữa chừng, để lại đơn dở → gửi số 0 thay
+	if ( ! isset( $d['qtyChild'] ) || ! is_scalar( $d['qtyChild'] ) || (string) $d['qtyChild'] !== (string) $te ) {
+		$d['qtyChild']     = (string) $te;
+		$_POST['formData'] = wp_slash( http_build_query( $d ) );
 	}
 }
 add_action( 'wp_ajax_created_order_fake', 'rooty_csk_chan', 0 );
