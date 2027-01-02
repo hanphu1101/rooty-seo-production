@@ -82,9 +82,34 @@ Giá vé / giá tour: không đổi (chỉ gửi ô nội dung). Bản dịch v�
 Em không đăng nhập OTA. Ở mọi mô tả tour Hòn Thơm / 4 đảo + cáp treo / tour trọn gói có Hòn Thơm trên các kênh OTA (Klook, KKday, Traveloka, GetYourGuide, Viator, Tripadvisor…), tìm các câu sau và sửa:
 
 - Xoá: tên 3 trò **Mộc Xà (Thịnh Nộ), Vòng Xoay Thần Long, Cánh Cam Đại Chiến** kèm giá **50.000đ/lượt (khách/trò)**, **100.000đ/3 lượt**, «3 trò tính phí», «tính phí, mua tại quầy»; bản EN «rides 50,000đ per guest per ride», «paid by guests».
-- Giữ: công viên nước Aquatopia không gồm trong giá (người lớn 300.000đ, trẻ em 250.000đ — theo trang rootytrip.com).
+- Tên trò viết không dấu cũng phải tìm: «Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien», «3 paid rides», «50,000 VND per ride, 100,000 VND for 3 rides».
+- Sửa giá Aquatopia: người lớn **300.000 → 240.000đ**, trẻ em **250.000 → 200.000đ** (khách đi từ 02/01/2027); Aquatopia vẫn là vé mua riêng, không gồm trong vé cáp treo / tour.
 - Thêm câu theo ngôn ngữ mô tả (6 câu ở đầu mục việc A).
 
+## Việc C — giá vé Aquatopia 240.000 / 200.000 + rà lại Exotica (thông báo giá mới, mail 11:43 ngày 02/01/2027)
+
+Nguồn: wiki 04.1 Vé Sun World Phú Quốc (chị Hân chuyển qua phiên chính). Khách đi từ 02/01/2027: Aquatopia người lớn 300.000 → **240.000**, trẻ em 250.000 → **200.000** (300/250 là giá niêm yết Sun, báo nhầm); Exotica 1 lượt 50.000 và 3 lượt 100.000 → miễn phí đến hết 30/06/2027. Vé cáp treo, giá tour, combo không đổi.
+
+Quét toàn bộ 263 sản phẩm (VI 97 · EN 64 · KO 34 · ZH 24 · RU 24 · JA 20), mọi ô chữ:
+- Đổi 300/250 → 240/200 **chỉ khi số đứng sau chữ Aquatopia** (≤ 250 ký tự; mọi kiểu viết 300.000 / 300,000 / 300 000; không đụng số kiểu 1.300.000). Giá taxi / Grab 300.000 ở vé Grand World, Cầu Hôn và «50.000 đ/lượt» chụp ảnh thú ở Safari — không liên quan, giữ nguyên.
+- Thêm kiểu câu Exotica còn sót ở trang vé cáp treo 558 + 5 bản dịch (tên trò **không dấu**: «3 paid rides … Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien (50,000 VND per ride, 100,000 VND for 3 rides…)», câu hỏi đáp «… cost 50,000 VND per ride or 100,000 VND for 3 rides») và combo / tour trọn gói 64631, 64105, 63979, 61180, 54234, 31392, 31293 («và công viên chủ đề (3 trò tính phí)», «Mộc Xà Thịnh Nộ (từ 01/01/2027 tính phí, mua tại quầy)»).
+- **Gói vé Aquatopia:** không có sản phẩm / gói vé nào tên Aquatopia → không có giá gói để đưa vào giá thường (mục 2 không áp dụng).
+- Bài viết + trang (6 ngôn ngữ): không bài nào ghi giá vé Aquatopia hay giá trò Exotica → không sửa.
+
+Đã ghi: 64 ô ở 25 sản phẩm qua REST; giá Woo sau khi ghi không đổi (558 = 850.000, 30393 = 1.550.000, 31814 = 1.340.000…).
+
+| Sản phẩm | Ngôn ngữ / ID | Sửa | Trang khách sau xoá cache |
+|---|---|---|---|
+| Vé cáp treo Hòn Thơm | VI 558 · EN 30620 · KO 58833 · ZH 66216 · RU 66282 · JA 82072 | điểm nổi bật, câu trả lời nhanh, «Không bao gồm» của các gói, hỏi đáp: giá Aquatopia 240/200; câu 3 trò tính phí → câu Exotica miễn phí | **PASS** 6/6 (240.000 xuất hiện 5–6 lần, 0 chỗ 300/250 cạnh Aquatopia, 0 câu tính phí) |
+| Tour 4 đảo + cáp treo | VI 30393 · EN 56814 · KO 73746 · ZH 73777 · RU 73778 · JA 81919 | giá Aquatopia 240/200 (ô nội dung, **không đụng ô giá** — Việc B đã chuyển cho phiên chính) | **PASS** 6/6 |
+| Tour cáp treo Hòn Thơm | VI 31814 · EN 56801 · KO 56802 · ZH 67447 · RU 67967 · JA 81989 | giá Aquatopia 240/200 | **PASS** 6/6 |
+| Combo / tour trọn gói | VI 64631, 64105, 63979, 61180, 54234, 31392, 31293 | câu «(3 trò tính phí)» / «tính phí, mua tại quầy» → câu Exotica miễn phí | **PASS** 7/7 |
+
+rootytrip.vn: trang vé cáp treo đã ghi sẵn Aquatopia 240.000 / 200.000 và «All rides are free from 2 January to 30 June 2027» → **PASS**, không sửa.
+
+Luật dùng: `luat-thay.js` (mục F2 / R2 / aq).
+
 ## Việc khác thấy khi làm (không sửa)
-- rootytrip.vn ghi vé Aquatopia **240.000 / 200.000đ**, rootytrip.com ghi **300.000 / 250.000đ** — cần chị chốt giá nào đúng.
+- **2 chỗ giá còn lại** của tin nhắn «còn 5 chỗ»: chưa rõ trang, chờ chị Hân («để sau»). Việc B từ 02/01/2027 chiều do phiên chính làm tiếp; phiên này không lưu thêm giá 514 / 30393 / 64244.
+- Blog còn ghi giá tour 4 đảo + cáp treo cũ «1.450.000đ/người» (bài 14367, 2 chỗ) và «Giá tour ghép: 1.450.000VND/khách» (bài 15093) — đã báo phiên chính.
 - Snippet `wpcode-gia-tour-g4-g2-2027.php` trong repo chưa lên web và không còn cần (giá đã vào ô giá thường).

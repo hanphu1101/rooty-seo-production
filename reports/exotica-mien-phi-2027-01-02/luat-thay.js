@@ -75,10 +75,33 @@ window.ROOTY_EXO = (function () {
 			var khoi = s.slice(Math.max(0, i - 400), j); // đã có câu mới ngay gần đó → không thêm lần nữa
 			if (khoi.indexOf(exo) >= 0) { continue; }
 			var truoc = s.slice(0, j).replace(/(\s|&nbsp;)+$/, '');
-			var het = /[.。!?！？]$/.test(truoc.replace(/(<[^>]+>|\s|&nbsp;)+$/, ''));
+			var het = /[.。!?！？…]$/.test(truoc.replace(/(<[^>]+>|\s|&nbsp;)+$/, ''));
 			s = truoc + (cjk ? (het ? '' : '。') : (het ? ' ' : '. ')) + exo + (cjk ? '。' : '.') + s.slice(j);
 		}
 		return s;
+	}
+	// Lượt 3 (thông báo 02/01/2027 11:43): trang vé cáp treo 558 + bản dịch ghi tên trò không dấu «Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien»
+	var F2 = {
+		en: [/The rides Moc Xa Thinh No, Vong Xoay Than Long and Canh Cam Dai Chien cost 50,000 VND per ride or 100,000 VND for 3 rides, bought at the counter\./g],
+		ko: [/Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien은 유료로 1회 50,000동 또는 3회 100,000동이며 현장 카운터에서 구매합니다\./g],
+		'zh-hans': [/Moc Xa Thinh No、Vong Xoay Than Long、Canh Cam Dai Chien 三个项目收费，每次 50,000 越南盾或 3 次 100,000 越南盾，现场柜台购买。/g],
+		ru: [/Аттракционы Moc Xa Thinh No, Vong Xoay Than Long и Canh Cam Dai Chien платные: 50 000 донгов за катание или 100 000 донгов за 3, покупка на кассе\./g],
+		ja: [/[^。>]*Moc Xa Thinh No・Vong Xoay Than Long・Canh Cam Dai Chien[^。<]*。/g]
+	};
+	var R2 = {
+		en: [/ and 3 paid rides at the theme park: Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien \(50,000 VND per ride, 100,000 VND for 3 rides, bought at the counter\)/g],
+		ko: [/, 테마파크 유료 놀이기구 3종 Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien\(1회 50,000동, 3회 100,000동, 현장 카운터 구매\)/g],
+		'zh-hans': [/，以及主题乐园 3 个收费项目 Moc Xa Thinh No、Vong Xoay Than Long、Canh Cam Dai Chien（每次 50,000 越南盾，3 次 100,000 越南盾，现场柜台购买）/g],
+		ru: [/ и 3 платных аттракциона тематического парка: Moc Xa Thinh No, Vong Xoay Than Long, Canh Cam Dai Chien \(50 000 донгов за 1 катание, 100 000 донгов за 3, покупка на кассе\)/g],
+		ja: [/、テーマパークの有料アトラクション3種 Moc Xa Thinh No・Vong Xoay Than Long・Canh Cam Dai Chien（1回 50,000 ドン、3回 100,000 ドン、窓口で購入）/g]
+	};
+	// Giá bán vé Aquatopia từ 02/01/2027: 300.000 / 250.000 → 240.000 / 200.000 (chỉ số đứng sau chữ Aquatopia ≤ 250 ký tự)
+	var AQ = /Aquatopia|アクアトピア|아쿠아토피아|аквапарк|水上乐园/i;
+	function aq(s) {
+		return s.replace(/(?<!\d[.,  ]|\d)(300|250)((?:[.,  ]|&nbsp;)000)(?![.,]?\d)/g, function (m, a, b, o) {
+			var truoc = s.slice(Math.max(0, o - 250), o).replace(/<[^>]+>/g, '');
+			return AQ.test(truoc) ? (a === '300' ? '240' : '200') + b : m;
+		});
 	}
 	function sua(s, l) {
 		var exo = EXO[l], cjk = CJK[l];
@@ -87,7 +110,9 @@ window.ROOTY_EXO = (function () {
 		});
 		(P[l] || []).forEach(function (re) { s = s.replace(re, ''); });
 		(R[l] || []).forEach(function (r) { s = s.replace(r[0], r[1]); });
-		return chen(s, l);
+		(F2[l] || []).forEach(function (re) { s = s.replace(re, exo + (cjk ? '。' : '.')); });
+		(R2[l] || []).forEach(function (re) { s = s.replace(re, X); });
+		return aq(chen(s, l));
 	}
 	return { sua: sua, EXO: EXO };
 })();
