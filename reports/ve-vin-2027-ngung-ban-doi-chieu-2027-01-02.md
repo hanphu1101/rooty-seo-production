@@ -32,3 +32,19 @@ Cách kiểm:
 - Bavaria: vé Symphony chỉ ghi giờ mở cửa nhà hàng Sun Bavaria, không hứa bàn sát biển.
 - Grand World bản EN ghi «electric buggy inside the grounds (100,000 VND per guest)». Thông báo không nhắc xe điện Grand World → giữ.
 - 2 combo Grand World (chèo thuyền + Tinh Hoa Việt Nam) đổi giá Net: web không bán combo này.
+
+---
+
+## Đã sửa (chị Hân duyệt «okie», 02/01/2027)
+
+| Việc | Chỗ sửa | Kiểm trang thật (không đăng nhập, không cache) |
+|---|---|---|
+| Xoá gói «Vé Safari + xe Zoo Tram + lối vào cổng ưu tiên» | Vé Safari VI 1525, EN 24349, KO 58839, ZH 66370, RU 66436, JA 82073: xoá dòng gói thứ 3 trong «Danh sách gói vé» và dòng tương ứng trong ô «Loại gói dịch vụ» của theme. Thứ tự các gói ở 6 ngôn ngữ giống nhau, bản dịch EN/KO/ZH/RU/JA có ghi tên gói gốc | 6/6 ngôn ngữ còn 3 gói: Vé Safari 950.000 · Combo Safari + VinWonders 1.500.000 · Night Safari 950.000 · PASS |
+| Dòng xe điện ở «Không bao gồm» (gói Vé Safari) | VI «xe điện nội khu (khách tự mua tại cổng)» · EN «in-park electric buggy (buy at the gate)» · KO «공원 내 전동카(게이트에서 직접 구매)» · ZH «园内电瓶车（在园区入口自行购票）» · RU «электрокар по парку (билет покупается на входе)» · JA «園内電動カート（入口で各自購入）» | không còn «100.000 đ/khách» · PASS |
+| Tour Safari – VinWonders 1 ngày (85570) | Ô tên vé đi kèm (bảng giá đặt tour, bản VI): «Combo vé VinWonders & Safari 1 ngày + buffet 350K». Bảng dịch của snippet tour trong ngày #88097 đổi theo (`i18n.json` + `wpcode-tour-trong-ngay.php`, chèn đúng chữ vào #88097 trên web) | 6/6 ngôn ngữ ghi buffet 350K, không còn «set menu» · PASS |
+
+- Đã xoá cache WP Rocket tất cả ngôn ngữ.
+- Trang tour 3 đảo, 4 đảo (EN), vé Safari trả 200, không lỗi.
+- Đặt thử vé Safari: NOT TESTED. Gói còn lại không đổi giá.
+
+Ghi chú: code #88097 trên web dài hơn file `wpcode-tour-trong-ngay.php` trong repo 99 ký tự (có sửa trên web chưa đưa về repo, hoặc ngược lại). Lần này chỉ thay đúng 11 chỗ chữ, không dán đè cả khối. Lần dựng lại #88097 từ repo cần đối chiếu trước.
