@@ -84,3 +84,28 @@ Kết quả: **không phải xoá gì thêm.** Cả 3 đơn đã nằm trong Th�
 
 Em gửi anh,
 Rooty Trip Marketing
+
+---
+
+## Đã sửa mục 1 (chị Hân duyệt 02/01/2027) — WPCode #89605
+
+- Snippet mới, riêng: «Rooty · Chốt số khách khi tạo đơn (created_order_fake)», PHP, chạy mọi nơi, **đang bật**. Nguồn: `reports/chot-so-khach/wpcode-chot-so-khach.php`.
+- Chạy trước mọi bước tạo đơn (ưu tiên 0). Điều kiện: người lớn phải là số nguyên 1–50, trẻ em 0–50 (bỏ trống / không gửi = giữ như cũ). Sai → báo «Số khách không hợp lệ…» và không tạo đơn. Vượt 50 → «Đoàn đông vui lòng gọi hotline…».
+- Không đổi giá, không đổi giao diện. Gỡ: tắt snippet #89605.
+
+| Kiểm thử (Tàu gỗ Nam đảo 79728, Tour ghép, ngày đi 10/01/2027, gửi kèm giá giả 1đ) | Kết quả |
+|---|---|
+| 4 NL, −3 TE | Từ chối, không tạo đơn · PASS |
+| 1 NL, −0,9 TE | Từ chối · PASS |
+| 0,5 NL | Từ chối · PASS |
+| 0 NL, 2 TE | Từ chối · PASS |
+| 60 NL | Báo «Đoàn đông…», không tạo đơn · PASS |
+| 4 NL, 0 TE (hợp lệ) | Tạo đơn #89606 **2.800.000đ** (4 × 700.000, bỏ qua giá giả) · PASS |
+| Snippet vẫn bật sau khi lưu và sau khi thử; trang tour 79728, 514, 558, trang chủ 200, không lỗi | PASS |
+| Đơn thử #89606, #89607 | Đã vào Thùng rác |
+| Khách chưa đăng nhập (`wp_ajax_nopriv_…`) | Cùng hàm, cùng ưu tiên · NOT TESTED riêng (em thử bằng tài khoản quản trị) |
+| Bấm «Thanh toán ngay» thật trên trang (giao diện cũ / mới, bản dịch) | NOT TESTED — bước chặn chỉ đọc số khách, không phụ thuộc trang hay ngôn ngữ |
+
+Phát hiện thêm (lỗi có sẵn của theme, chưa sửa): gửi **trẻ em để trống** (`qtyChild=`) thì theme lỗi 500 giữa chừng và để lại một đơn dở. Đơn thử #89607 700.000đ, không có gói / ngày / số khách, đã vào Thùng rác. Trang thật gửi số 0 nên khách thường không gặp. Nếu muốn chặn luôn thì đổi bước chặn thành «trẻ em bỏ trống → từ chối», nhưng cần kiểm trước xem có trang nào gửi ô trẻ em trống không.
+
+Mục 2–4 chưa làm, chờ duyệt.
