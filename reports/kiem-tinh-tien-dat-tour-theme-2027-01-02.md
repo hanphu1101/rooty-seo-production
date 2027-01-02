@@ -1,0 +1,86 @@
+# Trả lời: kiểm cách tính tiền khi đặt tour kiểu cũ + xoá 3 đơn thử — 02/01/2027
+
+Chào anh,
+
+Em gửi kết quả 2 việc anh nhờ (chị Hân chuyển). Việc 1 em chỉ đọc code (theme monatheme qua Theme File Editor, các snippet WPCode trong repo), **không sửa gì trên web, không gửi đơn giả**.
+
+## Việc 1 — Máy chủ có tự tính lại tiền không?
+
+**Trả lời ngắn: CÓ tính lại đơn giá, nhưng KHÔNG kiểm số khách.** Nên vẫn có lỗ để hạ tiền đơn.
+
+### Cái đã đúng
+
+- Khi bấm «Thanh toán ngay», trình duyệt gọi ajax `created_order_fake` (`monatheme/controllers/product.class.php`). Hàm này **không đọc** `priceAdult`, `priceChild`, `total` trình duyệt gửi. Nó tìm gói trong ô theme `type_product_<loại>` theo tên gói (`typeCombo`), rồi tính
+  `tổng = qtyAdult × giá NL của gói + qtyChild × giá TE + phụ thu của gói` — giá lấy trong CMS. (FACT — đọc code)
+- Form CF7 #66867 với `your-price-people`, `your-total`… **chỉ dùng để gửi email**. Không có hook máy chủ nào dùng các trường này để ghi tiền vào đơn: quét 120 file theme, `your-total` / `your-price` chỉ có trong `js/front.js` và `js/modules/default.js`. Các hook `wpcf7_*` của theme (`extensions/hooks.php`) không sửa tiền đơn. (FACT — đọc code)
+- Trường `surcharge` trình duyệt gửi chỉ dùng để ghi chú trong đơn. Phụ thu tính vào tiền lấy từ ô `price_surcharge` trong CMS. (FACT)
+- Trang thanh toán OnePay (order-pay) lấy tổng tiền đã lưu trong đơn, không lấy số trình duyệt gửi.
+
+→ Sửa đơn giá hay tổng tiền trên trình duyệt thì **không** làm giảm tiền đơn.
+
+### Lỗ hổng: số khách không được kiểm (FAIL)
+
+- `qtyAdult`, `qtyChild` lấy nguyên chữ từ `formData`: không ép số nguyên, không chặn số âm, không chặn số lẻ, không có giới hạn trên. (FACT — đọc code: dòng nhân tiền không ép kiểu, không có điều kiện `qty > 0` / `>= 0`.)
+- Chốt chặn «không tạo đơn 0đ» trong snippet #87722 (`rooty_vtq_chan_0d`) ép `(int)` trước khi kiểm tổng > 0, nhưng theme vẫn nhân bằng số gốc. Nên chốt này chặn được `qtyAdult=0.5`, nhưng **không chặn** các kiểu sau (tính theo code, CHƯA thử bằng đơn):
+  - Tàu gỗ Nam đảo, gói Tour ghép (700.000đ NL; giá TE lấy theo gói): `qtyAdult=4, qtyChild=-3` → đơn «4 người lớn, −3 trẻ em», tiền = 4 × 700.000 − 3 × giá TE.
+  - Tour 4 đảo + cáp treo (30393) theo giá cũ 1.450.000 / 945.000: `qtyAdult=1, qtyChild=-0.9` → chốt chặn thấy 1.450.000đ nên cho qua; theme tính 1.450.000 − 0,9 × 945.000 = **599.500đ**.
+- Người làm được việc này phải cố ý sửa request (dùng công cụ lập trình của trình duyệt), khách bình thường không gặp. Nhưng đơn trả tiền xong được theme **tự chuyển «Hoàn thành»** (`auto_complete_paid_orders`). Vì vậy nếu CSKH không đọc số khách trong đơn thì dễ bị lọt.
+- Trạng thái: **NEED VERIFICATION** — muốn chắc 100% phải gửi một đơn giả rồi xoá. Em chưa làm vì chưa được chị Hân đồng ý.
+
+### Trang / loại sản phẩm nào bị
+
+| Loại | Đường tạo đơn | Bị không |
+|---|---|---|
+| Vé tham quan giao diện mới (sản phẩm có «Gói vé», #87722) | `rooty_vtq_tao_don_ajax` tự tạo đơn: giá theo ngày từ CMS, số khách ép số nguyên 0–12, bắt buộc ≥ 1 người lớn | **Không** (PASS — đọc code) |
+| Tour trong ngày giao diện cũ (vd Tàu gỗ Nam đảo 79728, tour 3 đảo 514, 4 đảo 30393, cáp treo Hòn Thơm 31814…) | theme `created_order_fake` | **Có** |
+| Tour trong ngày giao diện mới (#88097), **gói tour ghép** | vẫn là theme tạo đơn. Đoạn máy chủ chạy sau (shutdown) chỉ thêm các dòng phụ thu / giảm trừ tính lại từ cookie `rtt_chon` (số khách đã ép số nguyên), **không sửa tiền gói ghép**. Cờ `dc` trong `rooty_tnd_tinh` không bao giờ bật | **Có** — giá gốc tour ghép không được tính lại |
+| Tour trong ngày giao diện mới, **gói tour riêng** | tiền gói được tính lại đúng (`rooty_tnd_tinh`, số khách ép số nguyên) — nhưng **chỉ khi có cookie `rtt_chon`**. Xoá cookie thì đoạn sửa tiền dừng sớm, đơn giữ số theme tính (vẫn nhân với số khách gốc) | **Có thể** (NEED VERIFICATION) |
+| Tour trọn gói, combo, vé kiểu cũ (sản phẩm chưa có «Gói vé») | theme `created_order_fake` | **Có** |
+| Tất cả bản dịch (EN/RU/ZH/KO/JA) của các loại trên | cùng đường | giống bản tiếng Việt |
+| Đường giỏ hàng của theme (`m_add_cart_item`, `custom_checkout_create_order_line_item`) | JS của theme không gọi, nhưng ajax vẫn mở cho khách chưa đăng nhập | NOT TESTED — cần đọc kỹ thêm |
+
+Ghi chú thêm:
+
+- Ưu đãi nhóm (#87044): tính theo `(float)` số khách. Số khách âm / lẻ làm tiền giảm lệch theo. Không tạo lỗ mới.
+- Bổ sung giá G4/G2 2027: đã ép `(int)`. Nếu tiền đơn không khớp thì chỉ ghi «kiểm tay», không cộng / trừ bừa.
+- Email CF7 gửi cho CSKH in `your-total` do trình duyệt gửi, nên có thể khác tiền thật của đơn. **Luôn đối chiếu theo tiền trong đơn WooCommerce.**
+
+### Cách sửa đề xuất (NEED APPROVAL)
+
+1. **Chốt số khách ở máy chủ cho mọi đơn `created_order_fake`** (ưu tiên 1): thêm một bước chạy trước theme (hook `wp_ajax_(nopriv_)created_order_fake`, ưu tiên 0, đặt trong #87722 hoặc một snippet nhỏ riêng). Bước này:
+   - từ chối nếu `qtyAdult` / `qtyChild` không phải số nguyên;
+   - từ chối nếu `qtyAdult < 1` hoặc `qtyChild < 0`;
+   - từ chối nếu vượt giới hạn (vd > 50 khách — cần chị chốt con số);
+   - ghi đè `formData` bằng số đã làm sạch trước khi theme đọc.
+
+   Chặn được lỗ cho mọi loại sản phẩm cùng lúc. Không đổi giá, không đổi giao diện.
+2. **Đối chiếu sau khi tạo đơn** (chốt thứ hai): ở shutdown, tính lại «số khách × giá gói (theo ngày) − ưu đãi nhóm + phụ thu» bằng hàm máy chủ. Lệch quá 1.000đ thì chuyển đơn sang «Tạm giữ» và ghi chú cho CSKH, không để khách thanh toán.
+3. Tour trong ngày giao diện mới: đoạn shutdown cũng sửa tiền **gói ghép** theo `rooty_tnd_tinh`, và vẫn chạy khi thiếu cookie (dùng lựa chọn mặc định, ghi chú cho CSKH) thay vì dừng sớm.
+4. (Tuỳ chọn) Tắt hẳn các ajax giỏ hàng không dùng của theme, sau khi đọc kỹ xác nhận không trang nào gọi.
+
+### Thời gian
+
+- Mục 1: khoảng **2–3 giờ**, gồm viết code, lưu snippet, thử 4–6 đơn giả (số âm, số lẻ, số hợp lệ, bản dịch) rồi xoá.
+- Mục 2 + 3: thêm khoảng **0,5–1 ngày** (cần thử với giá theo ngày, ưu đãi nhóm, tour riêng, giá 2027).
+- Mục 4: khoảng 1 giờ.
+
+Cần chị Hân duyệt trước khi làm, và đồng ý cho tạo đơn thử (xoá ngay sau khi thử).
+
+## Việc 2 — 3 đơn thử Tàu gỗ Nam đảo
+
+Kết quả: **không phải xoá gì thêm.** Cả 3 đơn đã nằm trong Thùng rác từ trước (chuyển lúc **15:00 ngày 22/12/2026**, giờ VN). Em chỉ đọc, không đổi gì.
+
+| Đơn | Tạo lúc (22/12/2026) | Sản phẩm / gói | Khách | Ngày đi | Tiền tour | Tổng kèm 3% OnePay | Thanh toán | Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| 88132 | 13:19 | Tàu gỗ Nam đảo (79728, VI) · Tour ghép | 4 NL | 23/12/2026 | 2.800.000đ | 2.884.000đ | chưa (không có ngày trả, không mã giao dịch) | đã trong Thùng rác — khớp đủ |
+| 88133 | 13:21 | như trên | 6 NL | 23/12/2026 | 4.200.000đ | 4.326.000đ | chưa | đã trong Thùng rác — khớp đủ |
+| 88134 | 13:22 | như trên | 12 NL | 23/12/2026 | 8.400.000đ | 8.652.000đ | chưa | đã trong Thùng rác — khớp đủ |
+
+Đơn khác em để ý (không đụng):
+
+- **88131** (13:17, ngay trước 88132): Tàu gỗ Nam đảo VI, Tour ghép, 4 NL, 23/12/2026, 2.800.000đ, chưa chọn cổng thanh toán, chưa trả. Đơn này **cũng đã trong Thùng rác** cùng lúc 15:00 ngày 22/12.
+- **Đơn cáp treo Hòn Thơm bản tiếng Nga 12 khách 15.840.000đ**: **không tìm thấy** trong các đơn ngày 22/12/2026 (cả đơn đang có lẫn Thùng rác). Số 88135, 88136 không phải đơn hàng (loại bài viết khác). Nếu đơn đó có thật thì có thể đã bị xoá hẳn, hoặc tạo ở ngày / giờ khác — anh cho em số đơn nếu có.
+- Các đơn khác cùng ngày (88125–88130, 88137–88139): khác sản phẩm hoặc khác giờ so với mô tả đơn thử. Em không xét, không đụng.
+
+Em gửi anh,
+Rooty Trip Marketing
